@@ -1,4 +1,4 @@
-export const heroDescription='Vimbre picks what matters to: Your work is spread across Slack, Teams, email and more, and decisions get lost in calls and chats. Vimbre brings it together in one record of your tasks, decisions and handovers.'
+export const heroDescription='Your work is spread across Slack, Teams, email and more, and decisions get lost in calls and chats. Vimbre brings it together in one record of your tasks, decisions and handovers.'
 export const definition='Vimbre is a work continuity platform for teams. It plans your day, keeps your decisions and writes your handovers, using AI that drafts and people approve.'
 export const searchTagline='Declutter your conversations, plan your day, handover'
 export const landingTitle='Vimbre | '+searchTagline
