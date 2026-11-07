@@ -57,7 +57,7 @@
     updateConsent();
   }
   w.gtag = command;
-  w.gtag_report_conversion = function (url) {
+  w.gtag_report_conversion = function (url, signupClick) {
     var finished = false;
     var callback = function () {
       if (finished) return; finished = true;
@@ -68,12 +68,23 @@
     };
     if (marketing !== 'accepted') { callback(); return false; }
     command('event', 'conversion', {
-      send_to: 'AW-18551891096/l-20CPe7zLAdEJjJnY5F', value: 1.0, currency: 'GBP',
+      send_to: signupClick ? 'AW-18551891096/QFQVCJOcubEdEJjJnY5F' : 'AW-18551891096/l-20CPe7zLAdEJjJnY5F',
+      ...(signupClick ? {} : {value: 1.0, currency: 'GBP'}),
       event_callback: callback, event_timeout: 1500
     });
     if (typeof url === 'string') w.setTimeout(callback, 1600);
     return false;
   };
+
+  d.addEventListener('click', function (event) {
+    var control = event.target.closest?.('a[href], button[data-signup-conversion]');
+    if (!control || control.disabled) return;
+    if (control.tagName === 'A') {
+      var target = new URL(control.href, w.location.href);
+      if (target.origin !== w.location.origin || target.pathname.replace(/\/$/, '') !== '/signup') return;
+    }
+    w.gtag_report_conversion(undefined, true);
+  }, true);
 
   function clearCookies() {
     try {

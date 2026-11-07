@@ -480,7 +480,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           )}
 
           {challenge}
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy} data-signup-conversion={mode === 'signup' ? '' : undefined}>
             {busy
               ? 'Please wait…'
               : mode === 'signup'
