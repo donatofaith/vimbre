@@ -131,10 +131,14 @@ export function ChatProvider({ children }: { children: ReactNode }) {
       {children}
       {notice && <div className="chat-arrival">
         <Link to={`/app/chat?conversation=${notice.conversation_id}&message=${notice.message_id}`} onClick={() => setArrival(null)}>
-          <span role="status">{notice.mentioned ? `${notice.sender_name} mentioned you` : `New message from ${notice.sender_name}`}</span>
-          <small>Open chat</small>
+          <span className="chat-arrival-icon"><WorkspaceIcon name="chat" /></span>
+          <span className="chat-arrival-copy" role="status">
+            <small>{notice.mentioned ? 'Mention' : 'New message'}</small>
+            <strong>{notice.sender_name}</strong>
+            <span>{notice.preview || (notice.title !== notice.sender_name ? notice.title : 'Open the conversation')}</span>
+          </span>
         </Link>
-        <button type="button" className="button button-secondary" aria-label="Dismiss message notification" onClick={() => setArrival(null)}>Dismiss</button>
+        <button type="button" className="chat-arrival-close" aria-label="Dismiss message notification" onClick={() => setArrival(null)}>×</button>
       </div>}
     </ChatContext.Provider>
   )

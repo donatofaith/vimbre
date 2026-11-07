@@ -57,3 +57,4 @@ entrypoint = "./functions/validated-upload/index.ts"
 # Verify the user with Auth before allowing transcription.
 verify_jwt = false
 entrypoint = "./functions/capture-transcribe/index.ts"
+import_map = "./functions/capture-transcribe/deno.json"

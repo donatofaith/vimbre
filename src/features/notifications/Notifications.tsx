@@ -1,3 +1,4 @@
+import {useAuth} from '../auth/AuthProvider'
 import {useNotificationReceipts} from './useNotificationReceipts'
 import {useRoleNotices} from '../records/useRoleNotices'
 import {registerPush,useDevicePushEnabled} from '../my-day/device-push'
@@ -15,16 +16,17 @@ import { chatTime } from '../chat/chat-types'
 import { useWorkNotifications } from './useWorkNotifications'
 import { reminderDate, reminderLabel, reminderPath } from './notification-utils'
 export function Notifications() {
+ const {profile}=useAuth()
  const {inbox,error:chatError,refresh:refreshChat}=useChat()
  const [page,setPage]=useState(0)
  const [pushStatus,setPushStatus]=useState('')
  const [pushBusy,setPushBusy]=useState(false)
- const [deviceEnabled,setDeviceEnabled]=useDevicePushEnabled()
+ const [deviceEnabled,setDeviceEnabled]=useDevicePushEnabled(profile?.id)
  async function enableDeviceNotifications() {
    setPushBusy(true)
    setPushStatus('')
    try {
-     await registerPush()
+     await registerPush(profile?.id)
      setDeviceEnabled(true)
    } catch (error) {
      setPushStatus(error instanceof Error ? error.message : 'Device notifications could not be enabled. Try again.')

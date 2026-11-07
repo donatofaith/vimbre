@@ -7,9 +7,12 @@ const recordingBytes = 16 * 1024 * 1024
 const recordingTypes = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus']
 
 type Phase = 'ready' | 'permission' | 'recording' | 'stopping' | 'review' | 'transcribing'
-type Status = { available?: boolean; code?: string }
+type Status = { available?: boolean; code?: string; remaining_seconds?: number; reset_date?: string }
 const messages: Record<string, string> = {
   recording_limit: 'You’ve used your three transcriptions today. The limit resets at midnight UTC.',
+  transcription_monthly_limit: 'This recording exceeds your workspace’s remaining transcription time. Download it or record a shorter clip.',
+  audio_duration: 'Use a valid audio recording of 30 minutes or less.',
+  transcription_plan_unconfigured: 'Your workspace has no transcription allowance configured. Contact your workspace admin.',
   no_speech: 'No speech was detected. Play the recording to check what the microphone picked up.',
   sign_in_required: 'Your session expired. Download the recording before signing in again.',
   access_denied: 'Transcription is no longer available for your account. Download the recording to keep it.',
@@ -45,12 +48,18 @@ export function CaptureRecording({ disabled, onTranscript }: { disabled: boolean
     }} close={() => {
       setOpen(false)
       trigger.current?.focus()
-    }} onLimit={() => setStatus({ code: 'recording_limit' })} onTranscript={onTranscript} />}
+    }} onLimit={() => setStatus({ code: 'recording_limit' })} onTranscript={text => {
+      setStatus(null)
+      setStatusAttempt(attempt => attempt + 1)
+      onTranscript(text)
+    }} />}
   </>
 }
 
 function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { status: Status | null; retryStatus: () => void; close: () => void; onLimit: () => void; onTranscript: (text: string) => void }) {
   const limited = status?.code === 'recording_limit'
+  const monthlyLimit = status?.code === 'transcription_monthly_limit'
+  const maxSeconds = Math.min(recordingSeconds, status?.remaining_seconds ?? recordingSeconds)
   const dialog = useRef<HTMLDialogElement>(null)
   const media = useRef<MediaRecorder | null>(null)
   const stream = useRef<MediaStream | null>(null)
@@ -101,10 +110,10 @@ function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { statu
     if (phase !== 'recording') return
     const started = Date.now()
     const tick = () => {
-      const seconds = Math.floor((Date.now() - started) / 1000)
-      setElapsed(Math.min(seconds, recordingSeconds))
-      if (seconds >= recordingSeconds) {
-        setNotice('Recording stopped at 30 minutes.')
+      const elapsedMs = Date.now() - started
+      setElapsed(Math.min(Math.floor(elapsedMs / 1000), maxSeconds))
+      if (elapsedMs >= maxSeconds * 1000 - 250) {
+        setNotice(maxSeconds === recordingSeconds ? 'Recording stopped at 30 minutes.' : 'Recording stopped at your remaining transcription time.')
         stop()
       }
     }
@@ -114,7 +123,7 @@ function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { statu
       window.clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [phase])
+  }, [phase, maxSeconds])
 
   async function start() {
     if (!agreed || !mime) return
@@ -219,13 +228,15 @@ function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { statu
     {phase === 'ready' && <>
       {!status ? <p role="status">Checking recording access…</p>
         : limited ? <p role="status">{messages.recording_limit}</p>
+        : monthlyLimit ? <p role="status">Your workspace has used its transcription time for this month.{status.reset_date ? ` It resets on ${status.reset_date} (UTC).` : ''}</p>
         : status.code === 'status_unavailable' ? <p role="alert">Couldn’t check recording access. Try again.</p>
         : !status.available ? <p role="status">Recording is unavailable for your workspace right now. You can still paste meeting notes in Capture.</p>
         : needsReload
         ? <p role="status">Reload Capture to enable the microphone. Copy any unsaved notes before reloading.</p> : !supported
         ? <p role="status">Microphone recording is unavailable in this browser. Open Capture in a supported browser or paste your meeting notes.</p>
         : <>
-          <p>Record up to 30 minutes. Keep this tab open and your screen awake.</p>
+          <p>Record up to {maxSeconds === recordingSeconds ? '30 minutes' : duration(maxSeconds)}. Keep this tab open and your screen awake.</p>
+          {status.remaining_seconds !== undefined && <p>Workspace transcription left this month: {Math.floor(status.remaining_seconds / 60)} min {status.remaining_seconds % 60} sec.</p>}
           <label className="vc-record-consent"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)}/>Everyone in the meeting agreed to be recorded.</label>
         </>}
     </>}
@@ -234,7 +245,7 @@ function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { statu
       <strong role="status" className="vc-record-status">{phase === 'recording'
         ? <><span className="vc-record-dot" aria-hidden="true"/>Recording</>
         : 'Finishing recording…'}</strong>
-      <span role="timer">{duration(elapsed)} / 30:00</span>
+      <span role="timer">{duration(elapsed)} / {duration(maxSeconds)}</span>
     </div>}
     {notice && <p role="status">{notice}</p>}
     {recording && <div className="vc-record-playback">

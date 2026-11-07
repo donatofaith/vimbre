@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { recordingBytes } from '../_shared/capture-audio.ts'
-import { transcribeRequest } from './handler.ts'
+import { transcribeRequest as handle } from './handler.ts'
 
+const transcribeRequest = (req: Request, env: (name: string) => string | undefined, fetcher: typeof fetch) =>
+  handle(req, env, fetcher, async () => 12)
 const user = '383bcf33-3fbd-4ed6-9a01-85aef398786a'
 const settings: Record<string, string> = {
   SUPABASE_URL: 'https://project.supabase.co',
@@ -21,7 +23,7 @@ function request(method = 'POST', extraHeaders = {}, body = audio) {
 function services({ quota = 'allowed', submitQuota = quota, transcript = 'Amara will send the quote.', id = user } = {}) {
   return vi.fn(async (url: string | URL | Request, options?: RequestInit) => {
     if (String(url).endsWith('/auth/v1/user')) return Response.json({ id })
-    if (String(url).endsWith('/capture_recording_allowance')) return Response.json(JSON.parse(String(options?.body)).p_consume ? submitQuota : quota)
+    if (String(url).endsWith('/capture_transcription_usage')) return Response.json({ code: JSON.parse(String(options?.body)).p_seconds === null ? quota : submitQuota })
     const payload = options?.body as FormData
     expect(options?.headers).toEqual({ 'xi-api-key': 'eleven-test' })
     expect(payload.get('model_id')).toBe('scribe_v2')
@@ -46,8 +48,8 @@ describe('Capture transcription', () => {
     const fetcher = services()
     expect((await transcribeRequest(request('POST', {}, new Uint8Array(32)), env, fetcher)).status).toBe(415)
     expect((await transcribeRequest(request('POST', {}, new Uint8Array(recordingBytes + 1)), env, fetcher)).status).toBe(413)
-    const quotaCalls = fetcher.mock.calls.filter(([url]) => String(url).endsWith('/capture_recording_allowance'))
-    expect(quotaCalls.map(([, options]) => JSON.parse(String(options?.body)).p_consume)).toEqual([false, false])
+    const quotaCalls = fetcher.mock.calls.filter(([url]) => String(url).endsWith('/capture_transcription_usage'))
+    expect(quotaCalls.map(([, options]) => JSON.parse(String(options?.body)).p_seconds)).toEqual([null, null])
     expect(fetcher).toHaveBeenCalledTimes(4)
   })
 
@@ -55,15 +57,16 @@ describe('Capture transcription', () => {
     const fetcher = services({ quota: 'recording_limit' })
     expect(await (await transcribeRequest(request('GET'), env, fetcher)).json()).toEqual({ available: false, code: 'recording_limit' })
     expect((await transcribeRequest(request(), env, fetcher)).status).toBe(429)
-    const quotaCalls = fetcher.mock.calls.filter(([url]) => String(url).endsWith('/capture_recording_allowance'))
-    expect(quotaCalls.map(([, options]) => JSON.parse(String(options?.body)).p_consume)).toEqual([false, false])
+    const quotaCalls = fetcher.mock.calls.filter(([url]) => String(url).endsWith('/capture_transcription_usage'))
+    expect(quotaCalls.map(([, options]) => JSON.parse(String(options?.body)).p_seconds)).toEqual([null, null])
     expect(fetcher).toHaveBeenCalledTimes(4)
   })
 
   it('checks quota again after the upload before calling ElevenLabs', async () => {
-    const fetcher = services({ submitQuota: 'recording_limit' })
+    const fetcher = services({ submitQuota: 'transcription_monthly_limit' })
     expect((await transcribeRequest(request(), env, fetcher)).status).toBe(429)
     expect(fetcher).toHaveBeenCalledTimes(3)
+    expect(JSON.parse(String(fetcher.mock.calls[2][1]?.body)).p_seconds).toBe(12)
   })
 
   it('returns the complete transcript as plain text and disables response caching', async () => {

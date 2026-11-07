@@ -4,6 +4,7 @@ const { start } = require('./capture-browser-fixture.cjs')
 
 async function run() {
   process.env.VITE_CAPTURE_RECORDING_ENABLED = 'true'
+  const { audioSeconds } = await import('../supabase/functions/capture-transcribe/duration.ts')
   const { page, state, close } = await start()
   try {
     let posts = 0
@@ -18,7 +19,10 @@ async function run() {
       }
       posts++
       assert.match(route.request().headers()['content-type'], /^audio\//)
-      assert.ok(route.request().postDataBuffer().length > 16)
+      const bytes = route.request().postDataBuffer()
+      assert.ok(bytes.length > 16)
+      const seconds = await audioSeconds(new Blob([bytes], { type: route.request().headers()['content-type'] }))
+      assert.ok(seconds >= 1 && seconds <= 5, `Expected browser WebM duration, got ${seconds}`)
       return posts === 1
         ? route.fulfill({ status: 502, json: { code: 'transcription_failed' } })
         : route.fulfill({ json: { transcript: 'Amara will send the quote. '.repeat(630) } })

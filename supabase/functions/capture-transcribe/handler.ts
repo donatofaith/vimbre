@@ -1,8 +1,10 @@
 import { audioFile, recordingBytes } from '../_shared/capture-audio.ts'
 
+import { audioSeconds } from './duration.ts'
+
 const origins = new Set(['https://vimbre.com', 'https://www.vimbre.com', 'https://vimbre.vercel.app'])
 
-export async function transcribeRequest(req: Request, env: (name: string) => string | undefined, fetcher = fetch) {
+export async function transcribeRequest(req: Request, env: (name: string) => string | undefined, fetcher = fetch, measureAudio = audioSeconds) {
   const origin = req.headers.get('origin') ?? ''
   const headers = {
     'Cache-Control': 'no-store',
@@ -34,21 +36,22 @@ export async function transcribeRequest(req: Request, env: (name: string) => str
     const user = await userResponse.json()
     if (user.is_anonymous || typeof user.id !== 'string') return reply(403, 'access_denied')
 
-    const allowance = async (consume: boolean) => {
-      const response = await fetcher(url + '/rest/v1/rpc/capture_recording_allowance', {
+    const allowance = async (seconds: number | null) => {
+      const response = await fetcher(url + '/rest/v1/rpc/capture_transcription_usage', {
         method: 'POST',
         headers: { apikey: service, authorization: 'Bearer ' + service, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_user: user.id, p_consume: consume }),
+        body: JSON.stringify({ p_user: user.id, p_seconds: seconds }),
         signal: AbortSignal.timeout(8000),
       })
       if (!response.ok) throw new Error('allowance_unavailable')
       return await response.json()
     }
-    const availability = await allowance(false)
+    const availability = await allowance(null)
+    const limited = (code: string) => code === 'recording_limit' || code === 'transcription_monthly_limit'
     if (req.method === 'GET') {
-      return Response.json({ available: availability === 'allowed', code: availability }, { headers })
+      return Response.json({ ...availability, available: availability.code === 'allowed' }, { headers })
     }
-    if (availability !== 'allowed') return reply(availability === 'recording_limit' ? 429 : 403, availability)
+    if (availability.code !== 'allowed') return reply(limited(availability.code) ? 429 : 403, availability.code)
 
     const mime = req.headers.get('content-type') ?? ''
     if (!/^audio\/(webm|mp4|ogg)(?:;|$)/i.test(mime)) return reply(415, 'unsupported_audio')
@@ -79,8 +82,10 @@ export async function transcribeRequest(req: Request, env: (name: string) => str
     const name = audioFile(mime, new Uint8Array(await blob.slice(0, 16).arrayBuffer()))
     if (!name) return reply(415, 'unsupported_audio')
 
-    const status = await allowance(true)
-    if (status !== 'allowed') return reply(status === 'recording_limit' ? 429 : 403, status)
+    const seconds = await measureAudio(blob)
+    if (!seconds || seconds > 1800) return reply(422, 'audio_duration')
+    const usage = await allowance(seconds)
+    if (usage.code !== 'allowed') return reply(limited(usage.code) ? 429 : 403, usage.code)
     const form = new FormData()
     form.set('file', blob, name)
     form.set('model_id', 'scribe_v2')
@@ -95,7 +100,7 @@ export async function transcribeRequest(req: Request, env: (name: string) => str
     const result = await response.json()
     const transcript = typeof result.text === 'string' ? result.text.trim() : ''
     if (!transcript) return reply(422, 'no_speech')
-    return Response.json({ transcript }, { headers })
+    return Response.json({ transcript, remaining_seconds: usage.remaining_seconds, reset_date: usage.reset_date }, { headers })
   } catch {
     return reply(503, 'transcription_unavailable')
   }
