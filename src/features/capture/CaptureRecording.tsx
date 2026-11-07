@@ -236,7 +236,7 @@ function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { statu
         ? <p role="status">Microphone recording is unavailable in this browser. Open Capture in a supported browser or paste your meeting notes.</p>
         : <>
           <p>Record up to {maxSeconds === recordingSeconds ? '30 minutes' : duration(maxSeconds)}. Keep this tab open and your screen awake.</p>
-          {status.remaining_seconds !== undefined && <p>Workspace transcription left this month: {Math.floor(status.remaining_seconds / 60)} min {status.remaining_seconds % 60} sec.</p>}
+          {status.remaining_seconds !== undefined && <p>Your workspace has {Math.floor(status.remaining_seconds / 60)} min {status.remaining_seconds % 60} sec of transcription left this month.</p>}
           <label className="vc-record-consent"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)}/>Everyone in the meeting agreed to be recorded.</label>
         </>}
     </>}
