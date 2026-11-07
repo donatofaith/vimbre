@@ -6,7 +6,7 @@ import {useCompanyLogo} from '../../features/team/CompanyLogo'
 import {BillingAccessProvider} from '../../features/billing/BillingAccess'
 import {offlineQueue} from '../../features/my-day/offline'
 import {useMyDaySummary,MyDaySummaryProvider} from '../../features/workspace/useMyDaySummary'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import {
   Link,
   NavLink,
@@ -50,7 +50,8 @@ function WorkspaceLayout() {
   const { company, profile } = useAuth()
   const {me}=usePeople()
   const companyLogo=useCompanyLogo(company?.logo_path)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const askingVimbre = pathname === '/app/chat' && new URLSearchParams(search).get('ask') === 'vimbre'
   const daySummary=useMyDaySummary(profile?.id??'',0,Boolean(profile));
   const leader = profile?.role === 'hr_admin' || profile?.role === 'manager'
   const memberCount = useCompanyMemberCount(profile?.id ?? '', leader)
@@ -102,7 +103,7 @@ function WorkspaceLayout() {
   const active = navigation.find(item => pathname === item.path || item.path === '/app/handovers' && pathname.startsWith(item.path+'/'))
 
   const pageName =
-    active?.label === 'Handovers'
+    askingVimbre ? 'Ask VimbreAI' : active?.label === 'Handovers'
       ? 'Handovers'
       : pathname === '/app/chat' ? 'Chat' : active?.label ?? 'Workspace'
 
@@ -176,8 +177,8 @@ function WorkspaceLayout() {
           aria-label="Workspace"
         >
           {items.filter(item => !('leaders' in item)).map(item => (
-            <NavLink
-              key={item.path}
+            <Fragment key={item.path}>
+            {item.path === '/app/chat' && askingVimbre ? <Link to={item.path} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="chat" /><span>Chat</span></Link> : <NavLink
               to={item.path}
               end={'end' in item && item.end}
               onClick={() => setMenuOpen(false)}
@@ -189,7 +190,14 @@ function WorkspaceLayout() {
                   : item.label}
               </span>
               {item.path==='/app'&&daySummary.data?.task_counts&&daySummary.data.task_counts.today+daySummary.data.task_counts.overdue>0&&<span className="vw-task-count" aria-label="Today and overdue tasks">{daySummary.data.task_counts.today+daySummary.data.task_counts.overdue}</span>}
-            </NavLink>
+            </NavLink>}
+            {item.path === '/app/capture' && (
+              <Link to="/app/chat?ask=vimbre" className={askingVimbre ? 'active' : undefined} aria-current={askingVimbre ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" /></svg>
+                <span>Ask VimbreAI</span>
+              </Link>
+            )}
+            </Fragment>
           ))}
           {leader && <div className="vw-manage-group"><span className="vw-nav-heading">Manage</span>{items.filter(item => 'leaders' in item).map(item => <NavLink key={item.path} to={item.path} onClick={() => setMenuOpen(false)}><WorkspaceIcon name={icons[item.path]} /><span>{item.label}</span></NavLink>)}</div>}
         </nav>
