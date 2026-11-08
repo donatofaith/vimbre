@@ -1,10 +1,10 @@
-export const STRIPE_ACCOUNT='acct_1UUoHn3dlOUNkjoi'
-export const PORTAL_CONFIGURATION='bpc_1UVTj53dlOUNkjoipMa71ah4'
+export const STRIPE_ACCOUNT='acct_1UZdw137hPqNQsXz'
+export const PORTAL_CONFIGURATION='bpc_1UZdwH37hPqNQsXzMAbHIMfa'
 export const TRIAL_DAYS=3
 export const plans={
- starter:{name:'Starter',price:'price_1UVThi3dlOUNkjoi0ggow2Zu',amount:2900,seats:10},
- growth:{name:'Growth',price:'price_1UVThn3dlOUNkjoiywZd15dC',amount:9900,seats:50},
- business:{name:'Business',price:'price_1UVThs3dlOUNkjoieDyhZHQw',amount:24900,seats:250},
+ starter:{name:'Starter',price:'price_1UZdwT37hPqNQsXzKXwxDQvr',amount:2900,seats:10},
+ growth:{name:'Growth',price:'price_1UZdwU37hPqNQsXzzeLVv51e',amount:9900,seats:50},
+ business:{name:'Business',price:'price_1UZdwY37hPqNQsXzPihmSZKI',amount:24900,seats:250},
 } as const
 export type Plan=keyof typeof plans
 export function planForPrice(price:string){return(Object.keys(plans) as Plan[]).find(key=>plans[key].price===price)}

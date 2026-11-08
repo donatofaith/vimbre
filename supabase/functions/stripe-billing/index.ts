@@ -10,10 +10,10 @@ const plans=sandbox?sandboxPlans:livePlans
 const PORTAL_CONFIGURATION=sandbox?sandboxPortal:LIVE_PORTAL
 const STRIPE_ACCOUNT=sandbox?sandboxAccount:LIVE_ACCOUNT
 const planForPrice=(id:string)=>(Object.keys(plans) as Plan[]).find(p=>plans[p].price===id)
-const backendName=sandbox?'billing_sandbox_backend':'billing_live_backend'
-const secretName=sandbox?'STRIPE_WEBHOOK_SECRET':'STRIPE_LIVE_WEBHOOK_SECRET'
+const backendName=sandbox?'billing_vimbre_sandbox_backend':'billing_live_backend'
+const secretName=sandbox?'STRIPE_SANDBOX_WEBHOOK_SECRET':'STRIPE_LIVE_WEBHOOK_SECRET'
 const returnUrl='https://vimbre.com/app/billing'+(sandbox?'?billing=sandbox':'')
-const key=Deno.env.get(sandbox?'STRIPE_SECRET_KEY':'STRIPE_LIVE_SECRET_KEY')??''
+const key=Deno.env.get(sandbox?'STRIPE_SANDBOX_SECRET_KEY':'STRIPE_LIVE_SECRET_KEY')??''
 const stripe=key.startsWith(sandbox?'rk_test_':'rk_live_')?new Stripe(key,{apiVersion:'2026-08-26.dahlia',httpClient:Stripe.createFetchHttpClient(),maxNetworkRetries:2,timeout:15000}):null
 type BillingAccount={company_id:string;company_name:string;customer_id:string|null;subscription_id:string|null;trial_ends_at:string;members:number;checkout_token:string;trial_consumed?:boolean}
 async function backend(operation:string,data:Record<string,unknown>){const r=await service.rpc(backendName,{p_operation:operation,p_data:data});if(r.error)throw r.error;return r.data}
