@@ -15,7 +15,6 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
-    if (!window.location.hostname.endsWith('.vercel.app')) return
     const controller = new AbortController()
     void fetch('/api/capture-mcp', { signal: controller.signal })
       .then(response => response.json()).then(data => setEnabled(data.enabled === true)).catch(() => {})

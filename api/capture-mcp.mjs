@@ -4,7 +4,8 @@ import { postMcp, parseMcpEndpoint } from '../server/mcp/transport.mjs'
 const protocol = '2025-11-25'
 const supported = new Set([protocol, '2025-06-18', '2025-03-26'])
 const users = (process.env.VIMBRE_MCP_PREVIEW_USERS || '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean)
-const enabled = process.env.VERCEL_ENV === 'preview' && users.length > 0
+const production = process.env.VERCEL_ENV === 'production'
+const enabled = production || (process.env.VERCEL_ENV === 'preview' && users.length > 0)
 const fail = (status, error) => ({ status, error })
 
 function rpcResult(response, id) {
@@ -25,15 +26,15 @@ export default async function handler(req, res) {
   const auth = req.headers.authorization
   const url = process.env.VITE_SUPABASE_URL
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
-  if (!url || !key) return res.status(503).json(fail(503, 'Preview sign-in is not configured.'))
+  if (!url || !key) return res.status(503).json(fail(503, 'Connector sign-in is unavailable.'))
   if (typeof auth !== 'string' || !auth.startsWith('Bearer ')) return res.status(401).json(fail(401, 'Sign in to continue.'))
   try {
     const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
     const { data, error } = await client.auth.getUser(auth.slice(7))
-    if (error || !data.user?.email_confirmed_at || !users.includes(data.user.email?.toLowerCase())) {
-      return res.status(403).json(fail(403, 'This account is not enabled for the MCP preview.'))
+    if (error || !data.user?.email_confirmed_at || (!production && !users.includes(data.user.email?.toLowerCase()))) {
+      return res.status(403).json(fail(403, 'This account cannot use custom MCP.'))
     }
-    if (req.body?.action === 'connector-status') {
+    if (production || req.body?.action === 'connector-status') {
       const upstream = await fetch(new URL('/functions/v1/capture-connect', url), {
         method: 'POST',
         redirect: 'error',
@@ -41,10 +42,17 @@ export default async function handler(req, res) {
         headers: { Authorization: auth, apikey: key, 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'status' }),
       })
-      if (!upstream.ok) return res.status(502).json(fail(502, 'Could not load connected tools.'))
       const result = await upstream.json()
-      if (!result.ok) return res.status(502).json(fail(502, 'Could not load connected tools.'))
-      return res.status(200).json({ providers: result.providers, allowed: result.allowed })
+      if (upstream.status === 429 || result.code === 'rate_limited') {
+        return res.status(429).json(fail(429, 'Too many connector requests. Try again in a minute.'))
+      }
+      if (!upstream.ok || !result.ok) {
+        if (upstream.status >= 500) return res.status(502).json(fail(502, 'Could not verify workspace access. Try again.'))
+        return res.status(403).json(fail(403, 'An active Vimbre workspace is required.'))
+      }
+      if (req.body?.action === 'connector-status') {
+        return res.status(200).json({ providers: result.providers, allowed: result.allowed })
+      }
     }
     const { endpoint, token, uri } = req.body ?? {}
     if (typeof endpoint !== 'string' || endpoint.length > 1024 ||
