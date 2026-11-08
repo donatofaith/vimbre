@@ -60,7 +60,7 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
     }
   }
 
-  return <details className="vc-details">
+  return <details className="vc-details vc-mcp-panel">
     <summary>Connect a custom MCP server</summary>
     <div className="vc-fields">
       <form className="vc-fields" onSubmit={event => { event.preventDefault(); void load() }}>

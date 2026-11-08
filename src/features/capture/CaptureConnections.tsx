@@ -41,13 +41,13 @@ export function CaptureConnections({onImport,disabled,channel,onChannel,forwardi
  }
  return <>
   <div className="vc-source-chips" aria-label="Conversation source"><button type="button" aria-pressed={channel==='paste'} disabled={disabled} onClick={()=>onChannel('paste')}><CaptureSourceLogo provider="paste"/>Paste</button>{recording}{!previewConnectors&&connected.map(t=>error.includes('Reconnect')&&channel===t.provider?<Link key={t.provider} className="vc-reconnect-chip" to="/app/settings#connections"><CaptureSourceLogo provider={t.provider}/>Reconnect {t.name}</Link>:<button key={t.provider} type="button" aria-pressed={channel===t.provider} disabled={disabled} onClick={()=>onChannel(t.provider)}><CaptureSourceLogo provider={t.provider}/>{t.provider==='drive'?'Drive':t.name}</button>)}<button type="button" aria-pressed={channel==='email'} disabled={disabled||!forwarding} title={!forwarding?'Forward email is not enabled for your company':undefined} onClick={()=>onChannel('email')}><CaptureSourceLogo provider="email"/>Forward email</button><button type="button" aria-pressed={channel==='upload'} disabled={disabled||!upload} title={!upload?'Uploads are not enabled for your company':undefined} onClick={()=>onChannel('upload')}><CaptureSourceLogo provider="upload"/>Upload</button>{!customConnector&&<Link to="/app/settings#connections">Add a tool</Link>}</div>
-  {customConnector&&<details className="vc-details">
+  {customConnector&&<details className="vc-details vc-connector-panel">
    <summary>Add a connector</summary>
    <div className="vc-fields">
-    <div className="vc-source-chips" aria-label="Supported connectors">
+    <div className="vc-connector-grid" aria-label="Supported connectors">
      {tools.filter(t=>!t.retired&&t.configured&&allowed.includes(t.provider)).map(t=>previewConnectors?<a key={t.provider} href="https://vimbre.com/app/settings#connections"><CaptureSourceLogo provider={t.provider}/>{t.name}</a>:<button key={t.provider} type="button" disabled={disabled||Boolean(connecting)} onClick={()=>void chooseConnector(t)}><CaptureSourceLogo provider={t.provider}/>{connecting===t.provider?'Connecting…':t.name}</button>)}
     </div>
-    {previewConnectors?<a href="https://vimbre.com/app/settings#connections">Manage built-in connectors on Vimbre</a>:<Link to="/app/settings#connections">Manage connected tools</Link>}
+    {previewConnectors?<a className="vc-connector-manage" href="https://vimbre.com/app/settings#connections">Manage built-in connectors on Vimbre</a>:<Link className="vc-connector-manage" to="/app/settings#connections">Manage connected tools</Link>}
     {connectionError&&<p role="alert" className="vc-error">{connectionError}</p>}
     {customConnector}
    </div>
