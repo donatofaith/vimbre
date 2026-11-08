@@ -79,3 +79,15 @@
 .support-workspace.support-composing{grid-template-columns:minmax(0,1fr)}
 .support-composing>.support-sidebar{display:none}
 .support-request-form .support-form-actions{box-sizing:border-box;flex-wrap:wrap}
+
+.support-subject-details{flex:none;max-height:22dvh;overflow:auto;padding:4px 16px;border-bottom:1px solid #e2e8f0;font-size:13px}.support-subject-details summary{cursor:pointer;padding-block:6px}.support-subject-details p{overflow-wrap:anywhere;margin:4px 0 8px}
+@media(max-width:900px){
+ .vw-shell.app-shell .vw-workspace:has(.support-subject-details)>.vw-topbar,.vw-shell.app-shell .support-page:has(.support-subject-details) .support-page-heading{display:none}
+ .vw-shell.app-shell .vw-content .support-page .support-chat-title h2{-webkit-line-clamp:1}
+ .support-chat-actions{order:-1}
+ .support-chat-thread{padding:12px;gap:12px}
+ .support-page .thread-message{max-width:100%}
+ .support-page .thread-message p{font-size:15px}
+ .vw-shell.app-shell .vw-content .support-page .support-reply-form{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .vw-shell.app-shell .vw-content .support-page .support-reply-form textarea{font-size:16px}
+}
