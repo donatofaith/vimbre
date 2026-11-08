@@ -33,6 +33,19 @@ export default async function handler(req, res) {
     if (error || !data.user?.email_confirmed_at || !users.includes(data.user.email?.toLowerCase())) {
       return res.status(403).json(fail(403, 'This account is not enabled for the MCP preview.'))
     }
+    if (req.body?.action === 'connector-status') {
+      const upstream = await fetch(new URL('/functions/v1/capture-connect', url), {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(8000),
+        headers: { Authorization: auth, apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'status' }),
+      })
+      if (!upstream.ok) return res.status(502).json(fail(502, 'Could not load connected tools.'))
+      const result = await upstream.json()
+      if (!result.ok) return res.status(502).json(fail(502, 'Could not load connected tools.'))
+      return res.status(200).json({ providers: result.providers, allowed: result.allowed })
+    }
     const { endpoint, token, uri } = req.body ?? {}
     if (typeof endpoint !== 'string' || endpoint.length > 1024 ||
         typeof token !== 'string' || token.length > 4096 || /[^!-~]/.test(token) ||

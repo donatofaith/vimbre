@@ -5,17 +5,27 @@ import {useEffect,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
 import {Button} from '../../components/ui/Button'
 import {CaptureSourceLogo} from './CaptureSourceLogo'
+import {supabase} from '../../lib/supabase'
 import {connectAccount,connectionCall} from './capture-api'
 import type {ImportedSource,SearchRow,SearchFilters,Tool} from './capture-api'
+async function connectorStatus(preview:boolean){
+ if(!preview)return connectionCall({action:'status'})
+ const {data}=await supabase.auth.getSession()
+ if(!data.session)throw new Error('Sign in to view connectors.')
+ const response=await fetch('/api/capture-mcp',{method:'POST',signal:AbortSignal.timeout(12000),headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},body:JSON.stringify({action:'connector-status'})})
+ if(!response.ok)throw new Error('Could not load connected tools.')
+ return await response.json() as {providers?:Tool[];allowed?:string[]}
+}
 export type {ImportedSource} from './capture-api'
 const date=(n:number)=>{const d=new Date();d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 export function CaptureConnections({onImport,disabled,channel,onChannel,forwarding,upload,remaining,recording,customConnector}:{customConnector?:ReactNode;recording?:ReactNode;onImport:(value:ImportedSource[])=>Promise<void>;disabled:boolean;channel:string;onChannel:(channel:string)=>void;forwarding:boolean;upload:boolean;remaining:number}){
+ const previewConnectors=Boolean(customConnector)&&typeof window!=='undefined'&&window.location.hostname.endsWith('.vercel.app')
  const [tools,setTools]=useState<Tool[]>([]),[allowed,setAllowed]=useState<string[]>([]),[rows,setRows]=useState<SearchRow[]>([]),[next,setNext]=useState<string|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[range,setRange]=useState('7'),[revision,setRevision]=useState(0)
  const [connecting,setConnecting]=useState(''),[connectionError,setConnectionError]=useState('')
  const [filter,setFilter]=useState<SearchFilters>({query:'',after:date(-7),before:'',person:'',place:'',folder:'',mime:'',unread:false,attachment:false,likely:false,notCaptured:true}),[selection,setSelection]=useState<Record<string,ImportedSource>>({}),[preview,setPreview]=useState<ImportedSource|null>(null),[selecting,setSelecting]=useState<string[]>([]),[focus,setFocus]=useState(0),[placeName,setPlaceName]=useState('')
  const sentinel=useRef<HTMLDivElement>(null),request=useRef(0),list=useRef<HTMLDivElement>(null),locked=useRef(false)
  const tool=tools.find(t=>t.provider===channel),connection=tool?.connection?.id,mail=['gmail','outlook'].includes(channel),connected=tools.filter(t=>t.connection&&!t.retired&&t.configured&&allowed.includes(t.provider))
- useEffect(()=>{let live=true;void connectionCall({action:'status'}).then(r=>{if(live){setTools(r.providers||[]);setAllowed(r.allowed||[])}}).catch(()=>{if(live)setError('Connected tools could not be loaded. Paste is still available.')});return()=>{live=false}},[revision])
+ useEffect(()=>{let live=true;void connectorStatus(previewConnectors).then(r=>{if(live){setTools(r.providers||[]);setAllowed(r.allowed||[])}}).catch(()=>{if(live)setError('Connected tools could not be loaded. Paste is still available.')});return()=>{live=false}},[revision,previewConnectors])
  // Changing source invalidates late provider responses and leaves the selected bodies off the next source.
  useEffect(()=>{request.current++;locked.current=false;setBusy(false);setRows([]);setNext(null);setSelection({});setPreview(null);setError('');setFocus(0)},[channel])
  async function search(more=false,override?:SearchFilters){if(!connection||locked.current)return;locked.current=true;const token=++request.current;setBusy(true);setError('');try{const r=await connectionCall({action:'search',id:connection,filters:override||filter,...(more&&next?{cursor:next}:{})});if(token!==request.current)return;const values=(r.rows||[]).map(row=>({...row,cache:r.cache}));setRows(previous=>more?[...previous,...values.filter(row=>!previous.some(p=>p.reference===row.reference))]:values);setNext(r.next||null);if(!more)setFocus(0)}catch(e){if(token===request.current)setError((e as Error).message)}finally{if(token===request.current){setBusy(false);locked.current=false}}}
@@ -30,14 +40,14 @@ export function CaptureConnections({onImport,disabled,channel,onChannel,forwardi
   try{await connectAccount(choice)}catch(error){setConnectionError(error instanceof Error?error.message:'Could not connect this tool.')}finally{setConnecting('')}
  }
  return <>
-  <div className="vc-source-chips" aria-label="Conversation source"><button type="button" aria-pressed={channel==='paste'} disabled={disabled} onClick={()=>onChannel('paste')}><CaptureSourceLogo provider="paste"/>Paste</button>{recording}{connected.map(t=>error.includes('Reconnect')&&channel===t.provider?<Link key={t.provider} className="vc-reconnect-chip" to="/app/settings#connections"><CaptureSourceLogo provider={t.provider}/>Reconnect {t.name}</Link>:<button key={t.provider} type="button" aria-pressed={channel===t.provider} disabled={disabled} onClick={()=>onChannel(t.provider)}><CaptureSourceLogo provider={t.provider}/>{t.provider==='drive'?'Drive':t.name}</button>)}<button type="button" aria-pressed={channel==='email'} disabled={disabled||!forwarding} title={!forwarding?'Forward email is not enabled for your company':undefined} onClick={()=>onChannel('email')}><CaptureSourceLogo provider="email"/>Forward email</button><button type="button" aria-pressed={channel==='upload'} disabled={disabled||!upload} title={!upload?'Uploads are not enabled for your company':undefined} onClick={()=>onChannel('upload')}><CaptureSourceLogo provider="upload"/>Upload</button>{!customConnector&&<Link to="/app/settings#connections">Add a tool</Link>}</div>
+  <div className="vc-source-chips" aria-label="Conversation source"><button type="button" aria-pressed={channel==='paste'} disabled={disabled} onClick={()=>onChannel('paste')}><CaptureSourceLogo provider="paste"/>Paste</button>{recording}{!previewConnectors&&connected.map(t=>error.includes('Reconnect')&&channel===t.provider?<Link key={t.provider} className="vc-reconnect-chip" to="/app/settings#connections"><CaptureSourceLogo provider={t.provider}/>Reconnect {t.name}</Link>:<button key={t.provider} type="button" aria-pressed={channel===t.provider} disabled={disabled} onClick={()=>onChannel(t.provider)}><CaptureSourceLogo provider={t.provider}/>{t.provider==='drive'?'Drive':t.name}</button>)}<button type="button" aria-pressed={channel==='email'} disabled={disabled||!forwarding} title={!forwarding?'Forward email is not enabled for your company':undefined} onClick={()=>onChannel('email')}><CaptureSourceLogo provider="email"/>Forward email</button><button type="button" aria-pressed={channel==='upload'} disabled={disabled||!upload} title={!upload?'Uploads are not enabled for your company':undefined} onClick={()=>onChannel('upload')}><CaptureSourceLogo provider="upload"/>Upload</button>{!customConnector&&<Link to="/app/settings#connections">Add a tool</Link>}</div>
   {customConnector&&<details className="vc-details">
    <summary>Add a connector</summary>
    <div className="vc-fields">
     <div className="vc-source-chips" aria-label="Supported connectors">
-     {tools.filter(t=>!t.retired&&t.configured&&allowed.includes(t.provider)).map(t=><button key={t.provider} type="button" disabled={disabled||Boolean(connecting)} onClick={()=>void chooseConnector(t)}><CaptureSourceLogo provider={t.provider}/>{connecting===t.provider?'Connecting…':t.name}</button>)}
+     {tools.filter(t=>!t.retired&&t.configured&&allowed.includes(t.provider)).map(t=>previewConnectors?<a key={t.provider} href="https://vimbre.com/app/settings#connections"><CaptureSourceLogo provider={t.provider}/>{t.name}</a>:<button key={t.provider} type="button" disabled={disabled||Boolean(connecting)} onClick={()=>void chooseConnector(t)}><CaptureSourceLogo provider={t.provider}/>{connecting===t.provider?'Connecting…':t.name}</button>)}
     </div>
-    <Link to="/app/settings#connections">Manage connected tools</Link>
+    {previewConnectors?<a href="https://vimbre.com/app/settings#connections">Manage built-in connectors on Vimbre</a>:<Link to="/app/settings#connections">Manage connected tools</Link>}
     {connectionError&&<p role="alert" className="vc-error">{connectionError}</p>}
     {customConnector}
    </div>
