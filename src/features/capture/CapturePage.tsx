@@ -1,4 +1,5 @@
 import { uploadValidated } from '../../lib/validated-upload'
+import { CustomMcp } from './CustomMcp'
 import {subscribeWorkspaceRefresh} from '../workspace/workspace-refresh'
 import {trackConnectedIntegration, trackContextGenerated} from '../../lib/analytics'
 import {captureCall,confirmCapture} from './capture-api'
@@ -95,6 +96,13 @@ function CaptureWorkspace(){
      setMessage('Transcript added. Check names, dates and decisions before drafting.')
      window.requestAnimationFrame(()=>transcriptField.current?.focus())
    }}/>}/>
+   <CustomMcp disabled={busy || Boolean(file)} onUse={resource=>{
+     setChannel('paste')
+     setHasTranscript(false)
+     setText(previous=>previous.trim()?previous+'\n\n'+resource:resource)
+     setMessage('Resource added. Review the text before drafting.')
+     window.requestAnimationFrame(()=>transcriptField.current?.focus())
+   }}/>
    {channel==='email'?<div className="vc-forward"><h2>Forward an email</h2>{options.address?<><p className="vc-address">{options.address}</p><Button variant="secondary" onClick={()=>void navigator.clipboard.writeText(options.address!).then(()=>setMessage('Address copied.'),()=>setError('The address could not be copied. Select and copy it instead.'))}>Copy</Button><p>Forward from your verified account email. Your captures appear here for review.</p></>:<p>Your capture address is not ready. Paste the email text instead.</p>}</div>:['paste','upload'].includes(channel)&&<form ref={sourceForm} onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!busy&&options.ai_enabled&&options.remaining>0){e.preventDefault();e.currentTarget.requestSubmit()}}} onSubmit={(e:FormEvent)=>{e.preventDefault();if(!busy&&!textOverLimit&&text.trim())void draft('capture_extract')}}>
     {channel==='upload'&&<label className="vc-drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(!busy&&e.dataTransfer.files[0])void upload(e.dataTransfer.files[0])}}><span>Drop a file here or browse</span><input type="file" accept=".pdf,.docx,.txt,.vtt,.srt" disabled={busy} onChange={e=>{if(e.target.files?.[0])void upload(e.target.files[0])}}/><small>PDF, DOCX, TXT, VTT or SRT · Up to 10 MB</small></label>}
     <fieldset disabled={busy} className="vc-fields">

@@ -121,6 +121,10 @@
       "destination": "/api/capture/callback"
     },
     {
+      "source": "/api/capture-mcp",
+      "destination": "/api/capture-mcp"
+    },
+    {
       "source": "/api/calendar",
       "destination": "/api/calendar"
     },
@@ -229,6 +233,7 @@
     }
   ],
   "functions": {
+    "api/capture-mcp.mjs": { "maxDuration": 45 },
     "api/blog-page.mjs": {
       "includeFiles": "api/generated/blog-shell.html"
     },
