@@ -50,10 +50,13 @@ export function renderSeoHead(html, pathname, configuration, origin = 'https://v
     replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '<title>' + formatted + '</title>')
   }
 
-  meta('name', 'description', page?.description ?? defaults.description)
-  meta('property', 'og:title', page?.ogTitle)
-  meta('property', 'og:description', page?.ogDescription)
-  meta('property', 'og:image', httpsUrl(page?.ogImage ?? defaults.socialImage, origin))
+  meta('name', 'description', page?.description || defaults.description)
+  meta('property', 'og:title', page?.ogTitle || page?.title)
+  meta('name', 'twitter:title', page?.ogTitle || page?.title)
+  meta('property', 'og:description', page?.ogDescription || page?.description || defaults.description)
+  meta('name', 'twitter:description', page?.ogDescription || page?.description || defaults.description)
+  meta('property', 'og:image', httpsUrl(page?.ogImage || defaults.socialImage, origin))
+  meta('name', 'twitter:image', httpsUrl(page?.ogImage || defaults.socialImage, origin))
   meta('name', 'twitter:card', ['summary', 'summary_large_image'].includes(page?.twitterCard) ? page.twitterCard : null)
   if (/^(index|noindex),\s*(follow|nofollow)$/.test(page?.robots ?? '')) meta('name', 'robots', page.robots)
   link('canonical', page?.canonical)
@@ -74,3 +77,4 @@ export function renderSeoHead(html, pathname, configuration, origin = 'https://v
 
   return html.slice(0, head.index) + head[0].slice(0, head[0].indexOf('>') + 1) + contents + '</head>' + html.slice(head.index + head[0].length)
 }
+
