@@ -1,12 +1,15 @@
-import {copyFile, readFile, rm} from 'node:fs/promises'
-// Vercel resolves a filesystem match before rewrites. Keep the SPA fallback,
-// and let the public routes read their original prerendered HTML in the function.
+import {copyFile, readFile, readdir, rm} from 'node:fs/promises'
+
+// Vercel resolves files before rewrites. Keep a SPA fallback and serve the
+// original prerendered public HTML from the corresponding functions.
 if (process.env.VERCEL === '1') {
   const pages = JSON.parse(await readFile('api/generated/public-pages.json', 'utf8'))
+  const posts = (await readdir('dist/blog', {withFileTypes: true}))
+    .filter(entry => entry.isDirectory())
+    .map(entry => '/blog/' + entry.name)
   await copyFile('dist/index.html', 'dist/app-shell.html')
-  const slugs = await import('node:fs/promises').then(fs=>fs.readdir('dist/blog'))
-  for (const path of [...Object.keys(pages), ...slugs.map(slug=>'/blog/'+slug), '/blog', '/robots.txt', '/sitemap.xml']) {
-    const file = path==='/'?'dist/index.html':path.endsWith('.txt')||path.endsWith('.xml')?'dist'+path:'dist'+path+'/index.html'
-    await rm(file, {force:true})
+  for (const path of [...Object.keys(pages), ...posts, '/blog']) {
+    await rm(path === '/' ? 'dist/index.html' : 'dist' + path + '/index.html', {force: true})
   }
+  for (const file of ['dist/robots.txt', 'dist/sitemap.xml']) await rm(file, {force: true})
 }
