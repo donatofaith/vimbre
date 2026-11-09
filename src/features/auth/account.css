@@ -448,3 +448,11 @@
 }
 
 .signup-mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0 0 8px;min-width:0}.signup-mode legend{margin-bottom:10px;font-weight:600}.signup-mode label{display:flex;align-items:center;gap:8px;border:1px solid var(--border,#dbe3ed);border-radius:10px;padding:12px;min-height:56px;font-size:13px;cursor:pointer;overflow-wrap:anywhere}.signup-mode label[data-selected=true]{border-color:#2563eb;background:#eff6ff}.signup-mode input{width:16px;height:16px;flex:none}@media(max-width:600px){.signup-mode{grid-template-columns:1fr}.signup-mode label{min-height:48px;font-size:15px}}
+
+.signup-success{display:grid;place-items:center;min-height:100svh;padding:24px 16px;background:radial-gradient(ellipse at top,#e8f2ff,#f5f8fb 65%)}
+.signup-success-card{box-sizing:border-box;width:min(100%,480px);display:grid;justify-items:center;gap:16px;padding:clamp(24px,6vw,44px);text-align:center;background:white;border:1px solid #dce6f0;border-radius:24px;box-shadow:0 16px 48px #102a4310;color:#102a43}
+.signup-success-card h1{font-size:clamp(25px,6vw,34px);line-height:1.15;margin:0}
+.signup-success-card p{margin:0;color:#486581}
+.signup-success-check{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#e1f5e9;color:#17633e;font-size:28px;font-weight:700}
+.signup-success .signup-success-action{display:inline-flex;align-items:center;justify-content:center;min-height:44px;width:100%;margin-top:8px;background:#1756b5;color:white;border-radius:10px;text-decoration:none;font-weight:600}
+.signup-success-action:focus-visible{outline:3px solid #102a43;outline-offset:3px}

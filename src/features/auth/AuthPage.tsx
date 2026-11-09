@@ -615,13 +615,16 @@ export function SignupSuccess() {
 
   if (loading) return <main className="standalone" role="status">Loading your account…</main>
   return (
-    <main className="standalone">
+    <main className="signup-success">
+      <section className="signup-success-card" aria-labelledby="signup-success-title">
       <BrandLogo />
-      <h1>{confirmed ? 'Thanks for joining Vimbre!' : 'Verify your Vimbre account'}</h1>
+      {confirmed && <span className="signup-success-check" aria-hidden="true">✓</span>}
+      <h1 id="signup-success-title">{confirmed ? 'Thanks for joining Vimbre!' : 'Verify your Vimbre account'}</h1>
       <p>{confirmed ? 'Your account is ready.' : 'Open your confirmation email or sign in to continue.'}</p>
-      <Link className="button" to={confirmed ? billingReturnPath(search, '/app') : '/login'}>
+      <Link className="button button-primary signup-success-action" to={confirmed ? billingReturnPath(search, '/app') : '/login'}>
         {confirmed ? 'Go to workspace' : 'Sign in'}
       </Link>
+      </section>
     </main>
   )
 }
