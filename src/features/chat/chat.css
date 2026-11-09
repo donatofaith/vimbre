@@ -680,3 +680,17 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
 .chat-message-viewport .chat-message-text{margin:0;overflow-wrap:anywhere}
 .chat-message-link{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .chat-message-viewport .chat-new-messages{position:absolute;z-index:2;bottom:12px;left:50%;transform:translateX(-50%);display:grid;place-items:center;margin:0;padding:0;width:44px;height:44px;border-radius:50%;font-size:23px;box-shadow:0 4px 12px #102a4333}
+
+.chat-message-viewport .chat-message{display:flex;flex-direction:column;align-items:flex-start;width:fit-content;max-width:min(84%, 44rem)}
+.chat-message-viewport .chat-message[data-own=true]{align-items:flex-end}
+.chat-message-viewport .chat-bubble{flex:none;border-radius:18px;padding:7px 12px;min-width:0}
+.chat-message-viewport .chat-reply-preview{width:fit-content;max-width:min(100%, 28ch);border:1px solid var(--border);border-radius:12px;margin:0 0 5px;padding:4px 9px}
+.chat-message-viewport .chat-reply-preview span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-message-viewport .chat-receipt{margin:3px 0 0}
+.chat-typing{padding:4px 12px;background:var(--surface)}
+.chat-typing-dots{display:inline-flex;gap:4px;padding:8px 10px;border-radius:16px;background:var(--border)}
+.chat-typing-dots i{width:5px;height:5px;border-radius:50%;background:var(--muted);animation:chat-typing-pulse 1s ease-in-out infinite alternate}
+.chat-typing-dots i:nth-child(2){animation-delay:120ms}
+.chat-typing-dots i:nth-child(3){animation-delay:240ms}
+@keyframes chat-typing-pulse{from{opacity:.4}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.chat-typing-dots i{animation:none}}

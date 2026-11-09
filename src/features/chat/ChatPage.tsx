@@ -1,3 +1,4 @@
+import { useChatTyping } from './useChatTyping'
 import { uploadValidated } from '../../lib/validated-upload'
 import {ChatAttachment} from './ChatAttachment'
 import {prepareChatFile,prepareChatFolder,chatFileAccept,fileSize,MAX_MESSAGE_BYTES} from './chat-files'
@@ -422,6 +423,7 @@ function ConversationPanel({
   onSent: () => void
 }) {
   const { profile } = useAuth()
+  const { typing, announceTyping } = useChatTyping(id, profile?.id)
   const { refresh } = useChat()
   const [result, setResult] = useState<ChatDetail | null>(null)
   const [error, setError] = useState('')
@@ -684,7 +686,6 @@ function ConversationPanel({
               <MemberAvatar member={result.members.find(p=>p.id===m.sender_id)??{id:m.sender_id,full_name:m.sender_name}}size={26}/><strong>{m.sender_name}</strong>
               <time dateTime={m.created_at}>{chatTime(m.created_at)}</time>
             </div>
-            <div className="chat-bubble">
               {m.reply && (
                 <button
                   className="chat-reply-preview"
@@ -694,13 +695,15 @@ function ConversationPanel({
                   <span>{m.reply.body}</span>
                 </button>
               )}
+            <div className="chat-bubble">
               <p className="chat-message-text" tabIndex={0}>{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:messageLinks(part.text))}</p>
               {m.attachments?.map(file=><ChatAttachment key={file.id} file={file}/>)}
-              {m.sender_id===profile?.id&&<span className="chat-receipt" aria-label="Message status">{messageReceipt(m,result.members)}</span>}
+
               {m.record_path && (
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
+              {m.sender_id===profile?.id&&<span className="chat-receipt" aria-label="Message status">{messageReceipt(m,result.members)}</span>}
             <button
               className="chat-reply-button"
               onClick={() => {
@@ -730,10 +733,14 @@ function ConversationPanel({
         }}><span aria-hidden="true">↓</span></button>
       )}
       </div>
+      {result && typing.some(id => result.members.some(member => member.id === id)) && (
+        <div className="chat-typing" role="status"><span className="chat-typing-dots" aria-hidden="true"><i/><i/><i/></span><span className="sr-only">{result.members.filter(member => typing.includes(member.id)).map(member => member.full_name).join(', ')} typing</span></div>
+      )}
       {result && (
         <MessageComposer
           key={id}
           conversation={id}
+          onTyping={announceTyping}
           members={result.members}
           reply={reply}
           onCancelReply={() => setReply(null)}
@@ -765,12 +772,14 @@ function messageLinks(text: string) {
 
 function MessageComposer({
   conversation,
+  onTyping,
   members,
   reply,
   onCancelReply,
   onSent,
 }: {
   conversation: string
+  onTyping: () => void
   members: ChatPerson[]
   reply: Message | null
   onCancelReply: () => void
@@ -911,6 +920,7 @@ function MessageComposer({
         value={body}
         onChange={(e) => {
           setBody(e.target.value)
+          if (e.target.value.trim()) onTyping()
           const match=mentionAt(e.target.value,e.target.selectionStart,[...mentions.map(p=>p.full_name),...members.map(p=>p.full_name)])
           setShowMentions(Boolean(match));setMentionSearch(match?.query??'');setMentionIndex(0)
         }}
