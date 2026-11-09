@@ -44,7 +44,7 @@ function AccountLayout({
           <BrandLogo />
         </Link>
 
-        <Link to="/">← Back to website</Link>
+        <Link className="button button-secondary return-button" to="/"><span aria-hidden="true">←</span>Back to website</Link>
       </header>
 
       <div className="v-auth-grid">

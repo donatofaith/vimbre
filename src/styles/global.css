@@ -221,3 +221,23 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 .vimbre-logo { display: block; flex-shrink: 0; max-width: 100%; object-fit: contain; }
 .vimbre-logo-full { width: 138px; height: auto; }
 .vimbre-logo-symbol { width: 24px; height: 24px; }
+
+/* Navigation links presented as secondary buttons. */
+a.button.return-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--border, #dce5ef);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--navy, #122c45);
+  font-weight: 600;
+  text-decoration: none;
+}
+a.button.return-button:hover { border-color: var(--blue, #2563eb); }
+a.button.return-button:focus-visible { outline: 2px solid var(--blue, #2563eb); outline-offset: 3px; }

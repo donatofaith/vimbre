@@ -29,5 +29,5 @@ export function LegalDocumentPage({page, authenticated = false, loading = false}
       {section.paragraphs?.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
       {section.blocks?.map((block, i) => block.kind === 'list' ? <ul key={i}>{block.items.map((item, j) => <li key={j}>{item}</li>)}</ul> : block.kind === 'subheading' ? <h3 key={i}>{block.text}</h3> : <p key={i}>{block.text}</p>)}
     </section>)}
-  </article></main><footer className="rs-footer"><nav className="rs-container" aria-label="Legal"><Link to="/">Back to website</Link><Link to="/privacy">Privacy policy</Link><Link to="/terms">Terms and conditions</Link><CookieSettingsLink/></nav></footer></div>
+  </article></main><footer className="rs-footer"><nav className="rs-container" aria-label="Legal"><Link className="button button-secondary return-button" to="/"><span aria-hidden="true">←</span>Back to website</Link><Link to="/privacy">Privacy policy</Link><Link to="/terms">Terms and conditions</Link><CookieSettingsLink/></nav></footer></div>
 }

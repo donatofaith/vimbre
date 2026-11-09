@@ -22,15 +22,15 @@ export function BillingSettings(){
  const backToBilling='/app/billing'+(backParams.size?'?'+backParams.toString():'')
  function showPlans(){setPending(null);setParams(previous=>{const next=new URLSearchParams(previous);next.set('view','plans');return next})}
 
- const {company,profile}=useAuth();const [data,setData]=useState<Billing|null>(null);const [error,setError]=useState('');const [busy,setBusy]=useState('');const [message,setMessage]=useState('');const [now,setNow]=useState(Date.now)
+ const {company,profile}=useAuth();const [data,setData]=useState<Billing|null>(null);const [error,setError]=useState('');const [busy,setBusy]=useState('');const [now,setNow]=useState(Date.now)
  const sandbox=new URLSearchParams(window.location.search).get('billing')==='sandbox'
  const owner=Boolean(company&&profile&&company.created_by===profile.id)
  const enabled=owner
- const reload=useCallback(async()=>{setBusy('refresh');setError('');setMessage('');try{const value=await call('status');await access?.reload();setData(value);setNow(Date.now());setMessage('Billing details are up to date.')}catch(e){setError((e as Error).message)}finally{setBusy('')}},[])
+ const reload=useCallback(async()=>{setBusy('refresh');setError('');try{const value=await call('status');await access?.reload();setData(value);setNow(Date.now())}catch(e){setError((e as Error).message)}finally{setBusy('')}},[])
  useEffect(()=>{if(!enabled)return;let cancelled=false;void call('status').then(value=>{if(!cancelled){setData(value);setNow(Date.now())}}).catch(e=>{if(!cancelled)setError(e.message)});return()=>{cancelled=true}},[enabled,company?.id])
  // Reconcile after returning from Stripe, including browser back/forward cache restores.
  useEffect(()=>{if(!enabled)return;const refresh=()=>{if(document.visibilityState==='visible')void reload()};window.addEventListener('pageshow',refresh);window.addEventListener('focus',refresh);return()=>{window.removeEventListener('pageshow',refresh);window.removeEventListener('focus',refresh)}},[enabled,reload])
- async function open(operation:string,plan?:string){setBusy(plan??operation);setError('');setMessage('');try{const result=await call(operation,plan);const url=new URL(result.url??'');if(url.protocol!=='https:'||!['checkout.stripe.com','billing.stripe.com'].includes(url.hostname))throw Error('Billing could not be opened. Please try again.');window.location.assign(url.href)}catch(e){setError((e as Error).message)}finally{setBusy('')}}
+ async function open(operation:string,plan?:string){setBusy(plan??operation);setError('');try{const result=await call(operation,plan);const url=new URL(result.url??'');if(url.protocol!=='https:'||!['checkout.stripe.com','billing.stripe.com'].includes(url.hostname))throw Error('Billing could not be opened. Please try again.');window.location.assign(url.href)}catch(e){setError((e as Error).message)}finally{setBusy('')}}
  const trialEnd=data?Date.parse(data.trial_ends_at):0;const inTrial=(sandbox||data?.status==='trialing')&&trialEnd>now
  const existing=Boolean(data?.subscription_id&&!['canceled','incomplete_expired','unsubscribed'].includes(data.status));const trialAvailable=!existing&&!data?.trial_consumed
  const livePrices=['price_1UVUXb4AwSci2kG6vvor5nsm','price_1UVUXg4AwSci2kG6AX2jfzEK','price_1UVUXm4AwSci2kG6lxKPqCNa'];const selected=choices.find((p,i)=>(sandbox?p.price:livePrices[i])===data?.price_id);const requested=choices.find(p=>p.key===new URLSearchParams(window.location.search).get('plan'))
@@ -39,15 +39,13 @@ export function BillingSettings(){
  const status=data?.status==='trialing'?'Free trial':data?.status==='active'?'Active':data?.status==='unsubscribed'?'No paid subscription':data?.status==='past_due'?'Payment overdue':data?.status==='canceled'?'Cancelled':data?.status?.replaceAll('_',' ')
  const review=choices.find(plan=>plan.key===pending?.plan)
  const trialOffer=sandbox?trialEnd-now>=48*60*60*1000:trialAvailable
- const backStyle={display:'inline-flex',alignItems:'center',gap:8,minHeight:44,width:'fit-content',fontWeight:600,textDecoration:'none'}
  return <div className="billing-page">
-  {(!comparing||!signup)&&<Link style={backStyle} to={comparing?backToBilling:'/app/settings'} onClick={()=>setPending(null)}><span aria-hidden="true">←</span>{comparing?'Back to billing':'Back to settings'}</Link>}
+  {(!comparing||!signup)&&<Link className="button button-secondary return-button" to={comparing?backToBilling:'/app/settings'} onClick={()=>setPending(null)}><span aria-hidden="true">←</span>{comparing?'Back to billing':'Back to settings'}</Link>}
   <header className="page-heading"><h1>{comparing?'Choose a plan':'Billing'}</h1></header>
   {sandbox&&<p className="ho-banner">Test mode · No real payments.</p>}
   {!owner?<p>Only the company owner can manage subscriptions.</p>:<>
    {(!data||(!sandbox&&!currentPlan&&!access?.error))&&!error&&<p role="status">Loading billing details…</p>}
    {error&&<p role="alert" className="field-error">{error}</p>}
-   {message&&<p role="status">{message}</p>}
    {data&&!data.ready&&<p>Billing is temporarily unavailable. Please try again later.</p>}
    {!comparing&&data&&<section className="card billing-summary" aria-label="Current plan">
     <div>

@@ -216,8 +216,8 @@ function WorkspaceLayout() {
             <span>Help &amp; Support</span>
           </NavLink>
 
-          <Link to="/" onClick={()=>setMenuOpen(false)}>
-            <WorkspaceIcon name="home" />
+          <Link className="button button-secondary return-button" to="/" onClick={()=>setMenuOpen(false)}>
+            <span aria-hidden="true">←</span>
             <span>Back to website</span>
           </Link>
 

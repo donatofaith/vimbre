@@ -2,6 +2,7 @@ import {ProfileEditor} from '../people/ProfileEditor'
 import {CompanyStructure} from './CompanyStructure'
 import {CompanyLogo} from './CompanyLogo'
 import './settings.css'
+import '../billing/billing.css'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
 import {HandoverSettings} from '../handovers/HandoverSettings'
 import {PlanningCalendarSettings} from '../my-day/PlanningCalendarSettings'
@@ -40,14 +41,13 @@ export function CompanySettings() {
     } catch { setError('Could not save your settings. Check your connection and administrator access, then retry.') }
     finally { setBusy(false) }
   }
-  return <div className="settings-layout"><div className="page-heading"><h1 tabIndex={-1}>Settings</h1><p>Your account: {profile.full_name} · {roleLabel(profile.role, company.created_by === profile.id)}</p></div><div className="settings-mobile-category"><label htmlFor="settings-category">Settings section</label><select id="settings-category" value={section} onChange={event=>setSection(event.target.value)}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><div className="settings-shell"><nav className="settings-navigation" aria-label="Settings categories">{categories.map(([id,label])=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)}>{label}</button>)}</nav><div className="settings-content" key={section}>{section==='profile'&&<section className="card"><h2>My profile</h2><ProfileEditor/></section>}{section==='company'&&<><section className="card settings-card"><h2>{company.name}</h2>{admin ? <form className="auth-form settings-company-form" onSubmit={save} key={company.updated_at}>
+  return <div className="settings-layout"><div className="page-heading"><h1 tabIndex={-1}>Settings</h1><p>Your account: {profile.full_name} · {roleLabel(profile.role, company.created_by === profile.id)}</p></div><div className="settings-mobile-category"><label htmlFor="settings-category">Settings section</label><select id="settings-category" value={section} onChange={event=>setSection(event.target.value)}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></div><div className="settings-shell"><nav className="settings-navigation" aria-label="Settings categories">{categories.map(([id,label])=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)}>{label}</button>)}</nav><div className="settings-content" key={section}>{section==='profile'&&<section className="card"><h2>My profile</h2><ProfileEditor/></section>}{section==='company'&&<>{admin&&<section className="card"><CompanyLogo/></section>}<section className="card settings-card"><h2>{company.name}</h2>{admin ? <form className="auth-form settings-company-form" onSubmit={save} key={company.updated_at}>
     <Input label="Company name" name="company" defaultValue={company.name} required maxLength={120} autoComplete="organization" />
     <Input label="Account email" type="email" value={session?.user.email ?? profile.email} readOnly />
     <Input label="Company contact email" type="email" value={company.contact_email ?? ''} readOnly />
     <CompanyStructure field/>
-    <p className="settings-plan-link"><Link to="/app/billing">Manage subscription</Link></p>
     {error && <p role="alert" className="field-error">{error}</p>}{message && <p role="status">{message}</p>}
     <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</Button>
-  </form> : <p>Contact your company administrator to change company settings.</p>}</section>{admin&&<section className="card"><CompanyLogo/></section>}</>}{section==='notifications'&&<><WorkPreferences/><SuitePreferences/></>}{section==='handovers'&&<HandoverSettings/>}{section==='planning'&&<PlanningCalendarSettings/>}{section==='stars'&&<CompetitionSettings/>}{section==='integrations'&&<ConnectionSettings/>}{section==='privacy'&&<section className="card"><h2>Cookie preferences</h2><p>Manage optional website analytics.</p><CookieSettingsLink/></section>}</div></div></div>
+  </form> : <p>Contact your company administrator to change company settings.</p>}</section>{company.created_by===profile.id&&<section className="card billing-summary" aria-label="Subscription"><div><h2>Subscription</h2><p>View your workspace plan and billing details.</p></div><Link className="button button-secondary return-button" to="/app/billing">Manage subscription</Link></section>}</>}{section==='notifications'&&<><WorkPreferences/><SuitePreferences/></>}{section==='handovers'&&<HandoverSettings/>}{section==='planning'&&<PlanningCalendarSettings/>}{section==='stars'&&<CompetitionSettings/>}{section==='integrations'&&<ConnectionSettings/>}{section==='privacy'&&<section className="card"><h2>Cookie preferences</h2><p>Manage optional website analytics.</p><CookieSettingsLink/></section>}</div></div></div>
 }
 
