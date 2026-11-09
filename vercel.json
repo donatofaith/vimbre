@@ -37,6 +37,10 @@
       "destination": "/login/index.html"
     },
     {
+      "source": "/signup/success",
+      "destination": "/app-shell.html"
+    },
+    {
       "source": "/signup",
       "destination": "/signup/index.html"
     },
