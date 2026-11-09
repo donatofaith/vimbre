@@ -93,3 +93,22 @@
   color: #164fa9;
   background: #fff;
 }
+
+/* Audience pages share the public site's spacing and heading scale. */
+.rs-site .audience-hero{text-align:center;background:linear-gradient(#f1f6ff,#fff);padding-block:clamp(44px,7vw,88px)}
+.audience-hero h1{font-size:56px;line-height:1.1;max-width:19ch;margin:12px auto 18px}
+.rs-site .audience-hero .rs-hero-subhead{max-width:56ch;margin:0 auto}
+.audience-hero .rs-actions{justify-content:center;margin-top:24px}
+.audience-use-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.audience-use-grid article{padding:clamp(20px,3vw,28px);border:1px solid var(--border);border-radius:16px;background:white}
+.audience-use-grid h3,.audience-workflow h3{margin:0 0 8px}
+.audience-use-grid p,.audience-workflow p:not(.rs-eyebrow){margin:0;line-height:1.65}
+.audience-example{background:#f1f6ff}
+.audience-workflow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(24px,5vw,64px);align-items:start}
+.audience-workflow ol{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.audience-workflow li{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:12px;background:white;border:1px solid var(--border);border-radius:12px;padding:16px}
+.audience-workflow li>span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#e7f0ff;color:#174caa;font-weight:700}
+.audience-close{text-align:center}
+.audience-close h2{margin:0 0 18px}
+@media(max-width:1279px){.audience-hero h1{font-size:48px}}
+@media(max-width:767px){.audience-hero h1{font-size:clamp(30px,8.5vw,38px)}.audience-use-grid,.audience-workflow{grid-template-columns:minmax(0,1fr)}}
