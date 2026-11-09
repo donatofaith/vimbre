@@ -1,9 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build && node scripts/stage-marketing-html.mjs",
   "outputDirectory": "dist",
   "rewrites": [
+    {
+      "source": "/api/marketing-admin",
+      "destination": "/api/marketing-admin"
+    },
+    {
+      "source": "/",
+      "destination": "/api/public-page?__public_path=/"
+    },
     {
       "source": "/blog",
       "destination": "/api/blog-page"
@@ -14,11 +22,11 @@
     },
     {
       "source": "/careers",
-      "destination": "/careers/index.html"
+      "destination": "/api/public-page?__public_path=/careers"
     },
     {
       "source": "/sitemap.xml",
-      "destination": "/api/sitemap"
+      "destination": "/api/public-page?__public_path=/sitemap.xml"
     },
     {
       "source": "/demo/index.html",
@@ -42,59 +50,59 @@
     },
     {
       "source": "/pricing",
-      "destination": "/pricing/index.html"
+      "destination": "/api/public-page?__public_path=/pricing"
     },
     {
       "source": "/faq",
-      "destination": "/faq/index.html"
+      "destination": "/api/public-page?__public_path=/faq"
     },
     {
       "source": "/how-it-works",
-      "destination": "/how-it-works/index.html"
+      "destination": "/api/public-page?__public_path=/how-it-works"
     },
     {
       "source": "/integrations",
-      "destination": "/integrations/index.html"
+      "destination": "/api/public-page?__public_path=/integrations"
     },
     {
       "source": "/use-cases/handover",
-      "destination": "/use-cases/handover/index.html"
+      "destination": "/api/public-page?__public_path=/use-cases/handover"
     },
     {
       "source": "/use-cases/decisions",
-      "destination": "/use-cases/decisions/index.html"
+      "destination": "/api/public-page?__public_path=/use-cases/decisions"
     },
     {
       "source": "/use-cases/workday-planner",
-      "destination": "/use-cases/workday-planner/index.html"
+      "destination": "/api/public-page?__public_path=/use-cases/workday-planner"
     },
     {
       "source": "/for-individuals",
-      "destination": "/for-individuals/index.html"
+      "destination": "/api/public-page?__public_path=/for-individuals"
     },
     {
       "source": "/for-founders",
-      "destination": "/for-founders/index.html"
+      "destination": "/api/public-page?__public_path=/for-founders"
     },
     {
       "source": "/for-companies",
-      "destination": "/for-companies/index.html"
+      "destination": "/api/public-page?__public_path=/for-companies"
     },
     {
       "source": "/tour",
-      "destination": "/tour/index.html"
+      "destination": "/api/public-page?__public_path=/tour"
     },
     {
       "source": "/privacy",
-      "destination": "/privacy/index.html"
+      "destination": "/api/public-page?__public_path=/privacy"
     },
     {
       "source": "/terms",
-      "destination": "/terms/index.html"
+      "destination": "/api/public-page?__public_path=/terms"
     },
     {
       "source": "/competition-terms",
-      "destination": "/competition-terms/index.html"
+      "destination": "/api/public-page?__public_path=/competition-terms"
     },
     {
       "source": "/llms.txt",
@@ -106,7 +114,7 @@
     },
     {
       "source": "/robots.txt",
-      "destination": "/robots.txt"
+      "destination": "/api/public-page?__public_path=/robots.txt"
     },
     {
       "source": "/templates/:path*",
@@ -129,8 +137,12 @@
       "destination": "/api/calendar"
     },
     {
+      "source": "/:route((?!(?:app|api|auth|join|role-guide|handover-share|demo|walkthrough|assets)(?:/|$))[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*)",
+      "destination": "/api/public-page?__public_path=/:route"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     }
   ],
   "headers": [
@@ -233,12 +245,21 @@
     }
   ],
   "functions": {
-    "api/capture-mcp.mjs": { "maxDuration": 45 },
+    "api/capture-mcp.mjs": {
+      "maxDuration": 45
+    },
     "api/blog-page.mjs": {
       "includeFiles": "api/generated/blog-shell.html"
     },
     "api/sitemap.mjs": {
       "includeFiles": "api/generated/sitemap-base.json"
+    },
+    "api/public-page.mjs": {
+      "includeFiles": "api/generated/**"
+    },
+    "api/marketing-admin.mjs": {
+      "includeFiles": "api/generated/**",
+      "maxDuration": 60
     }
   }
 }

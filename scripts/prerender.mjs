@@ -70,7 +70,15 @@ try {
   }
   const urls=['/careers','/',...Object.keys(publicPages),'/blog','/privacy','/terms',...blogPosts.map(post=>'/blog/'+post.slug)]
   await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>https://vimbre.com'+path+'</loc></url>').join('')+'</urlset>')
+  const publicHtml = {};
+  for (const path of [...new Set([...urls, '/competition-terms'])]) {
+    if(path.startsWith('/blog'))continue;
+    publicHtml[path] = await readFile(path==='/'?'dist/index.html':'dist'+path+'/index.html','utf8');
+  }
+  await writeFile('api/generated/public-pages.json', JSON.stringify(publicHtml));
+  await writeFile('api/generated/robots-base.txt', await readFile('dist/robots.txt','utf8'));
   // Vite copies public/robots.txt; preserve its AI crawler and private-route rules.
   console.log('Homepage prerendered with full content, FAQs and matching JSON LD.')
 } finally { await server.close() }
+
 
