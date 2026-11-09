@@ -2,7 +2,7 @@ import {BillingPlanCards} from './BillingPlanCards'
 import {FreeWorkspacePlan,useBillingAccess} from './BillingAccess'
 import {plans} from '../public/landing-content'
 import {useCallback,useEffect,useState} from 'react'
-import {Link} from 'react-router-dom'
+import {Link,useSearchParams} from 'react-router-dom'
 import {supabase} from '../../lib/supabase'
 import {useAuth} from '../auth/AuthProvider'
 import {Button} from '../../components/ui/Button'
@@ -11,7 +11,17 @@ type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:st
 const choices=[{key:'starter',name:'Starter',price:'price_1UZdwT37hPqNQsXzKXwxDQvr',amount:29,seats:10},{key:'growth',name:'Growth',price:'price_1UZdwU37hPqNQsXzzeLVv51e',amount:99,seats:50},{key:'business',name:'Business',price:'price_1UZdwY37hPqNQsXzPihmSZKI',amount:249,seats:250}]
 async function call(operation:string,plan?:string){const r=await supabase.functions.invoke('stripe-billing'+(new URLSearchParams(window.location.search).get('billing')==='sandbox'?'/sandbox':''),{body:{operation,plan}});if(r.error){let text='Billing could not be loaded. Please try again.';try{const body=await r.error.context?.json();if(typeof body?.error==='string')text=body.error}catch{}throw Error(text)}return r.data as Billing&{url?:string}}
 export function BillingSettings(){
- const access=useBillingAccess();
+ const access=useBillingAccess()
+ const [params,setParams]=useSearchParams()
+ const [pending,setPending]=useState<{operation:string;plan:string}|null>(null)
+ const signup=params.get('flow')==='signup'||(params.get('billing')!=='sandbox'&&Boolean(access?.data?.needs_choice))
+ const comparing=signup||params.get('view')==='plans'||Boolean(params.get('plan'))
+ const backParams=new URLSearchParams(params)
+ backParams.delete('view')
+ backParams.delete('plan')
+ const backToBilling='/app/billing'+(backParams.size?'?'+backParams.toString():'')
+ function showPlans(){setPending(null);setParams(previous=>{const next=new URLSearchParams(previous);next.set('view','plans');return next})}
+
  const {company,profile}=useAuth();const [data,setData]=useState<Billing|null>(null);const [error,setError]=useState('');const [busy,setBusy]=useState('');const [message,setMessage]=useState('');const [now,setNow]=useState(Date.now)
  const sandbox=new URLSearchParams(window.location.search).get('billing')==='sandbox'
  const owner=Boolean(company&&profile&&company.created_by===profile.id)
@@ -24,8 +34,55 @@ export function BillingSettings(){
  const trialEnd=data?Date.parse(data.trial_ends_at):0;const inTrial=(sandbox||data?.status==='trialing')&&trialEnd>now
  const existing=Boolean(data?.subscription_id&&!['canceled','incomplete_expired','unsubscribed'].includes(data.status));const trialAvailable=!existing&&!data?.trial_consumed
  const livePrices=['price_1UVUXb4AwSci2kG6vvor5nsm','price_1UVUXg4AwSci2kG6AX2jfzEK','price_1UVUXm4AwSci2kG6lxKPqCNa'];const selected=choices.find((p,i)=>(sandbox?p.price:livePrices[i])===data?.price_id);const requested=choices.find(p=>p.key===new URLSearchParams(window.location.search).get('plan'))
- const effective=access?.data?.plan;const currentPlan=sandbox?(selected?.key??'free'):effective==='trial'?selected?.key:effective;const current=plans.find(p=>p.name.toLowerCase()===currentPlan);const complimentary=sandbox?undefined:access?.data?.access_ends_at;
+ const effective=access?.data?.plan;const currentPlan=sandbox?(existing?selected?.key:undefined)??'free':effective==='trial'?selected?.key:effective??(existing?selected?.key:undefined);const current=plans.find(p=>p.name.toLowerCase()===currentPlan);const complimentary=sandbox?undefined:access?.data?.access_ends_at;
  const date=(value:string)=>new Date(value).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})
  const status=data?.status==='trialing'?'Free trial':data?.status==='active'?'Active':data?.status==='unsubscribed'?'No paid subscription':data?.status==='past_due'?'Payment overdue':data?.status==='canceled'?'Cancelled':data?.status?.replaceAll('_',' ')
- return <div className="billing-page"><Link to="/app/settings">Back to settings</Link><header className="page-heading"><h1>Plans and billing</h1><p>Choose a company plan and manage your subscription.</p></header>{sandbox&&<p className="ho-banner">Test mode · No real payments.</p>}{!owner?<p>Only the company owner can manage subscriptions.</p>:<>{enabled&&!data&&!error&&<p role="status">Loading billing details…</p>}{error&&<p role="alert" className="field-error">{error}</p>}{data&&<section className="card billing-summary" aria-label="Current subscription"><div><h2>{current?`${current.name} · ${complimentary?'Complimentary':current.price+(current.amount!==null?'/month':'')}`:'Current subscription'}</h2><p>{complimentary?'Complimentary access active':currentPlan==='free'?'Free plan active':status}</p>{complimentary&&<p>{complimentary==='infinity'?'Lifetime access.':'Access until '+date(complimentary)+'.'} Plan allowances are shared by your company.</p>}{inTrial&&<p>Free trial ends {date(data.trial_ends_at)}.</p>}{data.cancel_at_period_end&&data.period_ends_at?<p>Subscription ends {date(data.period_ends_at)}.</p>:data.status==='active'&&data.period_ends_at?<p>Renews {date(data.period_ends_at)}.</p>:null}{data.customer_id&&<p>Payment method: {data.has_payment_method?'Saved':'Not added'}</p>}</div><div className="form-actions">{data.customer_id&&<Button disabled={Boolean(busy)||!data.ready} onClick={()=>void open('portal')}>Manage subscription</Button>}<Button variant="secondary" disabled={Boolean(busy)} onClick={()=>void reload()}>{busy==='refresh'?'Refreshing…':'Refresh'}</Button></div></section>}{message&&<p role="status">{message}</p>}{data&&!data.ready&&<p>Billing is temporarily unavailable. Please try again later.</p>}{existing&&requested&&requested.key!==selected?.key&&<section className="card billing-summary"><div><h2>Change to {requested.name}</h2><p>£{requested.amount}/month · Up to {requested.seats} people</p><p>Review the price and effective date before confirming.</p></div><Button disabled={Boolean(busy)||!data?.ready||(data?.members??0)>requested.seats} onClick={()=>void open('portal',requested.key)}>Review plan change</Button></section>}{!existing&&trialAvailable&&<p>Paid plans include 3 days free. Card required. Your monthly subscription starts when the trial ends unless you cancel.</p>}<BillingPlanCards currentPlan={currentPlan} members={data?.members??0} busy={busy} ready={Boolean(data?.ready)} existing={existing} onOpen={(operation,plan)=>void open(operation,plan)}/><FreeWorkspacePlan section="code"/></>}</div>
+ const review=choices.find(plan=>plan.key===pending?.plan)
+ const trialOffer=sandbox?trialEnd-now>=48*60*60*1000:trialAvailable
+ const backStyle={display:'inline-flex',alignItems:'center',gap:8,minHeight:44,width:'fit-content',fontWeight:600,textDecoration:'none'}
+ return <div className="billing-page">
+  {(!comparing||!signup)&&<Link style={backStyle} to={comparing?backToBilling:'/app/settings'} onClick={()=>setPending(null)}><span aria-hidden="true">←</span>{comparing?'Back to billing':'Back to settings'}</Link>}
+  <header className="page-heading"><h1>{comparing?'Choose a plan':'Billing'}</h1></header>
+  {sandbox&&<p className="ho-banner">Test mode · No real payments.</p>}
+  {!owner?<p>Only the company owner can manage subscriptions.</p>:<>
+   {(!data||(!sandbox&&!currentPlan&&!access?.error))&&!error&&<p role="status">Loading billing details…</p>}
+   {error&&<p role="alert" className="field-error">{error}</p>}
+   {message&&<p role="status">{message}</p>}
+   {data&&!data.ready&&<p>Billing is temporarily unavailable. Please try again later.</p>}
+   {!comparing&&data&&<section className="card billing-summary" aria-label="Current plan">
+    <div>
+     <p>Current plan</p>
+     <h2>{current?.name??selected?.name??'Workspace subscription'}</h2>
+     {complimentary?<p>{complimentary==='infinity'?'Lifetime access':'Access until '+date(complimentary)}</p>
+      :currentPlan!=='free'&&<p>{inTrial?'Trial ends '+date(data.trial_ends_at)
+       :data.cancel_at_period_end&&data.period_ends_at?'Subscription ends '+date(data.period_ends_at)
+       :data.status==='active'&&data.period_ends_at?'Renews '+date(data.period_ends_at)+(selected?' · £'+selected.amount+'/month':''):status}</p>}
+    </div>
+    <div className="form-actions">
+     {data.customer_id&&(existing||currentPlan!=='free')&&<Button disabled={Boolean(busy)||!data.ready} onClick={()=>void open('portal')}>Manage subscription</Button>}
+     <Button variant={existing?'secondary':undefined} onClick={showPlans}>{existing||currentPlan&&currentPlan!=='free'?'Change plan':'View plans'}</Button>
+    </div>
+   </section>}
+   {!comparing&&error&&<Button variant="secondary" disabled={Boolean(busy)} onClick={()=>void reload()}>Retry billing</Button>}
+   {comparing&&<>
+    {existing&&requested&&requested.key!==selected?.key&&!review&&<section className="card billing-summary">
+     <div><h2>Change to {requested.name}</h2><p>£{requested.amount}/month · Up to {requested.seats} people</p></div>
+     <Button disabled={Boolean(busy)||!data?.ready||(data?.members??0)>requested.seats} onClick={()=>setPending({operation:'portal',plan:requested.key})}>Review plan change</Button>
+    </section>}
+    {review&&pending?<section className="card billing-summary" aria-label="Review plan">
+     <div><h2>{review.name} · £{review.amount}/month</h2>
+      <p>{pending.operation==='portal'?'Review the effective date and any charges in Stripe before confirming.'
+       :trialOffer?sandbox?'Add a card to continue. You’ll pay £'+review.amount+'/month after your trial ends on '+date(data!.trial_ends_at)+', unless you cancel.'
+       :'Add a card to start your 3-day trial. After the trial, you’ll pay £'+review.amount+'/month unless you cancel.'
+       :'You’ll pay £'+review.amount+'/month starting at checkout. A card is required.'}</p>
+     </div>
+     <div className="form-actions">
+      <Button disabled={Boolean(busy)||!data?.ready} onClick={()=>void open(pending.operation,pending.plan)}>Continue to Stripe</Button>
+      <Button variant="secondary" disabled={Boolean(busy)} onClick={()=>setPending(null)}>Back to plans</Button>
+     </div>
+    </section>:<BillingPlanCards currentPlan={currentPlan??(data&&!existing?'free':undefined)} members={data?.members??0} busy={busy} ready={Boolean(data?.ready)} existing={existing} onOpen={(operation,plan)=>plan?setPending({operation,plan}):void open(operation)}/>}
+   </>}
+   {!review&&<FreeWorkspacePlan section="code"/>}
+  </>}
+ </div>
 }
