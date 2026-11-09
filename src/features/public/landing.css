@@ -410,3 +410,19 @@
  .rs-site .rf-hero .rs-actions .rs-text-link{font-size:12px;gap:6px;min-height:44px;white-space:nowrap}
  .rs-site .rf-hero .rs-actions svg{display:none}
 }
+
+.rs-site .blog-product-cta {
+  padding: clamp(20px, 5vw, 40px);
+  border: 1px solid #d9e3ef;
+  border-radius: 16px;
+  background: #f1f6fd;
+}
+.rs-site .blog-product-cta h2 { margin: 0; }
+.rs-site .blog-product-cta p { margin: 12px 0 20px; }
+.rs-site .blog-product-cta .rs-button { min-height: 44px; }
+
+.rs-site .blog-footer { display:flex; align-items:center; justify-content:space-between; gap:16px 32px; flex-wrap:wrap; }
+.rs-site .blog-footer nav { display:flex; flex-wrap:wrap; align-items:center; gap:8px 20px; }
+.rs-site .blog-footer .blog-footer-home { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid currentColor; border-radius:8px; color:#fff; text-decoration:none; font-weight:600; }
+.rs-site .blog-footer .blog-footer-home:hover { background:rgba(255,255,255,.1); }
+.rs-site .blog-footer .blog-footer-home:focus-visible { outline:2px solid #fff; outline-offset:3px; }
