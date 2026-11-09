@@ -31,7 +31,7 @@ export function TaskPanel({
   draft?: StructuredDraft;
   today: string;
   close: () => void;
-  saved: () => void;
+  saved: (status: Task['status']) => void;
   remove?: (future:boolean) => Promise<boolean>;
 }) {
 
@@ -75,6 +75,11 @@ export function TaskPanel({
     event.preventDefault();
     if (busy||aiBusy) return;
     if(!navigator.onLine&&JSON.stringify({frequency:repeat,every_n:every,unit})!==JSON.stringify({frequency:task?.repeat_rule?.frequency??'none',every_n:task?.repeat_rule?.every_n??1,unit:task?.repeat_rule?.unit??'day'})){setError('Connect to save a repeat rule.');return;}
+    if (!title.trim()) { setError("Enter a task title."); return; }
+    if (date && time && !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)) {
+      setError("Enter a due time between 00:00 and 23:59.");
+      return;
+    }
     setBusy(true);
     setError("");
     const savingRevision=changes.current;
@@ -89,18 +94,18 @@ export function TaskPanel({
     if(repeat!=='none'&&(!date||status==='done')){setError('Repeating tasks need a due date and an open status.');setBusy(false);return;}
     try {
       const payload={
-        title: get("title"),
+        title: title.trim(),
         base_updated_at: version.current,
         due_date: date,
         due_time: date?time:"",
         details: get("details"),
-        status: get("status"),
+        status,
         priority,
         time_needed_minutes: get("time_needed_minutes")?Number(get("time_needed_minutes")):null,
         label: get("label"),
         steps: get("steps").split("\n").map(s=>s.trim()).filter(Boolean),
         links,
-        reminder_option: get("reminder_option"),
+        reminder_option: reminder,
         completion_note: get("completion_note"),
         source_url: url,
         department_id: forValue?.kind === "department" ? forValue.id : null,
@@ -108,10 +113,10 @@ export function TaskPanel({
         repeat: repeat==='none'?{stop:true}:{frequency:repeat,every_n:every,unit},
         source_kind: task?.source_kind ?? (draft ? "ai" : "manual"),
       };
-      if(task&&!navigator.onLine){await changeTask(id,'edit',payload,{completed:task.status!=='done'&&payload.status==='done'});savedChanges.current=savingRevision;setSaveState('Saved on this device · waiting to sync');if(changes.current===savingRevision)saved();}
-      else if(task){const result=await supabase.rpc('myday_save_task',{p_id:id,p_data:payload as Json,p_create:false});if(result.error)throw result.error;if(task.status!=='done'&&payload.status==='done')trackTaskCompleted(id,'manual');const state=result.data as {updated_at?:string};if(state.updated_at)version.current=state.updated_at;savedChanges.current=savingRevision;setSaveState('Saved');window.dispatchEvent(new Event('vimbre:work-changed'));if(changes.current===savingRevision)saved();else setSaveState('Unsaved changes');}
-      else if(!navigator.onLine){await changeTask(id,'create',payload);saved();}
-      else {const result=await supabase.rpc('myday_save_task',{p_id:id,p_data:payload as Json,p_create:true});if(result.error)throw result.error;trackTaskCreated(id,draft?'ai':'manual');if(status==='done')trackTaskCompleted(id,'manual');window.dispatchEvent(new Event('vimbre:work-changed'));saved();}
+      if(task&&!navigator.onLine){await changeTask(id,'edit',payload,{completed:task.status!=='done'&&payload.status==='done'});savedChanges.current=savingRevision;setSaveState('Saved on this device · waiting to sync');if(changes.current===savingRevision)saved(status);}
+      else if(task){const result=await supabase.rpc('myday_save_task',{p_id:id,p_data:payload as Json,p_create:false});if(result.error)throw result.error;if(task.status!=='done'&&payload.status==='done')trackTaskCompleted(id,'manual');const state=result.data as {updated_at?:string};if(state.updated_at)version.current=state.updated_at;savedChanges.current=savingRevision;setSaveState('Saved');window.dispatchEvent(new Event('vimbre:work-changed'));if(changes.current===savingRevision)saved(status);else setSaveState('Unsaved changes');}
+      else if(!navigator.onLine){await changeTask(id,'create',payload);saved(status);}
+      else {const result=await supabase.rpc('myday_save_task',{p_id:id,p_data:payload as Json,p_create:true});if(result.error)throw result.error;trackTaskCreated(id,draft?'ai':'manual');if(status==='done')trackTaskCompleted(id,'manual');window.dispatchEvent(new Event('vimbre:work-changed'));saved(status);}
     } catch (reason) {
       const code = (reason as { code?: string })?.code;
       if (code === '40001') {

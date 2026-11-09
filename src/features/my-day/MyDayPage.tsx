@@ -397,7 +397,7 @@ function MyDayContent() {
             <details
               className={`md-board-column md-column-${status}`}
               key={status}
-              open={status !== "done"}
+              open={status !== "done" || tasks.length > 0}
               onDragOver={(e) => {
                 if (dragging.current) e.preventDefault();
               }}
@@ -653,10 +653,9 @@ function MyDayContent() {
           today={today}
           remove={editor.task?async future=>Boolean(await act(editor.task!,editor.task!.repeat_rule?"delete_series":"archive",{confirmed:true,future})):undefined}
           close={() => setEditor(null)}
-          saved={() => {
+          saved={status => {
             setEditor(null);
-            setMessage("Task saved.");
-            refresh();
+            setMessage(status === "done" ? "Task marked done." : "Task saved.");
           }}
         />
       )}
