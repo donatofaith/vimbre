@@ -12,7 +12,7 @@
   w.dataLayer = w.dataLayer || [];
   function command() { try { w.dataLayer.push(arguments); } catch (_) {} }
   // Safe defaults also prevent callback URLs, tokens and document titles being measured.
-  command('set', {page_location: 'https://vimbre.com/', page_title: 'Vimbre', page_referrer: '', send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
+  command('set', {page_title: 'Vimbre', page_referrer: '', send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
   command('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
   command('set', 'ads_data_redaction', true);
   function load() {
@@ -57,7 +57,7 @@
     updateConsent();
   }
   w.gtag = command;
-  w.gtag_report_conversion = function (url, signupClick) {
+  w.gtag_report_conversion = function (url) {
     var finished = false;
     var callback = function () {
       if (finished) return; finished = true;
@@ -68,23 +68,13 @@
     };
     if (marketing !== 'accepted') { callback(); return false; }
     command('event', 'conversion', {
-      send_to: signupClick ? 'AW-18551891096/QFQVCJOcubEdEJjJnY5F' : 'AW-18551891096/l-20CPe7zLAdEJjJnY5F',
-      ...(signupClick ? {} : {value: 1.0, currency: 'GBP'}),
+      send_to: 'AW-18551891096/l-20CPe7zLAdEJjJnY5F',
+      value: 1.0, currency: 'GBP',
       event_callback: callback, event_timeout: 1500
     });
     if (typeof url === 'string') w.setTimeout(callback, 1600);
     return false;
   };
-
-  d.addEventListener('click', function (event) {
-    var control = event.target.closest?.('a[href], button[data-signup-conversion]');
-    if (!control || control.disabled) return;
-    if (control.tagName === 'A') {
-      var target = new URL(control.href, w.location.href);
-      if (target.origin !== w.location.origin || target.pathname.replace(/\/$/, '') !== '/signup') return;
-    }
-    w.gtag_report_conversion(undefined, true);
-  }, true);
 
   function clearCookies() {
     try {
@@ -111,3 +101,4 @@
   try { var saved = w.localStorage.getItem(storageKey); if (saved) choose(saved, false); } catch (_) {}
   w.addEventListener('storage', function (event) { if (event.key === storageKey) choose(event.newValue || 'declined', false); else if (event.key === marketingKey) updateMarketing(); });
 })(window, document);
+

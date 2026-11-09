@@ -91,7 +91,7 @@ function WorkspaceLayout() {
       .join('')
       .toUpperCase() || 'Y'
 
-  const role = roleLabel(profile?.role ?? 'employee', company?.created_by === profile?.id)
+  const role = company?.workspace_type === 'individual' || company?.workspace_type === 'sole_founder' ? 'Admin' : roleLabel(profile?.role ?? 'employee', company?.created_by === profile?.id)
 
   const items = navigation.filter(
     item =>
@@ -284,4 +284,5 @@ function WorkspaceLayout() {
     </div>
   )
 }
+
 

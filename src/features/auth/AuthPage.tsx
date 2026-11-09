@@ -513,6 +513,13 @@ export function AuthCallback() {
   const navigate = useNavigate()
   const [expired, setExpired] = useState(false)
 
+  const callbackParams = new URLSearchParams(window.location.search)
+  const signup = callbackParams.get('flow') === 'signup'
+  const plan = callbackParams.get('plan')
+  const successPath = plan && ['free', 'starter', 'growth', 'business'].includes(plan)
+    ? '/signup/success?plan=' + plan
+    : '/signup/success'
+
   const recovery =
     new URLSearchParams(window.location.search).get('flow') ===
     'recovery'
@@ -530,7 +537,9 @@ export function AuthCallback() {
       navigate(
         recovery || account.recovery
           ? '/reset-password'
-          : billingReturnPath(window.location.search),
+          : signup && account.session.user.email_confirmed_at
+            ? successPath
+            : billingReturnPath(window.location.search),
         { replace: true },
       )
     }
@@ -546,6 +555,8 @@ export function AuthCallback() {
     account.recovery,
     navigate,
     recovery,
+    signup,
+    successPath,
     linkError,
   ])
 
@@ -574,5 +585,43 @@ export function AuthCallback() {
         </p>
       )}
     </AccountLayout>
+  )
+}
+
+
+export function SignupSuccess() {
+  const {session, loading} = useAuth()
+  const {search} = useLocation()
+  const user = session?.user
+  const confirmed = Boolean(user?.email_confirmed_at)
+
+  useEffect(() => {
+    if (!user?.email_confirmed_at) return
+    const key = 'vimbre:signup-conversion:' + user.id
+    const track = () => {
+      if (window.vimbreMeta?.consent !== 'accepted' || !window.gtag) return
+      const verifiedAt = Date.parse(user.email_confirmed_at ?? '')
+      if (!Number.isFinite(verifiedAt) || Date.now() - verifiedAt > 15 * 60_000) return
+      try {
+        if (localStorage.getItem(key)) return
+        localStorage.setItem(key, 'sent')
+        window.gtag('event', 'conversion', {send_to: 'AW-18551891096/QFQVCJOcubEdEJjJnYF'})
+      } catch { /* The workspace remains available with tracking blocked. */ }
+    }
+    track()
+    window.addEventListener('vimbre:marketing-consent', track)
+    return () => window.removeEventListener('vimbre:marketing-consent', track)
+  }, [user])
+
+  if (loading) return <main className="standalone" role="status">Loading your account…</main>
+  return (
+    <main className="standalone">
+      <BrandLogo />
+      <h1>{confirmed ? 'Thanks for joining Vimbre!' : 'Verify your Vimbre account'}</h1>
+      <p>{confirmed ? 'Your account is ready.' : 'Open your confirmation email or sign in to continue.'}</p>
+      <Link className="button" to={confirmed ? billingReturnPath(search, '/app') : '/login'}>
+        {confirmed ? 'Go to workspace' : 'Sign in'}
+      </Link>
+    </main>
   )
 }

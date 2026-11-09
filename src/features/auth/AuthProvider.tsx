@@ -9,7 +9,7 @@ import { supabase } from '../../lib/supabase'
 import type { Database } from '../../lib/database.types'
 import { Button } from '../../components/ui/Button'
 type Profile = Database['public']['Tables']['profiles']['Row']
-type Company = Database['public']['Tables']['companies']['Row']
+type Company = Database['public']['Tables']['companies']['Row'] & { workspace_type?: 'individual' | 'sole_founder' | 'company' }
 export type InvitationDetails = Database['public']['Functions']['my_invitation']['Returns'][number]
 type Account = { session: Session | null; invitation: InvitationDetails | null; profile: Profile | null; company: Company | null; loading: boolean; error: string; recovery: boolean; finishRecovery: () => void; refresh: () => void }
 const Context = createContext<Account | null>(null)
