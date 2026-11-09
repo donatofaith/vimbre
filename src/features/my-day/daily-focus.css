@@ -34,3 +34,6 @@
 
 /* Keep the section toggle beside its heading, separate from task actions. */
 .daily-section .daily-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;flex-direction:row;flex-wrap:nowrap}.daily-section .daily-heading h2{min-width:0;line-height:1.35}.daily-section .daily-panel-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:76px;min-height:44px;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--navy);font-size:13px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px #102a4308}.daily-section .daily-panel-toggle:hover{background:var(--bg);border-color:var(--blue)}.daily-panel-toggle svg{flex:none}.daily-section .daily-section-actions{margin:14px 0;justify-content:flex-start}.daily-section .daily-section-actions>.button{max-width:100%;font-size:13px}.daily-section .daily-panel-toggle:focus-visible{outline:3px solid var(--blue);outline-offset:3px}@media(max-width:360px){.daily-section .daily-panel-toggle{min-width:66px;padding-inline:8px}.daily-section .daily-heading h2{font-size:17px}}
+
+.daily-review-completed>li{display:block;padding:12px 0}
+.daily-review-completed .daily-task-link{display:block;width:100%;overflow-wrap:anywhere;white-space:normal}
