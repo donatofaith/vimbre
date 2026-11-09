@@ -432,7 +432,7 @@ function ConversationPanel({
   const [reply, setReply] = useState<Message | null>(null)
   const [showMembers, setShowMembers] = useState(false)
   const [renaming,setRenaming]=useState(false),[chatName,setChatName]=useState(''),[renameBusy,setRenameBusy]=useState(false),[renameError,setRenameError]=useState('')
-  const [unseen, setUnseen] = useState(0)
+  const [awayFromLatest, setAwayFromLatest] = useState(false)
   const scroll = useRef<HTMLDivElement>(null)
   const bottom = useRef<HTMLDivElement>(null)
   const lastRead = useRef(0)
@@ -494,12 +494,6 @@ function ConversationPanel({
         if (reset || historyGap) setMore(detail.has_older??detail.messages.length === 50)
         const loadedLatest=reset?(detail.messages.at(-1)?.seq??0):Math.max(latestSeq.current,detail.messages.at(-1)?.seq??0)
         setNewerAvailable((detail.latest_seq??loadedLatest)>loadedLatest)
-        if (
-          !initial.current &&
-          !nearBottom &&
-          (detail.messages.at(-1)?.seq ?? 0) > latestSeq.current
-        )
-          setUnseen((n) => n + 1)
         const selecting = selectingMessages
         const shouldScroll = !anchor && shouldFollowMessages(initial.current, nearBottom, selecting, latestSeq.current, detail.messages.at(-1)?.seq ?? 0)
         latestSeq.current = loadedLatest
@@ -510,7 +504,7 @@ function ConversationPanel({
               const currentSelection = window.getSelection()
               if (scroll.current && (!currentSelection || currentSelection.isCollapsed)) {
                 scroll.current.scrollTop = scroll.current.scrollHeight
-                setUnseen(0)
+                setAwayFromLatest(false)
               }
               setLoadVersion((n) => n + 1)
             }
@@ -643,6 +637,7 @@ function ConversationPanel({
           Loading messages…
         </p>
       )}
+      <div className="chat-message-viewport">
       <div
         className="chat-messages"
         ref={scroll}
@@ -650,10 +645,11 @@ function ConversationPanel({
         aria-label="Messages"
         onScroll={() => {
           const el = scroll.current
+          if (el) setAwayFromLatest(el.scrollHeight - el.scrollTop - el.clientHeight > 100)
           if(el&&el.scrollTop<80&&more&&!loadingOlder)void older()
           if(el&&el.scrollHeight-el.scrollTop-el.clientHeight<140&&newerAvailable)void newer()
           if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 100) {
-            setUnseen(0)
+            setAwayFromLatest(false)
             setLoadVersion((n) => n + 1)
           }
         }}
@@ -698,7 +694,7 @@ function ConversationPanel({
                   <span>{m.reply.body}</span>
                 </button>
               )}
-              <p className="chat-message-text" tabIndex={0}>{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:part.text)}</p>
+              <p className="chat-message-text" tabIndex={0}>{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:messageLinks(part.text))}</p>
               {m.attachments?.map(file=><ChatAttachment key={file.id} file={file}/>)}
               {m.sender_id===profile?.id&&<span className="chat-receipt" aria-label="Message status">{messageReceipt(m,result.members)}</span>}
               {m.record_path && (
@@ -719,23 +715,21 @@ function ConversationPanel({
         {newerAvailable&&<button className="button button-secondary"disabled={loadingNewer}onClick={()=>void newer()}>{loadingNewer?'Loading…':'Newer messages'}</button>}
         <div ref={bottom} />
       </div>
-      {anchor && (
-        <button className="chat-new-messages" onClick={onLatest}>
-          Back to latest messages ↓
-        </button>
+      {(anchor || awayFromLatest || newerAvailable) && (
+        <button type="button" className="chat-new-messages" aria-label="Jump to latest messages" title="Jump to latest messages" onClick={() => {
+          if (anchor || newerAvailable) {
+            initial.current = true
+            onLatest()
+            setRetry(n => n + 1)
+            return
+          }
+          const el = scroll.current
+          if (el) el.scrollTop = el.scrollHeight
+          setAwayFromLatest(false)
+          setLoadVersion(n => n + 1)
+        }}><span aria-hidden="true">↓</span></button>
       )}
-      {!anchor && unseen > 0 && (
-        <button
-          className="chat-new-messages"
-          onClick={() => {
-            if (scroll.current && window.getSelection()?.isCollapsed) scroll.current.scrollTop = scroll.current.scrollHeight
-            setUnseen(0)
-            setLoadVersion((n) => n + 1)
-          }}
-        >
-          Latest messages ↓
-        </button>
-      )}
+      </div>
       {result && (
         <MessageComposer
           key={id}
@@ -753,6 +747,22 @@ function ConversationPanel({
     </section>
   )
 }
+function messageLinks(text: string) {
+  return text.split(/(https?:\/\/[^\s<>"']+)/gi).map((part, index) => {
+    if (!/^https?:\/\//i.test(part)) return part
+    const href = part.replace(/[.,!?;:]+$/, '').replace(/\)+$/, (closing) => {
+      const opens = (part.match(/\(/g) ?? []).length
+      const closes = (part.match(/\)/g) ?? []).length
+      return closing.slice(0, Math.max(0, closing.length - Math.max(0, closes - opens)))
+    })
+    try {
+      const url = new URL(href)
+      if (url.username || url.password) return part
+      return <span key={index}><a className="chat-message-link" href={url.href} target="_blank" rel="noopener noreferrer">{href}</a>{part.slice(href.length)}</span>
+    } catch { return part }
+  })
+}
+
 function MessageComposer({
   conversation,
   members,

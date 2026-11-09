@@ -671,3 +671,12 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
   .chat-arrival { animation: chat-arrival-drop 180ms ease-out both; }
   @keyframes chat-arrival-drop { from { opacity: 0; transform: translateY(-8px); } }
 }
+
+.chat-message-viewport{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0}
+.chat-message-viewport .chat-messages{gap:10px}
+.chat-message-viewport .chat-bubble{width:fit-content;max-width:100%;box-sizing:border-box;padding:6px 11px;box-shadow:none}
+.chat-message-viewport .chat-message[data-own=true] .chat-bubble{margin-inline-start:auto}
+.chat-message-viewport .chat-message-meta{gap:6px;margin-bottom:3px}
+.chat-message-viewport .chat-message-text{margin:0;overflow-wrap:anywhere}
+.chat-message-link{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.chat-message-viewport .chat-new-messages{position:absolute;z-index:2;bottom:12px;left:50%;transform:translateX(-50%);display:grid;place-items:center;margin:0;padding:0;width:44px;height:44px;border-radius:50%;font-size:23px;box-shadow:0 4px 12px #102a4333}
