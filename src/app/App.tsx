@@ -10,7 +10,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { FeaturePage } from '../components/ui/FeaturePage'
-import { AuthPage, AuthCallback } from '../features/auth/AuthPage'
+import { AuthPage, AuthCallback, SignupSuccess } from '../features/auth/AuthPage'
 import { RequireAuth } from '../features/auth/AuthProvider'
 import { CompanySettings } from '../features/team/CompanySettings'
 import {BillingSettings} from '../features/billing/BillingSettings'
@@ -170,6 +170,7 @@ export function App() {
             element={<AuthPage key="reset" mode="reset" />}
           />
           <Route path="/join" element={<JoinPage />} />
+          <Route path="/signup/success" element={<SignupSuccess />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
 
           <Route element={<RequireAuth />}>
@@ -237,3 +238,4 @@ export function App() {
     </>
   )
 }
+

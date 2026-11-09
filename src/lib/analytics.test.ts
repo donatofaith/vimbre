@@ -98,3 +98,21 @@ it('pushes the exact signup object to dataLayer even when gtag exists',()=>{cons
 it('keeps signup deduplication after a new browser session',async()=>{analytics.trackAccountCreated({id:'once',identities:[{}]});browser.sessionStorage=storage();vi.resetModules();const fresh=await import('./analytics');fresh.trackAccountCreated({id:'once',identities:[{}]});expect(browser.dataLayer).toEqual([{event:'sign_up',method:'email',account_type:'company'}])})
 
 it('includes the chosen account type and never sends account metadata',()=>{analytics.trackAccountCreated({id:'personal',identities:[{}],user_metadata:{workspace_type:'individual',email:'private@example.com'}});expect(browser.dataLayer).toEqual([{event:'sign_up',method:'email',account_type:'individual'}])})
+
+
+it('sends full public URLs for the first visit and query or hash changes', () => {
+  const gtag = vi.fn()
+  const location = {href: 'https://vimbre.com/?utm_source=test&utm_medium=cpc&utm_campaign=test#top'}
+  Object.assign(browser, {gtag, location})
+  analytics.trackPageView('/')
+  analytics.trackPageView('/')
+  expect(gtag).toHaveBeenCalledTimes(1)
+  expect(gtag).toHaveBeenLastCalledWith('event', 'page_view', expect.objectContaining({page_location: location.href}))
+  location.href = 'https://vimbre.com/?utm_source=test&utm_medium=cpc&utm_campaign=test#pricing'
+  analytics.trackPageView('/')
+  expect(gtag).toHaveBeenCalledTimes(2)
+  expect(gtag).toHaveBeenLastCalledWith('event', 'page_view', expect.objectContaining({page_location: location.href}))
+  location.href = 'https://vimbre.com/auth/callback?code=private'
+  analytics.trackPageView('/auth/callback')
+  expect(gtag).toHaveBeenCalledTimes(2)
+})

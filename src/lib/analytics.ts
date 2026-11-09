@@ -121,7 +121,7 @@ export function trackConnectedIntegration(state: string) {
     if (remembered?.state === state && provider) trackEvent('integration_connected', {source_type: provider}, state)
   } catch { /* Connection success must never depend on telemetry. */ }
 }
-const routes = new Set(['/pricing','/faq','/how-it-works','/integrations','/tour','/use-cases/handover','/use-cases/decisions','/use-cases/workday-planner','/for-individuals','/for-founders','/for-companies','/', '/login','/signup','/forgot','/reset-password','/auth/callback','/join','/privacy','/terms','/competition-terms','/blog','/app','/app/capture','/app/chat','/app/role-record','/app/team-activity','/app/team','/app/departments','/app/settings','/app/billing','/app/help','/app/weekly-summary','/role-guide','/handover-share'])
+const routes = new Set(['/pricing','/faq','/how-it-works','/integrations','/tour','/use-cases/handover','/use-cases/decisions','/use-cases/workday-planner','/for-individuals','/for-founders','/for-companies','/', '/login','/signup','/signup/success','/forgot','/reset-password','/auth/callback','/join','/privacy','/terms','/competition-terms','/blog','/app','/app/capture','/app/chat','/app/role-record','/app/team-activity','/app/team','/app/departments','/app/settings','/app/billing','/app/help','/app/weekly-summary','/role-guide','/handover-share'])
 export function analyticsPath(pathname: string): string {
   const path = pathname.split(/[?#]/, 1)[0].replace(/\/$/, '') || '/'
   if (routes.has(path)) return path
@@ -134,6 +134,15 @@ let lastPage = ''
 export function resetAnalyticsPage() { lastPage = '' }
 export function trackPageView(pathname: string) {
   const path = analyticsPath(pathname)
-  if (path === lastPage || !push({event: 'page_view', page_path: path, page_location: `https://vimbre.com${path}`, page_title: path === '/' ? 'Vimbre' : `Vimbre ${path}`, page_referrer: ''})) return
-  lastPage = path
+  if (typeof window === 'undefined' || ['/auth/callback', '/reset-password', '/join', '/role-guide', '/handover-share'].includes(path)) return
+  const privateRoute = path === '/other' || path.startsWith('/app')
+  const url = privateRoute ? `https://vimbre.com${path}` : window.location.href
+  if (/[?&#](?:access_token|refresh_token|token_hash|code|token|invite|email)=/i.test(url)) return
+  if (url === lastPage || analyticsConsent() !== 'accepted') return
+  const fields = {page_path: path, page_location: url, page_title: path === '/' ? 'Vimbre' : `Vimbre ${path}`, page_referrer: ''}
+  try {
+    if (window.gtag) window.gtag('event', 'page_view', fields)
+    else if (!push({event: 'page_view', ...fields})) return
+    lastPage = url
+  } catch { /* Analytics must not interrupt navigation. */ }
 }

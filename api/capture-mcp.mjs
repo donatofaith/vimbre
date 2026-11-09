@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   if (!url || !key) return res.status(503).json(fail(503, 'Connector sign-in is unavailable.'))
   if (typeof auth !== 'string' || !auth.startsWith('Bearer ')) return res.status(401).json(fail(401, 'Sign in to continue.'))
   try {
-    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } })
+    const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: auth } } })
     const { data, error } = await client.auth.getUser(auth.slice(7))
     if (error || !data.user?.email_confirmed_at || (!production && !users.includes(data.user.email?.toLowerCase()))) {
       return res.status(403).json(fail(403, 'This account cannot use custom MCP.'))
@@ -60,9 +60,20 @@ export default async function handler(req, res) {
         (uri !== undefined && (typeof uri !== 'string' || !uri || uri.length > 2048))) {
       return res.status(400).json(fail(400, 'Check the endpoint and access token.'))
     }
-    try { parseMcpEndpoint(endpoint) } catch {
+    let canonical
+    try { canonical = parseMcpEndpoint(endpoint).href } catch {
       return res.status(400).json(fail(400, 'Enter a public HTTPS MCP endpoint.'))
     }
+    async function slot(action) {
+      const { data: quota, error: quotaError } = await client.rpc('capture_mcp_slot', {
+        p_endpoint: canonical, p_action: action,
+      })
+      if (quotaError || !quota) throw new Error('Could not check connection slots')
+      return quota
+    }
+    if (req.body?.action === 'disconnect') return res.status(200).json(await slot('disconnect'))
+    const quota = await slot('check')
+    if (!quota.allowed) return res.status(409).json(fail(409, `All ${quota.limit} connection slots are in use. Disconnect a tool or upgrade your plan.`))
     const headers = { authorization: token ? 'Bearer ' + token : undefined }
     const send = (method, params, id) => postMcp(endpoint, { jsonrpc: '2.0', method, params, ...(id === undefined ? {} : { id }) }, headers)
     const initial = await send('initialize', { protocolVersion: protocol, capabilities: {}, clientInfo: { name: 'Vimbre Capture', version: '0.1.0' } }, 1)
@@ -77,7 +88,9 @@ export default async function handler(req, res) {
     const rows = Array.isArray(resources.resources) ? resources.resources.slice(0, 50)
       .filter(item => typeof item?.uri === 'string' && item.uri.length <= 2048 && typeof item.name === 'string')
       .map(item => ({ uri: item.uri, name: item.name.slice(0, 160) })) : []
-    if (!uri) return res.status(200).json({ resources: rows })
+    const connected = await slot('connect')
+    if (!connected.allowed) return res.status(409).json(fail(409, `All ${connected.limit} connection slots are in use.`))
+    if (!uri) return res.status(200).json({ resources: rows, quota: connected })
     if (!rows.some(row => row.uri === uri)) return res.status(404).json(fail(404, 'This resource is no longer available.'))
     const result = rpcResult(await send('resources/read', { uri }, 3), 3)
     const text = Array.isArray(result.contents) ? result.contents.filter(item => item?.uri === uri && typeof item.text === 'string').map(item => item.text).join('\n\n').trim() : ''
@@ -90,3 +103,4 @@ export default async function handler(req, res) {
     return res.status(502).json(fail(502, message))
   }
 }
+

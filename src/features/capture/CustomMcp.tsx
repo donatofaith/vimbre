@@ -12,6 +12,7 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
   const [uri, setUri] = useState('')
   const [text, setText] = useState('')
   const [error, setError] = useState('')
+  const [quota, setQuota] = useState<{used: number; limit: number} | null>(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
     setError('')
   }
 
-  async function load(resource?: string) {
+  async function load(resource?: string, disconnect = false) {
     if (busy || disabled) return
     setBusy(true)
     setError('')
@@ -43,10 +44,12 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
         method: 'POST',
         signal: AbortSignal.timeout(35000),
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.session.access_token },
-        body: JSON.stringify({ endpoint: endpoint.trim(), token, uri: resource }),
+        body: JSON.stringify({ endpoint: endpoint.trim(), token, uri: resource, action: disconnect ? 'disconnect' : undefined }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Could not connect.')
+      if (disconnect) { reset(); setQuota(result); return }
+      if (result.quota) setQuota(result.quota)
       if (resource) setText(result.text)
       else {
         setResources(result.resources)
@@ -67,6 +70,8 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
         <label className="field">Server access token (optional)<input type="password" maxLength={4096} value={token} autoComplete="off" disabled={busy || disabled} onChange={event => { setToken(event.target.value); reset() }} /></label>
         <Button type="submit" variant="secondary" disabled={busy || disabled || !endpoint}>{busy && !resources ? 'Connecting…' : 'Find resources'}</Button>
       </form>
+      {quota && <p role="status">{Math.max(0, quota.limit - quota.used)} of {quota.limit} connection slots available.</p>}
+      <Button type="button" variant="secondary" disabled={busy || disabled || !endpoint} onClick={() => void load(undefined, true)}>Disconnect this endpoint</Button>
       {resources?.length ? <>
         <label className="field">Resource<select value={uri} disabled={busy || disabled} onChange={event => { setUri(event.target.value); setText('') }}>{resources.map((item, index) => <option key={index} value={item.uri}>{item.name}</option>)}</select></label>
         <Button variant="secondary" disabled={busy || disabled || !uri} onClick={() => void load(uri)}>{busy ? 'Reading…' : 'Preview resource'}</Button>
@@ -76,3 +81,4 @@ export function CustomMcp({ disabled, onUse }: { disabled: boolean; onUse: (text
     </div>
   </details>
 }
+
