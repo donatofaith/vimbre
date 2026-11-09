@@ -410,3 +410,13 @@
  .rs-site .rf-hero .rs-actions .rs-text-link{font-size:12px;gap:6px;min-height:44px;white-space:nowrap}
  .rs-site .rf-hero .rs-actions svg{display:none}
 }
+
+.rs-site .blog-product-cta {
+  padding: clamp(20px, 5vw, 40px);
+  border: 1px solid #d9e3ef;
+  border-radius: 16px;
+  background: #f1f6fd;
+}
+.rs-site .blog-product-cta h2 { margin: 0; }
+.rs-site .blog-product-cta p { margin: 12px 0 20px; }
+.rs-site .blog-product-cta .rs-button { min-height: 44px; }
