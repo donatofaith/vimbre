@@ -1064,6 +1064,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      chat_reactions: {
+        Args: { p_conversation: string; p_messages: string[] }
+        Returns: Json
+      }
+      chat_reaction_set: {
+        Args: { p_conversation: string; p_message: string; p_emoji?: string }
+        Returns: undefined
+      }
       member_profile:{Args:{p_data?:Json|null};Returns:Json}
       member_heartbeat:{Args:{p_active?:boolean};Returns:Json}
       chat_rename:{Args:{p_conversation:string;p_title:string};Returns:undefined}
