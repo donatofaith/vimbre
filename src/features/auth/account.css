@@ -58,7 +58,7 @@
 .v-auth-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
-  align-items: center;
+  align-items: start;
   gap: clamp(32px, 6vw, 72px);
   width: min(1120px, calc(100% - 64px));
   margin: clamp(32px, 6vh, 56px) auto 56px;
@@ -69,7 +69,7 @@
   position: relative;
   width: 100%;
   max-width: 470px;
-  padding: 24px 0;
+  padding: 18px 0;
   margin: 0 auto;
 }
 
