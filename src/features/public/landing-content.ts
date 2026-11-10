@@ -3,7 +3,7 @@ export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
 export const heroCopy = {
   headline: searchTagline,
-  supporting: 'Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.',
+  supporting: 'Turn conversations into clear decisions, tasks and handovers.',
 }
 export const storySummary = 'Example: paste a conversation, request task and decision drafts, accept the details, save the reviewed drafts, then select work for a handover and submit it to a manager.'
 export const record = [
