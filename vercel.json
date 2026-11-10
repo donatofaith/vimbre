@@ -121,6 +121,10 @@
       "destination": "/api/public-page?__public_path=/robots.txt"
     },
     {
+      "source": "/assets/:asset.css",
+      "destination": "/vimbre-replay.css"
+    },
+    {
       "source": "/templates/:path*",
       "destination": "/templates/:path*"
     },

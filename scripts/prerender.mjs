@@ -19,9 +19,13 @@ try {
     for (const dependency of item.imports ?? []) visit(dependency)
   }
   for (const key of Object.keys(manifest)) if (key.includes('HomePage') || key.includes('LandingPage')) visit(key)
+  const allCss = new Set(Object.values(manifest).flatMap(item => item.css ?? []))
+  const replayCss = (await Promise.all([...allCss].map(file => readFile('dist/' + file, 'utf8')))).join('\n')
+  await writeFile('dist/vimbre-replay.css', replayCss)
   const fonts = await readdir('dist/assets')
   const heading = fonts.find(name => /^plus-jakarta-sans-latin-wght-normal-.*\.woff2$/.test(name))
-  const links = [...css].map(file => '<link rel="stylesheet" href="/' + file + '">')
+  html = html.replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']\/assets\/[\w.-]+\.css["'][^>]*>/gi, '')
+  const links = ['<link rel="stylesheet" href="/vimbre-replay.css">']
   if (heading) links.push('<link rel="preload" as="font" type="font/woff2" href="/assets/' + heading + '" crossorigin>')
   html = html.replace('</head>', links.join('\n') + '\n</head>')
   if ((rendered.match(/<h1(?:\s|>)/g) ?? []).length !== 1) throw new Error('Homepage must have exactly one H1')

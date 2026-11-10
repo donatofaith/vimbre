@@ -12,6 +12,8 @@ assert.match(shell, /gtag\('consent', 'default'/)
 assert.match(shell, /analytics_storage:'denied'/)
 assert.match(shell, /https:\/\/www\.googletagmanager\.com\/gtag\/js/)
 assert.match(shell, /G-E599PM5PBE/)
+const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
+assert.ok(vercel.rewrites.some(route => route.source === '/assets/:asset.css' && route.destination === '/vimbre-replay.css'))
 const html =
   '<!doctype html><html><head><title>Original</title><meta name="description" content="Original"></head><body><main>Content</main></body></html>';
 const tag = {
