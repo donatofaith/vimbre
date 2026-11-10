@@ -13,7 +13,7 @@
   function command() { try { w.dataLayer.push(arguments); } catch (_) {} }
   // Safe defaults also prevent callback URLs, tokens and document titles being measured.
   command('set', {page_title: 'Vimbre', page_referrer: '', send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
-  command('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: adConsent});
+  command('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
   command('set', 'ads_data_redaction', true);
   function load() {
     var loadAds = detectAdsOnArrival || marketing === 'accepted';
