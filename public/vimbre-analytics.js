@@ -1,7 +1,7 @@
 /* One Google tag shared by GA4 and Google Ads. */
 (function (w, d) {
   var consentApi = w.vimbreAnalytics || null;
-  var choice = consentApi ? consentApi.consent : null, loaded = !!w.__vimbreGoogleTagLoaded, analyticsConfigured = !!w.__vimbreGoogleTagLoaded, adsConfigured = !!w.__vimbreGoogleTagLoaded, containerLoaded = false;
+  var choice = consentApi ? consentApi.consent : null, loaded = !!w.__vimbreGoogleTagLoaded, analyticsConfigured = !!w.__vimbreGoogleAnalyticsConfigured, adsConfigured = !!w.__vimbreGoogleAdsConfigured, containerLoaded = !!w.__vimbreGoogleContainerLoaded;
   var marketingKey = 'vimbre:marketing-consent:v1';
   var marketing = null;
   var storageKey = 'vimbre:analytics-consent:v1';
@@ -26,14 +26,17 @@
         script.async = true; script.referrerPolicy = 'origin';
         script.src = 'https://www.googletagmanager.com/gtag/js?id=' + (loadAds ? ads : measurement);
         d.head.appendChild(script);
+        w.__vimbreGoogleTagLoaded = true;
       } catch (_) { loaded = false; return; }
     }
     if (choice === 'accepted' && !analyticsConfigured) {
       analyticsConfigured = true;
+      w.__vimbreGoogleAnalyticsConfigured = true;
       command('config', measurement, {send_page_view: false});
     }
     if (loadAds && !adsConfigured) {
       adsConfigured = true;
+      w.__vimbreGoogleAdsConfigured = true;
       command('config', ads, {send_page_view: false});
     }
     if (marketing === 'accepted' && !containerLoaded) {
@@ -44,6 +47,7 @@
         manager.async = true; manager.referrerPolicy = 'origin';
         manager.src = 'https://www.googletagmanager.com/gtm.js?id=' + container;
         d.head.appendChild(manager);
+        w.__vimbreGoogleContainerLoaded = true;
       } catch (_) { containerLoaded = false; }
     }
   }
