@@ -1,4 +1,4 @@
-export const heroDescription='Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.'
+export const heroDescription='Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.'
 export const definition='Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.'
 export const searchTagline='Declutter your conversations, decisions and handovers.'
 export const landingTitle='Vimbre | '+searchTagline

@@ -118,3 +118,86 @@
 .audience-uses--sole_founder .audience-use-grid article:first-child{grid-row:span 2;background:#edf4ff}
 .audience-uses--company .audience-use-grid article{border-top:3px solid #2867ce}
 @media(max-width:767px){.audience-uses--sole_founder .audience-use-grid{grid-template-columns:minmax(0,1fr)}.audience-uses--sole_founder .audience-use-grid article:first-child{grid-row:auto}}
+
+
+/* Keep the hero on Vimbre's shared heading scale and restore its approved rotating words. */
+.rs-site .public-hero h1 {
+  font-size: var(--public-display, clamp(40px, 5vw, 60px));
+  line-height: 1.12;
+  max-width: 18ch;
+  margin: 18px auto 20px;
+  font-family: var(--heading-font, 'Plus Jakarta Sans Variable', sans-serif);
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+.rs-site .public-hero .rf-headline-fixed,
+.rs-site .public-hero .rf-rotating-word { display: block; }
+.rs-site .public-hero .rf-rotating-word {
+  display: grid;
+  min-height: 1.15em;
+}
+.rs-site .public-hero .rf-rotating-word > span { grid-area: 1 / 1; visibility: hidden; }
+.rs-site .public-hero .rf-rotating-word > .public-headline-current {
+  visibility: visible;
+  color: var(--blue-hover, #2867ce);
+  animation: public-word .4s ease;
+}
+/* The eyebrow is a small brand accent, with a restrained highlight sweep. */
+.rs-site .public-hero .public-hero-eyebrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  margin: 0 auto 16px !important;
+  padding: 7px 15px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 999px;
+  background: var(--blue-hover, #2867ce);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.public-hero-eyebrow > span { position: relative; z-index: 1; }
+.public-hero-eyebrow::after {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: -50% -60%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / .32) 50%, transparent 58%);
+  transform: translateX(-70%);
+  animation: public-eyebrow-sheen 5s ease-in-out infinite;
+}
+@keyframes public-eyebrow-sheen {
+  0%, 62% { transform: translateX(-70%); }
+  100% { transform: translateX(70%); }
+}
+/* A compact preview leads into the detailed six-step walkthrough below. */
+.rs-site .public-hero-preview {
+  width: min(100%, 880px);
+  margin: 32px auto 0;
+}
+.rs-site .public-product-intro {
+  max-width: 58ch;
+  margin: 12px auto 0;
+  color: #526579;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .rs-site .public-hero h1 {
+    font-size: clamp(32px, 8vw, 40px);
+    line-height: 1.12;
+    max-width: 22ch;
+    margin-block: 14px 18px;
+  }
+  .rs-site .public-hero .public-hero-eyebrow { font-size: 13px; }
+  .rs-site .public-hero-preview { width: 100%; margin-top: 28px; }
+  .rs-site .public-product-intro { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-hero-eyebrow::after { animation: none; display: none; }
+  .rs-site .public-hero .rf-rotating-word > .public-headline-current { animation: none; }
+}
