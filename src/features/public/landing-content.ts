@@ -3,7 +3,7 @@ export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
 export const heroCopy = {
   headline: searchTagline,
-  supporting: 'Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.',
+  supporting: 'Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.',
 }
 export const storySummary = 'Example: paste a conversation, request task and decision drafts, accept the details, save the reviewed drafts, then select work for a handover and submit it to a manager.'
 export const record = [
@@ -24,15 +24,15 @@ export const faq = [
 // Request ceilings checked against the live ai_limits configuration on 28 October 2026.
 // These are requests across AI tools, not a promise of this many generated task cards.
 export const plans = [
-  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', '15 AI requests / month · up to 3 / day', '100 chat messages / month', '100 MB of uploads', 'No card required'] },
-  { name: 'Starter', price: '£29', amount: 29, seats: 10, size: 'Up to 10 people', positioning: 'For a small team keeping work ready for cover.', items: ['120 transcription minutes per month', 'Up to 4 connected tools', 'Up to 500 AI requests / month', 'Daily ceiling: 40 AI requests', 'AI usage control', 'Tasks, role records and reviewed handovers'] },
-  { name: 'Growth', price: '£99', amount: 99, seats: 50, size: 'Up to 50 people', positioning: 'More people and more room for AI drafting.', items: ['600 transcription minutes per month', 'Up to 8 connected tools', 'Up to 3,000 AI requests / month', 'Daily ceiling: 200 AI requests', 'AI usage control', 'Five times the Starter team capacity'] },
-  { name: 'Business', price: '£249', amount: 249, seats: 250, size: 'Up to 250 people', positioning: 'A larger company allowance for wider use.', items: ['1,800 transcription minutes per month', 'All supported tools', 'Up to 15,000 AI requests / month', 'Daily ceiling: 1,000 AI requests', 'AI usage control', 'Five times the Growth team capacity'] },
-  { name: 'Enterprise', price: 'Custom', amount: null, seats: null, size: '250+ people', positioning: 'Discuss your team size, allowance and rollout.', items: ['Custom monthly transcription allowance', 'All supported tools', 'Custom AI allowance and usage control', 'Rollout and access requirements review'] },
+  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', '3 AI requests per day', '15 AI requests per month', '100 chat messages / month', '100 MB of uploads', 'No card required'] },
+  { name: 'Starter', price: '£29', amount: 29, seats: 10, size: 'Up to 10 people', positioning: 'For a small team keeping work ready for cover.', items: ['120 transcription minutes per month', 'Up to 4 connected tools', '40 AI requests per day', 'Up to 500 AI requests per month', 'AI usage control', 'Tasks, role records and reviewed handovers'] },
+  { name: 'Growth', price: '£99', amount: 99, seats: 50, size: 'Up to 50 people', positioning: 'More people and more room for AI drafting.', items: ['600 transcription minutes per month', 'Up to 8 connected tools', '200 AI requests per day', 'Up to 3,000 AI requests per month', 'AI usage control', 'Five times the Starter team capacity'] },
+  { name: 'Business', price: '£249', amount: 249, seats: 250, size: 'Up to 250 people', positioning: 'A larger company allowance for wider use.', items: ['1,800 transcription minutes per month', 'All supported tools', '1,000 AI requests per day', 'Up to 15,000 AI requests per month', 'AI usage control', 'Five times the Growth team capacity'] },
+  { name: 'Enterprise', price: 'Custom', amount: null, seats: null, size: '250+ people', positioning: 'Discuss your team size, allowance and rollout.', items: ['Custom monthly transcription allowance', 'All supported tools', 'Custom AI requests per day', 'Custom AI requests per month', 'AI usage control', 'Rollout and access requirements review'] },
 ]
 export const workspaceAllowanceNote = 'Transcription minutes and connected tool limits are shared across each workspace.'
 
-export const pricingDisclosure = 'Subscriptions bill monthly per company. AI request ceilings are subject to daily limits, AI usage control and workspace settings. Long requests can use the allowance sooner. Transcription time resets monthly.'
+export const pricingDisclosure = 'Subscriptions bill monthly per company. AI requests are subject to daily limits, AI usage control and workspace settings. Long requests can use the allowance sooner. Transcription time resets monthly.'
 export const socialProfiles = [
   {label: 'LinkedIn', url: 'https://www.linkedin.com/company/vimbrehq/', icon: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 10h4v11H3zm6 0h4v1.6c.7-1.1 1.9-1.9 3.7-1.9 3.4 0 4.3 2.2 4.3 5V21h-4v-5.6c0-1.5-.3-2.5-1.8-2.5-1.6 0-2.2 1.2-2.2 2.5V21H9z'},
   {label: 'X', url: 'https://x.com/Vimbrehq', icon: 'M18.9 2H22l-6.8 7.8L23.2 22H17l-4.9-7.3L5.7 22H2.5l7.3-8.4L2 2h6.4l4.4 6.6L18.9 2ZM17.8 20h1.7L7.5 4H5.7z'},

@@ -11,12 +11,10 @@ export function IntegrationList() {
       <div className="public-integration-brand">
         <CaptureSourceLogo provider={tool.id}/>
         <h3>{tool.name}</h3>
-        {tool.id === 'yahoo' && <span className="public-gmail-mark" role="img" aria-label="Gmail" title="Gmail">
-          <CaptureSourceLogo provider="gmail"/>
-        </span>}
+
       </div>
-      <span className="public-integration-tag">{tool.id === 'yahoo' ? 'Paste into Capture' : 'Connect'}</span>
-      <p>{tool.detail}</p>
+      <span className="public-integration-tag">Connect</span>
+      {tool.detail && <p>{tool.detail}</p>}
     </article>
   ))}</div>
 }
