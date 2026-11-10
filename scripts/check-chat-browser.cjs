@@ -243,7 +243,7 @@ const assert = require('node:assert/strict')
       })
     })
     await page.goto('http://127.0.0.1:5173/login')
-    await page.getByLabel('Work email').fill(user.email)
+    await page.getByLabel('Email address').fill(user.email)
     await page
       .getByLabel('Password', { exact: true })
       .fill('chat-test-password')
