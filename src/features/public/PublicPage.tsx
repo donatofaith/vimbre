@@ -16,6 +16,8 @@ type Audience = {
   heading: string
   intro: string
   uses: [string, string][]
+  useHeading: string
+  closeHeading: string
   example: string
   steps: [string, string][]
 }
@@ -31,7 +33,9 @@ const audiences: Record<string, Audience> = {
       ['Plan your day', 'Use My Day to organise tasks by due date, see what is overdue, and mark work complete.'],
       ['Review your progress', 'See what you finished and what is still open in Your day in review. Use your weekly summary to look back across the week.'],
     ],
-    example: 'After a project call',
+    useHeading: 'A personal system for getting work done',
+    closeHeading: 'Start with one task today',
+    example: 'From a project call to a finished task',
     steps: [
       ['Capture the follow-up', 'Bring in the notes from your call and check the suggested actions.'],
       ['Give it a date', 'Save “Send revised proposal” as a task and set its due date.'],
@@ -48,7 +52,9 @@ const audiences: Record<string, Audience> = {
       ['Keep the reasoning', 'Record what you decided and why so you can revisit a commitment when plans change.'],
       ['Prepare work for handover', 'Gather relevant tasks, decisions, and notes in a handover when someone else needs to pick up the work.'],
     ],
-    example: 'After a client agrees to a change',
+    useHeading: 'Run client work without losing the thread',
+    closeHeading: 'Keep your next client commitment in view',
+    example: 'When a client changes the scope',
     steps: [
       ['Record the agreement', 'Save the change and the reason you agreed to it.'],
       ['Schedule the follow-up', 'Add a task to send the revised scope by the agreed date.'],
@@ -65,6 +71,8 @@ const audiences: Record<string, Audience> = {
       ['Make ownership clear', 'Assign follow-up tasks and track acceptance. Use role records to document ongoing responsibilities.'],
       ['Review handovers before sharing', 'Choose the tasks and records to include, then send the handover through the review process.'],
     ],
+    useHeading: 'Keep responsibilities clear across your team',
+    closeHeading: 'Give your team a clearer way to hand over work',
     example: 'Before a team member goes on leave',
     steps: [
       ['Select what matters', 'Include the open tasks and decisions the covering teammate needs.'],
@@ -80,15 +88,15 @@ function AudiencePage({audience, authenticated}: {audience: Audience; authentica
   return <>
     <section className="rs-section audience-hero">
       <div className="rs-container">
-        <p className="rs-eyebrow">{audience.label}</p>
+        <p className="rs-eyebrow audience-label">{audience.label}</p>
         <h1 tabIndex={-1}>{audience.heading}</h1>
         <p className="rs-hero-subhead">{audience.intro}</p>
         <div className="rs-actions"><Link className="rs-button" to={destination}>{action}</Link></div>
       </div>
     </section>
-    <section className="rs-section audience-uses" aria-labelledby="audience-uses-title">
+    <section className={"rs-section audience-uses audience-uses--" + audience.account} aria-labelledby="audience-uses-title">
       <div className="rs-container">
-        <h2 id="audience-uses-title">What you can do with Vimbre</h2>
+        <h2 id="audience-uses-title">{audience.useHeading}</h2>
         <div className="audience-use-grid">
           {audience.uses.map(([title, body]) => <article key={title}><h3>{title}</h3><p>{body}</p></article>)}
         </div>
@@ -101,7 +109,7 @@ function AudiencePage({audience, authenticated}: {audience: Audience; authentica
       </div>
     </section>
     <section className="rs-section audience-close">
-      <div className="rs-container"><h2>Make your next step clear</h2><Link className="rs-button" to={destination}>{action}</Link></div>
+      <div className="rs-container"><h2>{audience.closeHeading}</h2><Link className="rs-button" to={destination}>{action}</Link></div>
     </section>
   </>
 }
