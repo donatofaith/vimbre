@@ -429,8 +429,8 @@ function ConversationPanel({
   const [result, setResult] = useState<ChatDetail | null>(null)
   const { reactions, reactTo, reactionError, reacting } = useChatReactions(id, result?.messages.map(message => message.id) ?? [])
   const [reactionPicker, setReactionPicker] = useState<string | null>(null)
-  const touchGesture = useRef<{ x: number; y: number; timer: number; held: boolean; vertical: boolean } | null>(null)
-  useEffect(() => () => window.clearTimeout(touchGesture.current?.timer), [])
+  const touchGesture = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
+  const lastTap = useRef<{ id: string; at: number } | null>(null)
   function replyTo(message: Message) {
     setReactionPicker(null)
     setReply(message)
@@ -605,9 +605,10 @@ function ConversationPanel({
         <button className="button button-secondary chat-back" aria-label="Back to conversations" title="Back to conversations" onClick={onBack}>
           <span aria-hidden="true">←</span>
         </button>
-        <div>
+        {result?.kind === 'direct' && <MemberAvatar member={result.members.find(member => member.id !== profile?.id) ?? { id, full_name: title }} size={36} />}
+        <div className="chat-thread-identity">
           <h2>{title}</h2><div className="chat-thread-details">{result?.kind==='direct'&&<small>{result.members.find(m=>m.id!==profile?.id)?.job_title}</small>}
-          {result && (
+          {result && result.kind !== 'direct' && (
             <button
               className="chat-members-button"
               onClick={() => setShowMembers((v) => !v)}
@@ -726,6 +727,7 @@ function ConversationPanel({
               onContextMenu={event => {
                 if ((event.target as HTMLElement).closest('a, button')) return
                 event.preventDefault()
+                if ((event.nativeEvent as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } }).sourceCapabilities?.firesTouchEvents) return
                 setReactionPicker(m.id)
               }}
               onKeyDown={event => {
@@ -736,46 +738,55 @@ function ConversationPanel({
                 }
               }}
               onTouchStart={event => {
-                window.clearTimeout(touchGesture.current?.timer)
-                touchGesture.current = null
-                if (event.touches.length !== 1 || (event.target as HTMLElement).closest('a, button')) return
-                const { clientX: x, clientY: y } = event.touches[0]
-                const gesture = { x, y, held: false, vertical: false, timer: 0 }
-                gesture.timer = window.setTimeout(() => {
-                  gesture.held = true
-                  setReactionPicker(m.id)
-                }, 500)
-                touchGesture.current = gesture
+                const touch = event.touches[0]
+                touchGesture.current = event.touches.length === 1 && !(event.target as HTMLElement).closest('a, button')
+                  ? { x: touch.clientX, y: touch.clientY }
+                  : null
               }}
               onTouchMove={event => {
                 const gesture = touchGesture.current
                 if (!gesture) return
-                const touch = event.touches[0]
-                if (event.touches.length !== 1 || !touch) {
-                  window.clearTimeout(gesture.timer)
+                if (event.touches.length !== 1) {
                   touchGesture.current = null
+                  event.currentTarget.style.removeProperty('--chat-drag')
+                  delete event.currentTarget.dataset.dragging
                   return
                 }
-                const dx = Math.abs(touch.clientX - gesture.x)
-                const dy = Math.abs(touch.clientY - gesture.y)
-                if (Math.max(dx, dy) > 10) window.clearTimeout(gesture.timer)
-                if (dy > 12 && dy > dx) gesture.vertical = true
+                const dx = event.touches[0].clientX - gesture.x
+                const dy = event.touches[0].clientY - gesture.y
+                if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) gesture.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
+                if (gesture.axis !== 'x') return
+                event.currentTarget.dataset.dragging = dx < 0 ? 'left' : 'right'
+                event.currentTarget.style.setProperty('--chat-drag', Math.max(-64, Math.min(64, dx)) + 'px')
               }}
               onTouchEnd={event => {
                 const gesture = touchGesture.current
                 touchGesture.current = null
+                event.currentTarget.style.removeProperty('--chat-drag')
+                delete event.currentTarget.dataset.dragging
                 if (!gesture) return
-                window.clearTimeout(gesture.timer)
                 const touch = event.changedTouches[0]
-                if (!touch || gesture.held || gesture.vertical) return
                 const dx = Math.abs(touch.clientX - gesture.x)
                 const dy = Math.abs(touch.clientY - gesture.y)
-                if (dx >= 52 && dx > 2 * dy) replyTo(m)
-                else if (dx < 10 && dy < 10) setReactionPicker(null)
+                if (gesture.axis === 'x' && dx >= 48 && dx > 1.5 * dy) {
+                  lastTap.current = null
+                  replyTo(m)
+                } else if (!gesture.axis && dx < 10 && dy < 10) {
+                  const now = Date.now()
+                  if (lastTap.current?.id === m.id && now - lastTap.current.at < 320) {
+                    setReactionPicker(open => open === m.id ? null : m.id)
+                    lastTap.current = null
+                  } else {
+                    lastTap.current = { id: m.id, at: now }
+                    setReactionPicker(open => open === m.id ? open : null)
+                  }
+                }
               }}
-              onTouchCancel={() => {
-                window.clearTimeout(touchGesture.current?.timer)
+              onTouchCancel={event => {
                 touchGesture.current = null
+                lastTap.current = null
+                event.currentTarget.style.removeProperty('--chat-drag')
+                delete event.currentTarget.dataset.dragging
               }}
             >
               <p className="chat-message-text">{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:messageLinks(part.text))}</p>
@@ -969,6 +980,61 @@ function MessageComposer({
       <label className="sr-only" htmlFor="chat-message-input">
         Message
       </label>
+
+      <input ref={fileInput} className="sr-only"type="file"multiple accept={chatFileAccept}aria-label="Choose chat files"onChange={e=>{void chooseFiles(Array.from(e.target.files??[]));e.target.value=''}}/>
+      <input ref={folderInput} className="sr-only"type="file"multiple {...{webkitdirectory:''}}aria-label="Choose chat folder"onChange={e=>{void chooseFiles(Array.from(e.target.files??[]),true);e.target.value=''}}/>
+      {preparing&&<p role="status">Preparing attachments…</p>}
+      {files.length>0&&<ul className="chat-pending-files">{files.map((file,index)=><li key={index}><span>{file.name}<small>{fileSize(file.size)}</small></span><button type="button"aria-label={`Remove ${file.name}`}disabled={busy||preparing}onClick={()=>{const uploaded=uploads.current.find(v=>v.file===file);if(uploaded){void supabase.storage.from('chat-attachments').remove([uploaded.path]);uploads.current=uploads.current.filter(v=>v!==uploaded)}setFiles(old=>old.filter((_,i)=>i!==index))}}>×</button></li>)}</ul>}
+      {showAttach&&<div className="chat-attach-picker"><button className="button button-secondary"type="button"onClick={()=>fileInput.current?.click()}>Images & files</button><button className="button button-secondary"type="button"onClick={()=>folderInput.current?.click()}>Folder</button>        <button
+          type="button"
+          className="button button-secondary"
+          aria-label="Mention participant" title="Mention participant"
+          aria-expanded={showMentions}
+          disabled={busy}
+          onClick={() => {setMentionSearch('');setMentionIndex(0);setShowMentions(v=>!v);setShowAttach(false)}}
+        >
+          @
+        </button>
+        <button
+          type="button"
+          className="button button-secondary"
+          aria-label="Link record" title="Link record"
+          aria-expanded={showLink}
+          disabled={busy}
+          onClick={() => setShowLink((v) => !v)}
+        >
+          <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m10 14 4-4M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg>
+        </button>
+        <span className="chat-char-count">{body.length}/4000</span>
+<p>Images are resized. Folders become ZIP files. Up to 5 MB per file and 10 MB per message.</p></div>}
+      {showMentions && (
+        <fieldset id="chat-mention-choices" className="chat-mention-picker" disabled={busy}>
+          <legend>Mention a participant</legend>
+          {candidates.map((p,index)=><button type="button" key={p.id} className="chat-mention-option" data-highlighted={index===mentionIndex} onClick={()=>chooseMention(p)}>{p.full_name}</button>)}
+          {!candidates.length&&<p>No matching participants.</p>}
+        </fieldset>
+      )}
+
+      {showLink && (
+        <label className="chat-label">
+          Record link
+          <input
+            type="text"
+            placeholder="Paste a Vimbre record URL"
+            value={link}
+            maxLength={700}
+            onChange={(e) => setLink(e.target.value)}
+            disabled={busy}
+          />
+        </label>
+      )}
+      {error && (
+        <p role="alert" className="field-error">
+          {error}
+        </p>
+      )}
+      <div className="chat-composer-actions">
+        <button type="button"className="button button-secondary chat-icon-button"aria-label="Message tools"title="Message tools"aria-expanded={showAttach}disabled={busy||preparing}onClick={()=>{setShowAttach(v=>!v)}}><svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <textarea
         ref={messageInput}
         id="chat-message-input"
@@ -1012,65 +1078,11 @@ function MessageComposer({
           setShowMentions(Boolean(match));setMentionSearch(match?.query??'');setMentionIndex(0)
         }}
         maxLength={4000}
-        placeholder="Write a message…"
-        rows={2}
+        placeholder="Message"
+        rows={1}
         required={!files.length}
         disabled={busy}
       />
-      <input ref={fileInput} className="sr-only"type="file"multiple accept={chatFileAccept}aria-label="Choose chat files"onChange={e=>{void chooseFiles(Array.from(e.target.files??[]));e.target.value=''}}/>
-      <input ref={folderInput} className="sr-only"type="file"multiple {...{webkitdirectory:''}}aria-label="Choose chat folder"onChange={e=>{void chooseFiles(Array.from(e.target.files??[]),true);e.target.value=''}}/>
-      {preparing&&<p role="status">Preparing attachments…</p>}
-      {files.length>0&&<ul className="chat-pending-files">{files.map((file,index)=><li key={index}><span>{file.name}<small>{fileSize(file.size)}</small></span><button type="button"aria-label={`Remove ${file.name}`}disabled={busy||preparing}onClick={()=>{const uploaded=uploads.current.find(v=>v.file===file);if(uploaded){void supabase.storage.from('chat-attachments').remove([uploaded.path]);uploads.current=uploads.current.filter(v=>v!==uploaded)}setFiles(old=>old.filter((_,i)=>i!==index))}}>×</button></li>)}</ul>}
-      {showAttach&&<div className="chat-attach-picker"><button className="button button-secondary"type="button"onClick={()=>fileInput.current?.click()}>Images & files</button><button className="button button-secondary"type="button"onClick={()=>folderInput.current?.click()}>Folder</button><p>Images are resized. Folders become ZIP files. Up to 5 MB per file and 10 MB per message.</p></div>}
-      {showMentions && (
-        <fieldset id="chat-mention-choices" className="chat-mention-picker" disabled={busy}>
-          <legend>Mention a participant</legend>
-          {candidates.map((p,index)=><button type="button" key={p.id} className="chat-mention-option" data-highlighted={index===mentionIndex} onClick={()=>chooseMention(p)}>{p.full_name}</button>)}
-          {!candidates.length&&<p>No matching participants.</p>}
-        </fieldset>
-      )}
-
-      {showLink && (
-        <label className="chat-label">
-          Record link
-          <input
-            type="text"
-            placeholder="Paste a Vimbre record URL"
-            value={link}
-            maxLength={700}
-            onChange={(e) => setLink(e.target.value)}
-            disabled={busy}
-          />
-        </label>
-      )}
-      {error && (
-        <p role="alert" className="field-error">
-          {error}
-        </p>
-      )}
-      <div className="chat-composer-actions">
-        <button type="button"className="button button-secondary chat-icon-button"aria-label="Attach files"title="Attach files"aria-expanded={showAttach}disabled={busy||preparing}onClick={()=>{setShowAttach(v=>!v)}}><svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m8 13 7-7a3 3 0 0 1 4 4L9 20a5 5 0 0 1-7-7L13 2m-7 13 9-9"/></svg></button>
-        <button
-          type="button"
-          className="button button-secondary"
-          aria-label="Mention participant" title="Mention participant"
-          aria-expanded={showMentions}
-          disabled={busy}
-          onClick={() => {setMentionSearch('');setMentionIndex(0);setShowMentions(v=>!v)}}
-        >
-          @
-        </button>
-        <button
-          type="button"
-          className="button button-secondary"
-          aria-label="Link record" title="Link record"
-          aria-expanded={showLink}
-          disabled={busy}
-          onClick={() => setShowLink((v) => !v)}
-        >
-          <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m10 14 4-4M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg>
-        </button>
-        <span className="chat-char-count">{body.length}/4000</span>
         <button
           className="button button-primary"
           disabled={busy || preparing || (!body.trim()&&!files.length)}
