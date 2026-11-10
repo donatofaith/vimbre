@@ -48,7 +48,7 @@ const assert = require('node:assert/strict');
       else if(url.pathname.endsWith('/responsibility_suggestions'))body=[];
       await route.fulfill({status,contentType:'application/json',headers:{'access-control-expose-headers':'content-range','content-range':'*/0'},body:JSON.stringify(body)});
     });
-    await page.goto('http://127.0.0.1:5173/login');await page.getByLabel('Work email',{exact:true}).fill(user.email);await page.getByLabel('Password',{exact:true}).fill('Fixture-password-123');await page.getByRole('button',{name:'Log in',exact:true}).click();
+    await page.goto('http://127.0.0.1:5173/login');await page.getByLabel('Email address',{exact:true}).fill(user.email);await page.getByLabel('Password',{exact:true}).fill('Fixture-password-123');await page.getByRole('button',{name:'Log in',exact:true}).click();
     await page.getByRole('heading',{name:/^Good (morning|afternoon|evening),/}).waitFor();
     await page.getByRole('link',{name:'Weekly summary',exact:true}).click();
     const summary=page.getByRole('main');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();await summary.getByRole('button',{name:'Use my records',exact:true}).click();

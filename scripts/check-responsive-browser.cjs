@@ -20,7 +20,7 @@ const {webkit}=require('playwright');const assert=require('node:assert/strict');
  });
  const matrix=[['small-phone',320,740],['android',360,800],['iphone',390,844],['large-phone',430,932],['phone-landscape',844,390],['ipad',768,1024],['ipad-air',820,1180],['ipad-pro',834,1194],['ipad-pro-large',1024,1366],['ipad-landscape',1180,820],['ipad-pro-landscape',1366,1024]];
  for(const path of ['/privacy','/terms','/signup','/forgot','/login']){await page.goto('http://127.0.0.1:5173'+path);await page.getByRole('heading',{level:1}).waitFor();for(const [name,width,height] of matrix){await page.setViewportSize({width,height});await fits(path+' '+name)}}
- await page.goto('http://127.0.0.1:5173/login');await page.getByLabel('Work email').fill(user.email);await page.getByLabel('Password',{exact:true}).fill('fixture-password');await page.getByRole('button',{name:'Log in',exact:true}).click();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening)/}).waitFor();await page.goto('http://127.0.0.1:5173/app/capture');await page.getByRole('heading',{name:'Capture the conversation.',exact:true}).waitFor();
+ await page.goto('http://127.0.0.1:5173/login');await page.getByLabel('Email address').fill(user.email);await page.getByLabel('Password',{exact:true}).fill('fixture-password');await page.getByRole('button',{name:'Log in',exact:true}).click();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening)/}).waitFor();await page.goto('http://127.0.0.1:5173/app/capture');await page.getByRole('heading',{name:'Capture the conversation.',exact:true}).waitFor();
 
 
  async function fits(label){
