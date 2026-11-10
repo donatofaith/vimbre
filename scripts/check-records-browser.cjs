@@ -82,7 +82,7 @@ const assert = require('node:assert/strict');
     assert(await page.getByRole('contentinfo').getByRole('link').count() >= 8); assert.equal(await page.getByRole('contentinfo').getByRole('link',{name:'Terms',exact:true}).getAttribute('href'),'/terms');
     assert.equal(await page.locator('.rs-site').getAttribute('data-theme'), 'light');
     assert.equal(await page.getByRole('button', { name: /Switch to .* theme/ }).count(), 0);
-    for (const feature of ['Decision records', 'Tasks and dates', 'Role records', 'Team chat']) assert(await page.locator('.rs-pricing').getByText(feature, { exact: true }).first().isVisible());
+    for (const plan of await page.locator('.rs-plan').all()) { const items = await plan.locator('li').allInnerTexts(); const daily = items.findIndex(item => /AI requests per day/.test(item)); const monthly = items.findIndex(item => /AI requests per month/.test(item)); assert(daily >= 0 && monthly > daily, 'Each pricing tier shows the daily AI limit before its monthly total'); }
     await page.locator('#pricing').scrollIntoViewIfNeeded();
     await page.waitForFunction(() => [...document.querySelectorAll('.rs-plan')].every(el => el.classList.contains('rs-visible') && getComputedStyle(el).opacity === '1'));
     assert.equal(await page.locator('.rs-plan').last().evaluate(el => getComputedStyle(el).opacity), '1');
