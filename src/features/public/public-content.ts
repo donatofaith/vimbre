@@ -1,6 +1,6 @@
-export const heroDescription='Your work is spread across Slack, Teams, email and more, and decisions get lost in calls and chats. Vimbre brings it together in one record of your tasks, decisions and handovers.'
-export const definition='Vimbre is a work continuity platform for teams. It plans your day, keeps your decisions and writes your handovers, using AI that drafts and people approve.'
-export const searchTagline='Declutter your conversations, plan your day, handover'
+export const heroDescription='Bring conversations together, turn them into reviewed tasks and decisions, then hand work over with clear next steps.'
+export const definition='Keep tasks, decisions and handovers connected. Vimbre shows what happened and what needs attention next.'
+export const searchTagline='Keep work, decisions and handovers connected'
 export const landingTitle='Vimbre | '+searchTagline
 export const headline='Declutter your conversations, tasks, decisions, contacts, handovers and week.'
 export const integrations=[

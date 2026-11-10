@@ -807,3 +807,13 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
   .chat-message[data-own=true] .chat-desktop-react { inset-inline-start: auto; inset-inline-end: 100%; }
   .chat-message:hover .chat-desktop-react, .chat-message:focus-within .chat-desktop-react { opacity: 1; }
 }
+
+
+/* Keep browser copy controls available when selecting message text. */
+.chat-bubble,
+.chat-message-text,
+.chat-reply-excerpt {
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-touch-callout: default;
+}

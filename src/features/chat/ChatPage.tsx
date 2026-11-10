@@ -726,8 +726,9 @@ function ConversationPanel({
               aria-label="Message. Press Enter for message actions."
               onContextMenu={event => {
                 if ((event.target as HTMLElement).closest('a, button')) return
+                const selectedText = window.getSelection()?.toString().trim()
+                if (selectedText || touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 event.preventDefault()
-                if (touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 setReactionPicker(m.id)
               }}
               onKeyDown={event => {

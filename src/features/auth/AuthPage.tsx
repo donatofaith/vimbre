@@ -112,6 +112,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const [captchaToken, setCaptchaToken] = useState('')
   const [captchaAttempt, setCaptchaAttempt] = useState(0)
   const pending = useRef(false)
+  const socialPending = useRef(false)
   const siteKey = mode === 'reset' ? '' : import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim()
   const challenge = siteKey
     ? <AuthChallenge key={captchaAttempt} siteKey={siteKey} onToken={setCaptchaToken} />
@@ -121,6 +122,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   function finishRequest() {
     pending.current = false
+    socialPending.current = false
     setBusy(false)
     if (siteKey) {
       setCaptchaToken('')
@@ -131,6 +133,36 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const account = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    const restoreAfterCancelledSignIn = () => {
+      if (!socialPending.current) return
+      socialPending.current = false
+      pending.current = false
+      setBusy(false)
+      setError('')
+      setMessage('')
+      try {
+        sessionStorage.removeItem('vimbre:oauth-signup')
+      } catch {
+        // The sign-in form remains usable when storage is unavailable.
+      }
+      if (siteKey) {
+        setCaptchaToken('')
+        setCaptchaAttempt(value => value + 1)
+      }
+    }
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) restoreAfterCancelledSignIn()
+    }
+
+    window.addEventListener('pageshow', onPageShow)
+    window.addEventListener('popstate', restoreAfterCancelledSignIn)
+    return () => {
+      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('popstate', restoreAfterCancelledSignIn)
+    }
+  }, [siteKey])
 
   const resendSeconds = Math.max(
     0,
@@ -165,6 +197,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         }))
       }
       pending.current = true
+      socialPending.current = true
       setBusy(true)
       const callback = new URL('/auth/callback', window.location.origin)
       callback.searchParams.set('flow', mode === 'signup' ? 'oauth-signup' : 'oauth-login')
@@ -681,7 +714,7 @@ export function AuthCallback() {
   }, [account.session, account.recovery, navigate, recovery, signup, oauthSignup, isNewSocialSignup, oauthVerify, successPath, linkError, plan, retry])
 
   return (
-    <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Setup needs another try' : 'Confirming your account…'}>
+    <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Vimbre account setup needs attention' : 'Setting up your Vimbre account…'}>
       {linkError || expired ? (
         <div className="v-auth-notice">
           <p>This sign-in expired or was already used. Start again from Vimbre.</p>
@@ -693,7 +726,7 @@ export function AuthCallback() {
           <Button variant="secondary" onClick={() => setRetry(value => value + 1)}>Try again</Button>
         </div>
       ) : (
-        <p role="status">Please wait while we verify your account.</p>
+        <p role="status">Confirming your email and preparing your workspace…</p>
       )}
     </AccountLayout>
   )
@@ -796,7 +829,7 @@ export function VerifyEmail() {
         if (failure) throw failure
       }
       setDigits(['', '', '', '', '', ''])
-      setNotice('A new code and sign-in link are on the way.')
+      setNotice('We sent a new code and sign-in link to ' + email.trim() + '.')
       setResendSeconds(60)
       inputRefs.current[0]?.focus()
     } catch (reason) {
@@ -807,8 +840,14 @@ export function VerifyEmail() {
   }
 
   return (
-    <AccountLayout title="Check your email">
-      <p className="v-auth-description">Enter the 6-digit code from your Vimbre email, or select its “Sign in to Vimbre” button.</p>
+    <AccountLayout title="Confirm your Vimbre account">
+      <p className="v-auth-description">
+        {email ? (
+          <>We sent a 6-digit code to <strong>{email}</strong>. Enter it to confirm your email and finish setting up Vimbre. You can also use the “Sign in to Vimbre” button in that email.</>
+        ) : (
+          <>Enter the 6-digit code from your Vimbre email to confirm your email and continue. You can also use the “Sign in to Vimbre” button in that email.</>
+        )}
+      </p>
       <form className="v-auth-form v-verify-form" onSubmit={event => { event.preventDefault(); void verify(digits) }} aria-busy={busy}>
         {!params.get('email') && (
           <Input
@@ -822,7 +861,7 @@ export function VerifyEmail() {
             maxLength={320}
           />
         )}
-        <div className="v-otp-inputs" role="group" aria-label="6-digit email verification code">
+        <div className="v-otp-inputs" role="group" aria-label="6-digit Vimbre email code">
           {digits.map((digit, index) => (
             <input
               key={index}
@@ -856,7 +895,7 @@ export function VerifyEmail() {
         {error && <p className="v-auth-error" role="alert">{error}</p>}
         {notice && <p className="v-verify-notice" role="status">{notice}</p>}
         <Button type="submit" disabled={busy || digits.some(value => !value)}>
-          {busy ? 'Verifying…' : 'Verify email'}
+          {busy ? 'Confirming…' : 'Confirm and continue'}
         </Button>
       </form>
       <div className="v-verify-actions">
