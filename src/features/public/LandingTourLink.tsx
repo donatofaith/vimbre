@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react'
 import {Link} from 'react-router-dom'
-export function LandingTourLink({children='See how Vimbre works',button=false}:{children?:ReactNode;button?:boolean}){
+export function LandingTourLink({children='Take the product tour →',button=false}:{children?:ReactNode;button?:boolean}){
  return <Link className={`rs-text-link${button?' rs-button rs-button-outline':''}`} to="/#product-demo" onClick={()=>{
   window.dispatchEvent(new Event('vimbre:tour-start'))
   const preview=document.getElementById('product-demo')
