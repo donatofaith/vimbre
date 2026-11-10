@@ -3,7 +3,7 @@ export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
 export const heroCopy = {
   headline: searchTagline,
-  supporting: 'Turn conversations into reviewed tasks, recorded decisions and clear handovers.',
+  supporting: 'Turn conversations into clear decisions, tasks and handovers.',
 }
 export const storySummary = 'Example: paste a conversation, request task and decision drafts, accept the details, save the reviewed drafts, then select work for a handover and submit it to a manager.'
 export const record = [
