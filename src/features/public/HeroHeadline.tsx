@@ -18,3 +18,4 @@ export function HeroHeadline({index=0}:{index?:number}) {
     </span>
     <span aria-hidden="true">.</span>
   </h1>
+}
