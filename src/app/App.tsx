@@ -6,7 +6,7 @@ import { UIPreview } from '../components/ui/UIPreview'
 import { MenuLifecycle } from '../components/ui/MenuLifecycle'
 const PublicPage=lazy(()=>import('../features/public/PublicPage').then(module=>({default:module.PublicPage})))
 const RoleGuidePage = lazy(() => import('../features/records/RoleGuide').then(module => ({default:module.RoleGuidePage})))
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { FeaturePage } from '../components/ui/FeaturePage'
@@ -126,6 +126,42 @@ function AnchorScroll() {
   return null
 }
 
+function OAuthFailureNotice() {
+  const [message] = useState(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (!params.has('error')) return ''
+    return params.get('error_code') === 'bad_oauth_state'
+      ? 'Sign-in expired before it finished. Start again with Google or Yahoo.'
+      : 'Sign-in could not be completed. Start again with Google or Yahoo.'
+  })
+  const [signupInProgress] = useState(() => {
+    try {
+      return Boolean(sessionStorage.getItem('vimbre:oauth-signup'))
+    } catch {
+      return false
+    }
+  })
+
+  useEffect(() => {
+    if (!message) return
+    const params = new URLSearchParams(window.location.search)
+    params.delete('error')
+    params.delete('error_code')
+    params.delete('error_description')
+    const query = params.toString()
+    const cleanUrl = window.location.pathname + (query ? `?${query}` : '') + window.location.hash
+    window.history.replaceState(window.history.state, '', cleanUrl)
+  }, [message])
+
+  if (!message) return null
+  return (
+    <aside className="auth-oauth-error" role="alert">
+      <p>{message}</p>
+      <Link to={signupInProgress ? '/signup' : '/login'}>Try again</Link>
+    </aside>
+  )
+}
+
 export function App() {
   return (
     <>
@@ -134,6 +170,7 @@ export function App() {
       <MenuLifecycle />
       <AnchorScroll />
       <AnalyticsConsent />
+      <OAuthFailureNotice />
 
       <Suspense
         fallback={

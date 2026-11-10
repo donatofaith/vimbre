@@ -8,6 +8,12 @@ describe('branded auth templates',()=>{
    const html=readFileSync(new URL(entry.file,root),'utf8')
    expect(html).toContain('href="mailto:support@vimbre.com"');expect(html).toContain('Contact support');expect(html).toContain('#102a43');expect(html).toContain('#2f80ed');expect(html).toContain('max-width:600px');expect(html).toContain('role="presentation"')
    expect(html).not.toMatch(/<script|<iframe|<form|tracking|utm_/i)
+   if(type==='confirmation'||type==='magic_link') {
+    expect(html).toContain('{{ .Token }}')
+    expect(html).toContain('6-digit verification code')
+    expect(html).not.toContain('copy and paste this link')
+    expect(html).not.toContain('{{ .ConfirmationURL }}</a>')
+   }
    if(type==='reauthentication')expect(html).toContain('{{ .Token }}')
    else if(type.endsWith('_notification'))expect(html).toContain('href="https://vimbre.vercel.app/login"')
    else expect(html).toContain('href="{{ .ConfirmationURL }}"')

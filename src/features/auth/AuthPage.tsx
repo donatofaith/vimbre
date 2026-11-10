@@ -1,4 +1,3 @@
-import {definition} from '../public/public-content'
 import {trackMarketing,type AccountType} from '../public/marketing-analytics'
 import {trackNewSignup} from './signup-analytics'
 import {trackLogin} from '../../lib/analytics'
@@ -50,38 +49,37 @@ export function AccountLayout({
       <div className="v-auth-grid">
         <aside className="v-auth-story" aria-label="About Vimbre">
           <span className="v-auth-eyebrow">
-            Work continuity for teams
+            For individuals, founders and teams
           </span>
 
           <h2>
-            Declutter your
+            Pick up work
             <br />
-            <span>work.</span>
+            <span>without starting over.</span>
           </h2>
 
           <p>
-            {definition}
+            Vimbre keeps tasks, decisions and handovers together, so you can see what happened and what needs attention next.
           </p>
 
           <div className="v-auth-record">
-            <small>THE CONTEXT BEHIND THE WORK</small>
-            <strong>A clear starting point.</strong>
+            <small>A VIMBRE WORKSPACE</small>
+            <strong>Every next step has its context.</strong>
 
             {[
-              'What was decided',
-              'Why it matters',
-              'What comes next',
-            ].map((text, index) => (
-              <div key={text}>
-                <span>0{index + 1}</span>
+              ['TASK', 'Send the revised proposal'],
+              ['DECISION', 'Use the new launch date'],
+              ['HANDOVER', 'Waiting for client feedback'],
+            ].map(([label, text]) => (
+              <div key={label}>
+                <span>{label}</span>
                 <p>{text}</p>
-                <span aria-hidden="true">↗</span>
               </div>
             ))}
           </div>
 
           <p className="v-auth-caption">
-            Works next to the tools you already use.
+            Connects to the tools you already use.
           </p>
         </aside>
 
@@ -140,7 +138,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   )
 
   async function startSocial(provider: 'google' | 'custom:yahoo') {
-    if (pending.current) return
+    if (pending.current || busy) return
     setError('')
     setMessage('')
     try {
@@ -166,6 +164,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
           startedAt: Date.now(),
         }))
       }
+      pending.current = true
+      setBusy(true)
       const callback = new URL('/auth/callback', window.location.origin)
       callback.searchParams.set('flow', mode === 'signup' ? 'oauth-signup' : 'oauth-login')
       const plan = new URLSearchParams(location.search).get('plan')
@@ -178,6 +178,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     } catch (reason) {
       sessionStorage.removeItem('vimbre:oauth-signup')
       setError(authMessage((reason as { code?: string }).code))
+      finishRequest()
     }
   }
 
@@ -683,7 +684,7 @@ export function AuthCallback() {
     <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Setup needs another try' : 'Confirming your account…'}>
       {linkError || expired ? (
         <div className="v-auth-notice">
-          <p>The link may have expired, already been used or been opened in a different browser.</p>
+          <p>This sign-in expired or was already used. Start again from Vimbre.</p>
           <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
         </div>
       ) : callbackError ? (
@@ -807,7 +808,7 @@ export function VerifyEmail() {
 
   return (
     <AccountLayout title="Check your email">
-      <p className="v-auth-description">Enter the 6-digit code we sent to your email. You can also open the secure link in that message.</p>
+      <p className="v-auth-description">Enter the 6-digit code from your Vimbre email, or select its “Sign in to Vimbre” button.</p>
       <form className="v-auth-form v-verify-form" onSubmit={event => { event.preventDefault(); void verify(digits) }} aria-busy={busy}>
         {!params.get('email') && (
           <Input
