@@ -32,7 +32,7 @@ export const plans = [
 ]
 export const workspaceAllowanceNote = 'Transcription minutes and connected tool limits are shared across each workspace.'
 
-export const pricingDisclosure = 'Subscriptions bill monthly per company. AI request ceilings are subject to daily limits, AI usage control and workspace settings. Long requests can use the allowance sooner. Transcription time resets monthly.'
+export const pricingDisclosure = 'Subscriptions bill monthly per company. AI requests are subject to daily limits, AI usage control and workspace settings. Long requests can use the allowance sooner. Transcription time resets monthly.'
 export const socialProfiles = [
   {label: 'LinkedIn', url: 'https://www.linkedin.com/company/vimbrehq/', icon: 'M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 10h4v11H3zm6 0h4v1.6c.7-1.1 1.9-1.9 3.7-1.9 3.4 0 4.3 2.2 4.3 5V21h-4v-5.6c0-1.5-.3-2.5-1.8-2.5-1.6 0-2.2 1.2-2.2 2.5V21H9z'},
   {label: 'X', url: 'https://x.com/Vimbrehq', icon: 'M18.9 2H22l-6.8 7.8L23.2 22H17l-4.9-7.3L5.7 22H2.5l7.3-8.4L2 2h6.4l4.4 6.6L18.9 2ZM17.8 20h1.7L7.5 4H5.7z'},
