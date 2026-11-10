@@ -1080,6 +1080,7 @@ export type Database = {
       workspace_evidence:{Args:{p_from?:string|null;p_to?:string|null;p_query?:string};Returns:Json}
       myday_stars_period:{Args:{p_day?:string|null;p_period?:string};Returns:Json}
       claim_signup_analytics:{Args:{p_receipt?:string|null};Returns:boolean}
+      complete_social_signup: { Args: { p_workspace_type: string; p_full_name: string; p_company_name?: string }; Returns: undefined }
 
       customer_support_state: { Args: { p_ticket: string; p_close: boolean }; Returns: Json }
 

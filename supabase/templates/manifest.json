@@ -1,5 +1,5 @@
 {
-  "status": "applied_to_hosted_auth",
+  "status": "hosted_update_required",
   "project_ref": "ijyjrooarwoafkykvzjp",
   "templates": {
     "confirmation": {
@@ -82,5 +82,5 @@
     }
   },
   "applied_date": "2026-10-20",
-  "verification": "All 13 HTML templates reloaded from hosted dashboard and matched repository source; no real email sent."
+  "verification": "Template source now includes both OTP code and confirmation link. Copy the updated confirmation.html and magic_link.html into the hosted Supabase Auth email templates to activate OTP delivery."
 }

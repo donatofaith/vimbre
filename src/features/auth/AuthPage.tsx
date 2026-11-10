@@ -26,7 +26,7 @@ const titles: Record<Mode, string> = {
   reset: 'Choose a new password',
 }
 
-function AccountLayout({
+export function AccountLayout({
   title,
   children,
 }: {
@@ -138,6 +138,49 @@ export function AuthPage({ mode }: { mode: Mode }) {
     0,
     Math.ceil((resendAt - clock) / 1000),
   )
+
+  async function startSocial(provider: 'google' | 'custom:yahoo') {
+    if (pending.current) return
+    setError('')
+    setMessage('')
+    try {
+      if (mode !== 'signup') sessionStorage.removeItem('vimbre:oauth-signup')
+      if (mode === 'signup') {
+        const fullName = document.querySelector<HTMLInputElement>('.v-auth input[name="name"]')?.value.trim() ?? ''
+        const companyName = document.querySelector<HTMLInputElement>('.v-auth input[name="company"]')?.value.trim() ?? ''
+        if (!fullName) {
+          setError('Enter your name before continuing.')
+          document.querySelector<HTMLInputElement>('.v-auth input[name="name"]')?.focus()
+          return
+        }
+        if (signupMode === 'company' && !companyName) {
+          setError('Enter your company name before continuing.')
+          document.querySelector<HTMLInputElement>('.v-auth input[name="company"]')?.focus()
+          return
+        }
+        sessionStorage.setItem('vimbre:oauth-signup', JSON.stringify({
+          provider,
+          workspaceType: signupMode,
+          fullName,
+          companyName,
+          startedAt: Date.now(),
+        }))
+      }
+      const callback = new URL('/auth/callback', window.location.origin)
+      callback.searchParams.set('flow', mode === 'signup' ? 'oauth-signup' : 'oauth-login')
+      const plan = new URLSearchParams(location.search).get('plan')
+      if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) callback.searchParams.set('plan', plan)
+      const { error: failure } = await supabase.auth.signInWithOAuth({
+        provider: provider as never,
+        options: { redirectTo: callback.href },
+      })
+      if (failure) throw failure
+    } catch (reason) {
+      sessionStorage.removeItem('vimbre:oauth-signup')
+      setError(authMessage((reason as { code?: string }).code))
+    }
+  }
+
 
   useEffect(() => {
     if (!resendAt) return
@@ -251,12 +294,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
         if (result.error && !isSignupDuplicate(result.error.code)) throw result.error
         if (!result.error) void trackNewSignup(result.data.user)
 
-        setSignupEmail(email)
-        startCooldown()
-
-        setMessage(
-          'If this address can be used for signup, you’ll receive a confirmation link. If you already have an account, try signing in or resetting your password.',
-        )
+        if (result.data.session) {
+          navigate('/signup/success' + (new URLSearchParams(location.search).get('plan') ? '?plan=' + encodeURIComponent(new URLSearchParams(location.search).get('plan')!) : ''), { replace: true })
+        } else if ((result.data.user?.identities?.length ?? 1) === 0) {
+          setMessage('If this email is new, check your inbox for a verification code and link. If you already have an account, sign in instead.')
+        } else {
+          setSignupEmail(email)
+          const params = new URLSearchParams({ email, flow: 'signup' })
+          const plan = new URLSearchParams(location.search).get('plan')
+          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) params.set('plan', plan)
+          navigate('/verify-email?' + params.toString(), { replace: true })
+        }
       } else if (mode === 'login') {
         const result = await supabase.auth.signInWithPassword({
           email,
@@ -383,6 +431,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           )}
         </div>
       ) : (
+        <>
         <form
           onSubmit={submit}
           className="v-auth-form"
@@ -410,6 +459,20 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   required={signupMode==='company'}
                 />}
               </>
+            )}
+
+            {(mode === 'login' || mode === 'signup') && (
+              <div className="v-auth-social" aria-label="Continue with a social account">
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => void startSocial('google')}>
+                  <span className="v-auth-provider-mark" aria-hidden="true">G</span>
+                  Continue with Google
+                </Button>
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => void startSocial('custom:yahoo')}>
+                  <span className="v-auth-provider-mark v-auth-provider-yahoo" aria-hidden="true">Y</span>
+                  Continue with Yahoo
+                </Button>
+                <div className="v-auth-divider"><span>or continue with email</span></div>
+              </div>
             )}
 
             {mode !== 'reset' && (
@@ -492,6 +555,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
                     : 'Update password'}
           </Button>
         </form>
+        </>
       )}
 
       <nav className="v-auth-links" aria-label="Account help">
@@ -512,78 +576,294 @@ export function AuthCallback() {
   const account = useAuth()
   const navigate = useNavigate()
   const [expired, setExpired] = useState(false)
+  const [callbackError, setCallbackError] = useState('')
+  const [retry, setRetry] = useState(0)
+  const handling = useRef(false)
 
   const callbackParams = new URLSearchParams(window.location.search)
-  const signup = callbackParams.get('flow') === 'signup'
+  const flow = callbackParams.get('flow')
+  const signup = flow === 'signup'
+  const oauthSignup = flow === 'oauth-signup'
+  const oauthVerify = flow === 'oauth-verify'
+  const isNewSocialSignup = oauthSignup || (
+    flow === 'oauth-login' &&
+    Boolean(account.session) &&
+    Date.now() - Date.parse(account.session!.user.created_at) < 10 * 60_000
+  )
   const plan = callbackParams.get('plan')
   const successPath = plan && ['free', 'starter', 'growth', 'business'].includes(plan)
-    ? '/signup/success?plan=' + plan
+    ? '/signup/success?plan=' + encodeURIComponent(plan)
     : '/signup/success'
-
-  const recovery =
-    new URLSearchParams(window.location.search).get('flow') ===
-    'recovery'
-
+  const recovery = flow === 'recovery'
   const linkError =
-    new URLSearchParams(window.location.hash.slice(1)).has(
-      'error',
-    ) ||
-    new URLSearchParams(window.location.search).has('error')
+    new URLSearchParams(window.location.hash.slice(1)).has('error') ||
+    callbackParams.has('error')
 
   useEffect(() => {
     if (linkError) return
-
-    if (account.session) {
-      navigate(
-        recovery || account.recovery
-          ? '/reset-password'
-          : signup && account.session.user.email_confirmed_at
-            ? successPath
-            : billingReturnPath(window.location.search),
-        { replace: true },
-      )
+    if (!account.session) {
+      const timer = window.setTimeout(() => setExpired(true), 12000)
+      return () => window.clearTimeout(timer)
     }
 
-    const timer = window.setTimeout(
-      () => setExpired(true),
-      12000,
-    )
+    if (isNewSocialSignup) {
+      if (handling.current) return
+      handling.current = true
+      setExpired(false)
+      setCallbackError('')
+      void (async () => {
+        try {
+          const user = account.session!.user
+          const provider = String(user.app_metadata?.provider ?? '')
+          if (provider !== 'google' && provider !== 'custom:yahoo') {
+            throw new Error('This Google or Yahoo sign-in could not be verified.')
+          }
 
-    return () => window.clearTimeout(timer)
-  }, [
-    account.session,
-    account.recovery,
-    navigate,
-    recovery,
-    signup,
-    successPath,
-    linkError,
-  ])
+          let details: { workspaceType?: string; fullName?: string; companyName?: string; startedAt?: number } = {}
+          try {
+            const saved = sessionStorage.getItem('vimbre:oauth-signup')
+            if (saved) details = JSON.parse(saved)
+          } catch { /* Use safe profile defaults if this browser cleared the signup draft. */ }
+
+          const startedAt = Number(details.startedAt || 0)
+          const createdAt = Date.parse(user.created_at)
+          if (startedAt && Number.isFinite(createdAt) && createdAt < startedAt - 60_000) {
+            sessionStorage.removeItem('vimbre:oauth-signup')
+            navigate(billingReturnPath(window.location.search), { replace: true })
+            return
+          }
+
+          const profileName = String(details.fullName || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Vimbre user').trim()
+          const workspaceType = ['individual', 'sole_founder', 'company'].includes(String(details.workspaceType)) ? String(details.workspaceType) : 'individual'
+          const companyName = String(details.companyName || '').trim()
+          const { error: setupError } = await supabase.rpc('complete_social_signup', {
+            p_workspace_type: workspaceType,
+            p_full_name: profileName,
+            p_company_name: companyName,
+          })
+          if (setupError) throw setupError
+
+          void trackNewSignup(user)
+          const email = user.email
+          if (!email) throw new Error('Your Google or Yahoo account did not provide an email address.')
+          const emailCallback = new URL('/auth/callback', window.location.origin)
+          emailCallback.searchParams.set('flow', 'oauth-verify')
+          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) emailCallback.searchParams.set('plan', plan)
+          const { error: otpError } = await supabase.auth.signInWithOtp({
+            email,
+            options: { shouldCreateUser: false, emailRedirectTo: emailCallback.href },
+          })
+          if (otpError) throw otpError
+
+          const verifyParams = new URLSearchParams({ email, flow: 'oauth' })
+          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyParams.set('plan', plan)
+          sessionStorage.removeItem('vimbre:oauth-signup')
+          const { error: signOutError } = await supabase.auth.signOut()
+          if (signOutError) throw signOutError
+          navigate('/verify-email?' + verifyParams.toString(), { replace: true })
+        } catch (reason) {
+          setCallbackError((reason as { message?: string }).message || authMessage((reason as { code?: string }).code))
+          handling.current = false
+        }
+      })()
+      return
+    }
+
+    navigate(
+      recovery || account.recovery
+        ? '/reset-password'
+        : (signup || oauthVerify) && account.session.user.email_confirmed_at
+          ? successPath
+          : billingReturnPath(window.location.search),
+      { replace: true },
+    )
+  }, [account.session, account.recovery, navigate, recovery, signup, oauthSignup, isNewSocialSignup, oauthVerify, successPath, linkError, plan, retry])
 
   return (
-    <AccountLayout
-      title={
-        linkError || expired
-          ? 'Link unavailable'
-          : 'Confirming your account…'
-      }
-    >
+    <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Setup needs another try' : 'Confirming your account…'}>
       {linkError || expired ? (
         <div className="v-auth-notice">
-          <p>
-            The link may have expired, already been used or been
-            opened in a different browser.
-          </p>
-
-          <Link to={recovery ? '/forgot' : '/login'}>
-            Try again
-          </Link>
+          <p>The link may have expired, already been used or been opened in a different browser.</p>
+          <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
+        </div>
+      ) : callbackError ? (
+        <div className="v-auth-notice">
+          <p>{callbackError}</p>
+          <Button variant="secondary" onClick={() => setRetry(value => value + 1)}>Try again</Button>
         </div>
       ) : (
-        <p role="status">
-          Please wait while we verify your link.
-        </p>
+        <p role="status">Please wait while we verify your account.</p>
       )}
+    </AccountLayout>
+  )
+}
+
+
+export function VerifyEmail() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const params = new URLSearchParams(location.search)
+  const flow = params.get('flow') === 'oauth' ? 'oauth' : 'signup'
+  const plan = params.get('plan')
+  const [email, setEmail] = useState(params.get('email') || '')
+  const [digits, setDigits] = useState(['', '', '', '', '', ''])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [resendSeconds, setResendSeconds] = useState(0)
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([])
+  const pending = useRef(false)
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return
+    const timer = window.setTimeout(() => setResendSeconds(value => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendSeconds])
+
+  async function verify(value: string[]) {
+    const token = value.join('')
+    if (token.length !== 6 || !/^\d{6}$/.test(token) || pending.current) return
+    if (!email.trim()) {
+      setError('Enter the email address where we sent your code.')
+      return
+    }
+    pending.current = true
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { error: failure } = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token,
+        type: flow === 'signup' ? 'signup' : 'email',
+      })
+      if (failure) throw failure
+      const success = plan && ['free', 'starter', 'growth', 'business'].includes(plan)
+        ? '/signup/success?plan=' + encodeURIComponent(plan)
+        : '/signup/success'
+      navigate(success, { replace: true })
+    } catch (reason) {
+      setDigits(['', '', '', '', '', ''])
+      inputRefs.current[0]?.focus()
+      setError(authMessage((reason as { code?: string }).code))
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
+  }
+
+  function changeDigit(index: number, raw: string) {
+    const cleaned = raw.replace(/\D/g, '')
+    if (cleaned.length > 1) {
+      const pasted = cleaned.slice(0, 6).split('')
+      const next = [...digits]
+      pasted.forEach((digit, offset) => { if (index + offset < 6) next[index + offset] = digit })
+      setDigits(next)
+      inputRefs.current[Math.min(index + pasted.length, 5)]?.focus()
+      if (next.every(Boolean)) void verify(next)
+      return
+    }
+    const next = [...digits]
+    next[index] = cleaned.slice(-1)
+    setDigits(next)
+    setError('')
+    if (cleaned && index < 5) inputRefs.current[index + 1]?.focus()
+    if (next.every(Boolean)) void verify(next)
+  }
+
+  async function resendCode() {
+    if (busy || resendSeconds > 0 || !email.trim()) return
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      if (flow === 'signup') {
+        const { error: failure } = await supabase.auth.resend({
+          type: 'signup',
+          email: email.trim(),
+          options: { emailRedirectTo: billingSignupCallback(window.location.origin, location.search) },
+        })
+        if (failure && failure.code !== 'user_not_found') throw failure
+      } else {
+        const callback = new URL('/auth/callback', window.location.origin)
+        callback.searchParams.set('flow', 'oauth-verify')
+        if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) callback.searchParams.set('plan', plan)
+        const { error: failure } = await supabase.auth.signInWithOtp({
+          email: email.trim(),
+          options: { shouldCreateUser: false, emailRedirectTo: callback.href },
+        })
+        if (failure) throw failure
+      }
+      setDigits(['', '', '', '', '', ''])
+      setNotice('A new code and sign-in link are on the way.')
+      setResendSeconds(60)
+      inputRefs.current[0]?.focus()
+    } catch (reason) {
+      setError(authMessage((reason as { code?: string }).code))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <AccountLayout title="Check your email">
+      <p className="v-auth-description">Enter the 6-digit code we sent to your email. You can also open the secure link in that message.</p>
+      <form className="v-auth-form v-verify-form" onSubmit={event => { event.preventDefault(); void verify(digits) }} aria-busy={busy}>
+        {!params.get('email') && (
+          <Input
+            label="Email address"
+            name="verification-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={event => setEmail(event.target.value)}
+            required
+            maxLength={320}
+          />
+        )}
+        <div className="v-otp-inputs" role="group" aria-label="6-digit email verification code">
+          {digits.map((digit, index) => (
+            <input
+              key={index}
+              ref={element => { inputRefs.current[index] = element }}
+              aria-label={'Code digit ' + (index + 1)}
+              autoComplete={index === 0 ? 'one-time-code' : 'off'}
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={1}
+              value={digit}
+              disabled={busy}
+              onChange={event => changeDigit(index, event.target.value)}
+              onKeyDown={event => {
+                if (event.key === 'Backspace' && !digits[index] && index > 0) inputRefs.current[index - 1]?.focus()
+                if (event.key === 'ArrowLeft' && index > 0) inputRefs.current[index - 1]?.focus()
+                if (event.key === 'ArrowRight' && index < 5) inputRefs.current[index + 1]?.focus()
+              }}
+              onPaste={event => {
+                const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
+                if (!pasted) return
+                event.preventDefault()
+                const next = [...digits]
+                pasted.split('').forEach((value, offset) => { if (offset < 6) next[offset] = value })
+                setDigits(next)
+                inputRefs.current[Math.min(pasted.length, 5)]?.focus()
+                if (next.every(Boolean)) void verify(next)
+              }}
+            />
+          ))}
+        </div>
+        {error && <p className="v-auth-error" role="alert">{error}</p>}
+        {notice && <p className="v-verify-notice" role="status">{notice}</p>}
+        <Button type="submit" disabled={busy || digits.some(value => !value)}>
+          {busy ? 'Verifying…' : 'Verify email'}
+        </Button>
+      </form>
+      <div className="v-verify-actions">
+        <button type="button" className="v-verify-resend" onClick={() => void resendCode()} disabled={busy || resendSeconds > 0 || !email.trim()}>
+          {resendSeconds > 0 ? 'Send another code in ' + resendSeconds + 's' : 'Resend code and link'}
+        </button>
+        <Link to="/login">Back to sign in</Link>
+      </div>
     </AccountLayout>
   )
 }
