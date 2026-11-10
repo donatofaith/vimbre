@@ -202,7 +202,7 @@
   .rs-site .public-hero .rf-rotating-word > .public-headline-current { animation: none; }
 }
 
-/* Landing page: original wording with a clearer CTA and highlighted rotating phrase. */
+/* Landing page: compact hierarchy, animated wording and clear action pair. */
 .rs-site .public-hero h1 {
   max-width: 22ch;
   font-size: clamp(42px, 5.8vw, 72px);
@@ -211,38 +211,26 @@
 }
 .rs-site .public-hero .rf-headline-fixed { display: inline; }
 .rs-site .public-hero .rf-rotating-word {
-  position: relative;
   display: inline-grid;
   min-height: 1.15em;
   min-width: max-content;
-  padding: .04em .22em .08em .64em;
-  border-radius: 999px;
-  background: #eaf2ff;
-  color: #102a43;
-  vertical-align: .04em;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #2867ce;
+  vertical-align: baseline;
   white-space: nowrap;
   overflow: visible;
-}
-.rs-site .public-hero .rf-rotating-word::before {
-  content: '';
-  position: absolute;
-  left: .24em;
-  top: 50%;
-  width: .2em;
-  height: .2em;
-  border-radius: 50%;
-  background: #2867ce;
-  transform: translateY(-50%);
 }
 .rs-site .public-hero .rf-rotating-word > span {
   grid-area: 1 / 1;
   white-space: nowrap;
   visibility: hidden;
-  color: #102a43;
+  color: #2867ce;
 }
 .rs-site .public-hero .rf-rotating-word > .public-headline-current {
   visibility: visible;
-  color: #102a43;
+  color: #2867ce;
   animation: public-word .6s cubic-bezier(.2,.8,.2,1);
 }
 .rs-site .public-hero .public-hero-eyebrow {
@@ -250,12 +238,18 @@
   margin-bottom: 8px !important;
   padding: 4px 10px;
   border: 1px solid #dce9fb;
-  background: #f3f7fd;
-  color: #315a8d;
+  background: linear-gradient(110deg, #1d5fbd 0%, #398af2 48%, #1d5fbd 100%);
+  background-size: 220% 100%;
+  color: #fff;
+  animation: public-eyebrow-gradient 4s ease-in-out infinite;
   font-size: 12px;
   font-weight: 600;
 }
 .rs-site .public-hero .public-hero-eyebrow::after { content: none; animation: none; }
+@keyframes public-eyebrow-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
 .rs-site .public-hero .rs-hero-subhead {
   max-width: 52ch;
   margin: 0 auto;
@@ -320,5 +314,7 @@
   .rs-site .public-hero-preview { margin-top: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rs-site .public-hero .rf-rotating-word > .public-headline-current { animation: none; }
+  .rs-site .public-hero .rf-rotating-word > .public-headline-current,
+  .rs-site .public-hero .public-hero-eyebrow { animation: none; }
+  .rs-site .public-hero .public-hero-eyebrow { background-position: 50% 50%; }
 }
