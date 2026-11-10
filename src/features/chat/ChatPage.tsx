@@ -680,21 +680,27 @@ function ConversationPanel({
             <p>Send the first message.</p>
           </div>
         )}
-        {result?.messages.map((m) => (
+        {result?.messages.map((m, index, messages) => {
+          const previous = messages[index - 1]
+          const grouped = previous?.sender_id === m.sender_id && Date.parse(m.created_at) - Date.parse(previous.created_at) < 5 * 60_000 && unreadMessage?.id !== m.id
+          const own = m.sender_id === profile?.id
+          const receipt = own ? messageReceipt(m, result.members).replace('Sent · Unread', 'Sent').replace(/^Read/, 'Seen') : null
+          return (
           <Fragment key={m.id}>
           {unreadMessage?.id === m.id && <div className="chat-unread-divider">Unread</div>}
           <article
             id={`message-${m.id}`}
             className="chat-message"
-            data-own={m.sender_id === profile?.id}
+            data-own={own}
+            data-grouped={grouped}
             data-highlight={highlight === m.id}
             key={m.id}
             aria-label={`Message from ${m.sender_name}`}
           >
-            <div className="chat-message-meta">
+            {!grouped && <div className="chat-message-meta">
               <MemberAvatar member={result.members.find(p=>p.id===m.sender_id)??{id:m.sender_id,full_name:m.sender_name}}size={26}/><strong>{m.sender_name}</strong>
               <time dateTime={m.created_at}>{chatTime(m.created_at)}</time>
-            </div>
+            </div>}
               {m.reply && (
                 <button
                   className="chat-reply-preview"
@@ -715,15 +721,15 @@ function ConversationPanel({
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
             </div>}
-            {m.sender_id === profile?.id && <span className="chat-receipt">{messageReceipt(m, result.members).replace('Sent · Unread', 'Sent').replace(/^Read/, 'Seen')}</span>}
-            <div className="chat-message-actions">
-              <button type="button" aria-label={'Reply to ' + m.sender_name} title="Reply" onClick={() => {
+            {receipt && index === messages.length - 1 && <span className="chat-receipt">{receipt}</span>}
+            <button className="chat-message-menu-button" type="button" aria-label="Message options" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(open => open === m.id ? null : m.id)}>⋯</button>
+            {reactionPicker === m.id && <div className="chat-reaction-picker" aria-label="Message options">
+              <button type="button" onClick={() => {
+                setReactionPicker(null)
                 setReply(m)
                 document.getElementById('chat-message-input')?.focus()
-              }}>↶</button>
-              <button type="button" aria-label="Add reaction" title="Add reaction" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(old => old === m.id ? null : m.id)}>☺</button>
-            </div>
-            {reactionPicker === m.id && <div className="chat-reaction-picker" aria-label="Choose a reaction">
+              }}>Reply</button>
+              {receipt && <span className="chat-receipt">{receipt}</span>}
               {chatReactionChoices.map(([emoji, label]) => <button type="button" key={emoji} aria-label={label} disabled={reacting} onClick={() => {
                 setReactionPicker(null)
                 void reactTo(m.id, reactions[m.id]?.some(reaction => reaction.mine && reaction.emoji === emoji) ? null : emoji)
@@ -731,7 +737,8 @@ function ConversationPanel({
             </div>}
           </article>
           </Fragment>
-        ))}
+          )
+        })}
         {newerAvailable&&<button className="button button-secondary"disabled={loadingNewer}onClick={()=>void newer()}>{loadingNewer?'Loading…':'Newer messages'}</button>}
         <div ref={bottom} />
       </div>
@@ -804,12 +811,11 @@ function MessageComposer({
   onSent: () => void
 }) {
   const { profile } = useAuth()
-  const [files,setFiles]=useState<File[]>([]),[preparing,setPreparing]=useState(false),[showAttach,setShowAttach]=useState(false),[showEmoji,setShowEmoji]=useState(false)
+  const [files,setFiles]=useState<File[]>([]),[preparing,setPreparing]=useState(false),[showAttach,setShowAttach]=useState(false)
   const fileInput=useRef<HTMLInputElement>(null),folderInput=useRef<HTMLInputElement>(null)
   const uploads=useRef<{file:File;id:string;path:string;uploaded:boolean}[]>([])
   useEffect(()=>()=>{const pending=uploads.current.map(u=>u.path);if(pending.length)void supabase.storage.from('chat-attachments').remove(pending)},[])
   async function chooseFiles(selected:File[],folder=false){if(preparing||busy)return;setPreparing(true);setError('');try{if(!folder&&selected.length+files.length>5)throw Error('Attach up to five files per message.');const ready=folder?[await prepareChatFolder(selected)]:await Promise.all(selected.map(prepareChatFile));if(files.length+ready.length>5||[...files,...ready].reduce((n,f)=>n+f.size,0)>MAX_MESSAGE_BYTES)throw Error('Attach up to five files, totalling no more than 10 MB.');setFiles(old=>[...old,...ready]);setShowAttach(false)}catch(e){setError((e as Error).message)}finally{setPreparing(false)}}
-  function emoji(value:string){const input=messageInput.current,start=input?.selectionStart??body.length,end=input?.selectionEnd??start;if(body.length+value.length>4000)return;setBody(body.slice(0,start)+value+body.slice(end));setShowEmoji(false);requestAnimationFrame(()=>{input?.focus();input?.setSelectionRange(start+value.length,start+value.length)})}
   const [body, setBody] = useState('')
   const [mentions, setMentions] = useState<ChatPerson[]>([])
   const [showMentions, setShowMentions] = useState(false)
@@ -860,7 +866,7 @@ function MessageComposer({
       if (error) throw error
       attempt.current = null
       setBody('')
-      setFiles([]);uploads.current=[];setShowEmoji(false);setShowAttach(false)
+      setFiles([]);uploads.current=[];setShowAttach(false)
       setMentions([])
       setLink('')
       setShowLink(false)
@@ -953,7 +959,6 @@ function MessageComposer({
       {preparing&&<p role="status">Preparing attachments…</p>}
       {files.length>0&&<ul className="chat-pending-files">{files.map((file,index)=><li key={index}><span>{file.name}<small>{fileSize(file.size)}</small></span><button type="button"aria-label={`Remove ${file.name}`}disabled={busy||preparing}onClick={()=>{const uploaded=uploads.current.find(v=>v.file===file);if(uploaded){void supabase.storage.from('chat-attachments').remove([uploaded.path]);uploads.current=uploads.current.filter(v=>v!==uploaded)}setFiles(old=>old.filter((_,i)=>i!==index))}}>×</button></li>)}</ul>}
       {showAttach&&<div className="chat-attach-picker"><button className="button button-secondary"type="button"onClick={()=>fileInput.current?.click()}>Images & files</button><button className="button button-secondary"type="button"onClick={()=>folderInput.current?.click()}>Folder</button><p>Images are resized. Folders become ZIP files. Up to 5 MB per file and 10 MB per message.</p></div>}
-      {showEmoji&&<div className="chat-emoji-picker"role="group"aria-label="Choose an emoji">{['😀','😊','😂','👍','👎','❤️','🎉','✅','🙏','👀','💡','🚀','👏','🙌','🤔','📌','💪','🔥','🙂','😅','🤝','📅','💬','⏳'].map(value=><button key={value}type="button"onClick={()=>emoji(value)}aria-label={`Insert ${value}`}>{value}</button>)}</div>}
       {showMentions && (
         <fieldset id="chat-mention-choices" className="chat-mention-picker" disabled={busy}>
           <legend>Mention a participant</legend>
@@ -981,8 +986,7 @@ function MessageComposer({
         </p>
       )}
       <div className="chat-composer-actions">
-        <button type="button"className="button button-secondary chat-icon-button"aria-label="Attach files"title="Attach files"aria-expanded={showAttach}disabled={busy||preparing}onClick={()=>{setShowAttach(v=>!v);setShowEmoji(false)}}><svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m8 13 7-7a3 3 0 0 1 4 4L9 20a5 5 0 0 1-7-7L13 2m-7 13 9-9"/></svg></button>
-        <button type="button"className="button button-secondary chat-icon-button"aria-label="Emojis"title="Emojis"aria-expanded={showEmoji}disabled={busy||preparing}onClick={()=>{setShowEmoji(v=>!v);setShowAttach(false)}}><svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><circle cx="12"cy="12"r="9"/><path d="M8 14c1 4 7 4 8 0M8 8v2m8-2v2"/></svg></button>
+        <button type="button"className="button button-secondary chat-icon-button"aria-label="Attach files"title="Attach files"aria-expanded={showAttach}disabled={busy||preparing}onClick={()=>{setShowAttach(v=>!v)}}><svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m8 13 7-7a3 3 0 0 1 4 4L9 20a5 5 0 0 1-7-7L13 2m-7 13 9-9"/></svg></button>
         <button
           type="button"
           className="button button-secondary"
