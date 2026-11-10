@@ -727,7 +727,7 @@ function ConversationPanel({
               onContextMenu={event => {
                 if ((event.target as HTMLElement).closest('a, button')) return
                 event.preventDefault()
-                if ((event.nativeEvent as MouseEvent & { sourceCapabilities?: { firesTouchEvents: boolean } }).sourceCapabilities?.firesTouchEvents) return
+                if (touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 setReactionPicker(m.id)
               }}
               onKeyDown={event => {
@@ -796,6 +796,7 @@ function ConversationPanel({
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
+            <button className="chat-desktop-react" type="button" aria-label="React to message" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(open => open === m.id ? null : m.id)}>♡</button>
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
             </div>}
@@ -1001,7 +1002,7 @@ function MessageComposer({
           aria-label="Link record" title="Link record"
           aria-expanded={showLink}
           disabled={busy}
-          onClick={() => setShowLink((v) => !v)}
+          onClick={() => { setShowLink(v => !v); setShowAttach(false) }}
         >
           <svg width="20"height="20"viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m10 14 4-4M8 16l-2 2a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m2 1 2-2a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg>
         </button>
@@ -1084,10 +1085,11 @@ function MessageComposer({
         disabled={busy}
       />
         <button
-          className="button button-primary"
+          className="button button-primary chat-send"
+          aria-label={busy ? "Sending message" : "Send message"}
           disabled={busy || preparing || (!body.trim()&&!files.length)}
         >
-          {busy ? 'Sending…' : 'Send'}
+          <span aria-hidden="true">{busy ? '…' : '➤'}</span>
         </button>
       </div>
     </form>

@@ -799,3 +799,11 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
 .chat-thread .chat-composer-actions textarea { flex: 1; width: 100%; min-width: 0; min-height: 44px; }
 .chat-thread .chat-composer-actions > button { flex-shrink: 0; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .chat-message-viewport .chat-bubble { transition: none; } }
+
+.chat-desktop-react { display: none; }
+.chat-thread .chat-composer-actions .chat-send { width: 44px; min-height: 44px; padding: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .chat-desktop-react { display: grid; place-items: center; position: absolute; inset-inline-start: 100%; inset-block-end: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; opacity: 0; }
+  .chat-message[data-own=true] .chat-desktop-react { inset-inline-start: auto; inset-inline-end: 100%; }
+  .chat-message:hover .chat-desktop-react, .chat-message:focus-within .chat-desktop-react { opacity: 1; }
+}
