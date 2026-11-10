@@ -1,8 +1,8 @@
-export const heroDescription='Turn conversations into reviewed tasks, recorded decisions and clear handovers.'
+export const heroDescription='Turn conversations into clear decisions, tasks and handovers.'
 export const definition='Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.'
-export const searchTagline='Make work easier to pick up and continue.'
+export const searchTagline='Declutter your conversations, decisions and handovers.'
 export const landingTitle='Vimbre | '+searchTagline
-export const headline='Make work easier to continue, pick up, or hand over.'
+export const headline='Declutter your conversations, decisions and handovers.'
 export const integrations=[
  {id:'teams',name:'Microsoft Teams',detail:'Bring selected conversations into Capture.'},
  {id:'trello',name:'Trello',detail:'Bring selected cards into Capture.'},
@@ -11,7 +11,7 @@ export const integrations=[
  {id:'github',name:'GitHub',detail:'Bring selected repository records into Capture.'},
  {id:'notion',name:'Notion',detail:'Bring selected pages into Capture.'},
  {id:'asana',name:'Asana',detail:'Bring selected tasks into Capture.'},
- {id:'yahoo',name:'Yahoo Mail',detail:''},
+ {id:'yahoo',name:'Yahoo Mail',detail:'Bring selected email into Capture.'},
 ]
 export const features=['Conversation capture and reviewed task drafts','Daily task planning','Decision records','Role contacts','Reviewed handovers','Weekly and monthly summaries','Team chat and private workspace questions']
 export const publicPages:Record<string,{title:string;description:string;heading:string;intro:string;sections:[string,string][]}>={
