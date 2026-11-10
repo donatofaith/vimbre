@@ -116,6 +116,7 @@ const { chromium } = require('playwright');
       assert.deepEqual(visualOrder, planNames, 'Pricing order at ' + width);
     }
 
+    await page.setViewportSize({ width: 390, height: 844 });
     const menu = page.locator('.rs-menu');
     await menu.click();
     assert.equal(await menu.getAttribute('aria-expanded'), 'true');
