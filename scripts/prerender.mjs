@@ -70,21 +70,12 @@ try {
   }
   const urls=['/careers','/',...Object.keys(publicPages),'/blog','/privacy','/terms',...blogPosts.map(post=>'/blog/'+post.slug)]
   await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>https://vimbre.com'+path+'</loc></url>').join('')+'</urlset>')
-  // Keep the prerendered homepage styled even if a client misses a hashed CSS asset.
+  // Keep a normal stylesheet link in the pre-rendered HTML for browsers and replay tools.
   const home = await readFile('dist/index.html', 'utf8')
-  let resilientHome = home
-  for (const link of home.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)) {
-    const href = link[0].match(/href=["'](\/assets\/[\w.-]+\.css)["']/i)?.[1]
-    if (!href) continue
-    const sheet = await readFile('dist' + href, 'utf8')
-    const inline = sheet.replace(/<\/style/gi, '<\\/style')
-      .replace(/url\(\s*(["']?)(\.\/[^)"']+)\1\s*\)/g, (_, quote, asset) => 'url(' + quote + '/assets/' + asset.slice(2) + quote + ')')
-    resilientHome = resilientHome.replace(link[0], () => '<style>' + inline + '</style>')
-  }
   const publicHtml = {};
   for (const path of [...new Set([...urls, '/competition-terms'])]) {
     if(path.startsWith('/blog'))continue;
-    publicHtml[path] = path==='/' ? resilientHome : await readFile('dist'+path+'/index.html','utf8');
+    publicHtml[path] = path==='/' ? home : await readFile('dist'+path+'/index.html','utf8');
   }
   await writeFile('api/generated/public-pages.json', JSON.stringify(publicHtml));
   await writeFile('api/generated/robots-base.txt', await readFile('dist/robots.txt','utf8'));

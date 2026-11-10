@@ -1,8 +1,8 @@
-export const heroDescription='Bring conversations together, turn them into reviewed tasks and decisions, then hand work over with clear next steps.'
-export const definition='Keep tasks, decisions and handovers connected. Vimbre shows what happened and what needs attention next.'
-export const searchTagline='Keep work, decisions and handovers connected'
+export const heroDescription='Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.'
+export const definition='Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.'
+export const searchTagline='Declutter your conversations, decisions and handovers.'
 export const landingTitle='Vimbre | '+searchTagline
-export const headline='Declutter your conversations, tasks, decisions, contacts, handovers and week.'
+export const headline='Declutter your conversations, decisions and handovers.'
 export const integrations=[
  {id:'teams',name:'Microsoft Teams',detail:'Bring selected conversations into Capture.'},
  {id:'trello',name:'Trello',detail:'Bring selected cards into Capture.'},

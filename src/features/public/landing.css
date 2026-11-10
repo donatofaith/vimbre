@@ -426,3 +426,5 @@
 .rs-site .blog-footer .blog-footer-home { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px; border:1px solid currentColor; border-radius:8px; color:#fff; text-decoration:none; font-weight:600; }
 .rs-site .blog-footer .blog-footer-home:hover { background:rgba(255,255,255,.1); }
 .rs-site .blog-footer .blog-footer-home:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+
+.rs-site .public-card-requirement,.rs-site .public-privacy-note{display:block;color:#526579;font-size:13px;line-height:1.5}.rs-site .public-card-requirement{margin-top:12px}.rs-site .public-privacy-note{margin-top:5px}.rs-site .public-handover-cta{flex-wrap:wrap;align-items:center;gap:10px 18px}.rs-site .public-handover-cta>span,.rs-site .public-handover-cta>small{color:#526579;font-size:13px;line-height:1.5}.rs-site .public-handover-cta>small{flex-basis:100%}

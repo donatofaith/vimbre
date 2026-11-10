@@ -4,7 +4,11 @@ export function billingReturnPath(search:string,fallback='/app'){
  return plan&&allowed.includes(plan)?'/app/billing?plan='+plan:params.get('flow')==='signup'?'/app/billing':fallback
 }
 export function billingSignupCallback(origin:string,search:string){
- const url=new URL('/auth/callback',origin),plan=new URLSearchParams(search).get('plan');url.searchParams.set('flow','signup')
+ const url=new URL('/auth/callback',origin),plan=new URLSearchParams(search).get('plan');url.searchParams.set('flow','signup');appendCampaignParams(url,search)
  if(plan&&allowed.includes(plan))url.searchParams.set('plan',plan)
  return url.href
 }
+
+const campaignKeys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','gbraid','wbraid','msclkid']
+export function appendCampaignParams(url:URL,search:string){const source=new URLSearchParams(search);for(const key of campaignKeys){const value=source.get(key);if(value&&value.length<=200)url.searchParams.set(key,value)}return url}
+export function signupSuccessPath(search:string){const source=new URLSearchParams(search),params=new URLSearchParams(),plan=source.get('plan');if(plan&&allowed.includes(plan))params.set('plan',plan);for(const key of campaignKeys){const value=source.get(key);if(value&&value.length<=200)params.set(key,value)}return '/signup/success'+(params.size?'?'+params.toString():'')}

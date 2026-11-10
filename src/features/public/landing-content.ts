@@ -3,7 +3,7 @@ export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
 export const heroCopy = {
   headline: searchTagline,
-  supporting: 'Bring in conversations from your connected tools or paste them into Vimbre. Review suggested tasks and decisions, then keep the work and its context together so your team knows what happened, why and what needs attention next.',
+  supporting: 'Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.',
 }
 export const storySummary = 'Example: paste a conversation, request task and decision drafts, accept the details, save the reviewed drafts, then select work for a handover and submit it to a manager.'
 export const record = [

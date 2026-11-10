@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import {
   renderMarketing,
   validateConfiguration,
@@ -6,6 +7,11 @@ import {
 } from "../server/marketing-snippets.mjs";
 import { validateMarketingRedirects } from "../server/marketing-redirects.mjs";
 import { purgeCloudflarePages } from "../server/marketing-cloudflare.mjs";
+const shell = await readFile(new URL('../index.html', import.meta.url), 'utf8')
+assert.match(shell, /gtag\('consent', 'default'/)
+assert.match(shell, /analytics_storage:'denied'/)
+assert.match(shell, /https:\/\/www\.googletagmanager\.com\/gtag\/js/)
+assert.match(shell, /G-E599PM5PBE/)
 const html =
   '<!doctype html><html><head><title>Original</title><meta name="description" content="Original"></head><body><main>Content</main></body></html>';
 const tag = {
@@ -34,6 +40,9 @@ assert.match(
   article,
   /<template data-vimbre-snippet="example" data-consent="analytics"><script async src="https:\/\/www.googletagmanager.com\/gtag\/js\?id=G-FIXTURE"/,
 );
+const managed = renderMarketing('<html><head><script src="/vimbre-analytics.js"></script><script src="/vimbre-meta.js"></script></head><body></body></html>', '/', config)
+assert.match(managed, /src="\/vimbre-analytics\.js"/)
+assert.doesNotMatch(managed, /src="\/vimbre-meta\.js"/)
 assert.match(article, /page_location:location.href/);
 assert.match(article, /Fresh &amp; safe/);
 assert.equal((article.match(/name="description"/g) || []).length, 1);

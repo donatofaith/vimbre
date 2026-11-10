@@ -2,7 +2,7 @@ import {trackMarketing,type AccountType} from '../public/marketing-analytics'
 import {trackNewSignup} from './signup-analytics'
 import {trackLogin} from '../../lib/analytics'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
-import {billingReturnPath,billingSignupCallback} from '../billing/return-path'
+import {billingReturnPath,billingSignupCallback,appendCampaignParams,signupSuccessPath} from '../billing/return-path'
 import { myDayReturnPath } from './return-path'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
@@ -201,6 +201,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
       setBusy(true)
       const callback = new URL('/auth/callback', window.location.origin)
       callback.searchParams.set('flow', mode === 'signup' ? 'oauth-signup' : 'oauth-login')
+      appendCampaignParams(callback,location.search)
       const plan = new URLSearchParams(location.search).get('plan')
       if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) callback.searchParams.set('plan', plan)
       const { error: failure } = await supabase.auth.signInWithOAuth({
@@ -329,15 +330,17 @@ export function AuthPage({ mode }: { mode: Mode }) {
         if (!result.error) void trackNewSignup(result.data.user)
 
         if (result.data.session) {
-          navigate('/signup/success' + (new URLSearchParams(location.search).get('plan') ? '?plan=' + encodeURIComponent(new URLSearchParams(location.search).get('plan')!) : ''), { replace: true })
+          navigate(signupSuccessPath(location.search), { replace: true })
         } else if ((result.data.user?.identities?.length ?? 1) === 0) {
           setMessage('If this email is new, check your inbox for a verification code and link. If you already have an account, sign in instead.')
         } else {
           setSignupEmail(email)
-          const params = new URLSearchParams({ email, flow: 'signup' })
+          const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), location.search)
+          verifyUrl.searchParams.set('email', email)
+          verifyUrl.searchParams.set('flow', 'signup')
           const plan = new URLSearchParams(location.search).get('plan')
-          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) params.set('plan', plan)
-          navigate('/verify-email?' + params.toString(), { replace: true })
+          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyUrl.searchParams.set('plan', plan)
+          navigate(verifyUrl.pathname + verifyUrl.search, { replace: true })
         }
       } else if (mode === 'login') {
         const result = await supabase.auth.signInWithPassword({
@@ -625,9 +628,7 @@ export function AuthCallback() {
     Date.now() - Date.parse(account.session!.user.created_at) < 10 * 60_000
   )
   const plan = callbackParams.get('plan')
-  const successPath = plan && ['free', 'starter', 'growth', 'business'].includes(plan)
-    ? '/signup/success?plan=' + encodeURIComponent(plan)
-    : '/signup/success'
+  const successPath = signupSuccessPath(window.location.search)
   const recovery = flow === 'recovery'
   const linkError =
     new URLSearchParams(window.location.hash.slice(1)).has('error') ||
@@ -682,6 +683,7 @@ export function AuthCallback() {
           if (!email) throw new Error('Your Google or Yahoo account did not provide an email address.')
           const emailCallback = new URL('/auth/callback', window.location.origin)
           emailCallback.searchParams.set('flow', 'oauth-verify')
+          appendCampaignParams(emailCallback,window.location.search)
           if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) emailCallback.searchParams.set('plan', plan)
           const { error: otpError } = await supabase.auth.signInWithOtp({
             email,
@@ -689,12 +691,14 @@ export function AuthCallback() {
           })
           if (otpError) throw otpError
 
-          const verifyParams = new URLSearchParams({ email, flow: 'oauth' })
-          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyParams.set('plan', plan)
+          const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), window.location.search)
+          verifyUrl.searchParams.set('email', email)
+          verifyUrl.searchParams.set('flow', 'oauth')
+          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyUrl.searchParams.set('plan', plan)
           sessionStorage.removeItem('vimbre:oauth-signup')
           const { error: signOutError } = await supabase.auth.signOut()
           if (signOutError) throw signOutError
-          navigate('/verify-email?' + verifyParams.toString(), { replace: true })
+          navigate(verifyUrl.pathname + verifyUrl.search, { replace: true })
         } catch (reason) {
           setCallbackError((reason as { message?: string }).message || authMessage((reason as { code?: string }).code))
           handling.current = false
@@ -772,10 +776,7 @@ export function VerifyEmail() {
         type: flow === 'signup' ? 'signup' : 'email',
       })
       if (failure) throw failure
-      const success = plan && ['free', 'starter', 'growth', 'business'].includes(plan)
-        ? '/signup/success?plan=' + encodeURIComponent(plan)
-        : '/signup/success'
-      navigate(success, { replace: true })
+      navigate(signupSuccessPath(location.search), { replace: true })
     } catch (reason) {
       setDigits(['', '', '', '', '', ''])
       inputRefs.current[0]?.focus()
@@ -821,6 +822,7 @@ export function VerifyEmail() {
       } else {
         const callback = new URL('/auth/callback', window.location.origin)
         callback.searchParams.set('flow', 'oauth-verify')
+        appendCampaignParams(callback,location.search)
         if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) callback.searchParams.set('plan', plan)
         const { error: failure } = await supabase.auth.signInWithOtp({
           email: email.trim(),
@@ -925,7 +927,7 @@ export function SignupSuccess() {
       try {
         if (localStorage.getItem(key)) return
         localStorage.setItem(key, 'sent')
-        window.gtag('event', 'conversion', {send_to: 'AW-18551891096/QFQVCJOcubEdEJjJnYF'})
+        window.gtag('event', 'conversion', {send_to: 'AW-18551891096/QFQVCJOcubEdEJjJnY5F'})
       } catch { /* The workspace remains available with tracking blocked. */ }
     }
     track()

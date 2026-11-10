@@ -259,7 +259,7 @@ export function renderMarketing(html, path, c) {
   if (!Array.isArray(c.snippets)) return html;
   // Replace legacy loaders only when a published configuration explicitly manages snippets.
   html = html.replace(
-    /<script\b[^>]*src=["']\/vimbre-(analytics|meta|clarity)\.js["'][^>]*>\s*<\/script>/gi,
+    /<script\b[^>]*src=["']\/vimbre-(meta|clarity)\.js["'][^>]*>\s*<\/script>/gi,
     "",
   );
   const chunks = { head: "", body_start: "", body_end: "" };

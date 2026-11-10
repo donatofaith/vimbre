@@ -1,7 +1,7 @@
 /* One Google tag shared by GA4 and Google Ads. */
 (function (w, d) {
-  if (w.vimbreAnalytics) return;
-  var choice = null, loaded = false, analyticsConfigured = false, adsConfigured = false, containerLoaded = false;
+  var consentApi = w.vimbreAnalytics || null;
+  var choice = consentApi ? consentApi.consent : null, loaded = !!w.__vimbreGoogleTagLoaded, analyticsConfigured = !!w.__vimbreGoogleTagLoaded, adsConfigured = !!w.__vimbreGoogleTagLoaded, containerLoaded = false;
   var marketingKey = 'vimbre:marketing-consent:v1';
   var marketing = null;
   var storageKey = 'vimbre:analytics-consent:v1';
@@ -13,7 +13,7 @@
   function command() { try { w.dataLayer.push(arguments); } catch (_) {} }
   // Safe defaults also prevent callback URLs, tokens and document titles being measured.
   command('set', {page_title: 'Vimbre', page_referrer: '', send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
-  command('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
+  command('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: adConsent});
   command('set', 'ads_data_redaction', true);
   function load() {
     var loadAds = detectAdsOnArrival || marketing === 'accepted';
@@ -95,7 +95,9 @@
     if (value === 'declined') clearCookies();
     w.dispatchEvent(new Event('vimbre:analytics-consent'));
   }
-  w.vimbreAnalytics = {get consent() { return choice; }, choose: function (value) { choose(value, true); }};
+  if (!w.vimbreAnalytics) w.vimbreAnalytics = {get consent() { return choice; }, choose: function (value) { choose(value, true); }};
+  function syncAnalyticsChoice() { choice = w.vimbreAnalytics?.consent ?? null; w['ga-disable-' + measurement] = choice !== 'accepted'; updateConsent(); }
+  w.addEventListener('vimbre:analytics-consent', syncAnalyticsChoice);
   updateMarketing();
   w.addEventListener('vimbre:marketing-consent', updateMarketing);
   try { var saved = w.localStorage.getItem(storageKey); if (saved) choose(saved, false); } catch (_) {}
