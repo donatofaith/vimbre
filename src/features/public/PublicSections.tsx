@@ -13,7 +13,7 @@ export function IntegrationList() {
         <h3>{tool.name}</h3>
 
       </div>
-      {tool.id !== 'yahoo' && <span className="public-integration-tag">Connect</span>}
+      <span className="public-integration-tag">Connect</span>
       {tool.detail && <p>{tool.detail}</p>}
     </article>
   ))}</div>
