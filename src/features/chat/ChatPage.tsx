@@ -586,7 +586,6 @@ function ConversationPanel({
     }
   }
   const unreadMessage = unreadAfter === null ? undefined : result?.messages.find(message => message.seq > unreadAfter && message.sender_id !== profile?.id)
-  const latestOwn = result?.messages.slice().reverse().find(message => message.sender_id === profile?.id)
   const title =
     result?.kind === 'direct'
       ? (result.members.find((p) => p.id !== profile?.id)?.full_name ??
@@ -701,8 +700,8 @@ function ConversationPanel({
                   className="chat-reply-preview"
                   onClick={() => {const target=document.getElementById(`message-${m.reply!.id}`);if(target&&scroll.current){setHighlight(m.reply!.id);scroll.current.scrollTop+=target.getBoundingClientRect().top-scroll.current.getBoundingClientRect().top-scroll.current.clientHeight/3;}else{jumped.current=null;onJump(m.reply!.id)}}}
                 >
-                  <strong>↶ Replied to {m.reply.sender_name}</strong>
-                  <span>{m.reply.body}</span>
+                  <strong><span aria-hidden="true">↶</span> Replied to {m.reply.sender_name}</strong>
+                  <span className="chat-reply-excerpt">{m.reply.body.trim() || 'Original message'}</span>
                 </button>
               )}
             <div className="chat-bubble">
@@ -716,7 +715,7 @@ function ConversationPanel({
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
             </div>}
-            {latestOwn?.id === m.id && <span className="chat-receipt" aria-label="Message status">{messageReceipt(m,result.members).replace('Sent · Unread','Sent').replace(/^Read/,'Seen')}</span>}
+            {m.sender_id === profile?.id && <span className="chat-receipt">{messageReceipt(m, result.members).replace('Sent · Unread', 'Sent').replace(/^Read/, 'Seen')}</span>}
             <div className="chat-message-actions">
               <button type="button" aria-label={'Reply to ' + m.sender_name} title="Reply" onClick={() => {
                 setReply(m)

@@ -35,9 +35,9 @@ const audiences: Record<string, Audience> = {
     ],
     useHeading: 'A personal system for getting work done',
     closeHeading: 'Start with one task today',
-    example: 'From a project call to a finished task',
+    example: 'A Monday plan for a freelancer',
     steps: [
-      ['Capture the follow-up', 'Bring in the notes from your call and check the suggested actions.'],
+      ['Capture the follow-up', 'Capture the edits from Friday’s client call while they are still fresh.'],
       ['Give it a date', 'Save “Send revised proposal” as a task and set its due date.'],
       ['Close the loop', 'Mark it done when you send it. It appears in your day review.'],
     ],
@@ -45,10 +45,10 @@ const audiences: Record<string, Audience> = {
   '/for-founders': {
     label: 'For founders',
     account: 'sole_founder',
-    heading: 'Keep track of the promises behind your business',
-    intro: 'Connect client conversations, decisions, and follow-ups so you can pick up where you left off across projects.',
+    heading: 'Keep a record of the decisions that shape your business',
+    intro: 'When you run the business yourself, decisions can disappear into calls and messages. Keep the agreement, the reasoning, and the next commitment together.',
     uses: [
-      ['Follow up after meetings', 'Review suggested tasks from a conversation and put the ones you need in My Day.'],
+      ['Track what you promised', 'Keep the delivery date and scope changes close to the conversation where you agreed to them.'],
       ['Keep the reasoning', 'Record what you decided and why so you can revisit a commitment when plans change.'],
       ['Prepare work for handover', 'Gather relevant tasks, decisions, and notes in a handover when someone else needs to pick up the work.'],
     ],
@@ -64,8 +64,8 @@ const audiences: Record<string, Audience> = {
   '/for-companies': {
     label: 'For companies',
     account: 'company',
-    heading: 'Keep work moving when people change roles or take time off',
-    intro: 'Give your teams a place to capture decisions, clarify who owns the next step, and pass on the context needed to continue.',
+    heading: 'Give the next person enough context to take over',
+    intro: 'Plan coverage before leave or a role change. Share the open work, its owners, and the decisions the covering teammate needs to know.',
     uses: [
       ['Capture decisions across teams', 'Review suggested decisions and tasks before saving them from a conversation.'],
       ['Make ownership clear', 'Assign follow-up tasks and track acceptance. Use role records to document ongoing responsibilities.'],
@@ -104,7 +104,7 @@ function AudiencePage({audience, authenticated}: {audience: Audience; authentica
     </section>
     <section className="rs-section audience-example" aria-labelledby="audience-example-title">
       <div className="rs-container audience-workflow">
-        <div><p className="rs-eyebrow">Example workflow</p><h2 id="audience-example-title">{audience.example}</h2></div>
+        <div><p className="rs-eyebrow">{audience.account === 'individual' ? 'A week in practice' : audience.account === 'sole_founder' ? 'A client scenario' : 'A coverage scenario'}</p><h2 id="audience-example-title">{audience.example}</h2></div>
         <ol>{audience.steps.map(([title, body], i) => <li key={title}><span aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol>
       </div>
     </section>
