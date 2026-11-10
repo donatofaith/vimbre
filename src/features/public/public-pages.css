@@ -112,3 +112,9 @@
 .audience-close h2{margin:0 0 18px}
 @media(max-width:1279px){.audience-hero h1{font-size:48px}}
 @media(max-width:767px){.audience-hero h1{font-size:clamp(30px,8.5vw,38px)}.audience-use-grid,.audience-workflow{grid-template-columns:minmax(0,1fr)}}
+
+.rs-site .audience-hero .audience-label{display:block;text-align:center;margin-inline:auto;width:fit-content}
+.audience-uses--sole_founder .audience-use-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.audience-uses--sole_founder .audience-use-grid article:first-child{grid-row:span 2;background:#edf4ff}
+.audience-uses--company .audience-use-grid article{border-top:3px solid #2867ce}
+@media(max-width:767px){.audience-uses--sole_founder .audience-use-grid{grid-template-columns:minmax(0,1fr)}.audience-uses--sole_founder .audience-use-grid article:first-child{grid-row:auto}}

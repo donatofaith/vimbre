@@ -1,3 +1,4 @@
+import { useChatReactions, chatReactionChoices } from './useChatReactions'
 import { useChatTyping } from './useChatTyping'
 import { uploadValidated } from '../../lib/validated-upload'
 import {ChatAttachment} from './ChatAttachment'
@@ -9,7 +10,7 @@ import {useMessageSelection} from './useMessageSelection'
 import { shouldFollowMessages } from './chat-scroll'
 import { createPortal } from 'react-dom'
 import {mentionAt,insertMention,bodyMentions,hasMention,mentionParts} from './chat-mentions'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
@@ -426,6 +427,9 @@ function ConversationPanel({
   const { typing, announceTyping } = useChatTyping(id, profile?.id)
   const { refresh } = useChat()
   const [result, setResult] = useState<ChatDetail | null>(null)
+  const { reactions, reactTo, reactionError, reacting } = useChatReactions(id, result?.messages.map(message => message.id) ?? [])
+  const [reactionPicker, setReactionPicker] = useState<string | null>(null)
+  const [unreadAfter, setUnreadAfter] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [readError, setReadError] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -475,6 +479,8 @@ function ConversationPanel({
           return
         }
         const detail = data as unknown as ChatDetail
+        const readThrough = detail.members.find(member => member.id === profile?.id)?.last_read_seq
+        if (typeof readThrough === 'number') setUnreadAfter(old => old ?? readThrough)
         const selection = window.getSelection()
         const selectingMessages = Boolean(selection && !selection.isCollapsed && scroll.current && (scroll.current.contains(selection.anchorNode) || scroll.current.contains(selection.focusNode)))
         const nearBottom =
@@ -516,7 +522,7 @@ function ConversationPanel({
     return () => {
       alive = false
     }
-  }, [id, anchor, revision, retry])
+  }, [id, anchor, revision, retry, profile?.id])
   useEffect(()=>{
     const visible=()=>{if(!document.hidden)setLoadVersion(n=>n+1)}
     window.addEventListener('focus',visible);document.addEventListener('visibilitychange',visible)
@@ -579,6 +585,8 @@ function ConversationPanel({
       setLoadingOlder(false);paging.current=false
     }
   }
+  const unreadMessage = unreadAfter === null ? undefined : result?.messages.find(message => message.seq > unreadAfter && message.sender_id !== profile?.id)
+  const latestOwn = result?.messages.slice().reverse().find(message => message.sender_id === profile?.id)
   const title =
     result?.kind === 'direct'
       ? (result.members.find((p) => p.id !== profile?.id)?.full_name ??
@@ -674,6 +682,8 @@ function ConversationPanel({
           </div>
         )}
         {result?.messages.map((m) => (
+          <Fragment key={m.id}>
+          {unreadMessage?.id === m.id && <div className="chat-unread-divider">Unread</div>}
           <article
             id={`message-${m.id}`}
             className="chat-message"
@@ -691,7 +701,7 @@ function ConversationPanel({
                   className="chat-reply-preview"
                   onClick={() => {const target=document.getElementById(`message-${m.reply!.id}`);if(target&&scroll.current){setHighlight(m.reply!.id);scroll.current.scrollTop+=target.getBoundingClientRect().top-scroll.current.getBoundingClientRect().top-scroll.current.clientHeight/3;}else{jumped.current=null;onJump(m.reply!.id)}}}
                 >
-                  <strong>{m.reply.sender_name}</strong>
+                  <strong>↶ Replied to {m.reply.sender_name}</strong>
                   <span>{m.reply.body}</span>
                 </button>
               )}
@@ -703,17 +713,25 @@ function ConversationPanel({
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
-              {m.sender_id===profile?.id&&<span className="chat-receipt" aria-label="Message status">{messageReceipt(m,result.members)}</span>}
-            <button
-              className="chat-reply-button"
-              onClick={() => {
+            {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
+              {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
+            </div>}
+            {latestOwn?.id === m.id && <span className="chat-receipt" aria-label="Message status">{messageReceipt(m,result.members).replace('Sent · Unread','Sent').replace(/^Read/,'Seen')}</span>}
+            <div className="chat-message-actions">
+              <button type="button" aria-label={'Reply to ' + m.sender_name} title="Reply" onClick={() => {
                 setReply(m)
                 document.getElementById('chat-message-input')?.focus()
-              }}
-            >
-              Reply<span className="sr-only"> to {m.sender_name}</span>
-            </button>
+              }}>↶</button>
+              <button type="button" aria-label="Add reaction" title="Add reaction" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(old => old === m.id ? null : m.id)}>☺</button>
+            </div>
+            {reactionPicker === m.id && <div className="chat-reaction-picker" aria-label="Choose a reaction">
+              {chatReactionChoices.map(([emoji, label]) => <button type="button" key={emoji} aria-label={label} disabled={reacting} onClick={() => {
+                setReactionPicker(null)
+                void reactTo(m.id, reactions[m.id]?.some(reaction => reaction.mine && reaction.emoji === emoji) ? null : emoji)
+              }}>{emoji}</button>)}
+            </div>}
           </article>
+          </Fragment>
         ))}
         {newerAvailable&&<button className="button button-secondary"disabled={loadingNewer}onClick={()=>void newer()}>{loadingNewer?'Loading…':'Newer messages'}</button>}
         <div ref={bottom} />
@@ -733,6 +751,7 @@ function ConversationPanel({
         }}><span aria-hidden="true">↓</span></button>
       )}
       </div>
+      {reactionError && <p role="alert" className="chat-reaction-error">{reactionError}</p>}
       {result && typing.some(id => result.members.some(member => member.id === id)) && (
         <div className="chat-typing" role="status"><span className="chat-typing-dots" aria-hidden="true"><i/><i/><i/></span><span className="sr-only">{result.members.filter(member => typing.includes(member.id)).map(member => member.full_name).join(', ')} typing</span></div>
       )}
