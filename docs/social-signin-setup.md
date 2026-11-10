@@ -4,7 +4,7 @@ The application offers Google and Yahoo buttons on the sign-in and signup screen
 
 ## Supabase Auth
 
-1. In **Authentication → URL Configuration**, set the Site URL to `https://vimbre.com` and allow `https://vimbre.com/auth/callback`. Add the `www` callback too only if that hostname is enabled for Vimbre.
+1. In **Authentication → URL Configuration**, set the Site URL to `https://vimbre.com` and allow both `https://vimbre.com/auth/callback` and `https://www.vimbre.com/auth/callback`.
 2. In **Authentication → Sign In / Providers**, enable Google and add the Google OAuth client ID and secret. Register the Supabase callback URL shown in the provider settings with Google.
 3. Add Yahoo as a custom OAuth/OIDC provider with identifier `custom:yahoo`. Yahoo’s OIDC issuer is `https://api.login.yahoo.com`. Register the callback URL shown by Supabase in the Yahoo developer app, then enter Yahoo’s client ID and secret in Supabase.
 4. In **Authentication → Email Templates**, replace the hosted **Confirm signup** template with `supabase/templates/confirmation.html`, and the hosted **Magic link** template with `supabase/templates/magic_link.html`. Both now include the six-digit code and the secure link.
