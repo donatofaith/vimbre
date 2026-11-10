@@ -700,7 +700,7 @@ function ConversationPanel({
                   className="chat-reply-preview"
                   onClick={() => {const target=document.getElementById(`message-${m.reply!.id}`);if(target&&scroll.current){setHighlight(m.reply!.id);scroll.current.scrollTop+=target.getBoundingClientRect().top-scroll.current.getBoundingClientRect().top-scroll.current.clientHeight/3;}else{jumped.current=null;onJump(m.reply!.id)}}}
                 >
-                  <strong><span aria-hidden="true">↶</span> Replied to {m.reply.sender_name}</strong>
+                  <strong>↶ Replied to {m.reply.sender_name}</strong>
                   <span className="chat-reply-excerpt">{m.reply.body.trim() || 'Original message'}</span>
                 </button>
               )}
