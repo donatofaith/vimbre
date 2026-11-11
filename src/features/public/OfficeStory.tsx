@@ -74,7 +74,7 @@ export function OfficeStory() {
             <rect x="466" y="316" width="319" height="60" rx="10" fill="#f8fafd" stroke="#e3ebf4"/><text x="483" y="339" fill="#7a8da1" fontSize="12">NEXT STEP</text><text x="483" y="362" fill="#2c4560" fontSize="15" fontWeight="650">Submit to manager for approval</text>
           </g>
           <g className="story-person story-jordan"><ellipse cx="868" cy="448" rx="38" ry="9" fill="#7597bd" opacity=".2"/><path d="M837 441q0-61 31-61 32 0 34 61Z" fill="#388a7b"/><ellipse cx="868" cy="342" rx="29" ry="36" fill="#b97961"/><path d="M839 341q-2-43 30-44 32 1 31 42-15-6-29-23-11 16-32 25Z" fill="#273c52"/><path d="M856 345h2m20 0h2" stroke="#20384e" strokeWidth="3" strokeLinecap="round"/></g>
-          <g className="story-approval-stamp"><circle cx="778" cy="66" r="32" fill="#e4f6ed" stroke="#6cbd91" strokeWidth="3"/><path d="m763 66 10 10 20-22" fill="none" stroke="#278458" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/></g>
+          <g className="story-approval-stamp"><circle cx="852" cy="270" r="27" fill="#e4f6ed" stroke="#6cbd91" strokeWidth="3"/><path d="m840 270 8 8 16-18" fill="none" stroke="#278458" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><text x="852" y="310" textAnchor="middle" fill="#278458" fontSize="10" fontWeight="800">MANAGER</text><text x="852" y="323" textAnchor="middle" fill="#278458" fontSize="10" fontWeight="800">APPROVED</text></g>
         </g>
       </svg>
       <div className="office-story-caption" aria-hidden="true">
