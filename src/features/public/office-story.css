@@ -259,3 +259,10 @@
   .office-story-progress > span::after { animation: none !important; }
   .office-story-progress > span { background: #2867ce; }
 }
+
+/* Prevent the original single-bar animation from stretching the four new steps. */
+.office-story-progress > span {
+  width: auto;
+  animation: none;
+  transform: none;
+}
