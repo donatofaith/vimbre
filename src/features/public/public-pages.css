@@ -375,3 +375,14 @@
 /* Keep the desktop intro on a shared center line and clear inherited paragraph spacing. */
 .rs-site[data-theme] .public-product > .rs-container { align-items: center; }
 .rs-site[data-theme] .public-product > .rs-container > .public-product-intro { margin-block-start: 0; }
+
+/* The first preview plays the real Demo workspace screens as a continuous overview. */
+.rs-site .public-hero-scene { animation: public-hub-enter 500ms ease-out both; }
+.rs-site .public-hero-progress { display: flex; gap: 6px; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #f8fafd; }
+.rs-site .public-hero-progress > span { flex: 1; height: 3px; overflow: hidden; border-radius: 4px; background: #dce5f1; }
+.rs-site .public-hero-progress > .is-active::after { content: ''; display: block; width: 100%; height: 100%; background: #2867ce; transform-origin: left; animation: public-hub-progress 5s linear both; }
+@keyframes public-hub-enter { from { opacity: .35; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes public-hub-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .rs-site .public-hero-scene, .rs-site .public-hero-progress > .is-active::after { animation: none; }
+}
