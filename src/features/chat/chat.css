@@ -817,3 +817,60 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
   -webkit-user-select: text;
   -webkit-touch-callout: default;
 }
+
+
+/* Direct reply is easy to find on desktop and remains available without swiping on phones. */
+.chat-message-viewport .chat-reply-action {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: calc(100% + 5px);
+  inset-block-end: 0;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  opacity: .9;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.chat-message-viewport .chat-reply-action svg {
+  width: 17px;
+  height: 17px;
+}
+.chat-message-viewport .chat-reply-action:hover,
+.chat-message-viewport .chat-reply-action:focus-visible {
+  border-color: #b9d1ef;
+  background: var(--blue-soft);
+  color: var(--blue);
+  opacity: 1;
+}
+.chat-message-viewport .chat-message[data-own=true] .chat-reply-action {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + 5px);
+}
+@media (hover: hover) and (pointer: fine) {
+  .chat-message-viewport .chat-desktop-react {
+    inset-block-end: 40px;
+  }
+}
+@media (pointer: coarse) {
+  .chat-message-viewport .chat-reply-action {
+    width: 44px;
+    height: 44px;
+    opacity: 1;
+  }
+  .chat-message-viewport .chat-reply-action svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-message-viewport .chat-reply-action {
+    transition: none;
+  }
+}
