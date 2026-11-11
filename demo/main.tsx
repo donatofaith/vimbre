@@ -71,19 +71,6 @@ const selected=new URLSearchParams(location.search).get('step')||'tasks';const i
 function DemoApp(){return <AuthProvider><Routes><Route path="/demo/index.html" element={session?<Navigate to={initial}/>:<AuthPage mode="login"/>}/><Route path="/login" element={<AuthPage mode="login"/>}/><Route element={<RequireAuth/>}><Route path="/app" element={<AppLayout/>}><Route index element={<MyDayPage/>}/><Route path="capture" element={<CapturePage/>}/><Route path="role-record" element={<RoleRecordPage/>}/><Route path="handovers/*" element={<HandoversPage/>}/><Route path="weekly-summary" element={<WeeklySummaryPage/>}/></Route></Route></Routes></AuthProvider>}
 // Keep the demo entry loaded across direct page visits using the capture script's app links.
 if(!session){const button=document.createElement('button');button.textContent='Sign in to Demo workspace';button.style.cssText='position:fixed;right:16px;bottom:16px;z-index:9999;padding:12px;background:#2867ce;color:white;border:0;border-radius:8px';button.onclick=()=>{session={user,access_token:'demo-only'};sessionStorage.setItem('vimbre-demo-session','yes');emit();button.remove()};document.body.append(button)}
-// The landing hero guides a scroll through the actual My day UI in this isolated demo.
-if(new URLSearchParams(location.search).get('hero')==='1'){
- window.addEventListener('message',event=>{
-  if(event.origin!==location.origin||event.data?.type!=='vimbre:hero-scroll')return
-  const position=Number(event.data.position)
-  if(![0,1,2].includes(position))return
-  const root=document.scrollingElement as HTMLElement
-  const candidates=[root,...document.querySelectorAll<HTMLElement>('*')].filter(element=>element&&element.clientWidth>=innerWidth*.6&&element.scrollHeight-element.clientHeight>100)
-  const scroller=candidates.reduce((best,element)=>element.scrollHeight-element.clientHeight>best.scrollHeight-best.clientHeight?element:best,root)
-  const range=Math.max(0,scroller.scrollHeight-scroller.clientHeight)
-  scroller.scrollTo({top:range*[0,.45,.9][position],behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
- })
-}
 createRoot(document.getElementById('root')!).render(<MemoryRouter initialEntries={[initial]}><DemoApp/></MemoryRouter>)
 
 // Open the relevant saved example once its actual app page is ready.
