@@ -3,10 +3,10 @@
 .story-kicker { position:absolute; z-index:5; top:19px; left:24px; display:flex; align-items:center; gap:9px; color:#536b84; font-size:11px; font-weight:750; letter-spacing:.07em; text-transform:uppercase; }
 .story-kicker-dot { width:8px; height:8px; border-radius:50%; background:#2f78db; box-shadow:0 0 0 5px rgba(47,120,219,.12); }
 .story-scene { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-between; padding:58px 22px 100px; opacity:0; }
-.story-scene-1 { animation:story-show-1 16s ease-in-out infinite; }
-.story-scene-2 { animation:story-show-2 16s ease-in-out infinite; }
-.story-scene-3 { animation:story-show-3 16s ease-in-out infinite; }
-.story-scene-4 { animation:story-show-4 16s ease-in-out infinite; }
+.story-scene-1 { animation:story-show-1 24s ease-in-out infinite; }
+.story-scene-2 { animation:story-show-2 24s ease-in-out infinite; }
+.story-scene-3 { animation:story-show-3 24s ease-in-out infinite; }
+.story-scene-4 { animation:story-show-4 24s ease-in-out infinite; }
 .story-scene-body { display:grid; grid-template-columns:minmax(210px,.72fr) minmax(0,1.5fr); align-items:center; gap:24px; min-height:0; flex:1; }
 .story-context { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; height:100%; }
 .story-person { position:relative; width:82px; height:104px; flex:none; animation:story-person-bob 2.8s ease-in-out infinite; }
