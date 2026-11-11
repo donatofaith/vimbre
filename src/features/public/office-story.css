@@ -1,48 +1,57 @@
-.office-story {
-  width: min(100%, 1100px);
-  margin: 42px auto 0;
-  padding: clamp(22px, 4vw, 42px);
-  box-sizing: border-box;
-  overflow: hidden;
-  border: 1px solid #dce6f1;
-  border-radius: 24px;
-  background: #f7faff;
-  box-shadow: 0 24px 64px rgba(22, 55, 93, .11);
-  color: #183550;
-  text-align: left;
+.office-story { width:min(100%,1100px); margin:42px auto 0; }
+.office-story-frame { position:relative; overflow:hidden; border:1px solid #d6e3f2; border-radius:24px; background:#f7faff; box-shadow:0 26px 70px rgba(19,54,91,.13); }
+.office-story-kicker { position:absolute; z-index:3; top:22px; left:26px; display:flex; align-items:center; gap:9px; color:#536a82; font-size:12px; font-weight:750; letter-spacing:.055em; text-transform:uppercase; }
+.office-story-live-dot { width:8px; height:8px; border-radius:50%; background:#367be0; box-shadow:0 0 0 4px #e5efff; animation:story-pulse 1.4s ease-in-out infinite; }
+.office-story-art { display:block; width:100%; height:auto; }
+.story-scene { opacity:0; transform-origin:center; }
+.story-scene-1,.story-caption-1 { animation:story-scene-1 12s ease-in-out infinite; }
+.story-scene-2,.story-caption-2 { animation:story-scene-2 12s ease-in-out infinite; }
+.story-scene-3,.story-caption-3 { animation:story-scene-3 12s ease-in-out infinite; }
+.story-scene-4,.story-caption-4 { animation:story-scene-4 12s ease-in-out infinite; }
+.story-alex { transform-origin:142px 370px; animation:story-alex 12s ease-in-out infinite; }
+.story-chat-bubble { transform-origin:430px 210px; animation:story-bubble 12s ease-in-out infinite; }
+.story-transfer { transform-origin:710px 210px; animation:story-transfer 12s ease-in-out infinite; }
+.story-draft-task { transform-origin:615px 236px; animation:story-draft-task 12s ease-in-out infinite; }
+.story-draft-decision { transform-origin:615px 332px; animation:story-draft-decision 12s ease-in-out infinite; }
+.story-confirm-check { transform-origin:751px 188px; animation:story-check 12s ease-in-out infinite; }
+.story-save-button { animation:story-save 12s ease-in-out infinite; }
+.story-include-row { animation:story-row 12s ease-in-out infinite; }
+.story-include-row-2 { animation-delay:0s; }
+.story-jordan { transform-origin:868px 400px; animation:story-jordan 12s ease-in-out infinite; }
+.story-approval-stamp { transform-origin:778px 66px; animation:story-approval 12s ease-in-out infinite; }
+.office-story-caption { position:absolute; left:clamp(14px,3vw,34px); right:clamp(14px,3vw,34px); bottom:32px; min-height:72px; }
+.story-caption { position:absolute; inset:0; display:flex; align-items:center; gap:8px; margin:0; padding:14px 18px; border:1px solid rgba(212,226,242,.95); border-radius:14px; background:rgba(255,255,255,.97); box-shadow:0 10px 28px rgba(19,54,91,.14); color:#556c84; font-size:clamp(14px,1.55vw,17px); line-height:1.4; opacity:0; transform:translateY(8px); }
+.story-caption span { display:grid; flex:none; width:34px; height:34px; place-items:center; border-radius:50%; background:#eaf2ff; color:#2868c8; font-size:11px; font-weight:800; }
+.story-caption strong { color:#193a5b; }
+.office-story-progress { position:absolute; z-index:4; bottom:0; left:0; width:100%; height:4px; background:#d9e8f9; }
+.office-story-progress span { display:block; width:100%; height:100%; background:linear-gradient(90deg,#205bc0,#4ba3ff); transform-origin:left; animation:story-progress 12s linear infinite; }
+@keyframes story-scene-1 { 0%,20%{opacity:1} 25%,95%{opacity:0} 100%{opacity:1} }
+@keyframes story-scene-2 { 0%,22%{opacity:0} 27%,45%{opacity:1} 50%,100%{opacity:0} }
+@keyframes story-scene-3 { 0%,47%{opacity:0} 52%,70%{opacity:1} 75%,100%{opacity:0} }
+@keyframes story-scene-4 { 0%,72%{opacity:0} 77%,95%{opacity:1} 100%{opacity:0} }
+@keyframes story-progress { to{transform:scaleX(0)} }
+@keyframes story-pulse { 50%{box-shadow:0 0 0 7px rgba(54,123,224,.12)} }
+@keyframes story-alex { 0%,20%,100%{transform:translateY(0)} 9%,16%{transform:translateY(-5px)} }
+@keyframes story-bubble { 0%,4%,100%{opacity:0;transform:translateY(10px) scale(.98)} 10%,20%{opacity:1;transform:none} }
+@keyframes story-transfer { 0%,13%,100%{opacity:0;transform:scaleX(.35)} 17%,22%{opacity:1;transform:scaleX(1)} }
+@keyframes story-draft-task { 0%,26%,100%{opacity:0;transform:translateY(12px)} 32%,47%{opacity:1;transform:translateY(0)} }
+@keyframes story-draft-decision { 0%,32%,100%{opacity:0;transform:translateY(12px)} 38%,47%{opacity:1;transform:translateY(0)} }
+@keyframes story-check { 0%,53%,100%{opacity:0;transform:scale(.55)} 60%,70%{opacity:1;transform:scale(1)} }
+@keyframes story-save { 0%,61%,100%{filter:brightness(1)} 65%,70%{filter:brightness(1.2)} }
+@keyframes story-row { 0%,76%,100%{opacity:.5;transform:translateX(-8px)} 82%,95%{opacity:1;transform:translateX(0)} }
+@keyframes story-jordan { 0%,76%,100%{opacity:.45;transform:translateY(8px)} 86%,95%{opacity:1;transform:translateY(0)} }
+@keyframes story-approval { 0%,85%,100%{opacity:0;transform:scale(.6) rotate(-12deg)} 90%,96%{opacity:1;transform:scale(1) rotate(0)} }
+@media(max-width:640px) {
+ .office-story { margin-top:28px; }
+ .office-story-frame { border-radius:17px; }
+ .office-story-art { width:auto; height:clamp(290px,94vw,390px); max-width:none; position:relative; left:50%; transform:translateX(-50%); }
+ .office-story-kicker { top:13px; left:14px; font-size:9px; }
+ .office-story-caption { left:10px; right:10px; bottom:19px; min-height:64px; }
+ .story-caption { gap:6px; padding:9px 10px; border-radius:11px; font-size:11px; line-height:1.3; }
+ .story-caption span { width:27px; height:27px; font-size:9px; }
 }
-.office-story-intro { max-width: 680px; margin: 0 auto 30px; text-align: center; }
-.office-story-eyebrow { color: #2867ce; font-size: 12px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-.office-story-intro h2 { margin: 10px 0 8px; color: #17324f; font-size: clamp(24px, 3.5vw, 36px); line-height: 1.12; letter-spacing: -.035em; }
-.office-story-intro p { margin: 0; color: #5c7087; font-size: clamp(14px, 1.6vw, 17px); line-height: 1.5; }
-.office-story-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.office-story-step {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid #dce6f1;
-  border-radius: 17px;
-  background: #fff;
-  box-shadow: 0 8px 24px rgba(26, 61, 99, .06);
-  animation: office-step-enter .55s both;
-}
-.office-story-step:nth-child(2) { animation-delay: .12s; }
-.office-story-step:nth-child(3) { animation-delay: .24s; }
-.office-story-step:nth-child(4) { animation-delay: .36s; }
-.office-story-step-copy { display: flex; align-items: flex-start; gap: 12px; min-height: 66px; margin-bottom: 13px; }
-.office-story-number { display: grid; flex: 0 0 34px; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #eaf2ff; color: #2867ce; font-size: 11px; font-weight: 800; }
-.office-story-step h3 { margin: 1px 0 4px; color: #17324f; font-size: clamp(15px, 1.7vw, 18px); line-height: 1.25; }
-.office-story-step p { margin: 0; color: #63778d; font-size: clamp(12px, 1.35vw, 14px); line-height: 1.4; }
-.office-story-screen { overflow: hidden; aspect-ratio: 1.72; border: 1px solid #e2eaf3; border-radius: 11px; background: #f0f5fb; }
-.office-story-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
-@keyframes office-step-enter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 640px) {
-  .office-story { margin-top: 28px; padding: 20px 14px; border-radius: 18px; }
-  .office-story-intro { margin-bottom: 20px; }
-  .office-story-steps { grid-template-columns: 1fr; gap: 12px; }
-  .office-story-step { padding: 13px; }
-  .office-story-step-copy { min-height: 0; margin-bottom: 10px; }
-  .office-story-screen { aspect-ratio: 1.55; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .office-story-step { animation: none; }
+@media(prefers-reduced-motion:reduce) {
+ .office-story *,.office-story *::before,.office-story *::after { animation:none!important; }
+ .story-scene-4,.story-caption-4 { opacity:1; }
+ .office-story-progress span { transform:none; }
 }
