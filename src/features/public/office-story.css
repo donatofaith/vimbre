@@ -14,7 +14,7 @@
   aspect-ratio: 900 / 510;
   background: #e9f4ff;
 }
-.office-story-stage svg { display: block; width: 100%; height: 100%; }
+.rs-site .office-story-stage > svg { display: block; width: 100%; height: 100%; max-width: none; stroke: none; }
 .office-story-controls {
   display: flex;
   align-items: center;
@@ -98,7 +98,7 @@
 @media(max-width:767px) {
  .office-story { margin-top: 28px; border-radius: 18px; }
  .office-story-stage { height: clamp(245px,69vw,350px); aspect-ratio: auto; }
- .office-story-stage svg { position: absolute; width: auto; height: 100%; max-width: none; left: 50%; transform: translateX(-50%); }
+ .rs-site .office-story-stage > svg { position: absolute; width: auto; height: 100%; max-width: none; left: 50%; transform: translateX(-50%); }
  .office-story-controls { padding: 10px 14px; min-height: 68px; gap: 8px; }
  .office-story-captions { min-height: 42px; }
  .os-caption { font-size: 13px; }
