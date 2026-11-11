@@ -19,3 +19,20 @@
   .vimbre-cta-action { width: 100%; max-width: 230px; justify-self: center; }
   .rs-site .vimbre-cta-action .rs-button { width: 100%; justify-content: center; }
 }
+
+
+/* Keep the closing message and product example comfortable on narrow screens. */
+@media (max-width: 600px) {
+  .vimbre-cta-shell { padding: 24px 16px; gap: 20px; }
+  .rs-site .vimbre-cta-copy h2 { max-width: 16ch; font-size: 27px; line-height: 1.16; }
+  .rs-site .vimbre-cta-copy p { max-width: 34ch; margin-top: 14px; font-size: 14px; line-height: 1.55; }
+  .vimbre-cta-source { padding: 14px; }
+  .rs-site .vimbre-cta-source p { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+  .vimbre-cta-results { gap: 8px; }
+  .vimbre-cta-result { gap: 9px; padding: 11px; }
+}
+@media (max-width: 360px) {
+  .vimbre-cta-shell { padding-inline: 13px; }
+  .rs-site .vimbre-cta-copy h2 { font-size: 25px; }
+  .vimbre-cta-result strong { font-size: 12px; }
+}

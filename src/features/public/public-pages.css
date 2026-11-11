@@ -318,3 +318,60 @@
   .rs-site .public-hero .public-hero-eyebrow { animation: none; }
   .rs-site .public-hero .public-hero-eyebrow { background-position: 50% 50%; }
 }
+
+
+/* Align the walkthrough introduction and inset the demo from the section edges. */
+.rs-site .public-product > .rs-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  column-gap: clamp(24px, 5vw, 64px);
+  row-gap: 0;
+}
+.rs-site .public-product > .rs-container > h2 { max-width: 19ch; }
+.rs-site .public-product-intro {
+  max-width: 54ch;
+  margin: 0;
+  text-align: left;
+}
+.rs-site .public-product .public-walkthrough {
+  grid-column: 1 / -1;
+  width: min(100%, 1120px);
+  margin: 30px auto 0;
+  padding-inline: clamp(8px, 2vw, 24px);
+  box-sizing: border-box;
+}
+.rs-site .public-product .public-screen {
+  padding: clamp(8px, 1.6vw, 16px);
+  border-radius: 16px;
+  background: #fff;
+}
+.rs-site .public-product .public-screen .public-live-demo {
+  overflow: hidden;
+  border-radius: 9px;
+}
+@media (max-width: 767px) {
+  .rs-site .public-product > .rs-container {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .rs-site .public-product > .rs-container > h2 { max-width: 22ch; }
+  .rs-site .public-product-intro { max-width: 54ch; }
+  .rs-site .public-product .public-walkthrough {
+    grid-column: 1;
+    margin-top: 14px;
+    padding-inline: 0;
+  }
+  .rs-site .public-product .public-screen {
+    padding: 8px;
+    border-radius: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .rs-site .public-product .public-tour-controls { gap: 8px; font-size: 12px; }
+  .rs-site .public-product .public-step-tabs { gap: 4px; }
+  .rs-site .public-product .public-step-tabs button { padding-inline: 7px; font-size: 12px; }
+}
+/* Keep the desktop intro on a shared center line and clear inherited paragraph spacing. */
+.rs-site[data-theme] .public-product > .rs-container { align-items: center; }
+.rs-site[data-theme] .public-product > .rs-container > .public-product-intro { margin-block-start: 0; }
