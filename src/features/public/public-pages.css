@@ -528,3 +528,19 @@
  .rs-site .public-hero .rs-actions .rs-button:not(.rs-button-outline):hover,
  .rs-site .vimbre-cta-action .rs-button:hover { transform: none; }
 }
+
+/* Rounded CTA silhouette and the narrow reflected light beneath it. */
+.rs-site .rs-header-cta,
+.rs-site .rs-button,
+.rs-site .public-hero .rs-actions .rs-button,
+.rs-site .vimbre-cta-action .rs-button {
+  border-radius: 999px;
+}
+.rs-site .rs-header-cta::after,
+.rs-site .public-hero .rs-actions .rs-button::after,
+.rs-site .vimbre-cta-action .rs-button::after {
+  inset: auto 17% 2px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+}
