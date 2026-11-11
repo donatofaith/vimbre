@@ -70,7 +70,6 @@ export function OfficeStory() {
             <div className="story-person" aria-hidden="true">
               <span className="story-person-hair" /><span className="story-person-face"><i /><i /><b /></span><span className="story-person-body" />
             </div>
-            <div className="story-person-label"><strong>{index === 3 ? 'Jordan' : 'Alex'}</strong><span>{index === 3 ? 'Covering the work' : 'Project team'}</span></div>
           </div>
           <figure className="story-product">
             <div className="story-product-bar"><span className="story-product-mark">V</span><strong>Vimbre</strong><span>{step.label}</span></div>
