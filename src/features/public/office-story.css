@@ -120,3 +120,47 @@
  .story-handover-item { gap:7px; padding:7px; }
  .story-approval-line { padding-top:6px; font-size:9px; }
 }
+
+/* Keep each character and their label side by side, with room for the full illustration. */
+.story-context {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.story-person { width: 82px; height: 104px; margin: 0; }
+.story-person-label {
+  display: grid;
+  min-width: 0;
+  max-width: 150px;
+  gap: 4px;
+  text-align: left;
+}
+.story-person-label strong {
+  color: #1b3854;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.story-person-label span {
+  color: #6e8297;
+  font-size: 11px;
+  line-height: 1.35;
+}
+@media (max-width: 700px) {
+  .story-context {
+    grid-row: 2;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .story-person {
+    width: 82px;
+    height: 104px;
+    margin: 0;
+    transform: none;
+  }
+  .story-person-label { max-width: 150px; }
+  .story-person-label strong { font-size: 13px; }
+  .story-person-label span { font-size: 11px; }
+}
