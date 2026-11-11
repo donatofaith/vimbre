@@ -9,7 +9,7 @@ export function OfficeStory(){
   <div className="office-story-stage">
    <svg viewBox="0 0 900 510" role="img" aria-labelledby="office-story-title office-story-description">
     <title id="office-story-title">A clear handover before Alex leaves</title>
-    <desc id="office-story-description">Alex gathers supplier notes. Vimbre keeps the task, decision and reason together. Alex checks the handover, Sam reviews it, and Jordan starts with the right context.</desc>
+    <desc id="office-story-description">Alex gathers supplier notes. Vimbre keeps the task, decision and reason together. Alex reviews the handover before sharing it. Jordan starts with the right context.</desc>
     <defs>
      <linearGradient id="os-wall" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f7fbff"/><stop offset="1" stopColor="#dcecff"/></linearGradient>
      <linearGradient id="os-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#dce9f8"/><stop offset="1" stopColor="#b9d1eb"/></linearGradient>
@@ -76,7 +76,7 @@ export function OfficeStory(){
    <div className="office-story-captions" aria-hidden="true">
     <p className="os-caption os-caption--1">Alex is stepping away. The supplier work is still moving.</p>
     <p className="os-caption os-caption--2">Vimbre keeps the task, decision and reason together.</p>
-    <p className="os-caption os-caption--3">Alex checks the handover. Sam reviews it.</p>
+    <p className="os-caption os-caption--3">Alex reviews the handover before sharing it.</p>
     <p className="os-caption os-caption--4">Jordan starts with the right context.</p>
    </div>
   </div>
