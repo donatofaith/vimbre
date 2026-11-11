@@ -601,3 +601,64 @@
   line-height:1.25;
   text-align:center;
 }
+
+/* Balanced hero actions with the reassurance centered under the CTA pair. */
+.rs-site[data-theme] .public-hero .rs-actions {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.rs-site[data-theme] .public-hero .public-cta-note {
+  width:fit-content;
+  max-width:none;
+  margin:8px auto 0;
+  color:#63778c;
+  font-size:12px;
+  line-height:1.35;
+  text-align:center;
+}
+
+/* Visible frosted glass on landing cards, using the page's blue surfaces behind them. */
+.rs-site[data-theme] :is(
+  .public-link-grid > a,
+  .public-integrations > article,
+  .rs-plan,
+  .public-faq details,
+  .contact-card,
+  .public-hero-card
+) {
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(242,248,255,.62)) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%);
+  backdrop-filter:blur(18px) saturate(155%);
+  border-color:rgba(255,255,255,.94) !important;
+  box-shadow:0 14px 38px rgba(29,69,116,.10),inset 0 1px 0 rgba(255,255,255,.96);
+}
+.rs-site[data-theme] .public-hero .rs-button {
+  background:linear-gradient(135deg,#3479e6,#2059bd);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 8px 24px rgba(37,99,217,.26),0 0 26px rgba(78,142,239,.19),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.rs-site[data-theme] .public-hero .rs-text-link {
+  min-height:46px;
+  padding:10px 18px;
+  border:1px solid rgba(255,255,255,.92);
+  border-radius:999px;
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 8px 24px rgba(36,76,122,.10),inset 0 1px 0 rgba(255,255,255,.94);
+}
+.rs-site[data-theme] .public-hero .rs-text-link:hover {
+  background:rgba(255,255,255,.72);
+}
+@media(max-width:520px) {
+  .rs-site[data-theme] .public-hero .rs-actions { gap:10px; }
+  .rs-site[data-theme] .public-hero .rs-actions > .rs-button,
+  .rs-site[data-theme] .public-hero .rs-actions > .rs-text-link {
+    min-height:44px;
+    padding:10px 14px;
+    font-size:13px;
+  }
+}
