@@ -797,6 +797,9 @@ function ConversationPanel({
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
+            <button className="chat-reply-action" type="button" aria-label={`Reply to ${m.sender_name}'s message`} title="Reply" onClick={() => replyTo(m)}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg>
+            </button>
             <button className="chat-desktop-react" type="button" aria-label="React to message" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(open => open === m.id ? null : m.id)}>♡</button>
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
