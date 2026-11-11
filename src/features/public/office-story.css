@@ -91,3 +91,5 @@
  .office-story .os-scene--4, .office-story .os-caption--4 { opacity: 1; }
  .office-story-progress > span { transform: none; }
 }
+
+.rs-site .office-story .os-caption { color: #fff !important; }
