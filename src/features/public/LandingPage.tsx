@@ -12,7 +12,7 @@ import {schema} from './landing-content'
 import {ContactSection} from './ContactSection'
 import {WebsiteSupport} from './WebsiteSupport'
 import {trackMarketing,signupUrl} from './marketing-analytics'
-export function LandingPage({authenticated=false,loading=false}:{authenticated?:boolean;loading?:boolean}){const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[heroActive,setHeroActive]=useState(0),[heroPaused,setHeroPaused]=useState(false);const tourStarted=useRef(false)
+export function LandingPage({authenticated=false,loading=false}:{authenticated?:boolean;loading?:boolean}){const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[heroActive,setHeroActive]=useState(0);const tourStarted=useRef(false)
  const lastStep=walkthrough.length-1
  useEffect(()=>{
    if(paused)return
@@ -42,7 +42,6 @@ export function LandingPage({authenticated=false,loading=false}:{authenticated?:
    return()=>{clearTimeout(timer);observer.disconnect();media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
  },[active,lastStep,paused])
  useEffect(()=>{
-   if(heroPaused)return
    const media=window.matchMedia('(prefers-reduced-motion: reduce)')
    let timer:ReturnType<typeof setTimeout>|undefined
    let visible=false
@@ -58,7 +57,7 @@ export function LandingPage({authenticated=false,loading=false}:{authenticated?:
    media.addEventListener('change',sync)
    document.addEventListener('visibilitychange',sync)
    return()=>{clearTimeout(timer);observer.disconnect();media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
- },[heroActive,heroPaused])
+ },[heroActive])
  useEffect(()=>{
    function play(){
      tourStarted.current=true
