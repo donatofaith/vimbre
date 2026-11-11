@@ -446,10 +446,10 @@
 .public-motion-result--handover { animation: public-motion-handover 12s ease-in-out infinite; border-color: #b9d1f3; background: #f9fcff; }
 .public-motion-footnote { position: absolute; bottom: 12px; right: 44px; color: #6c7f93; font-size: 11px; }
 @keyframes public-motion-source { 0%, 100% { transform: translateY(6px); opacity: .8; } 12%, 84% { transform: translateY(0); opacity: 1; } }
-@keyframes public-motion-line { 0%, 12%, 100% { transform: scaleX(0); opacity: 0; } 23%, 85% { transform: scaleX(1); opacity: 1; } 95% { opacity: 0; } }
-@keyframes public-motion-task { 0%, 17%, 100% { opacity: .5; transform: translateY(8px); } 28%, 88% { opacity: 1; transform: none; } }
-@keyframes public-motion-decision { 0%, 35%, 100% { opacity: .5; transform: translateY(8px); } 46%, 88% { opacity: 1; transform: none; } }
-@keyframes public-motion-handover { 0%, 56%, 100% { opacity: .5; transform: translateY(8px); } 67%, 88% { opacity: 1; transform: none; } }
+@keyframes public-motion-line { 0%, 12%, 100% { transform: scaleX(.45); opacity: .35; } 23%, 85% { transform: scaleX(1); opacity: 1; } 95% { opacity: .35; } }
+@keyframes public-motion-task { 0%, 17%, 100% { opacity: .82; transform: translateY(5px); } 28%, 88% { opacity: 1; transform: none; } }
+@keyframes public-motion-decision { 0%, 35%, 100% { opacity: .82; transform: translateY(5px); } 46%, 88% { opacity: 1; transform: none; } }
+@keyframes public-motion-handover { 0%, 56%, 100% { opacity: .82; transform: translateY(5px); } 67%, 88% { opacity: 1; transform: none; } }
 @keyframes public-motion-breathe { from { transform: translateX(-8%) scale(.9); } to { transform: translateX(7%) scale(1.1); } }
 @media (max-width: 767px) {
   .rs-site .public-hero-motion {
