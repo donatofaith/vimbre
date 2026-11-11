@@ -126,6 +126,11 @@
     position:static;
     transform:none;
   }
+  .office-story-kicker {
+    position:relative;
+    inset:auto;
+    padding:13px 14px 4px;
+  }
   .office-story-caption {
     position:relative;
     inset:auto;
