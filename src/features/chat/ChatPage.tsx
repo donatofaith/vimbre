@@ -799,7 +799,7 @@ function ConversationPanel({
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Reply</span>
               </button>
               <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => {setActiveMessage(m.id);setReactionPicker(open => open === m.id ? null : m.id)}}>
-                <span aria-hidden="true">♡</span><span>React</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
               </button>
             </div>
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
