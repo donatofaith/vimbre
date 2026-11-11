@@ -33,7 +33,7 @@
 .story-caption strong { display:block; margin-bottom:3px; color:#fff; font-size:clamp(13px,1.5vw,17px); line-height:1.3; }
 .story-caption p { margin:0; color:#d5e2f1; font-size:clamp(11px,1.2vw,13px); line-height:1.4; }
 .story-progress { position:absolute; z-index:6; bottom:0; left:0; width:100%; height:4px; background:rgba(57,117,183,.16); }
-.story-progress span { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#2568cf,#63b0ff); animation:story-progress-run 16s linear infinite; }
+.story-progress span { display:block; width:100%; height:100%; transform:scaleX(0); transform-origin:left; background:linear-gradient(90deg,#2568cf,#63b0ff); animation:story-progress-run 24s linear infinite; }
 @keyframes story-show-1 { 0%,21%{opacity:1} 25%,100%{opacity:0} }
 @keyframes story-show-2 { 0%,24%{opacity:0} 28%,46%{opacity:1} 50%,100%{opacity:0} }
 @keyframes story-show-3 { 0%,49%{opacity:0} 53%,71%{opacity:1} 75%,100%{opacity:0} }
@@ -69,4 +69,59 @@
  .story-progress span,.story-person,.story-product,.story-approval-chip { animation:none !important; }
  .story-scene { opacity:0; }
  .story-scene-1 { opacity:1; }
+}
+
+/* Vimbre's actual sequence: source conversation, drafts, review, then handover. */
+.story-person-label { display:grid; gap:3px; text-align:center; }
+.story-person-label strong { color:#1b3854; font-size:12px; }
+.story-person-label span { color:#6e8297; font-size:10px; }
+.story-ui { display:grid; align-content:start; gap:12px; height:100%; min-height:0; overflow:hidden; padding:clamp(14px,2.2vw,24px); background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(243,248,255,.95)); color:#1b3854; }
+.story-ui-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:10px; border-bottom:1px solid #e2eaf4; color:#1d3a58; font-size:clamp(11px,1.3vw,14px); font-weight:750; }
+.story-ui-heading span:last-child { color:#7b8ea3; font-size:10px; font-weight:550; white-space:nowrap; }
+.story-message { padding:11px 13px; border:1px solid #dfe8f3; border-radius:12px 12px 12px 4px; background:#fff; box-shadow:0 4px 14px rgba(28,66,108,.04); }
+.story-message b { color:#2867ce; font-size:11px; }
+.story-message p { margin:4px 0 0; color:#425b73; font-size:clamp(10px,1.2vw,13px); line-height:1.45; }
+.story-message-soft { background:#edf4ff; }
+.story-source { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding:9px 11px; border-radius:9px; background:#f1f5fa; color:#6c8095; font-size:10px; }
+.story-source strong { color:#415a73; font-weight:650; text-align:right; }
+.story-ui-record { display:grid; gap:5px; padding:12px 14px; border:1px solid #dce7f4; border-radius:11px; background:#fff; box-shadow:0 5px 16px rgba(28,66,108,.05); }
+.story-record-type { color:#2a68c6; font-size:9px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.story-ui-record strong,.story-handover-item strong { color:#183752; font-size:clamp(11px,1.3vw,14px); line-height:1.35; }
+.story-ui-record small,.story-handover-item small { color:#6e8297; font-size:10px; line-height:1.4; }
+.story-linked-source { display:flex; align-items:center; gap:7px; color:#6c8095; font-size:10px; }
+.story-linked-source::before { content:''; width:7px; height:7px; border-radius:50%; background:#4d93e7; box-shadow:0 0 0 3px #e4efff; }
+.story-review-row { display:grid; gap:5px; padding:11px 13px; border-left:3px solid #3a7bd1; border-radius:0 9px 9px 0; background:#fff; box-shadow:0 4px 14px rgba(28,66,108,.04); }
+.story-review-row span { color:#2a68c6; font-size:9px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
+.story-review-row strong { color:#183752; font-size:clamp(11px,1.2vw,13px); line-height:1.35; }
+.story-review-row small { color:#6e8297; font-size:10px; line-height:1.35; }
+.story-save-state { display:flex; align-items:center; gap:8px; margin-top:auto; color:#327550; font-size:11px; font-weight:700; }
+.story-save-state i,.story-handover-item i { display:grid; width:19px; height:19px; flex:none; place-items:center; border-radius:50%; background:#e3f4e9; color:#28744e; font-size:11px; font-style:normal; }
+.story-handover-person { display:flex; align-items:center; gap:9px; padding:2px 0 7px; }
+.story-avatar { display:grid; width:34px; height:34px; place-items:center; border-radius:50%; background:#e8f0ff; color:#2867ce; font-weight:800; }
+.story-handover-person div { display:grid; gap:2px; }
+.story-handover-person strong { color:#183752; font-size:12px; }
+.story-handover-person small { color:#6e8297; font-size:10px; }
+.story-handover-item { display:flex; align-items:flex-start; gap:9px; padding:10px; border:1px solid #e0e9f3; border-radius:9px; background:#fff; }
+.story-handover-item div { display:grid; gap:4px; }
+.story-approval-line { display:flex; justify-content:space-between; gap:10px; margin-top:auto; padding-top:9px; border-top:1px solid #e2eaf4; color:#71859a; font-size:10px; }
+.story-approval-line strong { color:#34734f; font-weight:700; }
+@media(max-width:700px) {
+ .story-person-label { gap:2px; text-align:left; }
+ .story-person-label strong { font-size:11px; }
+ .story-person-label span { font-size:9px; }
+ .story-ui { gap:8px; padding:10px; }
+ .story-ui-heading { padding-bottom:7px; font-size:11px; }
+ .story-message { padding:8px 9px; border-radius:9px 9px 9px 3px; }
+ .story-message b { font-size:10px; }
+ .story-message p { font-size:10px; line-height:1.35; }
+ .story-source { padding:7px 8px; font-size:9px; }
+ .story-ui-record { gap:3px; padding:8px 10px; border-radius:9px; }
+ .story-ui-record strong,.story-handover-item strong { font-size:11px; }
+ .story-ui-record small,.story-handover-item small { font-size:9px; }
+ .story-review-row { gap:3px; padding:7px 9px; }
+ .story-review-row strong { font-size:10px; }
+ .story-review-row small { font-size:9px; }
+ .story-handover-person { gap:7px; padding:0 0 3px; }
+ .story-handover-item { gap:7px; padding:7px; }
+ .story-approval-line { padding-top:6px; font-size:9px; }
 }
