@@ -46,7 +46,8 @@ export default async function handler(req, res) {
     }
     if (path === "/sitemap.xml") {
       const { publishedPosts } = await import("../server/website-blog.mjs");
-      const posts = await publishedPosts();
+      let posts = [];
+      try { posts = await publishedPosts(); } catch { /* Keep the static public sitemap available if blog storage is unavailable. */ }
       const paths = [
         ...Object.keys(pages),
         "/blog",
