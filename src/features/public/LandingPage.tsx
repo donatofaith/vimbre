@@ -49,9 +49,9 @@ export function LandingPage({authenticated=false,loading=false}:{authenticated?:
    function sync(){
      clearTimeout(timer)
      if(media.matches||document.hidden||!visible)return
-     timer=setTimeout(()=>setHeroActive(index=>(index+1)%walkthrough.length),5000)
+     timer=setTimeout(()=>setHeroActive(index=>(index+1)%walkthrough.length),1800)
    }
-   const node=document.querySelector('.public-hero-preview')
+   const node=document.querySelector('.public-hero h1')
    if(!node)return
    const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);sync()},{threshold:.2})
    observer.observe(node)
