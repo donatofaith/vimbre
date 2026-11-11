@@ -662,3 +662,11 @@
     font-size:13px;
   }
 }
+
+/* Center the reassurance note beneath the hero action group on desktop. */
+@media (min-width: 768px) {
+  .rs-site .public-hero .public-cta-note {
+    margin: 8px auto 0;
+    text-align: center;
+  }
+}
