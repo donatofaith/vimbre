@@ -28,7 +28,7 @@
 @keyframes story-scene-1 { 0%,20%{opacity:1} 25%,95%{opacity:0} 100%{opacity:1} }
 @keyframes story-scene-2 { 0%,22%{opacity:0} 27%,45%{opacity:1} 50%,100%{opacity:0} }
 @keyframes story-scene-3 { 0%,47%{opacity:0} 52%,70%{opacity:1} 75%,100%{opacity:0} }
-@keyframes story-scene-4 { 0%,72%{opacity:0} 77%,95%{opacity:1} 100%{opacity:0} }
+@keyframes story-scene-4 { 0%,72%{opacity:0} 77%,99%{opacity:1} 100%{opacity:0} }
 @keyframes story-progress { to{transform:scaleX(0)} }
 @keyframes story-pulse { 50%{box-shadow:0 0 0 7px rgba(54,123,224,.12)} }
 @keyframes story-alex { 0%,20%,100%{transform:translateY(0)} 9%,16%{transform:translateY(-5px)} }
@@ -39,7 +39,7 @@
 @keyframes story-check { 0%,53%,100%{opacity:0;transform:scale(.55)} 60%,70%{opacity:1;transform:scale(1)} }
 @keyframes story-save { 0%,61%,100%{filter:brightness(1)} 65%,70%{filter:brightness(1.2)} }
 @keyframes story-row { 0%,76%,100%{opacity:.5;transform:translateX(-8px)} 82%,95%{opacity:1;transform:translateX(0)} }
-@keyframes story-jordan { 0%,90%,100%{opacity:.45;transform:translateY(8px)} 94%,99%{opacity:1;transform:translateY(0)} }
+@keyframes story-jordan { 0%,89%,100%{opacity:.45;transform:translateY(8px)} 93%,99%{opacity:1;transform:translateY(0)} }
 @keyframes story-approval { 0%,81%,100%{opacity:0;transform:scale(.6) rotate(-12deg)} 85%,90%{opacity:1;transform:scale(1) rotate(0)} }
 @media(max-width:640px) {
  .office-story { margin-top:28px; }
