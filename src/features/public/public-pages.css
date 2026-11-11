@@ -544,3 +544,42 @@
   border-radius: 999px;
   background: linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
 }
+
+
+/* Keep the CTA pills, but remove the white inset and reflected-light effects. */
+.rs-site .rs-header-cta,
+.rs-site .rs-button,
+.rs-site .vimbre-cta-action .rs-button {
+  box-shadow: 0 10px 22px rgba(25,79,162,.18);
+}
+.rs-site .public-hero .rs-actions .rs-button-outline {
+  box-shadow: 0 8px 18px rgba(36,92,168,.08);
+}
+.rs-site .rs-header-cta:hover,
+.rs-site .rs-button:not(.rs-button-outline):hover,
+.rs-site .vimbre-cta-action .rs-button:hover {
+  box-shadow: 0 15px 28px rgba(25,79,162,.24);
+}
+.rs-site .rs-button-outline:hover {
+  box-shadow: 0 12px 22px rgba(36,92,168,.12);
+}
+.rs-site .rs-header-cta::after,
+.rs-site .rs-button::after,
+.rs-site .rs-header-cta::before,
+.rs-site .rs-button::before {
+  content: none !important;
+  display: none !important;
+}
+.rs-site .public-hero .public-cta-note {
+  max-width: 32ch;
+  margin: 10px 0 0;
+  color: #657d95;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 767px) {
+  .rs-site .public-hero .public-cta-note {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
