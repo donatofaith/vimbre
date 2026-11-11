@@ -372,3 +372,6 @@
   .rs-site .public-product .public-step-tabs { gap: 4px; }
   .rs-site .public-product .public-step-tabs button { padding-inline: 7px; font-size: 12px; }
 }
+/* Keep the desktop intro on a shared center line and clear inherited paragraph spacing. */
+.rs-site[data-theme] .public-product > .rs-container { align-items: center; }
+.rs-site[data-theme] .public-product > .rs-container > .public-product-intro { margin-block-start: 0; }
