@@ -11,8 +11,8 @@ export function OfficeStory(){
     <title id="office-story-title">A clear handover before Alex leaves</title>
     <desc id="office-story-description">Alex gathers supplier notes. Vimbre keeps the task, decision and reason together. Alex reviews the handover before sharing it. Jordan starts with the right context.</desc>
     <defs>
-     <linearGradient id="os-wall" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f7fbff"/><stop offset="1" stopColor="#dcecff"/></linearGradient>
-     <linearGradient id="os-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#dce9f8"/><stop offset="1" stopColor="#b9d1eb"/></linearGradient>
+     <linearGradient id="os-wall" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#faf9f5"/><stop offset="1" stopColor="#e7eff6"/></linearGradient>
+     <linearGradient id="os-floor" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e9ecea"/><stop offset="1" stopColor="#ced9e4"/></linearGradient>
      <linearGradient id="os-screen" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#193b68"/><stop offset="1" stopColor="#102c52"/></linearGradient>
      <filter id="os-shadow"><feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#173d6b" floodOpacity=".16"/></filter>
     </defs>
