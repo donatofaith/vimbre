@@ -51,6 +51,15 @@ export function OfficeStory(){
      <g className="os-task"><rect x="467" y="191" width="229" height="78" rx="13" fill="#eaf4ff"/><circle cx="490" cy="215" r="12" fill="#2c72d2"/><path d="m484 214 5 5 9-10" fill="none" stroke="#fff" strokeWidth="3"/><path d="M512 210h145m-145 17h113" stroke="#719bcc" strokeWidth="6" strokeLinecap="round"/><rect x="512" y="240" width="68" height="12" rx="6" fill="#bfddfc"/></g>
      <g className="os-decision"><rect x="467" y="286" width="229" height="88" rx="13" fill="#edf6ff"/><circle cx="490" cy="310" r="12" fill="#2c72d2"/><path d="m484 310 5 5 9-10" fill="none" stroke="#fff" strokeWidth="3"/><path d="M512 305h140m-140 18h115m-115 15h150" stroke="#719bcc" strokeWidth="6" strokeLinecap="round"/><rect x="512" y="350" width="120" height="9" rx="4" fill="#b9d4ee"/></g>
      <circle className="os-spark" cx="448" cy="279" r="5" fill="#fff"/>
+     <g className="os-alex-review">
+      <ellipse cx="106" cy="439" rx="53" ry="12" fill="#86a6c4" opacity=".34"/>
+      <path d="M63 441q0-69 43-76 47 6 48 76Z" fill="#3481d6"/>
+      <path d="M83 371q-10-18-18-29m61 31 27-31 20-1" fill="none" stroke="#d99c78" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round"/>
+      <ellipse cx="105" cy="328" rx="34" ry="42" fill="#d99c78"/>
+      <path d="M71 326q-4-42 34-44 34 1 35 40-20-4-37-19-11 17-32 23Z" fill="#193044"/>
+      <path d="M91 331h2m22 0h2" stroke="#243d50" strokeWidth="3" strokeLinecap="round"/>
+      <path d="M96 347q9 7 18 0" fill="none" stroke="#9b5d55" strokeWidth="3" strokeLinecap="round"/>
+     </g>
     </g>
     <g className="os-scene os-scene--3">
      <rect x="208" y="98" width="484" height="309" rx="20" fill="#fff" stroke="#b7cee5" strokeWidth="3" filter="url(#os-shadow)"/>
@@ -74,12 +83,12 @@ export function OfficeStory(){
     </g>
    </svg>
    <div className="office-story-captions" aria-hidden="true">
-    <p className="os-caption os-caption--1">Alex is stepping away. The supplier work is still moving.</p>
-    <p className="os-caption os-caption--2">Vimbre keeps the task, decision and reason together.</p>
-    <p className="os-caption os-caption--3">Alex reviews the handover before sharing it.</p>
-    <p className="os-caption os-caption--4">Jordan starts with the right context.</p>
+    <p className="os-caption os-caption--1">Alex is stepping away. The <strong>supplier work</strong> is still moving.</p>
+    <p className="os-caption os-caption--2">Vimbre keeps the <strong>task, decision and reason</strong> together.</p>
+    <p className="os-caption os-caption--3">Alex reviews the <strong>handover</strong> before sharing it.</p>
+    <p className="os-caption os-caption--4">Jordan starts with the <strong>right context</strong>.</p>
    </div>
   </div>
-  <div className="office-story-progress" aria-hidden="true"><span/></div>
+  <div className="office-story-progress" aria-hidden="true"><span/><span/><span/><span/></div>
  </div>
 }
