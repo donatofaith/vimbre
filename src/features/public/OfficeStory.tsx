@@ -1,4 +1,3 @@
-import {useState} from 'react'
 import './office-story.css'
 
 /**
@@ -6,8 +5,7 @@ import './office-story.css'
  * isolated Demo workspace. This is presentation only: it never saves records.
  */
 export function OfficeStory(){
- const [paused,setPaused]=useState(false)
- return <div className={'office-story'+(paused?' office-story--paused':'')} aria-label="Illustrated Vimbre handover story">
+ return <div className="office-story" aria-label="Illustrated Vimbre handover story">
   <div className="office-story-stage">
    <svg viewBox="0 0 900 510" role="img" aria-labelledby="office-story-title office-story-description">
     <title id="office-story-title">A clear handover before Alex leaves</title>
@@ -75,15 +73,12 @@ export function OfficeStory(){
      <g className="os-clear-mark"><circle cx="744" cy="104" r="38" fill="#e0f5eb" stroke="#8bc9a9" strokeWidth="4"/><path d="m725 104 13 13 26-29" fill="none" stroke="#27845e" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/></g>
     </g>
    </svg>
-  </div>
-  <div className="office-story-controls">
    <div className="office-story-captions" aria-hidden="true">
     <p className="os-caption os-caption--1">Alex is stepping away. The supplier work is still moving.</p>
     <p className="os-caption os-caption--2">Vimbre keeps the task, decision and reason together.</p>
     <p className="os-caption os-caption--3">Alex checks the handover. Sam reviews it.</p>
     <p className="os-caption os-caption--4">Jordan starts with the right context.</p>
    </div>
-   <button type="button" className="office-story-toggle" onClick={()=>setPaused(!paused)} aria-label={paused?'Play animation':'Pause animation'}>{paused?'Play':'Pause'}<span aria-hidden="true">{paused?'▶':'Ⅱ'}</span></button>
   </div>
   <div className="office-story-progress" aria-hidden="true"><span/></div>
  </div>
