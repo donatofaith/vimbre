@@ -857,7 +857,8 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
   color: var(--blue);
 }
 .chat-message-viewport .chat-quick-actions svg { width: 17px; height: 17px; }
-.chat-message-viewport .chat-quick-actions button > span:last-child { display: none; }
+.chat-message-viewport .chat-quick-actions button > span:last-child { display: inline; font-size: 12px; font-weight: 600; }
+.chat-message-viewport .chat-quick-actions button:first-child { color: var(--blue); }
 @media (hover: hover) and (pointer: fine) {
   .chat-message-viewport .chat-message:hover .chat-quick-actions,
   .chat-message-viewport .chat-message:focus-within .chat-quick-actions,
