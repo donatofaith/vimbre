@@ -257,7 +257,7 @@
       "maxDuration": 45
     },
     "api/blog-page.mjs": {
-      "includeFiles": "api/generated/blog-shell.html"
+      "includeFiles": "api/generated/blog-*"
     },
     "api/sitemap.mjs": {
       "includeFiles": "api/generated/sitemap-base.json"

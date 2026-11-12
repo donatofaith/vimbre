@@ -99,6 +99,7 @@ try {
   const shell=(await readFile('dist/blog/index.html','utf8')).replace(/<main class="rs-section">[\s\S]*?<\/main>/,'<main class="rs-section"><div class="rs-container rf-blog"><!--VIMBRE_BLOG_CONTENT--></div></main>')
   if(!shell.includes('<!--VIMBRE_BLOG_CONTENT-->'))throw Error('Blog shell marker missing')
   await writeFile('api/generated/blog-shell.html',shell)
+  await writeFile('api/generated/blog-preview-posts.json', JSON.stringify(blogPosts))
   await writeFile('api/generated/sitemap-base.json',JSON.stringify(['/',...Object.keys(publicPages),'/blog','/careers','/privacy','/terms']))
   const legalStyles=Object.entries(manifest).filter(([key])=>key.includes('LegalPage')).flatMap(([,item])=>item.css??[]).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
   for (const [name,title] of [['privacy','Vimbre Privacy Policy'],['terms','Vimbre Terms and Conditions'],['competition','Stars and competition terms']]) {
