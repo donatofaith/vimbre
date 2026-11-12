@@ -282,3 +282,33 @@
   object-fit: cover;
   margin-block: 0 16px;
 }
+
+/* Mobile account access: display Log in alongside Start free, rather than hiding it.
+   Applies to homepage and all public pages, without changing either destination. */
+@media (max-width: 767px) {
+  .rs-site[data-theme] .rs-header .rs-header-inner { gap: 6px; }
+  .rs-site[data-theme] .rs-header .rs-header-actions { gap: 7px; }
+  .rs-site[data-theme] .rs-header .rs-login {
+    display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+    min-height: 44px; font-size: 13px; font-weight: 700;
+    white-space: nowrap; color: #2455a4; padding: 4px 2px;
+  }
+  .rs-site[data-theme] .rs-header .rs-header-cta {
+    min-height: 42px; padding: 8px 11px; font-size: 12px; white-space: nowrap;
+  }
+  .rs-site[data-theme] .rs-header .rs-menu {
+    display: grid; place-items: center; flex: 0 0 40px;
+    min-width: 40px; width: 40px; min-height: 44px; padding: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .rs-site[data-theme] .rs-header .rs-brand .vimbre-logo-full {
+    width: clamp(76px, 23vw, 98px); height: auto;
+  }
+  .rs-site[data-theme] .rs-header .rs-header-actions { gap: 5px; }
+  .rs-site[data-theme] .rs-header .rs-login { font-size: 12px; padding: 2px 1px; }
+  .rs-site[data-theme] .rs-header .rs-header-cta { padding: 7px 8px; font-size: 11px; }
+  .rs-site[data-theme] .rs-header .rs-menu {
+    min-width: 36px; width: 36px; flex-basis: 36px; padding: 6px;
+  }
+}

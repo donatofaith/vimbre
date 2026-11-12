@@ -132,7 +132,16 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <div className="vh-wrap">
           <p className="vh-eyebrow">Works with the tools you already use</p>
           <div className="vh-integration-row" role="group" aria-label="Available built-in integrations">
-            {marketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to={authenticated?'/app/settings#connections':signup} key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
+            <div className="vh-integration-marquee">
+              <div className="vh-integration-track">
+                <div className="vh-integration-set">
+                  {marketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to={authenticated?'/app/settings#connections':signup} key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
+                </div>
+                <div className="vh-integration-set vh-integration-set-copy" aria-hidden="true">
+                  {marketingIntegrations.map(({id,name})=><span className="vh-integration-mark" key={id}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></span>)}
+                </div>
+              </div>
+            </div>
             <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
@@ -198,7 +207,6 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <p className="vh-eyebrow">Why Vimbre exists</p>
             <h2 id="founder-story-title">The reasoning behind work shouldn’t disappear.</h2>
             <blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote>
-            <div className="vh-founder-attribution"><span>Favour Dimola-Joshua</span><span>Founder, Vimbre</span></div>
           </div>
         </div>
         <div className="vh-data-trust" aria-labelledby="data-trust-title">

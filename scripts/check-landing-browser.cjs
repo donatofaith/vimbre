@@ -28,7 +28,9 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.story-scene').count(),0,'Unapproved illustrated story is absent');
   assert.equal(await page.locator('.vh-hero .vh-hero-screens img').count(),3,'Original rotating product frames are alongside hero copy');
   assert.equal(await page.locator('.vh-hero .vh-dots button').count(),3);
-  assert.equal(await page.locator('.vh-integration-row .vc-source-logo').count(),6,'Six supported built-in providers have coloured logos');
+  assert.equal(await page.locator('.vh-integration-set:first-child .vc-source-logo').count(),6,'Six supported built-in providers have coloured logos');
+  assert.equal(await page.locator('.vh-integration-set-copy a').count(),0,'The visual duplicate cannot capture focus or clicks');
+  assert.equal(await page.locator('.vh-integration-marquee').count(),1,'One continuous logo marquee');
   for (const name of ['Microsoft Teams','Trello','Slack','Outlook','GitHub','Asana']) assert.equal(await page.locator('.vh-integration-row').getByRole('link',{name:name+' integration'}).count(),1);
   assert.equal(await page.locator('.vh-integration-row').getByText('Notion').count(),0);
   assert.equal(await page.locator('.vh-integration-row').getByText('Yahoo Mail').count(),0);
@@ -39,6 +41,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vh-trust-actions .vh-button').count(),2,'Mid-page CTAs are styled as buttons');
   assert.equal(await page.locator('.vh-founder-editorial .vh-founder-portrait img').count(),1,'Founder image leads the editorial story');
   assert.equal(await page.locator('.vh-founder-editorial .vh-founder-message blockquote').count(),1,'Founder quote is separate from privacy details');
+  assert.equal(await page.locator('.vh-founder-attribution').count(),0,'Founder name is shown only on the portrait');
   assert.equal(await page.locator('.vh-data-trust li').count(),5,'All five original data statements remain');
   assert.equal(await page.locator('.vh-enterprise').getByRole('link',{name:'Talk to our team'}).getAttribute('href'),'mailto:hello@vimbre.com?subject=Vimbre%20Enterprise');
   assert.equal(await page.locator('#pricing .vh-note').count(),3,'The pricing section only shows brief trial notes inside paid cards');
@@ -65,6 +68,14 @@ const {chromium}=require('playwright');
    assert(Math.abs(closing.center-width/2)<4&&closing.alignment==='center','Closing headline centered at '+width);
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
    assert.deepEqual(order,['Free','Starter','Growth','Business']);
+   if (width <= 767) {
+    const login=page.locator('.rs-header .rs-login');
+    assert(await login.isVisible(),'Log in must be visible at '+width+'px');
+    assert.equal(await login.getAttribute('href'),'/login');
+    const actions=await page.locator('.rs-header .rs-brand, .rs-header .rs-login, .rs-header .rs-header-cta, .rs-header .rs-menu').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x,right:r.right,width:r.width};}));
+    assert(actions.every(a=>a.x>=-1&&a.right<=width+1),'Header fits at '+width+'px');
+    assert(actions.every((a,i)=>i===0||a.x>=actions[i-1].right-1),'Header links do not overlap at '+width+'px');
+   }
   }
   await page.setViewportSize({width:390,height:844});
   const menu=page.locator('.rs-menu');
