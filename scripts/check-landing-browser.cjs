@@ -43,7 +43,7 @@ const {chromium}=require('playwright');
   assert((await plans.first().locator('li').allInnerTexts()).includes('3 AI requests per day'));
   assert((await plans.first().locator('li').allInnerTexts()).includes('15 AI requests per month'));
   assert.equal(await plans.nth(1).getByRole('link',{name:'Try Starter'}).getAttribute('href'),'/signup?plan=starter');
-  assert((await page.locator('#pricing').innerText()).includes('14-day trial'));
+  assert((await page.locator('#pricing').innerText()).includes('7-day trial'));
   for(const width of [320,360,390,430,640,768,834,1024,1440,1920]){
    await page.setViewportSize({width,height:900});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width);

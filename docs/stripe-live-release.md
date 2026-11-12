@@ -1,3 +1,13 @@
+## 12 November 2026 — seven-day, card-required trial (preview only)
+
+New eligible Starter, Growth and Business subscribers receive a seven-day trial after completing Stripe Checkout with a card. Free requires no card. Existing subscriptions and started trials retain their Stripe end dates; trial eligibility is once per workspace.
+
+Checkout requires a card and stores versioned offer metadata, preventing unfinished 14-day sessions from reopening after the trial change. The preview billing page disables paid Checkout until the backend reports trial_days=7. The existing 24-hour database checkout-plan lock can temporarily prevent switching between paid plans; a future reviewed migration should address that behavior if necessary.
+
+No production deployment, live card charge, or subscription change is authorized here. After review approval, deploy the Stripe billing Edge code and check live webhook trial dates, cancellation, reminder queue and a card-required test scenario before publishing the frontend.
+
+---
+
 # Live billing release activated — 28 October 2026
 
 ## 12 November preview trial update

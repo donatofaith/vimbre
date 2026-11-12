@@ -212,13 +212,14 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <p className="vh-price"><strong>{plan.price}</strong><span> / month</span></p>
             <p>{plan.size}</p>
             {plan.name === 'Starter' && <p>£29 for your whole team of 10. Most tools would charge for each seat.</p>}
+            {plan.amount!==null&&plan.amount>0&&<p className="vh-note">7 days free · Card required</p>}
             <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
-            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Try ' + plan.name}</Link>
+            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Start 7-day trial'}</Link>
           </article>)}
         </div>
         <p className="vh-note">{pricingDisclosure}</p>
         <p><a href="mailto:hello@vimbre.com?subject=Vimbre%20for%20a%20large%20team">More than 250 people? Talk to us.</a></p>
-        <p>Starter, Growth and Business include a 14-day trial. Add a card to begin, and cancel before your first monthly charge if you decide not to continue. Free requires no card.</p>
+        <p>Try Starter, Growth or Business free for 7 days. Add a card to start, and you will not be charged during the trial. Cancel before it ends to avoid the first monthly payment. Free never requires a card.</p>
       </div></section>
 
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
