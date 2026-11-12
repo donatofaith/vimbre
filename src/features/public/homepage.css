@@ -149,3 +149,21 @@
 }
 @media (prefers-reduced-motion: no-preference) { html:has(.vh-home) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { .vh-hero-screens img, .vh-shimmer i { transition: none; animation: none; } }
+
+/* Hero tells the four-part handover story before the detailed product tour. */
+.rs-homepage .vh-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.rs-homepage .vh-hero-grid > div:first-child { width: 100%; max-width: 860px; margin-inline: auto; text-align: center; }
+.rs-homepage .vh-hero-grid .vh-hero-copy { max-width: 70ch; margin-inline: auto; }
+.rs-homepage .vh-hero-grid .vh-actions { justify-content: center; }
+.rs-homepage .vh-hero-grid .office-story { margin-top: 4px; }
+.rs-homepage .vh-preview-gallery { max-width: 900px; margin: 44px auto 0; }
+.rs-homepage .vh-preview-gallery > h3 { margin-bottom: 24px; font-size: clamp(20px,3vw,28px); }
+.rs-homepage .vh-preview-gallery .vh-hero-product { margin-inline: auto; }
+.rs-homepage #walkthrough { scroll-margin-top: 72px; }
+.rs-homepage #walkthrough .public-walkthrough { max-width: 1120px; margin-top: 24px; }
+.rs-homepage #walkthrough .public-screen { overflow: hidden; }
+@media (max-width: 767px) {
+  .rs-homepage .vh-hero-grid { gap: 20px; }
+  .rs-homepage .vh-preview-gallery { margin-top: 30px; }
+  .rs-homepage .vh-preview-gallery > h3 { margin-bottom: 16px; }
+}

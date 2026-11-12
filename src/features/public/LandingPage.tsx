@@ -6,6 +6,8 @@ import { FAQ } from './PublicSections'
 import { plans, workspaceAllowanceNote, pricingDisclosure } from './landing-content'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
+import { OfficeStory } from './OfficeStory'
+import { Walkthrough } from './Walkthrough'
 import { continuityDefinition, homepageFaq } from './homepage-content'
 import './homepage.css'
 
@@ -95,6 +97,7 @@ function useHomepageEffects() {
 
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
+  const [walkthroughStep, setWalkthroughStep] = useState(0)
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -113,7 +116,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             </div>
             {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
           </div>
-          <HeroScreens />
+          <OfficeStory />
         </div>
       </section>
 
@@ -146,10 +149,17 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
               <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
             </article>)}
           </div>
+          <div className="vh-preview-gallery" aria-label="Product screenshots"><h3>Inside the Vimbre workspace</h3><HeroScreens /></div>
         </div>
       </section>
 
       <SampleConversation signup={start} />
+
+      <section id="walkthrough" className="vh-section" aria-labelledby="walkthrough-title"><div className="vh-wrap">
+        <h2 id="walkthrough-title">Explore the workspace</h2>
+        <p>Six examples from the product, from capturing a conversation to preparing a handover.</p>
+        <Walkthrough active={walkthroughStep} onChange={setWalkthroughStep} onInteract={() => {}} />
+      </div></section>
 
       <section className="vh-section" aria-labelledby="live-title"><div className="vh-wrap">
         <h2 id="live-title">Already working, not a waitlist.</h2>
@@ -203,19 +213,19 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <p>{plan.size}</p>
             {plan.name === 'Starter' && <p>£29 for your whole team of 10. Most tools would charge for each seat.</p>}
             <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
-            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : 'Start free'}</Link>
+            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Try ' + plan.name}</Link>
           </article>)}
         </div>
         <p className="vh-note">{pricingDisclosure}</p>
         <p><a href="mailto:hello@vimbre.com?subject=Vimbre%20for%20a%20large%20team">More than 250 people? Talk to us.</a></p>
-        <p>New subscribers get 14 days free on Starter, Growth and Business. Add a card at checkout. Your monthly plan starts billing when the trial ends unless you cancel. The Free plan requires no card.</p>
+        <p>Starter, Growth and Business include a 14-day trial. Add a card to begin, and cancel before your first monthly charge if you decide not to continue. Free requires no card.</p>
       </div></section>
 
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
       <section className="vh-section vh-closing" aria-labelledby="closing-title"><div className="vh-wrap">
         <h2 id="closing-title">You’ll forget. Vimbre won’t.</h2>
         <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>
-        {!authenticated && <p>No card required.</p>}
+        {!authenticated && <p>No card required for Free.</p>}
       </div></section>
       <ContactSection />
       {showSticky && !authenticated && <div className="vh-sticky"><Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'sticky' })}>Start free</Link></div>}
