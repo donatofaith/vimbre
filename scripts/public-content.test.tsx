@@ -64,3 +64,21 @@ it('keeps the six verified walkthrough steps with two device sizes',()=>{
   expect(step.screenshots.mobile.oneX).toContain('mobile')
  }
 })
+
+// Keep handover CTAs focused: no old copy explaining free signup or draft privacy.
+it('shows only the signup action after the handover steps',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/use-cases/handover"><PublicPageContent path="/use-cases/handover"/></StaticRouter>)
+ expect(html).toContain('public-handover-cta')
+ expect(html).toContain('Start free')
+ expect(html).not.toContain('No card required</span>')
+ expect(html).not.toContain('Drafts are private until you confirm them.')
+})
+it('keeps the founder portrait, original quote and privacy details distinct',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>)
+ expect(html).toContain('vh-founder-editorial')
+ expect(html).toContain('vh-founder-portrait')
+ expect(html).toContain('vh-founder-message')
+ expect(html).toContain('A client once asked me when a decision was made')
+ expect(html).toContain('vh-data-trust')
+ expect(html).toContain('Read the privacy policy')
+})

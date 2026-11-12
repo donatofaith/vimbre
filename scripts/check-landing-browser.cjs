@@ -37,6 +37,9 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#walkthrough').count(),0,'Removed the unapproved workspace walkthrough');
   assert.equal(await page.getByText('Explore the workspace').count(),0);
   assert.equal(await page.locator('.vh-trust-actions .vh-button').count(),2,'Mid-page CTAs are styled as buttons');
+  assert.equal(await page.locator('.vh-founder-editorial .vh-founder-portrait img').count(),1,'Founder image leads the editorial story');
+  assert.equal(await page.locator('.vh-founder-editorial .vh-founder-message blockquote').count(),1,'Founder quote is separate from privacy details');
+  assert.equal(await page.locator('.vh-data-trust li').count(),5,'All five original data statements remain');
   assert.equal(await page.locator('.vh-enterprise').getByRole('link',{name:'Talk to our team'}).getAttribute('href'),'mailto:hello@vimbre.com?subject=Vimbre%20Enterprise');
   assert.equal(await page.locator('#pricing .vh-note').count(),3,'The pricing section only shows brief trial notes inside paid cards');
   assert.equal(await page.locator('#how-it-works .vh-feature').count(),3,'Three-step overview retained');
@@ -58,6 +61,8 @@ const {chromium}=require('playwright');
   for(const width of [320,360,390,430,640,768,834,1024,1440,1920]){
    await page.setViewportSize({width,height:900});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width);
+   const closing=await page.locator('.vh-closing h2').evaluate(element=>({center:element.getBoundingClientRect().x+element.getBoundingClientRect().width/2,alignment:getComputedStyle(element).textAlign}));
+   assert(Math.abs(closing.center-width/2)<4&&closing.alignment==='center','Closing headline centered at '+width);
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
    assert.deepEqual(order,['Free','Starter','Growth','Business']);
   }

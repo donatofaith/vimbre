@@ -98,7 +98,7 @@ function useHomepageEffects() {
         })
       })
     }, { threshold: .2 })
-    if (!reduced.matches) root.querySelectorAll('[data-reveal]').forEach(node => reveal.observe(node))
+    if (!reduced.matches) root.querySelectorAll('#how-it-works [data-reveal], section[aria-labelledby="live-title"] [data-reveal], .vh-founder-section [data-reveal]').forEach(node => reveal.observe(node))
     return () => { reveal.disconnect(); heroObserver.disconnect() }
   }, [])
   return { page, showSticky, supportReady }
@@ -141,7 +141,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
         <div className="vh-wrap">
           <div className="vh-three">
-            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map((story, index) => <div className="vh-card" data-reveal={index} key={story}><p>{story}</p></div>)}
+            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map((story, index) => <div className="vh-card" key={story}><p>{story}</p></div>)}
           </div>
           <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
           <div className="vh-comparison">
@@ -184,27 +184,35 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             ['Going on leave?', 'Prepare a handover from the work you’ve already recorded.', '/use-cases/handover'],
             ['Carrying the whole company in your head?', 'Keep client commitments, decisions and next steps together. Available to founders and individuals.', '/for-founders'],
             ['Running a team?', 'Keep who agreed, what they decided and why, even after someone leaves.', '/for-companies'],
-          ].map(([title, copy, href], index) => <Link className="vh-card vh-audience" data-reveal={index} key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
+          ].map(([title, copy, href], index) => <Link className="vh-card vh-audience" key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
         </div>
       </div></section>
 
-      <section className="vh-section" aria-label="From the founder"><div className="vh-wrap">
-        <div className="vh-trust">
-          <figure className="vh-card vh-founder">
+      <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap">
+        <div className="vh-founder-editorial">
+          <figure className="vh-founder-portrait" data-reveal={0}>
             <img src="/product/favour-founder.webp" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
-            <div><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote><figcaption>Favour Dimola-Joshua<span>Founder · Glasgow</span></figcaption></div>
+            <figcaption>Favour Dimola-Joshua<span>Founder · Glasgow</span></figcaption>
           </figure>
-          <div className="vh-card">
-            <h3>Your data</h3>
-            <ul>
-              <li>You keep ownership of the content you add and create.</li>
-              <li>Built-in connections use provider APIs to import the items you select.</li>
-              <li>Before recording, you confirm everyone agreed. Audio is sent for transcription when you choose to transcribe it.</li>
-              <li>Workspace roles determine who on your team can see each record.</li>
-              <li>You can delete supported records and request account deletion. Recovery and retention periods apply.</li>
-            </ul>
-            <Link to="/privacy">Read the privacy policy</Link>
+          <div className="vh-founder-message" data-reveal={1}>
+            <p className="vh-eyebrow">Why Vimbre exists</p>
+            <h2 id="founder-story-title">The reasoning behind work shouldn’t disappear.</h2>
+            <blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote>
+            <div className="vh-founder-attribution"><span>Favour Dimola-Joshua</span><span>Founder, Vimbre</span></div>
           </div>
+        </div>
+        <div className="vh-data-trust" aria-labelledby="data-trust-title">
+          <div className="vh-data-trust-heading">
+            <h3 id="data-trust-title">Your data</h3>
+            <Link to="/privacy">Read the privacy policy <span aria-hidden="true">↗</span></Link>
+          </div>
+          <ul>
+            <li>You keep ownership of the content you add and create.</li>
+            <li>Built-in connections use provider APIs to import the items you select.</li>
+            <li>Before recording, you confirm everyone agreed. Audio is sent for transcription when you choose to transcribe it.</li>
+            <li>Workspace roles determine who on your team can see each record.</li>
+            <li>You can delete supported records and request account deletion. Recovery and retention periods apply.</li>
+          </ul>
         </div>
         <div className="vh-trust-links" aria-label="Get started or try the demo">
           <div>
@@ -222,7 +230,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <h2 id="pricing-title">One price per team. Most tools charge per person.</h2>
         <p>{workspaceAllowanceNote}</p>
         <div className="vh-four vh-pricing">
-          {plans.filter(plan => plan.amount !== null).map((plan, index) => <article className="vh-card" data-popular={plan.name === 'Starter'} data-reveal={index} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
+          {plans.filter(plan => plan.amount !== null).map((plan, index) => <article className="vh-card" data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
             {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
             <h3>{plan.name}</h3>
             <p className="vh-price"><strong>{plan.price}</strong><span> / month</span></p>

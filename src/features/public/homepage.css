@@ -404,3 +404,104 @@
  .rs-homepage .vh-home *::before,
  .rs-homepage .vh-home *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Focused editorial story and scroll response, inspired by the recorded feature-card sequence.
+   Leave the existing hero, demo placement and all CTA destinations unchanged. */
+.rs-homepage .vh-closing .vh-wrap {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.rs-homepage .vh-home .vh-closing h2 {
+  max-width: 100%; margin: 0 auto 24px; text-align: center; text-wrap: balance;
+}
+.rs-homepage .vh-closing .vh-button { margin-inline: auto; }
+.rs-homepage .vh-closing p { margin-top: 16px; text-align: center; }
+.rs-homepage .vh-founder-section { padding-top: clamp(70px, 7.5vw, 112px); }
+.rs-homepage .vh-founder-editorial {
+  display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+  align-items: center; gap: clamp(32px, 6vw, 92px);
+}
+.rs-homepage .vh-founder-portrait {
+  position: relative; margin: 0; padding: 0 0 0 18px;
+  max-width: 500px; width: 100%;
+}
+.rs-homepage .vh-founder-portrait::before {
+  content: ''; position: absolute; inset: 14px 16px 35px 0;
+  background: linear-gradient(145deg, #e3edff, #f1f5fd);
+  border-radius: 23px; z-index: 0;
+}
+.rs-homepage .vh-founder-portrait img {
+  position: relative; z-index: 1; display: block; width: 100%;
+  max-height: 535px; aspect-ratio: 4 / 4.6; object-fit: cover; object-position: center 16%;
+  border-radius: 18px; box-shadow: 0 18px 38px rgb(23 51 95 / .11);
+}
+.rs-homepage .vh-founder-portrait figcaption {
+  position: relative; z-index: 2; margin: -30px 15px 0 auto; width: fit-content;
+  padding: 15px 21px; border-radius: 12px; background: #fff;
+  color: #102a43; font: 700 15px/1.35 'Geist Variable', sans-serif;
+  box-shadow: 0 8px 30px rgb(16 42 67 / .13);
+}
+.rs-homepage .vh-founder-portrait figcaption span {
+  display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: #526579;
+}
+.rs-homepage .vh-founder-message { min-width: 0; max-width: 640px; }
+.rs-homepage .vh-founder-message .vh-eyebrow { margin-bottom: 22px; }
+.rs-homepage .vh-founder-message h2 {
+  max-width: 14ch; font-size: clamp(30px, 3.45vw, 46px);
+  line-height: 1.15; letter-spacing: -.035em;
+}
+.rs-homepage .vh-founder-message blockquote {
+  position: relative; margin: 32px 0 0; padding: 22px 0 0 26px;
+  border-left: 3px solid #3b82f6; color: #2c405d;
+  font: 500 clamp(18px, 1.7vw, 23px)/1.55 'Geist Variable', sans-serif;
+  letter-spacing: -.014em;
+}
+.rs-homepage .vh-founder-attribution { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 23px; }
+.rs-homepage .vh-founder-attribution span:first-child { font-size: 14px; font-weight: 750; color: #102a43; }
+.rs-homepage .vh-founder-attribution span:last-child { font-size: 13px; color: #64748b; }
+.rs-homepage .vh-founder-attribution span:last-child::before { content: '·'; margin-right: 10px; }
+.rs-homepage .vh-data-trust {
+  display: grid; grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr);
+  gap: clamp(22px, 4vw, 64px); margin-top: clamp(58px, 7vw, 84px);
+  padding: clamp(24px, 3.6vw, 42px); background: #f3f7fd;
+  border: 1px solid #dae5f4; border-radius: 19px;
+}
+.rs-homepage .vh-data-trust-heading h3 { font-size: 25px; }
+.rs-homepage .vh-data-trust-heading a {
+  display: inline-flex; gap: 8px; align-items: center;
+  margin-top: 15px; font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.rs-homepage .vh-data-trust-heading a:hover { text-decoration: underline; }
+.rs-homepage .vh-data-trust ul {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px; margin: 0; padding: 0; list-style: none;
+}
+.rs-homepage .vh-data-trust li {
+  position: relative; padding-left: 21px; font-size: 14px; line-height: 1.65;
+}
+.rs-homepage .vh-data-trust li::before {
+  content: ''; position: absolute; top: 9px; left: 2px; width: 8px; height: 8px;
+  border-radius: 50%; background: #3474d8;
+}
+.rs-homepage .vh-founder-section .vh-trust-links { margin-top: 34px; }
+@media (max-width: 900px) {
+  .rs-homepage .vh-founder-editorial { gap: 28px; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .rs-homepage .vh-founder-message blockquote { font-size: 17px; }
+  .rs-homepage .vh-founder-message h2 { font-size: 32px; }
+  .rs-homepage .vh-data-trust { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .rs-homepage .vh-closing .vh-wrap { align-items: stretch; }
+  .rs-homepage .vh-home .vh-closing h2 { max-width: 100%; margin-inline: auto; font-size: clamp(27px, 7.5vw, 34px); }
+  .rs-homepage .vh-founder-editorial { grid-template-columns: 1fr; gap: 32px; }
+  .rs-homepage .vh-founder-portrait { width: min(100%, 460px); margin-inline: auto; }
+  .rs-homepage .vh-founder-portrait img { max-height: 420px; aspect-ratio: 4 / 4; }
+  .rs-homepage .vh-founder-message { max-width: 100%; }
+  .rs-homepage .vh-founder-message h2 { max-width: 18ch; font-size: clamp(29px, 8vw, 37px); }
+  .rs-homepage .vh-founder-message blockquote { margin-top: 22px; font-size: 18px; }
+  .rs-homepage .vh-data-trust { margin-top: 40px; padding: 24px 20px; }
+  .rs-homepage .vh-data-trust ul { grid-template-columns: 1fr; gap: 12px; }
+  .rs-homepage .vh-founder-section .vh-trust-links { margin-top: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .rs-homepage .vh-founder-editorial * { animation: none !important; transition: none !important; }
+}
