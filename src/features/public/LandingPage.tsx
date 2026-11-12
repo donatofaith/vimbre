@@ -12,9 +12,9 @@ import './homepage.css'
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
 
 const frames = [
-  { src: '/product/capture-source.webp', alt: 'Capture with a pasted supplier review conversation ready to draft tasks and decisions.' },
-  { src: '/product/capture-check.webp', alt: 'Capture review showing the original source and draft tasks to check before saving.' },
-  { src: '/product/handovers-desktop.webp', alt: 'A Vimbre handover for supplier review cover, with priorities and open tasks.' },
+  { src: '/product/home-capture.webp', alt: 'Capture with Ada, Ben and Maya’s pasted conversation about a revised quote and leave cover.' },
+  { src: '/product/home-drafts.webp', alt: 'Capture review with two tasks, their owners and due dates, and the highlighted reason for keeping the current price. The Save 3 drafts button is visible.' },
+  { src: '/product/home-handover.webp', alt: 'Ada’s leave handover showing Maya as cover and the revised quote as the first priority.' },
 ]
 
 const howItWorks = [
@@ -24,8 +24,8 @@ const howItWorks = [
 ] as const
 
 const features = [
-  ['Listen', 'Confirm everyone has agreed before recording with your microphone. Review the transcript before asking Vimbre to draft tasks and decisions.'],
-  ['My day', 'Review your priorities for the day and see why each one matters.', { src: '/product/my-day.webp', alt: 'Vimbre My day with the task list and Plan my day control.' }],
+  ['Listen', 'Confirm everyone has agreed before recording with your microphone. Review the transcript before asking Vimbre to draft tasks and decisions.', { src: '/product/home-listen.webp', alt: 'Listen dialog with the consent checkbox and Start recording button.' }],
+  ['My day', 'Review your priorities for the day and see why each one matters.', { src: '/product/home-myday.webp', alt: 'Vimbre My day with the task list and Plan my day control.' }],
   ['Cover', 'Once a handover is approved, the cover person sees what comes first. The owner can take work back on return.', frames[2]],
   ['Handovers', 'Prepare a handover for leave, an exit or a sudden absence using the records you select.', { src: '/product/handover-sheet.webp', alt: 'Handover draft with summary, priorities, tasks and decisions.' }],
 ] as const
@@ -175,13 +175,13 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <div className="vh-trust">
           <figure className="vh-card vh-founder">
             <img src="/product/favour-founder.webp" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
-            <div><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote><figcaption>Favour, founder. Glasgow.</figcaption></div>
+            <div><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote><figcaption>Favour Dimola-Joshua<span>Founder · Glasgow</span></figcaption></div>
           </figure>
           <div className="vh-card">
             <h3>Your data</h3>
             <ul>
               <li>You keep ownership of the content you add and create.</li>
-              <li>Built in connections read the items you select through provider APIs.</li>
+              <li>Built-in connections use provider APIs to import the items you select.</li>
               <li>Before recording, you confirm everyone agreed. Audio is sent for transcription when you choose to transcribe it.</li>
               <li>Workspace roles determine who on your team can see each record.</li>
               <li>You can delete supported records and request account deletion. Recovery and retention periods apply.</li>
