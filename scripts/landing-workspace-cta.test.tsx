@@ -3,12 +3,13 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {StaticRouter} from 'react-router-dom'
 import {LandingPage} from '../src/features/public/LandingPage'
 
-it('sends every authenticated homepage CTA to the workspace and preserves the public tour',()=>{
+it('keeps the original demo and gives signed-in users professional workspace actions',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage authenticated/></StaticRouter>)
- expect((html.match(/Go to workspace/g)||[]).length).toBeGreaterThanOrEqual(3)
+ expect(html).toContain('Open workspace')
+ expect(html).toContain('vh-trust-actions')
  expect(html).toContain('href="/app"')
- expect(html).toContain('id="walkthrough"')
- expect(html).toContain('aria-label="Walkthrough steps"')
+ expect(html).not.toContain('id="walkthrough"')
+ expect(html).toContain('aria-label="Product screenshots"')
  expect(html).toContain('id="product-demo"')
  expect(html).not.toContain('href="/tour"')
 })

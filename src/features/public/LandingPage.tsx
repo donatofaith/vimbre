@@ -6,12 +6,19 @@ import { FAQ } from './PublicSections'
 import { plans, workspaceAllowanceNote, pricingDisclosure } from './landing-content'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
-import { OfficeStory } from './OfficeStory'
-import { Walkthrough } from './Walkthrough'
+import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { continuityDefinition, homepageFaq } from './homepage-content'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
+
+// Display only the built-in providers with implemented connection and import flows.
+// Google mail and the legacy Drive connection are not currently available to new users.
+const verifiedMarketingIntegrations = [
+  { id: 'github', name: 'GitHub' },
+  { id: 'teams', name: 'Microsoft Teams' },
+  { id: 'trello', name: 'Trello' },
+] as const
 
 const frames = [
   { src: '/product/home-capture.webp', alt: 'Capture with Ada, Ben and Maya’s pasted conversation about a revised quote and leave cover.' },
@@ -97,7 +104,6 @@ function useHomepageEffects() {
 
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
-  const [walkthroughStep, setWalkthroughStep] = useState(0)
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -116,12 +122,18 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             </div>
             {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
           </div>
-          <OfficeStory />
+          <HeroScreens />
         </div>
       </section>
 
       <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
-        <div className="vh-wrap"><p className="vh-eyebrow">Works with the tools you already use</p><Link className="vh-chip" to="/integrations">MCP connector</Link></div>
+        <div className="vh-wrap">
+          <p className="vh-eyebrow">Works with the tools you already use</p>
+          <div className="vh-integration-row" role="group" aria-label="Available built-in integrations">
+            {verifiedMarketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to="/integrations" key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
+            <Link className="vh-integration-mcp" to="/integrations">MCP connector <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
       </section>
 
       <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
@@ -149,17 +161,10 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
               <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
             </article>)}
           </div>
-          <div className="vh-preview-gallery" aria-label="Product screenshots"><h3>Inside the Vimbre workspace</h3><HeroScreens /></div>
         </div>
       </section>
 
       <SampleConversation signup={start} />
-
-      <section id="walkthrough" className="vh-section" aria-labelledby="walkthrough-title"><div className="vh-wrap">
-        <h2 id="walkthrough-title">Explore the workspace</h2>
-        <p>Six examples from the product, from capturing a conversation to preparing a handover.</p>
-        <Walkthrough active={walkthroughStep} onChange={setWalkthroughStep} onInteract={() => {}} />
-      </div></section>
 
       <section className="vh-section" aria-labelledby="live-title"><div className="vh-wrap">
         <h2 id="live-title">Already working, not a waitlist.</h2>
@@ -199,7 +204,16 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <Link to="/privacy">Read the privacy policy</Link>
           </div>
         </div>
-        <div className="vh-trust-links"><Link to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Convinced? {startLabel}.</Link><a href="#product-demo">Still unsure? Try the sample above.</a></div>
+        <div className="vh-trust-links" aria-label="Get started or try the demo">
+          <div>
+            <h3>Keep the work moving.</h3>
+            <p>See how Vimbre turns the conversations your team already has into a clear next step.</p>
+          </div>
+          <div className="vh-trust-actions">
+            <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{authenticated ? 'Open workspace' : 'Start free'} <span aria-hidden="true">→</span></Link>
+            <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try the demo <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
       </div></section>
 
       <section id="pricing" className="vh-section vh-panel" aria-labelledby="pricing-title"><div className="vh-wrap">
