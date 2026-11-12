@@ -145,6 +145,7 @@
   .vh-sticky { display: block; position: fixed; z-index: 18; inset: auto 0 0; padding: 8px 24px max(8px, env(safe-area-inset-bottom)); background: var(--vh-white); border-top: 1px solid var(--vh-line); }
   .rs-homepage .rs-footer { padding-bottom: 112px; }
   .vh-home:has(.vh-sticky) .website-chat-launcher { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.cookie-banner) .vh-home :is(.vh-sticky, .website-chat-launcher) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { html:has(.vh-home) { scroll-behavior: smooth; } }
 @media (prefers-reduced-motion: reduce) { .vh-hero-screens img, .vh-shimmer i { transition: none; animation: none; } }
