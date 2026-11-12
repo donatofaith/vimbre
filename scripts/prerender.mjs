@@ -1,11 +1,40 @@
+import { structuredData, articleStructuredData, organizationId } from '../server/public-structured-data.mjs'
 import { createServer } from 'vite'
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 try {
-  const { renderLanding, renderBlog, renderLegal,renderCareers, blogPosts,renderPublic,renderAccount,publicPages,metaFor,definition } = await server.ssrLoadModule('/src/features/public/prerender.tsx')
+  const { renderLanding, renderBlog, renderLegal,renderCareers, blogPosts,renderPublic,renderAccount,publicPages,metaFor,continuityDefinition,homepageFaq,homepageTitle,plans,socialProfiles } = await server.ssrLoadModule('/src/features/public/prerender.tsx')
   let html = await readFile('dist/index.html', 'utf8')
   const rendered = renderLanding()
-  if (!rendered.includes('Declutter your') || !rendered.includes('application/ld+json')) throw new Error('Landing prerender is incomplete')
+  if (!rendered.includes('Task tools track the what.') || !rendered.includes('Extract this')) throw new Error('Landing prerender is incomplete')
+  const sharedHead = structuredData({
+    '@type': 'Organization', '@id': organizationId, name: 'Vimbre',
+    legalName: 'Genade Global Services Ltd', url: 'https://vimbre.com',
+    logo: 'https://vimbre.com/vimbre-icon-512.png', foundingDate: '2026',
+    address: { '@type': 'PostalAddress', addressLocality: 'Glasgow', addressCountry: 'GB' },
+    founder: { '@type': 'Person', name: 'Favour Dimola-Joshua' },
+    contactPoint: { '@type': 'ContactPoint', email: 'hello@vimbre.com', contactType: 'customer support' },
+    sameAs: socialProfiles.map(profile => profile.url),
+  }) + structuredData({ '@type': 'WebSite', name: 'Vimbre', url: 'https://vimbre.com', publisher: { '@id': organizationId } })
+  const paidAndFree = plans.filter(plan => plan.amount !== null)
+  const homeHead = [
+    '<!--VIMBRE_HOME_HEAD_START-->',
+    structuredData({
+      '@type': 'SoftwareApplication', name: 'Vimbre', applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web', url: 'https://vimbre.com', description: continuityDefinition,
+      publisher: { '@id': organizationId },
+      featureList: 'Meeting transcription with consent, task and decision extraction from chats and emails, AI day planning with reasons, handovers for leave and exits, weekly summaries',
+      offers: paidAndFree.map(plan => ({ '@type': 'Offer', name: plan.name, price: plan.amount.toFixed(2), priceCurrency: 'GBP' })),
+    }),
+    structuredData({
+      '@type': 'FAQPage',
+      mainEntity: homepageFaq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+    }),
+    '<link rel="preload" as="image" href="/product/capture-source.webp" fetchpriority="high">',
+    '<!--VIMBRE_HOME_HEAD_END-->',
+  ].join('\n')
+  if (!html.includes(homepageTitle)) throw new Error('Homepage metadata is incomplete')
+  html = html.replace('</head>', () => sharedHead + '\n</head>')
   html = html.replace('<div id="root"></div>', '<div id="root">' + rendered + '</div>')
   const manifest = JSON.parse(await readFile('dist/.vite/manifest.json', 'utf8'))
   const css = new Set()
@@ -29,14 +58,14 @@ try {
   if (heading) links.push('<link rel="preload" as="font" type="font/woff2" href="/assets/' + heading + '" crossorigin>')
   html = html.replace('</head>', links.join('\n') + '\n</head>')
   if ((rendered.match(/<h1(?:\s|>)/g) ?? []).length !== 1) throw new Error('Homepage must have exactly one H1')
-  await writeFile('dist/index.html', html)
+  await writeFile('dist/index.html', html.replace('</head>', () => homeHead + '\n</head>'))
   const escape = value => value.replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]))
   const slugs = new Set()
   for (const post of blogPosts) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug) || slugs.has(post.slug) || !/^\d{4}-\d{2}-\d{2}$/.test(post.published) || !post.title || !post.description || !post.author || !post.sections.length) throw new Error('Invalid or duplicate published blog article')
     slugs.add(post.slug)
   }
-  const template = await readFile('dist/index.html','utf8')
+  const template = html
   for(const path of [...Object.keys(publicPages),'/login','/signup','/forgot','/reset-password']){
     const meta=metaFor(path),canonical='https://vimbre.com'+path
     let page=template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+(['/login','/signup','/forgot','/reset-password'].includes(path)?renderAccount(path):renderPublic(path))+'</div>')
@@ -44,7 +73,13 @@ try {
     if((page.match(/<h1(?:\s|>)/g)??[]).length!==1)throw Error('Expected one H1: '+path)
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
-  await writeFile('dist/llms.txt','# Vimbre\n\n'+definition+'\n\n'+[['Product','/how-it-works','How conversations become reviewed tasks, decisions and handovers.'],['Pricing','/pricing','Monthly GBP plans, people limits and AI allowances.'],['FAQ','/faq','Answers about Vimbre, access and reviewed AI.'],['Integrations','/integrations','The eight listed tools and current connection availability.'],['Sign up','/signup','Create an individual, sole founder or company account.']].map(([title,path,line])=>'- ['+title+'](https://vimbre.com'+path+') — '+line).join('\n')+'\n')
+  await writeFile('dist/llms.txt', [
+    '# Vimbre', '', continuityDefinition, '', '## Pricing', '',
+    ...paidAndFree.map(plan => '- ' + plan.name + ': ' + plan.price + ' per workspace per month, up to ' + plan.seats + ' people.'),
+    '', '## Learn more', '',
+    '- [Homepage](https://vimbre.com/)', '- [Pricing](https://vimbre.com/pricing)',
+    '- [FAQ](https://vimbre.com/faq)', '- [Blog](https://vimbre.com/blog)', '',
+  ].join('\n'))
 
   for (const post of [null,...blogPosts]) {
     const path = '/blog'+(post?'/'+post.slug:'')
@@ -54,6 +89,7 @@ try {
     let page = template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderBlog(post?.slug)+'</div>')
     page=page.replace(/<title>.*?<\/title>/, ()=>'<title>'+escape(title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />')
     page=page.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, (_,prefix)=>prefix+escape(description)).replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,(_,prefix)=>prefix+escape(title)).replace(/(<meta property="og:url" content=")[^"]*/,'$1'+canonical).replace(/(<meta property="og:type" content=")[^"]*/,'$1'+(post?'article':'website'))
+    if (post) page = page.replace('</head>', () => articleStructuredData(post) + '</head>')
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
   await mkdir('dist/careers',{recursive:true})

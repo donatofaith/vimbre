@@ -1,83 +1,215 @@
-import {AnimatedCTA} from './AnimatedCTA'
-import {LandingTourLink} from './LandingTourLink'
-import {useEffect,useRef,useState} from 'react'
-import {Link} from 'react-router-dom'
-import {HeroHeadline} from './HeroHeadline'
-import {OfficeStory} from './OfficeStory'
-import {PublicFrame} from './PublicFrame'
-import {FAQ,IntegrationList,Pricing} from './PublicSections'
-import {Walkthrough} from './Walkthrough'
-import {walkthrough} from './walkthrough.config'
-import {heroDescription} from './public-content'
-import {schema} from './landing-content'
-import {ContactSection} from './ContactSection'
-import {WebsiteSupport} from './WebsiteSupport'
-import {trackMarketing,signupUrl} from './marketing-analytics'
-export function LandingPage({authenticated=false,loading=false}:{authenticated?:boolean;loading?:boolean}){const [active,setActive]=useState(0),[paused,setPaused]=useState(false),[heroActive,setHeroActive]=useState(0);const tourStarted=useRef(false)
- const lastStep=walkthrough.length-1
- useEffect(()=>{
-   if(paused)return
-   const media=window.matchMedia('(prefers-reduced-motion: reduce)')
-   let timer:ReturnType<typeof setTimeout>|undefined
-   const visible=new Set<Element>()
-   function sync(){
-     clearTimeout(timer)
-     if(media.matches){setPaused(true);return}
-     if(document.hidden||!visible.size)return
-     timer=setTimeout(()=>{
-       if(active<lastStep){setActive(active+1);return}
-       setPaused(true)
-       if(tourStarted.current){trackMarketing('tour_complete',{});tourStarted.current=false}
-     },5000)
-   }
-   const observer=new IntersectionObserver(entries=>{
-     for(const entry of entries){
-       if(entry.isIntersecting)visible.add(entry.target)
-       else visible.delete(entry.target)
-     }
-     sync()
-   },{threshold:.2})
-   document.querySelectorAll('.public-walkthrough').forEach(element=>observer.observe(element))
-   media.addEventListener('change',sync)
-   document.addEventListener('visibilitychange',sync)
-   return()=>{clearTimeout(timer);observer.disconnect();media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
- },[active,lastStep,paused])
- useEffect(()=>{
-   const media=window.matchMedia('(prefers-reduced-motion: reduce)')
-   let timer:ReturnType<typeof setTimeout>|undefined
-   let visible=false
-   function sync(){
-     clearTimeout(timer)
-     if(media.matches||document.hidden||!visible)return
-     timer=setTimeout(()=>setHeroActive(index=>(index+1)%walkthrough.length),1800)
-   }
-   const node=document.querySelector('.public-hero h1')
-   if(!node)return
-   const observer=new IntersectionObserver(entries=>{visible=entries.some(entry=>entry.isIntersecting);sync()},{threshold:.2})
-   observer.observe(node)
-   media.addEventListener('change',sync)
-   document.addEventListener('visibilitychange',sync)
-   return()=>{clearTimeout(timer);observer.disconnect();media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync)}
- },[heroActive])
- useEffect(()=>{
-   function play(){
-     tourStarted.current=true
-     setActive(0)
-     setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-     trackMarketing('tour_start',{})
-     trackMarketing('hero_demo_run',{})
-   }
-   window.addEventListener('vimbre:tour-start',play)
-   if(window.location.hash==='#product-demo')play()
-   return()=>window.removeEventListener('vimbre:tour-start',play)
- },[])
- useEffect(()=>{
-   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return
-   const elements=document.querySelectorAll('.public-intro h2, .public-intro .public-link-grid > a, .public-product h2, .public-product-intro, .public-integrations-section h2, .rs-pricing-section h2, .rs-faq h2')
-   const observer=new IntersectionObserver(entries=>{
-     entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}})
-   },{threshold:.12,rootMargin:'0px 0px -24px 0px'})
-   elements.forEach(element=>{element.classList.add('public-reveal');observer.observe(element)})
-   return()=>observer.disconnect()
- },[])
- const signup=signupUrl();return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-hero public-hero" aria-labelledby="hero-title"><div className="rs-container"><p className="rs-eyebrow public-hero-eyebrow"><span>Work continuity software</span></p><HeroHeadline index={heroActive}/><p className="rs-hero-subhead">{heroDescription}</p><div className="rs-actions">{authenticated?<Link className="rs-button" to="/app" onClick={()=>trackMarketing('cta_click',{location:'hero'})}>Go to workspace</Link>:<Link className="rs-button" to={signup} onClick={()=>trackMarketing('cta_click',{location:'hero'})}>Start free</Link>}<LandingTourLink button>Take the product tour →</LandingTourLink></div>{!authenticated&&<p className="public-cta-note">No card required</p>}<OfficeStory/></div></section><section id="product" className="rs-section public-intro"><div className="rs-container"><h2>What is Vimbre?</h2><p>Vimbre keeps the context behind your work, so whoever picks it up next knows what was decided and why.</p><div className="public-link-grid">{[['Handovers','/use-cases/handover','Pick up the work with its priorities and next steps.'],['Decisions','/use-cases/decisions','Keep what was agreed and the reason behind it.'],['Workday planner','/use-cases/workday-planner','Choose what deserves attention today.']].map(([name,to,copy])=><Link to={to} key={to}><h3>{name}<svg className="public-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></h3><p>{copy}</p></Link>)}</div></div></section><section id="product-demo" tabIndex={-1} aria-labelledby="product-demo-title" className="rs-section public-product"><div className="rs-container"><h2 id="product-demo-title">See how Vimbre works</h2><p className="public-product-intro">Follow a conversation through review, tasks and a clear handover.</p><Walkthrough onInteract={()=>setPaused(true)} active={active} onChange={i=>{setActive(i);setPaused(true)}}/></div></section><section className="rs-section"><div className="rs-container"><h2>Who is Vimbre for?</h2><div className="public-link-grid">{[['Individuals','/for-individuals','Your own tasks, notes and decisions.'],['Sole founders','/for-founders','Client work and business commitments.'],['Companies','/for-companies','Team context, continuity and reviewed cover.']].map(([name,to,copy])=><Link to={to} key={to}><h3>{name}<svg className="public-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></h3><p>{copy}</p></Link>)}</div></div></section><section id="integrations" className="rs-section public-integrations-section"><div className="rs-container"><h2>What does Vimbre work with?</h2><p>Choose the records to bring in. Connections depend on provider setup and company permission.</p><IntegrationList/></div></section><section id="pricing" className="rs-section rs-pricing-section"><div className="rs-container"><h2>How much does Vimbre cost?</h2><Pricing authenticated={authenticated} showNotes={false}/><Link to="/pricing">Compare plans →</Link></div></section><section id="questions" className="rs-section"><div className="rs-container rs-faq"><div><h2>What else would you like to know?</h2></div><FAQ/></div></section><AnimatedCTA/><ContactSection/><WebsiteSupport/><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/></PublicFrame>}
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { PublicFrame } from './PublicFrame'
+import { ContactSection } from './ContactSection'
+import { FAQ } from './PublicSections'
+import { plans, workspaceAllowanceNote, pricingDisclosure } from './landing-content'
+import { signupUrl, trackMarketing } from './marketing-analytics'
+import { SampleConversation } from './SampleConversation'
+import { continuityDefinition, homepageFaq } from './homepage-content'
+import './homepage.css'
+
+const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
+
+const frames = [
+  { src: '/product/capture-source.webp', alt: 'Capture with a pasted supplier review conversation ready to draft tasks and decisions.' },
+  { src: '/product/capture-check.webp', alt: 'Capture review showing the original source and draft tasks to check before saving.' },
+  { src: '/product/handovers-desktop.webp', alt: 'A Vimbre handover for supplier review cover, with priorities and open tasks.' },
+]
+
+const howItWorks = [
+  ['Connect or paste', 'Link an available tool or paste a conversation into Capture.', frames[0]],
+  ['Vimbre extracts. You confirm.', 'Review the tasks, decisions and reasons Vimbre suggests before saving them as records.', frames[1]],
+  ['It keeps working for you', 'Plan your day with reasons, review the week and prepare a handover when someone is away.', frames[2]],
+] as const
+
+const features = [
+  ['Listen', 'Confirm everyone has agreed before recording with your microphone. Review the transcript before asking Vimbre to draft tasks and decisions.'],
+  ['My day', 'Review your priorities for the day and see why each one matters.', { src: '/product/my-day.webp', alt: 'Vimbre My day with the task list and Plan my day control.' }],
+  ['Cover', 'Once a handover is approved, the cover person sees what comes first. The owner can take work back on return.', frames[2]],
+  ['Handovers', 'Prepare a handover for leave, an exit or a sudden absence using the records you select.', { src: '/product/handover-sheet.webp', alt: 'Handover draft with summary, priorities, tasks and decisions.' }],
+] as const
+
+function HeroScreens() {
+  const [active, setActive] = useState(0)
+  const [chosen, setChosen] = useState(false)
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let timer: ReturnType<typeof setInterval> | undefined
+    function sync() {
+      clearInterval(timer)
+      if (!reduced.matches && !document.hidden && !chosen) timer = setInterval(() => setActive(value => (value + 1) % frames.length), 4000)
+    }
+    sync()
+    reduced.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      clearInterval(timer)
+      reduced.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [chosen])
+  return <div className="vh-hero-product">
+    <div className="vh-hero-screens">{frames.map(({ src, alt }, index) =>
+      <img key={src} src={src} alt={alt} data-active={active === index} aria-hidden={active !== index} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} decoding="async" />
+    )}</div>
+    <div className="vh-dots" role="group" aria-label="Product screenshots">{frames.map(({ alt }, index) =>
+      <button type="button" key={alt} aria-label={alt} aria-pressed={active === index} onClick={() => { setActive(index); setChosen(true) }} />
+    )}</div>
+  </div>
+}
+
+function useHomepageEffects() {
+  const page = useRef<HTMLDivElement>(null)
+  const [showSticky, setShowSticky] = useState(false)
+  const [supportReady, setSupportReady] = useState(false)
+  useEffect(() => {
+    const activate = () => setSupportReady(true)
+    const events = ['pointerdown', 'keydown', 'scroll'] as const
+    events.forEach(event => window.addEventListener(event, activate, { once: true, passive: true }))
+    return () => events.forEach(event => window.removeEventListener(event, activate))
+  }, [])
+  useEffect(() => {
+    const root = page.current
+    if (!root || !('IntersectionObserver' in window)) return
+    const hero = root.querySelector('.vh-hero')
+    const heroObserver = new IntersectionObserver(([entry]) => setShowSticky(!entry.isIntersecting && entry.boundingClientRect.bottom <= 64), { rootMargin: '-64px 0px 0px' })
+    if (hero) heroObserver.observe(hero)
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.intersectionRatio < .2) return
+        reveal.unobserve(entry.target)
+        if (reduced.matches) return
+        const element = entry.target as HTMLElement
+        element.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0)' }], {
+          duration: 500, easing: 'ease-out', delay: Number(element.dataset.reveal || 0) * 100, fill: 'backwards',
+        })
+      })
+    }, { threshold: .2 })
+    if (!reduced.matches) root.querySelectorAll('[data-reveal]').forEach(node => reveal.observe(node))
+    return () => { reveal.disconnect(); heroObserver.disconnect() }
+  }, [])
+  return { page, showSticky, supportReady }
+}
+
+export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
+  const { page, showSticky, supportReady } = useHomepageEffects()
+  const signup = signupUrl()
+  const start = authenticated ? '/app' : signup
+  const startLabel = authenticated ? 'Go to workspace' : 'Start free'
+
+  return <PublicFrame authenticated={authenticated} loading={loading} homepage>
+    <div className="vh-home" ref={page}>
+      <section className="vh-section vh-hero" aria-labelledby="hero-title">
+        <div className="vh-wrap vh-hero-grid">
+          <div>
+            <p className="vh-eyebrow">Work continuity software</p>
+            <h1 id="hero-title">Task tools track the what. Vimbre keeps the why.</h1>
+            <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
+            <div className="vh-actions">
+              <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
+              <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
+            </div>
+            {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
+          </div>
+          <HeroScreens />
+        </div>
+      </section>
+
+      <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
+        <div className="vh-wrap"><p className="vh-eyebrow">Works with the tools you already use</p><Link className="vh-chip" to="/integrations">MCP connector</Link></div>
+      </section>
+
+      <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
+        <div className="vh-wrap">
+          <div className="vh-three">
+            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map((story, index) => <div className="vh-card" data-reveal={index} key={story}><p>{story}</p></div>)}
+          </div>
+          <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
+          <div className="vh-comparison">
+            <div className="vh-card"><h3>Without Vimbre</h3><ul><li>Where was that decision made?</li><li>Who agreed the new deadline?</li><li>What should Sarah finish first?</li></ul><p>Searching for answers.</p></div>
+            <div className="vh-card"><h3>With Vimbre</h3><ul><li>Decision recorded with its reason</li><li>Owner and deadline set</li><li>Handover ready with priorities</li></ul><p>Context kept.</p></div>
+          </div>
+          <p className="vh-beat"><strong>Your team already said all of this. Vimbre just didn’t let it disappear.</strong></p>
+          <p>{continuityDefinition}</p>
+        </div>
+      </section>
+
+      <section id="how-it-works" className="vh-section" aria-labelledby="steps-title">
+        <div className="vh-wrap">
+          <h2 id="steps-title">How it works</h2>
+          <div className="vh-three">
+            {howItWorks.map(([title, copy, photo], index) => <article className="vh-card vh-feature" data-reveal={index} key={title}>
+              {index === 1 && <span className="vh-chip">AI</span>}
+              <h3>{title}</h3><p>{copy}</p>
+              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+            </article>)}
+          </div>
+        </div>
+      </section>
+
+      <SampleConversation signup={start} />
+
+      <section className="vh-section" aria-labelledby="live-title"><div className="vh-wrap">
+        <h2 id="live-title">Already working, not a waitlist.</h2>
+        <div className="vh-four">
+          {features.map(([title, copy, photo], index) => <article className="vh-card vh-feature" data-reveal={index} key={title}>
+            <h3>{title}</h3><p>{copy}</p>{photo && <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />}
+          </article>)}
+        </div>
+      </div></section>
+
+      <section className="vh-section vh-panel" aria-labelledby="audience-title"><div className="vh-wrap">
+        <h2 id="audience-title">Who it’s for</h2>
+        <div className="vh-three">
+          {[
+            ['Going on leave?', 'Prepare a handover from the work you’ve already recorded.', '/use-cases/handover'],
+            ['Carrying the whole company in your head?', 'Put it somewhere safe. For founders and individuals too.', '/for-founders'],
+            ['Running a team?', 'Decisions stay explainable after people move on.', '/for-companies'],
+          ].map(([title, copy, href], index) => <Link className="vh-card vh-audience" data-reveal={index} key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
+        </div>
+      </div></section>
+
+      <section className="vh-section" aria-label="From the founder"><div className="vh-wrap">
+        <div className="vh-trust">
+          <figure className="vh-card vh-founder">
+            <img src="/product/favour-founder.webp" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
+            <div><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote><figcaption>Favour, founder. Glasgow.</figcaption></div>
+          </figure>
+          <div className="vh-card"><h3>Your data</h3><p>Read how Vimbre handles recordings, workspace information and data requests.</p><Link to="/privacy">Privacy policy</Link></div>
+        </div>
+        <div className="vh-trust-links"><Link to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Convinced? {startLabel}.</Link><a href="#product-demo">Still unsure? Try the sample above.</a></div>
+      </div></section>
+
+      <section id="pricing" className="vh-section vh-panel" aria-labelledby="pricing-title"><div className="vh-wrap">
+        <h2 id="pricing-title">One price per team. Most tools charge per person.</h2>
+        <p>{workspaceAllowanceNote}</p>
+        <div className="vh-four vh-pricing">
+          {plans.filter(plan => plan.amount !== null).map((plan, index) => <article className="vh-card" data-popular={plan.name === 'Starter'} data-reveal={index} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
+            {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
+            <h3>{plan.name}</h3>
+            <p className="vh-price"><strong>{plan.price}</strong><span> / month</span></p>
+            <p>{plan.size}</p>
+            {plan.name === 'Starter' && <p>£29 for your whole team of 10. Most tools would charge for each seat.</p>}
+            <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
+            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : 'Start free'}</Link>
+          </article>)}
+        </div>
+        <p className="vh-note">{pricingDisclosure}</p>
+        <p><a href="mailto:hello@vimbre.com?subject=Vimbre%20for%20a%20large%20team">More than 250 people? Talk to us.</a></p>
+        <p>No card to start free.</p>
+      </div></section>
+
+      <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
+      <section className="vh-section vh-closing" aria-labelledby="closing-title"><div className="vh-wrap">
+        <h2 id="closing-title">You’ll forget. Vimbre won’t.</h2>
+        <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>
+        {!authenticated && <p>No card required.</p>}
+      </div></section>
+      <ContactSection />
+      {showSticky && !authenticated && <div className="vh-sticky"><Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'sticky' })}>Start free</Link></div>}
+      {supportReady && <Suspense fallback={null}><WebsiteSupport /></Suspense>}
+    </div>
+  </PublicFrame>
+}

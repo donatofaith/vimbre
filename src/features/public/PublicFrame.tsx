@@ -7,7 +7,7 @@ import {LandingHeader} from './LandingHeader'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
 import './landing.css'
 import './public-pages.css'
-export function PublicFrame({children,authenticated=false,loading=false}:{children:ReactNode;authenticated?:boolean;loading?:boolean}){
+export function PublicFrame({children,authenticated=false,loading=false,homepage=false}:{children:ReactNode;authenticated?:boolean;loading?:boolean;homepage?:boolean}){
   const main = useRef<HTMLElement>(null)
   const {pathname} = useLocation()
   useEffect(() => {
@@ -32,7 +32,7 @@ export function PublicFrame({children,authenticated=false,loading=false}:{childr
     main.current.querySelectorAll(cards).forEach(card => observer.observe(card))
     return () => { observer.disconnect(); stop(); media.removeEventListener('change', stop) }
   }, [pathname])
-  return <div className="rs-site" data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
+  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><LandingHeader authenticated={authenticated} loading={loading} homepage={homepage}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
 }
 
 const footerGroups = [
@@ -49,6 +49,7 @@ function PublicFooter() {
         <Link className="rs-footer-brand" to="/" aria-label="Vimbre home">
           <img src="/vimbre-lockup-compact-light.svg" width={153} height={48} alt="" decoding="async"/>
         </Link>
+        <p>Leave nothing to memory.</p>
         <nav className="public-footer-socials" aria-label="Vimbre on social media">
           {socialProfiles.map(({label, url, icon}) => <a key={url} href={url} aria-label={`Vimbre on ${label}`} title={label}>
             <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={icon}/></svg>
