@@ -165,8 +165,8 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <div className="vh-three">
           {[
             ['Going on leave?', 'Prepare a handover from the work you’ve already recorded.', '/use-cases/handover'],
-            ['Carrying the whole company in your head?', 'Put it somewhere safe. For founders and individuals too.', '/for-founders'],
-            ['Running a team?', 'Decisions stay explainable after people move on.', '/for-companies'],
+            ['Carrying the whole company in your head?', 'Keep client commitments, decisions and next steps together. Available to founders and individuals.', '/for-founders'],
+            ['Running a team?', 'Keep who agreed, what they decided and why, even after someone leaves.', '/for-companies'],
           ].map(([title, copy, href], index) => <Link className="vh-card vh-audience" data-reveal={index} key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
         </div>
       </div></section>
@@ -177,7 +177,17 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <img src="/product/favour-founder.webp" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
             <div><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote><figcaption>Favour, founder. Glasgow.</figcaption></div>
           </figure>
-          <div className="vh-card"><h3>Your data</h3><p>Read how Vimbre handles recordings, workspace information and data requests.</p><Link to="/privacy">Privacy policy</Link></div>
+          <div className="vh-card">
+            <h3>Your data</h3>
+            <ul>
+              <li>You keep ownership of the content you add and create.</li>
+              <li>Built in connections read the items you select through provider APIs.</li>
+              <li>Before recording, you confirm everyone agreed. Audio is sent for transcription when you choose to transcribe it.</li>
+              <li>Workspace roles determine who on your team can see each record.</li>
+              <li>You can delete supported records and request account deletion. Recovery and retention periods apply.</li>
+            </ul>
+            <Link to="/privacy">Read the privacy policy</Link>
+          </div>
         </div>
         <div className="vh-trust-links"><Link to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Convinced? {startLabel}.</Link><a href="#product-demo">Still unsure? Try the sample above.</a></div>
       </div></section>
@@ -198,7 +208,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         </div>
         <p className="vh-note">{pricingDisclosure}</p>
         <p><a href="mailto:hello@vimbre.com?subject=Vimbre%20for%20a%20large%20team">More than 250 people? Talk to us.</a></p>
-        <p>No card to start free.</p>
+        <p>New subscribers get 14 days free on Starter, Growth and Business. Add a card at checkout. Your monthly plan starts billing when the trial ends unless you cancel. The Free plan requires no card.</p>
       </div></section>
 
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>

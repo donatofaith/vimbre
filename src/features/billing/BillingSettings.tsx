@@ -7,7 +7,7 @@ import {supabase} from '../../lib/supabase'
 import {useAuth} from '../auth/AuthProvider'
 import {Button} from '../../components/ui/Button'
 import './billing.css'
-type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:string|null;subscription_id:string|null;customer_id:string|null;members:number;price_id:string|null;cancel_at_period_end:boolean;has_payment_method:boolean;checked_at?:string;trial_consumed?:boolean}
+type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:string|null;subscription_id:string|null;customer_id:string|null;members:number;price_id:string|null;cancel_at_period_end:boolean;has_payment_method:boolean;checked_at?:string;trial_consumed?:boolean;trial_days?:number}
 const choices=[{key:'starter',name:'Starter',price:'price_1UZdwT37hPqNQsXzKXwxDQvr',amount:29,seats:10},{key:'growth',name:'Growth',price:'price_1UZdwU37hPqNQsXzzeLVv51e',amount:99,seats:50},{key:'business',name:'Business',price:'price_1UZdwY37hPqNQsXzPihmSZKI',amount:249,seats:250}]
 async function call(operation:string,plan?:string){const r=await supabase.functions.invoke('stripe-billing'+(new URLSearchParams(window.location.search).get('billing')==='sandbox'?'/sandbox':''),{body:{operation,plan}});if(r.error){let text='Billing could not be loaded. Please try again.';try{const body=await r.error.context?.json();if(typeof body?.error==='string')text=body.error}catch{}throw Error(text)}return r.data as Billing&{url?:string}}
 export function BillingSettings(){
@@ -71,7 +71,7 @@ export function BillingSettings(){
      <div><h2>{review.name} · £{review.amount}/month</h2>
       <p>{pending.operation==='portal'?'Review the effective date and any charges in Stripe before confirming.'
        :trialOffer?sandbox?'Add a card to continue. You’ll pay £'+review.amount+'/month after your trial ends on '+date(data!.trial_ends_at)+', unless you cancel.'
-       :'Add a card to start your 3-day trial. After the trial, you’ll pay £'+review.amount+'/month unless you cancel.'
+       :'Add a card to start your '+(data?.trial_days ? data.trial_days+' day ' : '')+'trial. After the trial, you’ll pay £'+review.amount+'/month unless you cancel.'
        :'You’ll pay £'+review.amount+'/month starting at checkout. A card is required.'}</p>
      </div>
      <div className="form-actions">

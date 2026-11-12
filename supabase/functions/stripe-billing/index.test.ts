@@ -1,11 +1,13 @@
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest'
 import {livePlans} from './live-catalog'
-const mocks=vi.hoisted(()=>({rpc:vi.fn(),retrieve:vi.fn(),verify:vi.fn()}))
-vi.mock('@supabase/supabase-js',()=>({createClient:()=>({rpc:mocks.rpc})}))
+const mocks=vi.hoisted(()=>({rpc:vi.fn(),retrieve:vi.fn(),verify:vi.fn(),getUser:vi.fn(),listSubscriptions:vi.fn(),listCheckout:vi.fn(),createCheckout:vi.fn(),price:vi.fn()}))
+vi.mock('@supabase/supabase-js',()=>({createClient:()=>({rpc:mocks.rpc,auth:{getUser:mocks.getUser}})}))
 vi.mock('stripe',()=>({default:class{
  static createFetchHttpClient(){return {}}
  static createSubtleCryptoProvider(){return {}}
- subscriptions={retrieve:mocks.retrieve}
+ subscriptions={retrieve:mocks.retrieve,list:mocks.listSubscriptions}
+ checkout={sessions:{list:mocks.listCheckout,create:mocks.createCheckout}}
+ prices={retrieve:mocks.price}
  webhooks={constructEventAsync:mocks.verify}
 }}))
 let handler:(req:Request)=>Promise<Response>
@@ -26,4 +28,34 @@ describe('billing webhook bridge',()=>{
  it('does not mix sandbox events into live billing',async()=>{mocks.verify.mockResolvedValue({livemode:false});expect((await handler(request())).status).toBe(400);expect(mocks.rpc).not.toHaveBeenCalled()})
  it('asks Stripe to retry a failed staff projection',async()=>{mocks.rpc.mockImplementation(async(name:string)=>({data:{ok:true},error:name==='console_billing_sync'?Error('unavailable'):null}));expect((await handler(request())).status).toBe(503);expect(mocks.rpc.mock.calls[0][0]).toBe('billing_live_backend')})
  it('keeps the sandbox webhook separate',async()=>{mocks.verify.mockResolvedValue({id:'evt_fixture',type:'customer.subscription.updated',created:1793577600,livemode:false,data:{object:{id:'sub_fixture'}}});mocks.retrieve.mockResolvedValue({id:'sub_fixture',customer:'cus_fixture',livemode:false,status:'active',items:{data:[{quantity:1,price:{id:'unknown'}}]}});expect((await handler(request('webhook'))).status).toBe(503);expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)})
+})
+
+describe('paid checkout trial', () => {
+ const checkout = (trialConsumed: boolean) => {
+  const account = { company_id: 'fixture-company', customer_id: 'cus_fixture', members: 1, trial_consumed: trialConsumed, checkout_token: '12345678-0000-4000-8000-000000000000' }
+  mocks.rpc.mockResolvedValue({ data: account, error: null })
+  mocks.getUser.mockResolvedValue({ data: { user: { id: 'fixture-owner', email_confirmed_at: '2026-11-12T00:00:00Z' } }, error: null })
+  mocks.listSubscriptions.mockResolvedValue({ data: [], has_more: false })
+  mocks.listCheckout.mockResolvedValue({ data: [], has_more: false })
+  mocks.price.mockResolvedValue({ livemode: true, unit_amount: 2900, currency: 'gbp', recurring: { interval: 'month' } })
+  mocks.createCheckout.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/fixture' })
+  return handler(new Request('https://fixture.invalid/stripe-billing', {
+   method: 'POST',
+   headers: { authorization: 'Bearer fixture', origin: 'https://vimbre.com' },
+   body: JSON.stringify({ operation: 'checkout', plan: 'starter' }),
+  }))
+ }
+
+ it('requires a card and starts a 14 day trial for an eligible workspace', async () => {
+  expect((await checkout(false)).status).toBe(200)
+  expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
+   payment_method_collection: 'always',
+   subscription_data: expect.objectContaining({ trial_period_days: 14 }),
+  }), expect.objectContaining({ idempotencyKey: expect.any(String) }))
+ })
+
+ it('does not start a second trial for the same workspace', async () => {
+  expect((await checkout(true)).status).toBe(200)
+  expect(mocks.createCheckout.mock.calls[0]?.[0].subscription_data).not.toHaveProperty('trial_period_days')
+ })
 })

@@ -1,5 +1,9 @@
 # Live billing release activated — 28 October 2026
 
+## 12 November preview trial update
+
+Faith approved a 14 day paid trial with a card at checkout. The checkout function offers 14 days only when the workspace has not used a paid trial. Stripe supplies the dates through the existing subscription webhook. Open checkout sessions and existing subscriptions retain their original terms. The Free plan remains available without a card. Deploy the updated Stripe and billing mail functions with the reviewed production frontend. The mail confirms the actual trial end date, and the existing reminder still uses the 24 hour window before the charge.
+
 Owner approved the separate billing reminder dispatcher and final activation. Installed migrations: 20261028111439_stripe_live_billing, 20261028112037_hold_live_billing_activation, 20261028112442_billing_trial_dispatch, 20261028112840_activate_live_billing. The hold is now lifted. stripe-billing v9 enables live Checkout; ai-run v29, my-day-mail v19 and billing-mail v3 retain their authentication boundaries.
 
 Readiness evidence: installed billing/trial SQL acceptance passed. The private every-minute billing reminder cron is active. An authenticated no-send probe returned HTTP200 with ready=true, emails_sent=0 and verified the configured Brevo sender. The live signed webhook probe returned HTTP200 and verified all three live prices and portal, created and immediately expired a card-required 3-day Checkout draft, and reported charges_made=0. A real card charge or customer email was not used as a test. The initial forced-send probe was rejected by automatic review and replaced with this no-send verification.

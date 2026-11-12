@@ -9,6 +9,6 @@ export const homepageFaq = [
   ['Does Vimbre record meetings?', 'Listen records through your microphone after you confirm that everyone has agreed. You choose whether to transcribe the recording and review the transcript before asking Vimbre to draft tasks and decisions.'],
   ['Can I use Vimbre on my own?', 'Yes. Individuals and sole founders use Vimbre to keep their own tasks, decisions and reasons in one place. The free plan covers up to 3 people.'],
   ['What happens when someone goes on leave or resigns?', 'Vimbre drafts a handover from the records you select. After approval, the cover person sees what comes first and why. When the owner returns, they can take the work back.'],
-  ['How much does Vimbre cost for a team?', 'Vimbre charges per workspace. Free covers up to 3 people, Starter is £29 a month for up to 10, Growth is £99 for up to 50, and Business is £249 for up to 250.'],
+  ['How much does Vimbre cost for a team?', 'Vimbre charges per workspace. Free covers up to 3 people, Starter is £29 a month for up to 10, Growth is £99 for up to 50, and Business is £249 for up to 250. New subscribers can try a paid plan for 14 days with a card at checkout.'],
   ["Who can see my company's information?", 'Access to company information follows workspace roles and permissions. Read the privacy policy for how Vimbre handles data and how to request deletion.'],
 ]
