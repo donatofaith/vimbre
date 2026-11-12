@@ -22,7 +22,7 @@ const sample = new URLSearchParams(location.search).get('sample') === 'homepage'
 const day=sample?'2026-11-19':new Date().toISOString().slice(0,10),at=day+'T09:00:00Z'
 const id='22222222-2222-4222-8222-222222222222',companyId='33333333-3333-4333-8333-333333333333',roleId='44444444-4444-4444-8444-444444444444',sourceId='88888888-8888-4888-8888-888888888888',handoverId='77777777-7777-4777-8777-777777777777'
 const user={id,email:'alex@demo.invalid',email_confirmed_at:at,user_metadata:{full_name:'Alex Morgan',workspace_type:'company'}}
-const profile={id,company_id:companyId,full_name:'Alex Morgan',role:'employee',active:true,email:user.email}
+const profile={id,company_id:companyId,full_name:'Alex Morgan',role:sample?'hr_admin':'employee',active:true,email:user.email}
 const company={id:companyId,name:'Demo workspace',created_by:'other',logo_path:null}
 let session:any={user,access_token:'demo-only'}
 const listeners=new Set<any>();const emit=()=>listeners.forEach(fn=>fn(session?'SIGNED_IN':'SIGNED_OUT',session))
@@ -64,6 +64,7 @@ supabase.rpc=((name:string,args:any={})=>{let data:any={rows:[],items:[],unread:
  else if(name==='myday_daily')data={today:day,day,timezone:'Europe/London',priorities:[],decisions:[],done:[],waiting:[],show_review:false};
  else if(name==='myday_priority_review')data={today:day,timezone:'Europe/London',items:[],tasks,reviewed_at:null};
  else if(name==='myday_suite')data=op==='overview'?{settings:{language:'en-GB',date_style:'medium'},flags:{},incoming:[],waiting:[],notifications:[],away:[],calendar_enabled:false}:op==='notifications'?{rows:[],unread:0}:op==='task_extra'?{repeat:null,assignment:null,files:[],decisions:[]}:[];
+ else if(name==='myday_people'&&sample)data=[{...ben,full_name:'Ben',role:'employee',department_id:null},{...maya,full_name:'Maya',role:'employee',department_id:null}];
  else if(name==='myday_preferences')data={timezone:'Europe/London',working_days:[1,2,3,4,5],start_time:'09:00',end_time:'17:00'};
  else if(name==='myday_alerts'||name==='chat_inbox'||name==='chat_list')data=[];
  else if(name==='myday_plan')data={today:day,timezone:'Europe/London',start:at,end:day+'T17:00:00Z',tasks,completed:[],plan:null};
