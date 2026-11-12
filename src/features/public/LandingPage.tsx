@@ -141,7 +141,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
         <div className="vh-wrap">
           <div className="vh-three">
-            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map((story, index) => <div className="vh-card" key={story}><p>{story}</p></div>)}
+            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map(story => <div className="vh-card" key={story}><p>{story}</p></div>)}
           </div>
           <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
           <div className="vh-comparison">
@@ -184,7 +184,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             ['Going on leave?', 'Prepare a handover from the work you’ve already recorded.', '/use-cases/handover'],
             ['Carrying the whole company in your head?', 'Keep client commitments, decisions and next steps together. Available to founders and individuals.', '/for-founders'],
             ['Running a team?', 'Keep who agreed, what they decided and why, even after someone leaves.', '/for-companies'],
-          ].map(([title, copy, href], index) => <Link className="vh-card vh-audience" key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
+          ].map(([title, copy, href]) => <Link className="vh-card vh-audience" key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
         </div>
       </div></section>
 
@@ -230,7 +230,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <h2 id="pricing-title">One price per team. Most tools charge per person.</h2>
         <p>{workspaceAllowanceNote}</p>
         <div className="vh-four vh-pricing">
-          {plans.filter(plan => plan.amount !== null).map((plan, index) => <article className="vh-card" data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
+          {plans.filter(plan => plan.amount !== null).map(plan => <article className="vh-card" data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
             {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
             <h3>{plan.name}</h3>
             <p className="vh-price"><strong>{plan.price}</strong><span> / month</span></p>
