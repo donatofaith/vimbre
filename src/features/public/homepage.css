@@ -159,6 +159,13 @@
 .rs-homepage .vh-tools .vh-eyebrow { font-size: 12px; line-height: 1.5; letter-spacing: .1em; }
 .rs-homepage .vh-integration-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 24px); max-width: 100%; }
 .rs-homepage .vh-integration-mark { display: flex; align-items: center; gap: 9px; padding: 8px 10px; min-height: 44px; border-radius: 12px; color: var(--vh-ink); text-decoration: none; white-space: nowrap; transition: background .2s ease, transform .2s ease; }
+@media (prefers-reduced-motion: no-preference) {
+ .rs-homepage .vh-integration-mark { animation: vh-integration-in .65s cubic-bezier(.2,.75,.2,1) both; }
+ .rs-homepage .vh-integration-mark:nth-child(2) { animation-delay: .12s; }
+ .rs-homepage .vh-integration-mark:nth-child(3) { animation-delay: .24s; }
+ .rs-homepage .vh-integration-mcp { animation: vh-integration-in .65s .36s cubic-bezier(.2,.75,.2,1) both; }
+}
+@keyframes vh-integration-in { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
 .rs-homepage .vh-integration-mark:hover, .rs-homepage .vh-integration-mark:focus-visible { background: #f0f5ff; transform: translateY(-2px); }
 .rs-homepage .vh-integration-mark .vc-source-logo { width: 28px; height: 28px; flex: 0 0 28px; }
 .rs-homepage .vh-integration-name { color: var(--vh-ink); font-size: 14px; font-weight: 650; }
