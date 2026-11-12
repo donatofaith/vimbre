@@ -58,7 +58,14 @@ try {
   if (heading) links.push('<link rel="preload" as="font" type="font/woff2" href="/assets/' + heading + '" crossorigin>')
   html = html.replace('</head>', links.join('\n') + '\n</head>')
   if ((rendered.match(/<h1(?:\s|>)/g) ?? []).length !== 1) throw new Error('Homepage must have exactly one H1')
-  await writeFile('dist/index.html', html.replace('</head>', () => homeHead + '\n</head>'))
+  const homepage = html
+    .replace('<html lang="en" class="vimbre-booting">', '<html lang="en">')
+    .replace(/(<body>)\s*<div id="vimbre-boot"[\s\S]*?(?=\s*<div id="root">)/, '$1')
+    .replace(/<script src="\/(workspace-theme|vimbre-analytics|vimbre-meta|vimbre-clarity)\.js"><\/script>/g, '<script defer src="/$1.js"></script>')
+    .replace('</head>', () => homeHead + '\n</head>')
+  await writeFile('dist/index.html', homepage)
+  // Preserve the branded boot screen on app routes, where content needs authentication.
+  await writeFile('dist/app-shell.html', html)
   const escape = value => value.replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]))
   const slugs = new Set()
   for (const post of blogPosts) {
