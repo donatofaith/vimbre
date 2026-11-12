@@ -11,6 +11,8 @@ it('keeps the original demo and gives signed-in users professional workspace act
  expect(html).not.toContain('id="walkthrough"')
  expect(html).toContain('aria-label="Product screenshots"')
  expect(html).toContain('id="product-demo"')
+ expect(html).toContain('href="/app/capture?connect=mcp"')
+ expect(html).toContain('href="/app/settings#connections"')
  expect(html).not.toContain('href="/tour"')
 })
 it('keeps login and free signup visible for unauthenticated visitors',()=>{

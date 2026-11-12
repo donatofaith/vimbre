@@ -198,3 +198,21 @@
 @media (prefers-reduced-motion: reduce) {
  .rs-homepage .vh-integration-mark, .rs-homepage .vh-integration-mcp { transition: none; transform: none !important; }
 }
+
+/* Align interactive sample actions and keep enterprise contact separate from plan pricing. */
+.rs-homepage .vh-demo > .vh-card { display: flex; flex-direction: column; min-width: 0; }
+.rs-homepage .vh-demo-action { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: auto; padding-top: 20px; }
+.rs-homepage .vh-demo-action .vh-button { margin: 0; }
+.rs-homepage .vh-demo-action .vh-note { margin: 0; }
+.rs-homepage .vh-integration-row { flex-wrap: wrap; }
+.rs-homepage .vh-integration-mark { flex-shrink: 0; }
+.rs-homepage .vh-enterprise { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 30px; padding: 24px 28px; border-radius: 16px; border: 1px solid #d5e2f5; background: #fff; }
+.rs-homepage .vh-enterprise h3 { font-size: clamp(21px, 2.5vw, 25px); }
+.rs-homepage .vh-enterprise p { margin-top: 7px; font-size: 15px; }
+.rs-homepage .vh-enterprise .vh-button { display: inline-flex; gap: 10px; flex-shrink: 0; text-decoration: none; border-radius: 10px; }
+@media (max-width: 767px) {
+ .rs-homepage .vh-integration-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .rs-homepage .vh-integration-mark { flex-shrink: 1; }
+ .rs-homepage .vh-enterprise { flex-direction: column; align-items: stretch; padding: 22px; }
+ .rs-homepage .vh-enterprise .vh-button { width: 100%; }
+}

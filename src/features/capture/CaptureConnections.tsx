@@ -41,7 +41,7 @@ export function CaptureConnections({onImport,disabled,channel,onChannel,forwardi
  }
  return <>
   <div className="vc-source-chips" aria-label="Conversation source"><button type="button" aria-pressed={channel==='paste'} disabled={disabled} onClick={()=>onChannel('paste')}><CaptureSourceLogo provider="paste"/>Paste</button>{recording}{!previewConnectors&&connected.map(t=>error.includes('Reconnect')&&channel===t.provider?<Link key={t.provider} className="vc-reconnect-chip" to="/app/settings#connections"><CaptureSourceLogo provider={t.provider}/>Reconnect {t.name}</Link>:<button key={t.provider} type="button" aria-pressed={channel===t.provider} disabled={disabled} onClick={()=>onChannel(t.provider)}><CaptureSourceLogo provider={t.provider}/>{t.provider==='drive'?'Drive':t.name}</button>)}<button type="button" aria-pressed={channel==='email'} disabled={disabled||!forwarding} title={!forwarding?'Forward email is not enabled for your company':undefined} onClick={()=>onChannel('email')}><CaptureSourceLogo provider="email"/>Forward email</button><button type="button" aria-pressed={channel==='upload'} disabled={disabled||!upload} title={!upload?'Uploads are not enabled for your company':undefined} onClick={()=>onChannel('upload')}><CaptureSourceLogo provider="upload"/>Upload</button>{!customConnector&&<Link to="/app/settings#connections">Add a tool</Link>}</div>
-  {customConnector&&<details className="vc-details vc-connector-panel">
+  {customConnector&&<details className="vc-details vc-connector-panel" defaultOpen={typeof window!=='undefined'&&new URLSearchParams(window.location.search).get('connect')==='mcp'}>
    <summary>Add a connector</summary>
    <div className="vc-fields">
     <div className="vc-connector-grid" aria-label="Supported connectors">

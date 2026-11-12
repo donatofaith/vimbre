@@ -11,9 +11,7 @@ export const integrations=[
  {id:'slack',name:'Slack',detail:'Bring selected conversations into Capture.'},
  {id:'outlook',name:'Outlook',detail:'Bring selected email into Capture.'},
  {id:'github',name:'GitHub',detail:'Bring selected repository records into Capture.'},
- {id:'notion',name:'Notion',detail:'Bring selected pages into Capture.'},
  {id:'asana',name:'Asana',detail:'Bring selected tasks into Capture.'},
- {id:'yahoo',name:'Yahoo Mail',detail:'Bring selected email into Capture.'},
 ]
 export const features=['Conversation capture and reviewed task drafts','Daily task planning','Decision records','Role contacts','Reviewed handovers','Weekly and monthly summaries','Team chat and private workspace questions']
 export const publicPages:Record<string,{title:string;description:string;heading:string;intro:string;sections:[string,string][]}>={

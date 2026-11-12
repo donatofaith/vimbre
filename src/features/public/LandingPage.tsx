@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { PublicFrame } from './PublicFrame'
 import { ContactSection } from './ContactSection'
 import { FAQ } from './PublicSections'
-import { plans, workspaceAllowanceNote, pricingDisclosure } from './landing-content'
+import { plans, workspaceAllowanceNote } from './landing-content'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
@@ -12,12 +12,14 @@ import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
 
-// Display only the built-in providers with implemented connection and import flows.
-// Google mail and the legacy Drive connection are not currently available to new users.
-const verifiedMarketingIntegrations = [
-  { id: 'github', name: 'GitHub' },
+// Public built-in integrations. Notion, Yahoo Mail, Gmail and legacy Drive are not marketed as ready.
+const marketingIntegrations = [
   { id: 'teams', name: 'Microsoft Teams' },
   { id: 'trello', name: 'Trello' },
+  { id: 'slack', name: 'Slack' },
+  { id: 'outlook', name: 'Outlook' },
+  { id: 'github', name: 'GitHub' },
+  { id: 'asana', name: 'Asana' },
 ] as const
 
 const frames = [
@@ -130,8 +132,8 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <div className="vh-wrap">
           <p className="vh-eyebrow">Works with the tools you already use</p>
           <div className="vh-integration-row" role="group" aria-label="Available built-in integrations">
-            {verifiedMarketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to="/integrations" key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
-            <Link className="vh-integration-mcp" to="/integrations">MCP connector <span aria-hidden="true">↗</span></Link>
+            {marketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to={authenticated?'/app/settings#connections':signup} key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
+            <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗</span></Link>
           </div>
         </div>
       </section>
@@ -231,9 +233,13 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Start 7-day trial'}</Link>
           </article>)}
         </div>
-        <p className="vh-note">{pricingDisclosure}</p>
-        <p><a href="mailto:hello@vimbre.com?subject=Vimbre%20for%20a%20large%20team">More than 250 people? Talk to us.</a></p>
-        <p>Try Starter, Growth or Business free for 7 days. Add a card to start, and you will not be charged during the trial. Cancel before it ends to avoid the first monthly payment. Free never requires a card.</p>
+        <div className="vh-enterprise" aria-label="Enterprise plans">
+          <div>
+            <h3>More than 250 people?</h3>
+            <p>Let's find the right setup for your team.</p>
+          </div>
+          <a className="vh-button vh-ghost" href="mailto:hello@vimbre.com?subject=Vimbre%20Enterprise">Talk to our team <span aria-hidden="true">↗</span></a>
+        </div>
       </div></section>
 
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
