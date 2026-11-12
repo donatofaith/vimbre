@@ -40,6 +40,8 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vh-enterprise').getByRole('link',{name:'Talk to our team'}).getAttribute('href'),'mailto:hello@vimbre.com?subject=Vimbre%20Enterprise');
   assert.equal(await page.locator('#pricing .vh-note').count(),3,'The pricing section only shows brief trial notes inside paid cards');
   assert.equal(await page.locator('#how-it-works .vh-feature').count(),3,'Three-step overview retained');
+  assert.equal(await page.locator('#how-it-works .vh-feature').first().evaluate(el=>getComputedStyle(el,'::before').content),'"01"','Three-step story is numbered');
+  assert.equal(await page.locator('#pricing .vh-pricing article[data-popular="true"]').count(),1,'One recommended plan remains');
 
   await page.locator('#product-demo').getByRole('button',{name:'Extract this'}).click();
   await page.getByRole('heading',{name:'Review drafts'}).waitFor();

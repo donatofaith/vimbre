@@ -93,8 +93,8 @@ function useHomepageEffects() {
         reveal.unobserve(entry.target)
         if (reduced.matches) return
         const element = entry.target as HTMLElement
-        element.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'translateY(0)' }], {
-          duration: 500, easing: 'ease-out', delay: Number(element.dataset.reveal || 0) * 100, fill: 'backwards',
+        element.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], {
+          duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)', delay: Number(element.dataset.reveal || 0) * 70, fill: 'backwards',
         })
       })
     }, { threshold: .2 })
