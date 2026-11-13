@@ -4,6 +4,7 @@ import {CompanyLogo} from './CompanyLogo'
 import './settings.css'
 import '../billing/billing.css'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
+import {MarketingEmailPreferences} from './MarketingEmailPreferences'
 import {HandoverSettings} from '../handovers/HandoverSettings'
 import {PlanningCalendarSettings} from '../my-day/PlanningCalendarSettings'
 import {CompetitionSettings} from '../my-day/CompetitionSettings'
@@ -19,7 +20,7 @@ import { supabase } from '../../lib/supabase'
 import { Input } from '../../components/ui/Input'
 import { roleLabel } from './team-utils'
 import { Button } from '../../components/ui/Button'
-const categories=[['profile','My profile'],['company','Company'],['notifications','Notifications'],['handovers','Handovers'],['planning','Planning'],['stars','Stars'],['integrations','Integrations'],['privacy','Cookie preferences']]
+const categories=[['profile','My profile'],['company','Company'],['notifications','Notifications'],['handovers','Handovers'],['planning','Planning'],['stars','Stars'],['integrations','Integrations'],['privacy','Privacy & email']]
 export function CompanySettings() {
   const { company, profile, session, refresh } = useAuth()
   const [section,setSection]=useState(profile?.role==='hr_admin'?'company':'profile')
@@ -48,6 +49,6 @@ export function CompanySettings() {
     <CompanyStructure field/>
     {error && <p role="alert" className="field-error">{error}</p>}{message && <p role="status">{message}</p>}
     <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</Button>
-  </form> : <p>Contact your company administrator to change company settings.</p>}</section>{company.created_by===profile.id&&<section className="card billing-summary" aria-label="Subscription"><div><h2>Subscription</h2><p>View your workspace plan and billing details.</p></div><Link className="button button-secondary return-button" to="/app/billing">Manage subscription</Link></section>}</>}{section==='notifications'&&<><WorkPreferences/><SuitePreferences/></>}{section==='handovers'&&<HandoverSettings/>}{section==='planning'&&<PlanningCalendarSettings/>}{section==='stars'&&<CompetitionSettings/>}{section==='integrations'&&<ConnectionSettings/>}{section==='privacy'&&<section className="card"><h2>Cookie preferences</h2><p>Manage optional website analytics.</p><CookieSettingsLink/></section>}</div></div></div>
+  </form> : <p>Contact your company administrator to change company settings.</p>}</section>{company.created_by===profile.id&&<section className="card billing-summary" aria-label="Subscription"><div><h2>Subscription</h2><p>View your workspace plan and billing details.</p></div><Link className="button button-secondary return-button" to="/app/billing">Manage subscription</Link></section>}</>}{section==='notifications'&&<><WorkPreferences/><SuitePreferences/></>}{section==='handovers'&&<HandoverSettings/>}{section==='planning'&&<PlanningCalendarSettings/>}{section==='stars'&&<CompetitionSettings/>}{section==='integrations'&&<ConnectionSettings/>}{section==='privacy'&&<><MarketingEmailPreferences/><section className="card"><h2>Cookie preferences</h2><p>Analytics and advertising cookies are separate from email subscriptions.</p><CookieSettingsLink/></section></>}</div></div></div>
 }
 
