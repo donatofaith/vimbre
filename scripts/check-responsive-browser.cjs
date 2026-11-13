@@ -41,7 +41,7 @@ const {webkit}=require('playwright');const assert=require('node:assert/strict');
   await page.locator('.vc-details:not(.vc-connector-panel)').evaluate(el=>el.open=true);
   await page.getByLabel('Source date',{exact:true}).fill('2026-10-24');
   await fits('Capture '+name);
-  if(width<=1024){assert(await page.getByRole('button',{name:'Open workspace menu',exact:true}).isVisible());const sidebar=await page.locator('.vw-sidebar').boundingBox();assert(sidebar.width>=width-2,'Tablet sidebar must not take a content column');await page.getByRole('button',{name:'Open workspace menu',exact:true}).click();await page.getByRole('link',{name:'My role',exact:true}).waitFor();await page.getByRole('button',{name:'Close menu',exact:true}).click();}
+  if(width<=1024){assert(await page.getByRole('button',{name:'Open workspace menu',exact:true}).isVisible());await page.getByRole('button',{name:'Open workspace menu',exact:true}).click();const sidebar=await page.locator('.vw-sidebar').boundingBox();assert(sidebar&&sidebar.width>=width-2,'Tablet menu should cover the content column');await page.getByRole('link',{name:'My role',exact:true}).waitFor();await page.getByRole('button',{name:'Close menu',exact:true}).click();}
   await source.focus();assert.equal(await source.inputValue(),'Confirm the supplier review on Friday.');
   if(['ipad','ipad-air','ipad-pro-large','ipad-landscape'].includes(name))await page.screenshot({path:`/tmp/vimbre-landing-responsive-capture-${name}.png`,fullPage:true});
  }
