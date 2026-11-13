@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { useAuth } from './AuthProvider'
 import { authMessage, isSignupDuplicate, passwordProblem } from './validation'
+import { checkPasswordExposure } from './password-exposure'
 import { BrandLogo } from '../../components/ui/BrandLogo'
 import { AuthChallenge } from './AuthChallenge'
 import './account.css'
@@ -303,6 +304,13 @@ export function AuthPage({ mode }: { mode: Mode }) {
     setBusy(true)
 
     try {
+      if (mode === 'signup' || mode === 'reset') {
+        const exposure = await checkPasswordExposure(password)
+        if (exposure === 'compromised') {
+          setError('This password was found in a data breach. Choose a different password.')
+          return
+        }
+      }
       if (mode === 'signup') {
         const company = signupMode==='individual'?'Personal workspace':String(form.get('company')??'').trim() || (signupMode==='sole_founder'?'Founder workspace':'')
         const name = String(form.get('name')).trim()
