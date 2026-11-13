@@ -64,7 +64,7 @@ const assert = require('node:assert/strict');
     await page.getByRole('link',{name:'Settings',exact:true}).click();await page.getByRole('heading',{name:'Settings',exact:true}).waitFor();
     assert(await page.getByLabel('Account email',{exact:true}).evaluate(el=>el.readOnly));assert.equal(await page.getByLabel('Account email',{exact:true}).inputValue(),user.email);
     assert(await page.getByLabel('Company contact email',{exact:true}).evaluate(el=>el.readOnly));assert(await page.getByLabel('Team structure',{exact:true}).evaluate(el=>el.readOnly));
-    assert.equal(await page.getByRole('link',{name:'view plans and subscribe',exact:true}).getAttribute('href'),'/#pricing');
+    assert.equal(await page.getByRole('link',{name:'Manage subscription',exact:true}).getAttribute('href'),'/app/billing');
     await page.getByLabel('Company name',{exact:true}).fill('Team test company');await page.getByRole('button',{name:'Save settings',exact:true}).click();await page.getByRole('status').filter({hasText:'Company settings saved.'}).waitFor();
     const settingsWrite=requests.filter(row=>row.path.endsWith('/companies')&&row.args).at(-1);assert.deepEqual(Object.keys(settingsWrite.args),['name']);
     await page.getByRole('link',{name:'Team',exact:true}).click();
