@@ -15,15 +15,16 @@ export function AnalyticsConsent(){
   const a=analyticsConsent(),ads=marketingConsent()
   if(!a&&!ads)return
   const marker=[a??'unknown',ads??'unknown'].join(':')
-  if(lastSynced.current===marker)return
   let live=true
   void supabase.auth.getUser().then(async({data})=>{
    if(!live||!data.user)return
+   const scopedMarker=data.user.id+':'+marker
+   if(lastSynced.current===scopedMarker)return
    const tasks=[] as PromiseLike<unknown>[]
    if(a)tasks.push(supabase.rpc('console_contact_preferences' as never,{p_action:'analytics_cookies',p_value:a} as never))
    if(ads)tasks.push(supabase.rpc('console_contact_preferences' as never,{p_action:'advertising_cookies',p_value:ads} as never))
    const results=await Promise.all(tasks)
-   if(live&&results.every(x=>!('error' in (x as object))||!(x as {error:unknown}).error))lastSynced.current=marker
+   if(live&&results.every(x=>!('error' in (x as object))||!(x as {error:unknown}).error))lastSynced.current=scopedMarker
   }).catch(()=>{/* Cookie choice stays local if the server is unavailable. */})
   return()=>{live=false}
  },[pathname,consent,marketing])
