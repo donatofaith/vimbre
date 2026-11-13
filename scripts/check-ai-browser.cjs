@@ -59,7 +59,7 @@ const assert = require('node:assert/strict');
     const requests=calls.filter(c=>c.path.endsWith('/ai-run')).length;await page.getByRole('button',{name:'Draft role summary',exact:true}).click();await page.getByLabel('Check before saving',{exact:true}).waitFor();assert.equal(calls.filter(c=>c.path.endsWith('/ai-run')).length,requests,'Unchanged summary source reuses cached result');await page.getByRole('button',{name:'Discard',exact:true}).click();
     await page.goto('http://127.0.0.1:5173/app/weekly-summary');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();
     await page.goto('http://127.0.0.1:5173/app/weekly-summary');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();await page.getByLabel('Additional notes (optional)',{exact:true}).fill('Supplier notes');limited=true;await page.getByRole('button',{name:'Use my records',exact:true}).click();await page.getByRole('alert').filter({hasText:'AI limit'}).waitFor();await page.locator('textarea[placeholder="Generate a summary from your records, or write here."]').fill('Manual summary stays editable.');
-    await page.getByRole('link',{name:'Contact support',exact:true}).waitFor();
+    await page.getByRole('link',{name:'Help & Support',exact:true}).waitFor();
     allowance={enabled:true,warning:true,blocked:false,period:'day',daily_percent:80,monthly_percent:10,daily_reset_at:'2026-10-23T00:00:00Z',monthly_reset_at:'2026-11-01T00:00:00Z'};
     await page.evaluate(()=>window.dispatchEvent(new Event('vimbre:ai-usage')));
     const quota=page.getByRole('status').filter({hasText:'80% of its daily AI allowance'});await quota.waitFor();
