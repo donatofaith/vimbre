@@ -75,7 +75,7 @@ const { randomUUID } = require('node:crypto');
       await route.fulfill({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
     });
     await page.goto('http://127.0.0.1:5173/login'); assert.equal(await page.getByLabel('Email address').inputValue(), ''); assert.equal(await page.getByLabel('Email address').getAttribute('placeholder'), 'you@example.com'); await page.getByLabel('Email address').fill(user.email); await page.getByLabel('Password', { exact: true }).fill('actions-test-password'); await page.getByRole('button', { name: 'Log in', exact: true }).click(); await page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / }).waitFor();
-    profile={...profile,role:'manager'};await page.setViewportSize({width:360,height:800});await page.reload();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();
+    profile={...profile,role:'manager'};await page.setViewportSize({width:360,height:800});await page.reload();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();const cookies=page.getByRole('button',{name:'Reject optional',exact:true});if(await cookies.isVisible())await cookies.click();
     actions.push({id:randomUUID(),company_id:company.id,owner_id:colleague.id,title:'Colleague completed report',due_date:'2026-10-16',status:'done',completed_at:new Date().toISOString(),completion_note:'Figures checked and report sent.'});
     await page.getByRole('button', { name: 'Open workspace menu', exact: true }).click(); await page.getByRole('link', { name: 'Team activity', exact: true }).click(); await page.getByRole('heading', { name: 'Team activity', exact: true }).waitFor();
     assert(await page.getByRole('button',{name:'Visibility',exact:true}).isVisible());
@@ -141,7 +141,7 @@ const { randomUUID } = require('node:crypto');
     assert.equal(await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Team activity',exact:true}).count(),0);
     assert.equal(calls.filter(row=>row.path.endsWith('/profiles')&&row.params.select==='id,full_name').length,rosterCalls);
     await page.goto('http://127.0.0.1:5173/app');
-    await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();
+    await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();const cookies=page.getByRole('button',{name:'Reject optional',exact:true});if(await cookies.isVisible())await cookies.click();
 
     assert.equal(errors.length, 0, JSON.stringify(errors)); console.log(JSON.stringify({managerReadOnly:'passed',teamOverview:'passed',privacy:'passed',responsive:'passed',network:'intercepted'}));
   } finally { await browser.close(); await server.close(); }
