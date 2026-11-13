@@ -15,7 +15,7 @@ export function AnnouncementsPage(){
  const reading=useRef(new Set<string>())
  useEffect(()=>{
   let alive=true;setLoading(true);setError('')
-  void supabase.rpc('console_customer_notices',{p_action:'list'}).then(({data,error})=>{
+  void Promise.resolve(supabase.rpc('console_customer_notices',{p_action:'list'})).then(({data,error})=>{
    if(!alive)return
    const result=data as Response|null
    if(error||!result?.ok||!Array.isArray(result.data?.items))setError('Updates could not be loaded. Try again.')
@@ -27,7 +27,7 @@ export function AnnouncementsPage(){
  useEffect(()=>{
   if(!current||current.read_at||reading.current.has(current.id))return
   const id=current.id;reading.current.add(id)
-  void supabase.rpc('console_customer_notices',{p_action:'read',p_id:id}).then(({data,error})=>{
+  void Promise.resolve(supabase.rpc('console_customer_notices',{p_action:'read',p_id:id})).then(({data,error})=>{
    if(error||!(data as {ok?:boolean}|null)?.ok)throw Error('read failed')
    setItems(old=>old.map(n=>n.id===id?{...n,read_at:new Date().toISOString()}:n))
    setReadError('')
