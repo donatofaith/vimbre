@@ -259,10 +259,11 @@ const assert = require('node:assert/strict')
     await page.getByRole('button', { name: 'New chat', exact: true }).click()
     let dialog = page.getByRole('dialog', { name: 'New chat', exact: true })
     await dialog.getByLabel('Conversation type').selectOption('group')
-    assert.equal(await dialog.getByLabel('Group name').count(), 0)
+    await dialog.getByLabel('Chat name').fill('Team chat')
+    await dialog.getByLabel('All current teammates').check()
     assert.equal(await dialog.getByRole('group', {name:'Choose teammates'}).count(), 0)
     await dialog
-      .getByRole('button', { name: 'Open Team chat', exact: true })
+      .getByRole('button', { name: 'Create team chat', exact: true })
       .click()
     await page
       .getByRole('heading', { name: 'Team chat', exact: true })

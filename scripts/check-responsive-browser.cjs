@@ -38,7 +38,7 @@ const {webkit}=require('playwright');const assert=require('node:assert/strict');
  for(const [name,width,height] of matrix){
   await page.setViewportSize({width,height});
   const source=page.getByLabel('Paste the conversation.',{exact:true});await source.waitFor();await source.fill('Confirm the supplier review on Friday.');
-  await page.locator('.vc-details').evaluate(el=>el.open=true);
+  await page.locator('.vc-details:not(.vc-connector-panel)').evaluate(el=>el.open=true);
   await page.getByLabel('Source date',{exact:true}).fill('2026-10-24');
   await fits('Capture '+name);
   if(width<=1024){assert(await page.getByRole('button',{name:'Menu',exact:true}).isVisible());const sidebar=await page.locator('.vw-sidebar').boundingBox();assert(sidebar.width>=width-2,'Tablet sidebar must not take a content column');await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('link',{name:'My role',exact:true}).waitFor();await page.getByRole('button',{name:'Close menu',exact:true}).click();}
