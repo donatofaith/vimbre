@@ -12,8 +12,8 @@ import {ConnectionSettings} from '../capture/ConnectionSettings'
 import {SuitePreferences} from '../my-day/SuitePreferences'
 import '../handovers/handover.css'
 import { WorkPreferences } from '../my-day/WorkPreferences'
-import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
@@ -23,7 +23,10 @@ import { Button } from '../../components/ui/Button'
 const categories=[['profile','My profile'],['company','Company'],['notifications','Notifications'],['handovers','Handovers'],['planning','Planning'],['stars','Stars'],['integrations','Integrations'],['privacy','Privacy & email']]
 export function CompanySettings() {
   const { company, profile, session, refresh } = useAuth()
-  const [section,setSection]=useState(profile?.role==='hr_admin'?'company':'profile')
+  const { hash } = useLocation()
+  const [section,setSection]=useState(hash === '#connections' ? 'integrations' : profile?.role==='hr_admin'?'company':'profile')
+  // Capture's 'Manage connected tools' link points to this section.
+  useEffect(() => { if (hash === '#connections') setSection('integrations') }, [hash])
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
