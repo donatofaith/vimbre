@@ -17,6 +17,7 @@ import {BillingSettings} from '../features/billing/BillingSettings'
 import { BlogRoute } from '../features/public/BlogPage'
 import { HomePage } from '../features/public/HomePage'
 import { HelpPage } from '../features/support/HelpPage'
+import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
 
 const SharedHandoverPage = lazy(() => import('../features/handovers/HandoversPage').then(module => ({default:module.SharedHandoverPage})))
 const WeeklySummaryPage = lazy(() => import('../features/my-day/WeeklySummaryPage').then(module => ({default:module.WeeklySummaryPage})))
@@ -246,6 +247,8 @@ export function App() {
               <Route path="settings" element={<CompanySettings />} />
               <Route path="billing" element={<BillingSettings />} />
               <Route path="help" element={<HelpPage />} />
+              <Route path="updates" element={<AnnouncementsPage />} />
+              <Route path="my-day" element={<Navigate replace to="/app/updates" />} />
 
               <Route
                 path="*"

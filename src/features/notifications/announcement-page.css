@@ -1,0 +1,21 @@
+.announcement-page{display:grid;gap:22px;width:100%;max-width:1100px;margin:0 auto}
+.announcement-header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.announcement-header h1{margin:4px 0 10px;color:#152d4b}
+.announcement-header p{margin:0;color:#65758a;line-height:1.5}
+.announcement-eyebrow{font-weight:750;color:#2867ba!important;letter-spacing:.07em;text-transform:uppercase;font-size:12px}
+.announcement-grid{display:grid;grid-template-columns:minmax(250px,2fr) minmax(0,3fr);border:1px solid #dee8f4;border-radius:16px;overflow:hidden;background:#fff;min-height:480px}
+.announcement-list{display:flex;flex-direction:column;gap:5px;padding:12px;border-right:1px solid #dee8f4;max-height:75vh;overflow:auto}
+.announcement-list-row{display:grid;gap:7px;position:relative;border:1px solid transparent;border-radius:11px;background:none;color:#263e5e;text-align:left;padding:16px;cursor:pointer}
+.announcement-list-row:hover,.announcement-list-row.selected{background:#eef5ff;border-color:#d4e3f8}
+.announcement-list-row strong{padding-right:15px;font-size:15px;overflow-wrap:anywhere}
+.announcement-list-row small{color:#64748b}
+.announcement-list-row>span:not(.announcement-unread){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6a788d;font-size:13px}
+.announcement-unread{position:absolute;right:14px;top:18px;width:9px;height:9px;border-radius:50%;background:#256ddd}
+.announcement-detail{padding:clamp(18px,3vw,38px);min-width:0}
+.announcement-detail h2{font-size:clamp(22px,3vw,30px);line-height:1.25;overflow-wrap:anywhere;color:#152d4b;margin:12px 0 10px}
+.announcement-detail time{font-size:13px;color:#738297}
+.announcement-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8;margin:26px 0;color:#364c65}
+.announcement-actions{display:flex;gap:12px;flex-wrap:wrap}
+.announcement-error{background:#fff2e9;border-radius:9px;padding:13px;color:#a25428}
+.announcement-empty{display:grid;align-content:center;min-height:250px;color:#67768a}
+@media(max-width:750px){.announcement-grid{grid-template-columns:1fr}.announcement-list{max-height:270px;border-right:0;border-bottom:1px solid #dee8f4}.announcement-detail{min-height:275px}.announcement-actions>*{flex:1 1 140px;text-align:center}}

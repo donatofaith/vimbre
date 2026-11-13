@@ -14,6 +14,7 @@ import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 import { useChat } from '../chat/chat-context'
 import { chatTime } from '../chat/chat-types'
 import { useWorkNotifications } from './useWorkNotifications'
+import {noticePath} from './announcement-routes'
 import { reminderDate, reminderLabel, reminderPath } from './notification-utils'
 export function Notifications() {
  const {profile}=useAuth()
@@ -63,7 +64,7 @@ export function Notifications() {
  {suite.error&&<p role="alert">Task updates could not be refreshed. <button onClick={suite.refresh}>Retry task updates</button></p>}
  {suiteRows.length>0&&<section><h3>Task updates</h3><ul>{suiteRows.map(n=><li key={n.id}><Link to={n.title==='Your day in review'&&/^\d{4}-\d{2}-\d{2} · /.test(n.body)?`/app?review_day=${n.body.slice(0,10)}`:n.task_id?`/app?comment_task=${n.task_id}`:'/app'} onClick={()=>{void suite.read(n.id);dialog.current?.close()}}><strong>{n.title}</strong><span>{n.body}</span>{n.task_status&&<small>{n.task_status==='done'?'Done':n.task_status==='in_progress'?'In progress':'To do'}</small>}</Link></li>)}</ul></section>}
  {service.error&&<p role="alert">Support and announcements could not be refreshed. <button onClick={service.refresh}>Retry</button></p>}
- {service.rows.length>0&&<section><h3>Updates</h3><ul>{service.rows.map(n=><li key={n.id} data-unread={!n.read_at}><Link to={n.link} onClick={()=>{void service.read(n.id);dialog.current?.close()}}><strong>{n.title}</strong><span>{n.body}</span></Link></li>)}</ul></section>}
+ {service.rows.length>0&&<section><h3>Updates</h3><ul>{service.rows.map(n=><li key={n.id} data-unread={!n.read_at}><Link to={n.kind==='broadcast'?noticePath(n.id):n.link} onClick={()=>{if(n.kind!=='broadcast'&&n.kind!=='support')void service.read(n.id);dialog.current?.close()}}><strong>{n.title}</strong><span>{n.body}</span></Link></li>)}</ul></section>}
  {tasks.error&&<p role="alert" className="field-error">Task reminders could not be loaded. <button onClick={tasks.refresh}>Retry task reminders</button></p>}
  {captures.error&&<p className="field-error" role="alert">Capture notifications could not be loaded. <button onClick={captures.refresh}>Retry capture notifications</button></p>}
  {captures.rows.length>0&&<section aria-labelledby="capture-alerts-title"><h3 id="capture-alerts-title">Captures</h3><ul>{captures.rows.map(n=><li key={n.id}><Link to={`/app/capture?capture=${n.id}`} onClick={()=>{void receipts.read('capture',n.id);dialog.current?.close()}}><strong>New capture received.</strong><span>{n.title}</span></Link></li>)}</ul></section>}
