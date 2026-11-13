@@ -78,7 +78,7 @@ const { randomUUID } = require('node:crypto');
     profile={...profile,role:'manager'};await page.setViewportSize({width:360,height:800});await page.reload();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();
     actions.push({id:randomUUID(),company_id:company.id,owner_id:colleague.id,title:'Colleague completed report',due_date:'2026-10-16',status:'done',completed_at:new Date().toISOString(),completion_note:'Figures checked and report sent.'});
     await page.getByRole('button', { name: 'Open workspace menu', exact: true }).click(); await page.getByRole('link', { name: 'Team activity', exact: true }).click(); await page.getByRole('heading', { name: 'Team activity', exact: true }).waitFor();
-    await page.getByText('See what your team has captured, finished and left open.',{exact:true}).waitFor();
+    assert(await page.getByRole('button',{name:'Visibility',exact:true}).isVisible());
     await page.getByRole('link', { name: colleague.full_name, exact: true }).waitFor();
     for (const width of [320,360,390,430,640,768,820,834,1024,1180,1280,1366,1440,1920]) {
       await page.setViewportSize({width,height:900});
