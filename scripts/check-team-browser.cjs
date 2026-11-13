@@ -21,6 +21,7 @@ const assert = require('node:assert/strict');
       if (url.pathname.endsWith('/token')) body = { access_token: 'browser-token', refresh_token: 'browser-refresh', expires_in: 3600, token_type: 'bearer', user };
       else if (url.pathname.endsWith('/user')) body = user;
       else if (url.pathname.endsWith('/company_active_member_count')) body = 2;
+      else if (url.pathname.endsWith('/company_workspace_structure')) body = {plan:'Free',team_mode:'small',member_count:2};
       else if (url.pathname.endsWith('/work_notification_inbox')) body={unread:0,count:0,items:[]};
       else if(url.pathname.endsWith('/myday_alerts'))body=[];
       else if(url.pathname.endsWith('/myday_preferences'))body={timezone:'Europe/London',reminder_time:'09:00',email_enabled:true,email_delivery_ready:false};
