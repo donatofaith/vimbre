@@ -8,6 +8,8 @@ module.exports=(user,tasks)=>{
  if(op==='preferences'){Object.assign(state.settings,d);return {}};
  if(op==='company'){Object.assign(state.flags,d);return {}};
  if(op==='people'||op==='mention_people')return [{id:'33333333-3333-4333-8333-333333333333',name:'Sam Reviewer',role:'employee'}];
+ if(op==='assign_people')return {people:[{id:'33333333-3333-4333-8333-333333333333',name:'Sam Reviewer',role:'employee',department_id:null}],departments:[]};
+ if(op==='assign_many'){for(const recipient of d.recipient_ids||[])state.waiting.push({id:randomUUID(),source_task:id,title:d.title,details:d.details,recipient_id:recipient,recipient_name:'Sam Reviewer',status:'pending'});return {created:state.waiting.length}};
  if(op==='templates')return state.templates;
  if(op==='template_save'){let t=state.templates.find(t=>t.id===id);if(!t){t={id,owner_id:user.id};state.templates.push(t)}Object.assign(t,d);return id}
  if(op==='template_delete'){state.templates=state.templates.filter(t=>t.id!==id);return {}}

@@ -52,22 +52,21 @@ const assert = require('node:assert/strict');
     await page.getByRole('heading',{name:/^Good (morning|afternoon|evening),/}).waitFor();
     await page.getByRole('link',{name:'Weekly summary',exact:true}).click();
     const summary=page.getByRole('main');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();await summary.getByRole('button',{name:'Use my records',exact:true}).click();
-    await page.waitForFunction(()=>document.querySelector('main textarea')?.value.includes('Supplier reviews'));
-    assert((await summary.getByLabel('Notes to use',{exact:true}).inputValue()).includes('Reduce meetings'));
-    await summary.getByRole('button',{name:'Generate draft',exact:true}).click();await summary.getByLabel('Draft',{exact:true}).waitFor();assert((await summary.getByLabel('Draft',{exact:true}).inputValue()).includes('Recent decisions'));
+    await page.waitForFunction(()=>document.querySelector('textarea[placeholder="Generate a summary from your records, or write here."]')?.value.includes('Recent decisions'));
+    assert((await summary.locator('textarea[placeholder="Generate a summary from your records, or write here."]').inputValue()).includes('Recent decisions'));
     assert.equal(writes.length,0,'Summary generation must not save records');await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog').count(),0);
     await page.goto('http://127.0.0.1:5173/app/role-record');await page.getByRole('button',{name:'Draft role summary',exact:true}).click();await page.getByLabel('Check before saving',{exact:true}).waitFor();assert.equal(roleFixture.state.summary,'','AI draft must not save itself');await page.getByRole('button',{name:'Save summary',exact:true}).click();await page.getByLabel('Check before saving',{exact:true}).waitFor({state:'hidden'});assert(roleFixture.state.summary.includes('Operations role'));
     const requests=calls.filter(c=>c.path.endsWith('/ai-run')).length;await page.getByRole('button',{name:'Draft role summary',exact:true}).click();await page.getByLabel('Check before saving',{exact:true}).waitFor();assert.equal(calls.filter(c=>c.path.endsWith('/ai-run')).length,requests,'Unchanged summary source reuses cached result');await page.getByRole('button',{name:'Discard',exact:true}).click();
     await page.goto('http://127.0.0.1:5173/app/weekly-summary');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();
-    await page.goto('http://127.0.0.1:5173/app/weekly-summary');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();await page.getByLabel('Notes to use',{exact:true}).fill('Supplier notes');limited=true;await page.getByRole('button',{name:'Generate draft',exact:true}).click();await page.getByRole('alert').filter({hasText:'AI limit'}).waitFor();await page.getByRole('button',{name:'Write draft manually',exact:true}).click();await page.getByLabel('Draft',{exact:true}).fill('Manual summary stays editable.');
-    await page.getByRole('link',{name:'Contact support',exact:true}).waitFor();
+    await page.goto('http://127.0.0.1:5173/app/weekly-summary');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();await page.getByLabel('Additional notes (optional)',{exact:true}).fill('Supplier notes');limited=true;await page.getByRole('button',{name:'Use my records',exact:true}).click();await page.getByRole('alert').filter({hasText:'AI limit'}).waitFor();await page.locator('textarea[placeholder="Generate a summary from your records, or write here."]').fill('Manual summary stays editable.');
+    await page.getByRole('link',{name:'Help & Support',exact:true}).waitFor();
     allowance={enabled:true,warning:true,blocked:false,period:'day',daily_percent:80,monthly_percent:10,daily_reset_at:'2026-10-23T00:00:00Z',monthly_reset_at:'2026-11-01T00:00:00Z'};
     await page.evaluate(()=>window.dispatchEvent(new Event('vimbre:ai-usage')));
     const quota=page.getByRole('status').filter({hasText:'80% of its daily AI allowance'});await quota.waitFor();
     allowance={...allowance,blocked:true,period:'month',daily_percent:80,monthly_percent:100};
     await page.evaluate(()=>window.dispatchEvent(new Event('vimbre:ai-usage')));
     await page.getByRole('status').filter({hasText:'AI drafts are paused until 1 November 2026'}).waitFor();
-    assert.equal(await page.getByLabel('Draft',{exact:true}).inputValue(),'Manual summary stays editable.');
+    assert.equal(await page.locator('textarea[placeholder="Generate a summary from your records, or write here."]').inputValue(),'Manual summary stays editable.');
     for(const call of calls.filter(c=>c.path.endsWith('/ai-run'))){assert.deepEqual(Object.keys(call.args).sort(),call.args.document?['document','task','text']:['task','text']);assert([...Object.keys(structured),'role_summary','tasks_extract','tidy_text','weekly_summary','handover_draft'].includes(call.args.task));if(call.args.document){assert.equal(call.args.task,'role_document');assert.equal(call.args.document.media_type,'application/pdf');}}
     for(const call of calls.filter(c=>c.params.limit==='100')){assert.equal(call.params.owner_id,`eq.${user.id}`);assert.equal(call.params.company_id,`eq.${company.id}`);assert.equal(call.params.deleted_at,'is.null');assert(!call.params.select.includes('personal'));}
     assert.equal(calls.filter(c=>/capture_detail|capture_list|responsibility_notes/.test(c.path)).length,0,'Summary context must not load private notes or original sources');

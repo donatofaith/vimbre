@@ -153,6 +153,10 @@ const assert = require('node:assert/strict')
             (m) => m.sender_id !== uid && m.seq > (read.get(c.id) || 0),
           ).length,
         }))
+      else if (path.endsWith('/chat_group_create')) {
+        const c = {id:crypto.randomUUID(),kind:'group',is_team:true,title:a.p_title,updated_at:new Date().toISOString(),members:[{id:uid,full_name:profile.full_name,active:true},...people.filter(p=>a.p_members===null||a.p_members?.includes(p.id))]}
+        conversations.unshift(c);messageMap.set(c.id,[]);body=c.id
+      }
       else if (path.endsWith('/chat_create')) {
         let c =
           a.p_kind === 'direct'
@@ -259,20 +263,21 @@ const assert = require('node:assert/strict')
     await page.getByRole('button', { name: 'New chat', exact: true }).click()
     let dialog = page.getByRole('dialog', { name: 'New chat', exact: true })
     await dialog.getByLabel('Conversation type').selectOption('group')
-    assert.equal(await dialog.getByLabel('Group name').count(), 0)
+    await dialog.getByLabel('Chat name').fill('Team chat')
+    await dialog.getByLabel('All current teammates').check()
     assert.equal(await dialog.getByRole('group', {name:'Choose teammates'}).count(), 0)
     await dialog
-      .getByRole('button', { name: 'Open Team chat', exact: true })
+      .getByRole('button', { name: 'Create team chat', exact: true })
       .click()
     await page
       .getByRole('heading', { name: 'Team chat', exact: true })
       .waitFor()
     for(const width of [320,390,768,980,1024]){
-      await page.setViewportSize({width,height:850});assert.equal(Math.round((await page.locator('.vw-sidebar').boundingBox()).width),width);await page.getByRole('button',{name:'Menu',exact:true}).click();const menu=page.getByRole('dialog',{name:'Workspace menu',exact:true});const b=await menu.boundingBox();assert.equal(Math.round(b.x),0);assert.equal(Math.round(b.y),0);assert.equal(Math.round(b.width),width);assert.equal(Math.round(b.height),850);assert.equal(await page.locator('.vw-workspace').getAttribute('inert'),'');await menu.getByRole('link',{name:'Back to website',exact:true}).scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden');await menu.getByRole('button',{name:'Sign out',exact:true}).focus();await page.keyboard.press('Tab');assert(await menu.getByRole('link',{name:'Vimbre home',exact:true}).evaluate(el=>el===document.activeElement));if(width===390)await page.screenshot({path:'/tmp/mobile32-menu.png'});await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog',{name:'Workspace menu',exact:true}).count(),0);assert.equal(await page.locator('.vw-workspace').getAttribute('inert'),null);
+      await page.setViewportSize({width,height:850});await page.getByRole('button',{name:'Open workspace menu',exact:true}).click();assert.equal(Math.round((await page.locator('.vw-sidebar').boundingBox()).width),width);const menu=page.getByRole('dialog',{name:'Workspace menu',exact:true});const b=await menu.boundingBox();assert.equal(Math.round(b.x),0);assert.equal(Math.round(b.y),0);assert.equal(Math.round(b.width),width);assert.equal(Math.round(b.height),850);assert.equal(await page.locator('.vw-workspace').getAttribute('inert'),'');await menu.getByRole('link',{name:'Back to website',exact:true}).scrollIntoViewIfNeeded();assert.equal(await page.evaluate(()=>document.body.style.overflow),'hidden');await menu.getByRole('button',{name:'Sign out',exact:true}).focus();await page.keyboard.press('Tab');assert(await menu.getByRole('link',{name:'Vimbre home',exact:true}).evaluate(el=>el===document.activeElement));if(width===390)await page.screenshot({path:'/tmp/mobile32-menu.png'});await page.keyboard.press('Escape');assert.equal(await page.getByRole('dialog',{name:'Workspace menu',exact:true}).count(),0);assert.equal(await page.locator('.vw-workspace').getAttribute('inert'),null);
     }
-    await page.setViewportSize({width:390,height:850});const header=page.locator('.chat-thread-header');assert.equal(await header.getByRole('button',{name:'New chat',exact:true}).innerText(),'+');assert.equal(await header.getByRole('button',{name:'Back to conversations',exact:true}).innerText(),'←');assert.equal(await page.locator('.chat-page .vw-page-heading').count(),0);const box=await page.locator('.chat-workspace').boundingBox();assert(Math.abs(box.y+box.height-850)<=2,'Chat should fill remaining screen');assert.equal(await page.getByRole('button',{name:'New chat',exact:true}).count(),1);await page.screenshot({path:'/tmp/mobile32-chat.png'});await page.setViewportSize({width:1440,height:1000});
+    await page.setViewportSize({width:390,height:850});const header=page.locator('.chat-thread-header');assert.equal(await header.getByRole('button',{name:'New chat',exact:true}).innerText(),'+');assert.equal(await header.getByRole('button',{name:'Back to conversations',exact:true}).innerText(),'←');assert.equal(await page.locator('.chat-page .vw-page-heading').count(),0);const box=await page.locator('.chat-workspace').boundingBox();assert(Math.abs(box.y+box.height-850)<=2,'Chat should fill remaining screen');assert.equal(await page.locator('.chat-thread-header').getByRole('button',{name:'New chat',exact:true}).count(),1);await page.screenshot({path:'/tmp/mobile32-chat.png'});await page.setViewportSize({width:1440,height:1000});
     const cid = conversations[0].id
-    assert.equal(conversations.filter(c=>c.is_team).length, 1)
+    assert.equal(conversations.filter(c=>c.is_team).length, 2)
     assert.equal(conversations[0].members.length, 3)
     await page
       .getByLabel('Message', { exact: true })

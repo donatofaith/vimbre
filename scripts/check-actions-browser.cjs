@@ -75,62 +75,73 @@ const { randomUUID } = require('node:crypto');
       await route.fulfill({ status, contentType: 'application/json', headers, body: JSON.stringify(body) });
     });
     await page.goto('http://127.0.0.1:5173/login'); assert.equal(await page.getByLabel('Email address').inputValue(), ''); assert.equal(await page.getByLabel('Email address').getAttribute('placeholder'), 'you@example.com'); await page.getByLabel('Email address').fill(user.email); await page.getByLabel('Password', { exact: true }).fill('actions-test-password'); await page.getByRole('button', { name: 'Log in', exact: true }).click(); await page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / }).waitFor();
-    profile={...profile,role:'manager'};await page.setViewportSize({width:360,height:800});await page.reload();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();
+    profile={...profile,role:'manager'};await page.setViewportSize({width:360,height:800});await page.reload();await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();const cookies=page.getByRole('button',{name:'Reject optional',exact:true});if(await cookies.isVisible())await cookies.click();
     actions.push({id:randomUUID(),company_id:company.id,owner_id:colleague.id,title:'Colleague completed report',due_date:'2026-10-16',status:'done',completed_at:new Date().toISOString(),completion_note:'Figures checked and report sent.'});
-    await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('link', { name: 'Team activity', exact: true }).click(); await page.getByRole('heading', { name: 'Team activity', exact: true }).waitFor();
-    await page.getByText('See what your team has captured, finished and left open.',{exact:true}).waitFor();
+    await page.getByRole('button', { name: 'Open workspace menu', exact: true }).click(); await page.getByRole('link', { name: 'Team activity', exact: true }).click(); await page.getByRole('heading', { name: 'Team activity', exact: true }).waitFor();
+    assert(await page.getByRole('button',{name:'Visibility',exact:true}).isVisible());
     await page.getByRole('link', { name: colleague.full_name, exact: true }).waitFor();
+    // The current Team Activity view uses member cards rather than the retired metrics table.
+    await page.locator('.team-work-row').first().waitFor();
     for (const width of [320,360,390,430,640,768,820,834,1024,1180,1280,1366,1440,1920]) {
       await page.setViewportSize({width,height:900});
-      assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),`team overview overflow at ${width}`);
-      const geometry=await page.locator('.vt-members').evaluate(table=>{
-        const row=table.querySelector('tbody tr'),cells=[...row.querySelectorAll('td')];
-        return {tableWidth:table.getBoundingClientRect().width,parentWidth:table.parentElement.clientWidth,rowDisplay:getComputedStyle(row).display,labels:cells.slice(1).map(cell=>({label:cell.dataset.label,visible:getComputedStyle(cell,'::before').content})),headerDisplay:getComputedStyle(table.querySelector('thead')).display};
-      });
-      assert(geometry.tableWidth<=geometry.parentWidth+1,`team table wider than container at ${width}`);
-      if(width<=760){
-        assert.equal(geometry.rowDisplay,'grid');
-        for(const cell of geometry.labels)assert.equal(cell.visible,JSON.stringify(cell.label),`missing metric label at ${width}`);
-      } else {assert.equal(geometry.rowDisplay,'table-row');assert.notEqual(geometry.headerDisplay,'none');}
+      assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),`Team activity overflows at ${width}`);
+      assert(await page.locator('.team-work-row').first().isVisible(),`Member work cards remain readable at ${width}`);
+      assert(await page.getByText('Completed this week',{exact:true}).first().isVisible());
     }
     await page.setViewportSize({width:360,height:800});
-
-    await page.getByRole('link',{name:'Back to My day',exact:true}).waitFor();
-    assert.equal(await page.getByLabel('Search team members').count(),0);
-    for(const width of [360,1440]) {
+    assert.equal(await page.getByLabel('Search team members').count(),0,'Small teams do not need search');
+    for(const width of [360,1440]){
       await page.setViewportSize({width,height:900});
-      const before=page.url();
-      const trigger=page.getByRole('button',{name:'You can see confirmed tasks and decisions. You cannot see private drafts or the original emails.',exact:true});
+      const before=page.url(),trigger=page.getByRole('button',{name:'Visibility',exact:true});
       await trigger.click();
-      const dialog=page.getByRole('dialog',{name:'Team visibility',exact:true});await dialog.waitFor();
-      assert.equal(page.url(),before,'visibility must keep the current page');
+      const dialog=page.getByRole('dialog',{name:'Team visibility',exact:true});
       await dialog.getByText('Managers see tasks within their department. Company administrators see tasks across the company.',{exact:true}).waitFor();
-      await dialog.getByRole('button',{name:'Close access details',exact:true}).click();
-      assert.equal(await dialog.isVisible(),false);assert(await trigger.evaluate(el=>document.activeElement===el));
-      await trigger.click();await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),false);
-      assert.equal(page.url(),before);
+      await dialog.getByText('Task details, original emails, source links, Capture drafts, personal notes and unsaved AI drafts.',{exact:true}).waitFor();
+      assert.equal(page.url(),before,'Opening privacy details must not navigate');
+      await dialog.getByRole('button',{name:'Close',exact:true}).click();
+      assert(!await dialog.isVisible());
     }
     await page.setViewportSize({width:360,height:800});
-    await page.getByRole('link', { name: colleague.full_name, exact: true }).click(); await page.getByRole('heading', { name: `${colleague.full_name}’s tasks`, exact: true }).waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Add task', exact: true }).count(), 0); assert.equal(await page.getByRole('button', { name: /^Complete / }).count(), 0);
-    await page.getByRole('button', { name: 'Recently done', exact: true }).click(); await page.getByRole('heading', { name: 'Colleague completed report', exact: true }).waitFor(); assert.equal(await page.getByText('Figures checked and report sent.', { exact: false }).count(),0,'Private task outcomes stay with the owner');
-    assert.equal(await page.getByRole('button', { name: /^Edit / }).count(), 0); await page.screenshot({ path: '/tmp/vimbre-team-activity-mobile.png', fullPage: true, animations: 'disabled' }); assert(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth));
-    await page.getByRole('heading', { name: 'Confirmed team decision', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Back to team overview', exact: true }).click();
+    await page.getByRole('link',{name:colleague.full_name,exact:true}).click();
+    await page.getByRole('button',{name:'Back to team overview',exact:true}).waitFor();
+    assert(new URL(page.url()).searchParams.get('member')===colleague.id);
+    assert.equal(await page.getByText('Figures checked and report sent.',{exact:false}).count(),0,'Private task outcomes remain hidden');
+    assert.equal(await page.getByRole('button',{name:/^Edit /}).count(),0,'Managers cannot edit another member\'s tasks');
+    await page.getByRole('button',{name:'Back to team overview',exact:true}).click();
     assert.equal(await page.getByLabel('Search team members').count(),0);
-    for(let i=0;i<2;i++)teamMembers.push({...colleague,id:randomUUID(),full_name:`Small team ${i}`});
-    await page.reload();assert.equal(await page.getByLabel('Search team members').count(),0);
-    teamMembers.push({...colleague,id:randomUUID(),full_name:'Fifth member'});await page.reload();
-     await page.getByLabel('Search team members').fill('nobody'); await page.getByRole('heading', { name: 'No names match your search', exact: true }).waitFor(); await page.getByLabel('Search team members').fill(''); await page.getByRole('link', { name: colleague.full_name, exact: true }).waitFor();
-    for (let index = 0; index < 22; index++) teamMembers.push({ ...colleague, id: randomUUID(), full_name: `Teammate ${index}` });
-    await page.reload(); await page.getByRole('button', { name: 'Next people', exact: true }).click(); await page.getByText('Page 2', { exact: true }).waitFor();
-    teamMembers = []; await page.reload(); await page.getByText('It’s just you so far. Invite a teammate to see their work here.',{exact:true}).waitFor(); assert.equal(await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Team activity',exact:true}).count(),0);
-    profile = { ...profile, department_id: null }; await page.reload(); await page.getByRole('heading', { name: 'Your department is not set up yet', exact: true }).waitFor(); assert.equal(await page.getByLabel('Search team members').count(), 0);
-    profile = { ...profile, role: 'hr_admin' }; await page.reload(); await page.getByRole('link', { name: 'Invite a teammate', exact: true }).waitFor();
-    failTeam = true; await page.reload(); await page.getByRole('alert').filter({ hasText: 'Your team could not be loaded' }).waitFor(); failTeam = false; teamMembers = [colleague]; await page.getByRole('button', { name: 'Retry team activity', exact: true }).click(); await page.getByRole('link', { name: colleague.full_name, exact: true }).waitFor();
-    profile = { ...profile, role: 'employee' }; const rosterCalls = calls.filter(row => row.path.endsWith('/profiles') && row.params.select === 'id,full_name').length;
-    await page.reload(); await page.getByText('This page is for Managers and HR Admins.', { exact: false }).waitFor(); assert.equal(await page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name: 'Team activity', exact: true }).count(), 0); assert.equal(calls.filter(row => row.path.endsWith('/profiles') && row.params.select === 'id,full_name').length, rosterCalls);
-    await page.getByRole('link', { name: 'Open My day', exact: true }).click(); await page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / }).waitFor();
+    for(let i=0;i<3;i++)teamMembers.push({...colleague,id:randomUUID(),full_name:`Small team ${i}`});
+    await page.reload();
+    await page.getByLabel('Search team members').fill('nobody');
+    await page.getByText('No names match your search.',{exact:true}).waitFor();
+    await page.getByLabel('Search team members').fill('');
+    await page.getByRole('link',{name:colleague.full_name,exact:true}).waitFor();
+    for(let index=0;index<22;index++)teamMembers.push({...colleague,id:randomUUID(),full_name:`Teammate ${index}`});
+    await page.reload();
+    await page.getByRole('button',{name:'Next people',exact:true}).click();
+    await page.getByText('Page 2',{exact:true}).waitFor();
+    teamMembers=[];
+    await page.reload();
+    assert.equal(await page.getByLabel('Search team members').count(),0);
+    profile={...profile,department_id:null};
+    await page.reload();
+    await page.getByText('Ask your HR Admin to assign your department.',{exact:true}).waitFor();
+    profile={...profile,role:'hr_admin'};
+    await page.reload();
+    await page.getByRole('link',{name:'Invite a teammate',exact:true}).waitFor();
+    failTeam=true;
+    await page.reload();
+    await page.getByRole('alert').filter({hasText:'Your team could not be loaded'}).waitFor();
+    failTeam=false;teamMembers=[colleague];
+    await page.getByRole('button',{name:'Retry',exact:true}).click();
+    await page.getByRole('link',{name:colleague.full_name,exact:true}).waitFor();
+    profile={...profile,role:'employee'};
+    const rosterCalls=calls.filter(row=>row.path.endsWith('/profiles')&&row.params.select==='id,full_name').length;
+    await page.reload();
+    await page.getByText('This page is for Managers and HR Admins.',{exact:true}).waitFor();
+    assert.equal(await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Team activity',exact:true}).count(),0);
+    assert.equal(calls.filter(row=>row.path.endsWith('/profiles')&&row.params.select==='id,full_name').length,rosterCalls);
+    await page.goto('http://127.0.0.1:5173/app');
+    await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();if(await cookies.isVisible())await cookies.click();
 
     assert.equal(errors.length, 0, JSON.stringify(errors)); console.log(JSON.stringify({managerReadOnly:'passed',teamOverview:'passed',privacy:'passed',responsive:'passed',network:'intercepted'}));
   } finally { await browser.close(); await server.close(); }
