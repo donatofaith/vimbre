@@ -11,6 +11,7 @@ import {ConnectionSettings} from '../capture/ConnectionSettings'
 import {SuitePreferences} from '../my-day/SuitePreferences'
 import '../handovers/handover.css'
 import { WorkPreferences } from '../my-day/WorkPreferences'
+import { MarketingEmailPreferences } from './MarketingEmailPreferences'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -48,6 +49,6 @@ export function CompanySettings() {
     <CompanyStructure field/>
     {error && <p role="alert" className="field-error">{error}</p>}{message && <p role="status">{message}</p>}
     <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</Button>
-  </form> : <p>Contact your company administrator to change company settings.</p>}</section>{company.created_by===profile.id&&<section className="card billing-summary" aria-label="Subscription"><div><h2>Subscription</h2><p>View your workspace plan and billing details.</p></div><Link className="button button-secondary return-button" to="/app/billing">Manage subscription</Link></section>}</>}{section==='notifications'&&<><WorkPreferences/><SuitePreferences/></>}{section==='handovers'&&<HandoverSettings/>}{section==='planning'&&<PlanningCalendarSettings/>}{section==='stars'&&<CompetitionSettings/>}{section==='integrations'&&<ConnectionSettings/>}{section==='privacy'&&<section className="card"><h2>Cookie preferences</h2><p>Manage optional website analytics.</p><CookieSettingsLink/></section>}</div></div></div>
+  </form> : <p>Contact your company administrator to change company settings.</p>}</section>{company.created_by===profile.id&&<section className="card billing-summary" aria-label="Subscription"><div><h2>Subscription</h2><p>View your workspace plan and billing details.</p></div><Link className="button button-secondary return-button" to="/app/billing">Manage subscription</Link></section>}</>}{section==='notifications'&&<><WorkPreferences/><SuitePreferences/><MarketingEmailPreferences/></>}{section==='handovers'&&<HandoverSettings/>}{section==='planning'&&<PlanningCalendarSettings/>}{section==='stars'&&<CompetitionSettings/>}{section==='integrations'&&<ConnectionSettings/>}{section==='privacy'&&<section className="card"><h2>Cookie preferences</h2><p>Manage optional website analytics.</p><CookieSettingsLink/></section>}</div></div></div>
 }
 
