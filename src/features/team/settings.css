@@ -12,3 +12,11 @@
 .settings-company-form>.button{justify-self:end;width:auto}
 @media(max-width:1000px){.settings-shell{grid-template-columns:200px minmax(0,1fr)}.settings-company-form{grid-template-columns:1fr}}
 @media(max-width:760px){.settings-shell{grid-template-columns:minmax(0,1fr)}.settings-navigation{display:none}.settings-mobile-category{display:grid;gap:8px;font-size:14px;font-weight:600}.settings-mobile-category select{width:100%;min-height:44px;font:inherit;font-size:16px}.vw-shell.app-shell .settings-layout{gap:16px}.settings-company-form>.button{width:100%}}
+
+.marketing-email-settings{display:grid;gap:14px}
+.marketing-email-settings>p{margin:0;line-height:1.6}
+.marketing-email-settings>.button{justify-self:start}
+.marketing-email-agreement{display:flex;align-items:flex-start;gap:11px;line-height:1.55}
+.marketing-email-agreement input{flex:0 0 auto;margin-top:5px;accent-color:#245fc8;width:18px;height:18px}
+.marketing-email-status{color:#526579}
+@media(max-width:760px){.marketing-email-settings>.button{width:100%}}
