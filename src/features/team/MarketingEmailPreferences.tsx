@@ -14,12 +14,16 @@ export function MarketingEmailPreferences(){
  const [notice,setNotice]=useState('')
  useEffect(()=>{
   let active=true
-  void supabase.rpc('console_contact_preferences',{p_action:'read'}).then(({data,error})=>{
-   if(!active)return
-   if(error||(data as PreferenceResponse|null)?.ok!==true){setError('Email preferences are temporarily unavailable. Please try again.')}
-   else {const value=(data as PreferenceResponse).data?.email_consent;setCurrent(value==='subscribed'?'subscribed':value==='unsubscribed'?'unsubscribed':'not_subscribed')}
-   setLoaded(true)
-  }).catch(()=>{if(active){setError('Email preferences could not be loaded.');setLoaded(true)}})
+  async function load(){
+   try {
+    const {data,error}=await supabase.rpc('console_contact_preferences',{p_action:'read'})
+    if(!active)return
+    if(error||(data as PreferenceResponse|null)?.ok!==true){setError('Email preferences are temporarily unavailable. Please try again.')}
+    else {const value=(data as PreferenceResponse).data?.email_consent;setCurrent(value==='subscribed'?'subscribed':value==='unsubscribed'?'unsubscribed':'not_subscribed')}
+   } catch {if(active)setError('Email preferences could not be loaded.')}
+   finally {if(active)setLoaded(true)}
+  }
+  void load()
   return()=>{active=false}
  },[])
  async function change(action:'subscribe'|'unsubscribe'){
