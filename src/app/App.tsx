@@ -248,6 +248,7 @@ export function App() {
               <Route path="billing" element={<BillingSettings />} />
               <Route path="help" element={<HelpPage />} />
               <Route path="updates" element={<AnnouncementsPage />} />
+              <Route path="my-day" element={<Navigate replace to="/app/updates" />} />
 
               <Route
                 path="*"
