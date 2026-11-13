@@ -3,11 +3,30 @@ import {Link,useLocation} from 'react-router-dom'
 import {analyticsConsent,resetAnalyticsPage,trackPageView} from '../../lib/analytics'
 import type {AnalyticsConsent as Consent} from '../../lib/analytics'
 import './analytics.css'
+import {supabase} from '../../lib/supabase'
 function marketingConsent():Consent{return typeof window==='undefined'?null:window.vimbreMeta?.consent??null}
 export function CookieSettingsLink(){return <button type="button"className="cookie-settings-link"onClick={()=>window.dispatchEvent(new Event('vimbre:cookie-settings'))}>Cookie settings</button>}
 export function AnalyticsConsent(){
  const {pathname,search,hash}=useLocation(),[consent,setConsent]=useState<Consent>(analyticsConsent),[marketing,setMarketing]=useState<Consent>(marketingConsent),[settings,setSettings]=useState(false),[analyticsChoice,setAnalyticsChoice]=useState(false),[marketingChoice,setMarketingChoice]=useState(false),[error,setError]=useState('')
- const dialog=useRef<HTMLDialogElement>(null),previousFocus=useRef<HTMLElement|null>(null)
+ const dialog=useRef<HTMLDialogElement>(null),previousFocus=useRef<HTMLElement|null>(null),lastSynced=useRef('')
+ // Cookie consent describes analytics/advertising, never permission to send email.
+ useEffect(()=>{
+  if(!pathname.startsWith('/app'))return
+  const a=analyticsConsent(),ads=marketingConsent()
+  if(!a&&!ads)return
+  const marker=[a??'unknown',ads??'unknown'].join(':')
+  if(lastSynced.current===marker)return
+  let live=true
+  void supabase.auth.getUser().then(async({data})=>{
+   if(!live||!data.user)return
+   const tasks=[] as PromiseLike<unknown>[]
+   if(a)tasks.push(supabase.rpc('console_contact_preferences' as never,{p_action:'analytics_cookies',p_value:a} as never))
+   if(ads)tasks.push(supabase.rpc('console_contact_preferences' as never,{p_action:'advertising_cookies',p_value:ads} as never))
+   const results=await Promise.all(tasks)
+   if(live&&results.every(x=>!('error' in (x as object))||!(x as {error:unknown}).error))lastSynced.current=marker
+  }).catch(()=>{/* Cookie choice stays local if the server is unavailable. */})
+  return()=>{live=false}
+ },[pathname,consent,marketing])
  useEffect(()=>{const update=()=>{setConsent(analyticsConsent());setMarketing(marketingConsent())};const open=()=>{previousFocus.current=document.activeElement as HTMLElement;setAnalyticsChoice(analyticsConsent()==='accepted');setMarketingChoice(marketingConsent()==='accepted');setSettings(true)};window.addEventListener('vimbre:analytics-consent',update);window.addEventListener('vimbre:marketing-consent',update);window.addEventListener('vimbre:cookie-settings',open);return()=>{window.removeEventListener('vimbre:analytics-consent',update);window.removeEventListener('vimbre:marketing-consent',update);window.removeEventListener('vimbre:cookie-settings',open)}},[])
  useEffect(()=>{if(consent!=='accepted'){resetAnalyticsPage();return}trackPageView(pathname)},[pathname,search,hash,consent])
  useEffect(()=>{window.vimbreMeta?.pageView(pathname)},[pathname,marketing])
