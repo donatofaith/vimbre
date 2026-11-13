@@ -141,7 +141,7 @@ const { randomUUID } = require('node:crypto');
     assert.equal(await page.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Team activity',exact:true}).count(),0);
     assert.equal(calls.filter(row=>row.path.endsWith('/profiles')&&row.params.select==='id,full_name').length,rosterCalls);
     await page.goto('http://127.0.0.1:5173/app');
-    await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();const cookies=page.getByRole('button',{name:'Reject optional',exact:true});if(await cookies.isVisible())await cookies.click();
+    await page.getByRole('heading',{name:/^Good (morning|afternoon|evening), /}).waitFor();if(await cookies.isVisible())await cookies.click();
 
     assert.equal(errors.length, 0, JSON.stringify(errors)); console.log(JSON.stringify({managerReadOnly:'passed',teamOverview:'passed',privacy:'passed',responsive:'passed',network:'intercepted'}));
   } finally { await browser.close(); await server.close(); }
