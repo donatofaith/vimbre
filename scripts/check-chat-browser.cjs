@@ -277,7 +277,7 @@ const assert = require('node:assert/strict')
     }
     await page.setViewportSize({width:390,height:850});const header=page.locator('.chat-thread-header');assert.equal(await header.getByRole('button',{name:'New chat',exact:true}).innerText(),'+');assert.equal(await header.getByRole('button',{name:'Back to conversations',exact:true}).innerText(),'←');assert.equal(await page.locator('.chat-page .vw-page-heading').count(),0);const box=await page.locator('.chat-workspace').boundingBox();assert(Math.abs(box.y+box.height-850)<=2,'Chat should fill remaining screen');assert.equal(await page.locator('.chat-thread-header').getByRole('button',{name:'New chat',exact:true}).count(),1);await page.screenshot({path:'/tmp/mobile32-chat.png'});await page.setViewportSize({width:1440,height:1000});
     const cid = conversations[0].id
-    assert.equal(conversations.filter(c=>c.is_team).length, 1)
+    assert.equal(conversations.filter(c=>c.is_team).length, 2)
     assert.equal(conversations[0].members.length, 3)
     await page
       .getByLabel('Message', { exact: true })
