@@ -153,6 +153,10 @@ const assert = require('node:assert/strict')
             (m) => m.sender_id !== uid && m.seq > (read.get(c.id) || 0),
           ).length,
         }))
+      else if (path.endsWith('/chat_group_create')) {
+        const c = {id:crypto.randomUUID(),kind:'group',is_team:true,title:a.p_title,updated_at:new Date().toISOString(),members:[{id:uid,full_name:profile.full_name,active:true},...people.filter(p=>a.p_members===null||a.p_members?.includes(p.id))]}
+        conversations.unshift(c);messageMap.set(c.id,[]);body=c.id
+      }
       else if (path.endsWith('/chat_create')) {
         let c =
           a.p_kind === 'direct'
