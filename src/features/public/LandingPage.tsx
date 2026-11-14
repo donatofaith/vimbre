@@ -96,7 +96,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
               <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
             </div>
             {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
-            <HeroProductTabs titles={['Meetings. Captured.', 'Reasons. Kept.', 'Handovers. Ready.']} state={hero} />
+            <HeroProductTabs titles={['Chats become tasks.', 'Reasons get saved.', 'Handovers get drafted.']} state={hero} />
           </div>
           <HeroProductStage state={hero} descriptions={frames.map(frame => frame.alt)} />
         </div>

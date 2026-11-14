@@ -17,9 +17,9 @@
 }
 .vh-stage-tabs button:hover { background: #f3f7fd; }
 .vh-stage-tabs button[aria-selected="true"] {
-  border-color: #2f80ed;
-  background: #edf5ff;
-  color: #164b9f;
+  border-color: #2563eb;
+  background: #2563eb;
+  color: #fff;
 }
 .vh-stage-tabs button:focus-visible {
   outline: 2px solid #164b9f;
@@ -198,4 +198,9 @@
   .rs-site.rs-homepage .vh-hero .vh-actions .vh-button { width: auto; min-height: 44px; }
   .vh-stage-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
   .vh-stage-tabs button { text-align: center; }
+}
+
+@media (min-width: 360px) and (max-width: 480px) {
+  .vh-stage-tabs { grid-template-columns: max-content max-content max-content; }
+  .vh-stage-tabs button { padding-inline: 4px; font-size: 11px; white-space: nowrap; }
 }

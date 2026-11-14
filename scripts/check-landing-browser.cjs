@@ -29,7 +29,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vh-hero .vh-stage-card').count(),3,'Three live product cards are alongside hero copy');
   assert.equal(await page.locator('.vh-hero img').count(),0);
   const heroTabs=page.locator('.vh-hero').getByRole('tab');
-  assert.deepEqual(await heroTabs.allTextContents(),['Meetings. Captured.','Reasons. Kept.','Handovers. Ready.']);
+  assert.deepEqual(await heroTabs.allTextContents(),['Chats become tasks.','Reasons get saved.','Handovers get drafted.']);
   await heroTabs.first().press('ArrowRight');
   assert.equal(await heroTabs.nth(1).getAttribute('aria-selected'),'true');
   assert.equal(await page.locator('.vh-integration-set:first-child .vc-source-logo').count(),6,'Six supported built-in providers have coloured logos');
@@ -72,6 +72,15 @@ const {chromium}=require('playwright');
    assert(Math.abs(closing.center-width/2)<4&&closing.alignment==='center','Closing headline centered at '+width);
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
    assert.deepEqual(order,['Free','Starter','Growth','Business']);
+   if (width === 360 || width === 390) {
+    const tabsFit=await heroTabs.evaluateAll(tabs=>tabs.every(tab=>{
+     const text=document.createRange();
+     text.selectNodeContents(tab);
+     const label=text.getBoundingClientRect(),button=tab.getBoundingClientRect();
+     return text.getClientRects().length===1 && label.left>=button.left && label.right<=button.right;
+    }));
+    assert(tabsFit,'Hero tab labels fit on one line at '+width+'px');
+   }
    if (width <= 767) {
     const login=page.locator('.rs-header .rs-login');
     assert(await login.isVisible(),'Log in must be visible at '+width+'px');
