@@ -12,7 +12,7 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>)
  expect(homepageTitle).toContain('Vimbre')
  expect(html.match(/<h1\b/g)).toHaveLength(1)
- expect(html).toContain('Task tools track the what. Vimbre keeps the why.')
+ expect(html).toContain('Your tools track the what. Vimbre keeps the why.')
  expect(html).toContain('Work continuity software')
  expect(html).not.toContain('story-scene-4')
  expect(html).toContain('role="tablist" aria-label="How it works"')

@@ -8,7 +8,8 @@ import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { continuityDefinition, homepageFaq } from './homepage-content'
-import { HeroProductStage, HeroProductTabs, useHeroProductStage } from './HeroProductStage'
+import { HeroScrollStory } from './HeroScrollStory'
+import type { PointerEvent } from 'react'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
@@ -76,9 +77,21 @@ function useHomepageEffects() {
   return { page, showSticky, supportReady }
 }
 
+function magneticLift(event: PointerEvent<HTMLAnchorElement>) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const link = event.currentTarget
+  const box = link.getBoundingClientRect()
+  link.style.setProperty('--lift-x', `${(event.clientX - box.left - box.width / 2) * .06}px`)
+  link.style.setProperty('--lift-y', `${(event.clientY - box.top - box.height / 2) * .12 - 3}px`)
+}
+
+function resetMagneticLift(event: PointerEvent<HTMLAnchorElement>) {
+  event.currentTarget.style.removeProperty('--lift-x')
+  event.currentTarget.style.removeProperty('--lift-y')
+}
+
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
-  const hero = useHeroProductStage()
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -86,20 +99,17 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
   return <PublicFrame authenticated={authenticated} loading={loading} homepage>
     <div className="vh-home" ref={page}>
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
-        <div className="vh-wrap vh-hero-grid">
-          <div>
-            <p className="vh-eyebrow">Work continuity software</p>
-            <h1 id="hero-title">Task tools track the what. Vimbre keeps the why.</h1>
-            <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
-            <div className="vh-actions">
-              <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
-              <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
-            </div>
-            {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
-            <HeroProductTabs titles={howItWorks.map(([title]) => title)} state={hero} />
+        <div className="vh-wrap vh-hero-intro">
+          <p className="vh-eyebrow">Work continuity software</p>
+          <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
+          <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
+          <div className="vh-actions">
+            <Link className="vh-button vh-hero-primary" to={start} onPointerMove={magneticLift} onPointerLeave={resetMagneticLift} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
+            <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
           </div>
-          <HeroProductStage state={hero} descriptions={frames.map(frame => frame.alt)} />
+          {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
         </div>
+        <HeroScrollStory descriptions={frames.map(frame => frame.alt)} />
       </section>
 
       <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
