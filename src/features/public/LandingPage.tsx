@@ -6,13 +6,22 @@ import { FAQ } from './PublicSections'
 import { plans, workspaceAllowanceNote } from './landing-content'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
-import { IntegrationCluster } from './IntegrationCluster'
+import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { continuityDefinition, homepageFaq } from './homepage-content'
-import { HeroScrollStory } from './HeroScrollStory'
-import type { PointerEvent } from 'react'
+import { HeroProductStage, HeroProductTabs, useHeroProductStage } from './HeroProductStage'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
+
+// Public built-in integrations. Notion, Yahoo Mail, Gmail and legacy Drive are not marketed as ready.
+const marketingIntegrations = [
+  { id: 'teams', name: 'Microsoft Teams' },
+  { id: 'trello', name: 'Trello' },
+  { id: 'slack', name: 'Slack' },
+  { id: 'outlook', name: 'Outlook' },
+  { id: 'github', name: 'GitHub' },
+  { id: 'asana', name: 'Asana' },
+] as const
 
 const frames = [
   { src: '/product/home-capture.webp', alt: 'Capture with Ada, Ben and Maya’s pasted conversation about a revised quote and leave cover.' },
@@ -67,21 +76,9 @@ function useHomepageEffects() {
   return { page, showSticky, supportReady }
 }
 
-function magneticLift(event: PointerEvent<HTMLAnchorElement>) {
-  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  const link = event.currentTarget
-  const box = link.getBoundingClientRect()
-  link.style.setProperty('--lift-x', `${(event.clientX - box.left - box.width / 2) * .06}px`)
-  link.style.setProperty('--lift-y', `${(event.clientY - box.top - box.height / 2) * .12 - 3}px`)
-}
-
-function resetMagneticLift(event: PointerEvent<HTMLAnchorElement>) {
-  event.currentTarget.style.removeProperty('--lift-x')
-  event.currentTarget.style.removeProperty('--lift-y')
-}
-
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
+  const hero = useHeroProductStage()
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -89,21 +86,40 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
   return <PublicFrame authenticated={authenticated} loading={loading} homepage>
     <div className="vh-home" ref={page}>
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
-        <div className="vh-wrap vh-hero-intro">
-          <p className="vh-eyebrow">Work continuity software</p>
-          <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
-          <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
-          <div className="vh-actions">
-            <Link className="vh-button vh-hero-primary" to={start} onPointerMove={magneticLift} onPointerLeave={resetMagneticLift} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
-            <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
+        <div className="vh-wrap vh-hero-grid">
+          <div>
+            <p className="vh-eyebrow">Work continuity software</p>
+            <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
+            <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
+            <div className="vh-actions">
+              <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
+              <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
+            </div>
+            {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
+            <HeroProductTabs titles={['Meetings. Captured.', 'Reasons. Kept.', 'Handovers. Ready.']} state={hero} />
           </div>
-          {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
+          <HeroProductStage state={hero} descriptions={frames.map(frame => frame.alt)} />
         </div>
-        <HeroScrollStory descriptions={frames.map(frame => frame.alt)} />
       </section>
 
-      <IntegrationCluster providerUrl={authenticated ? '/app/settings#connections' : signup}
-        connectorUrl={authenticated ? '/app/capture?connect=mcp' : signup} />
+      <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
+        <div className="vh-wrap">
+          <p className="vh-eyebrow">Works with the tools you already use</p>
+          <div className="vh-integration-row" role="group" aria-label="Available built-in integrations">
+            <div className="vh-integration-marquee">
+              <div className="vh-integration-track">
+                <div className="vh-integration-set">
+                  {marketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to={authenticated?'/app/settings#connections':signup} key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
+                </div>
+                <div className="vh-integration-set vh-integration-set-copy" aria-hidden="true">
+                  {marketingIntegrations.map(({id,name})=><span className="vh-integration-mark" key={id}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></span>)}
+                </div>
+              </div>
+            </div>
+            <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗</span></Link>
+          </div>
+        </div>
+      </section>
 
       <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
         <div className="vh-wrap">

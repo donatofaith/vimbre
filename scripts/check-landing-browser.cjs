@@ -26,21 +26,20 @@ const {chromium}=require('playwright');
   assert.equal(await page.getByRole('link',{name:'Log in',exact:true}).first().getAttribute('href'),'/login');
   assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Start free',exact:true}).getAttribute('href'),'/signup');
   assert.equal(await page.locator('.story-scene').count(),0,'Unapproved illustrated story is absent');
-  assert.equal(await page.locator('.vh-hero .vh-story-panel').count(),3,'Three live story panels follow the hero copy');
+  assert.equal(await page.locator('.vh-hero .vh-stage-card').count(),3,'Three live product cards are alongside hero copy');
   assert.equal(await page.locator('.vh-hero img').count(),0);
   const heroTabs=page.locator('.vh-hero').getByRole('tab');
-  assert.deepEqual(await heroTabs.allTextContents(), ['Meetings. Captured.', 'Reasons. Kept.', 'Handovers. Ready.']);
+  assert.deepEqual(await heroTabs.allTextContents(),['Meetings. Captured.','Reasons. Kept.','Handovers. Ready.']);
   await heroTabs.first().press('ArrowRight');
   assert.equal(await heroTabs.nth(1).getAttribute('aria-selected'),'true');
-  assert.equal(await page.locator('.vh-story-caption p[data-current="true"]').innerText(),'The decision is saved with its reason: the supplier already confirmed the price.');
-  assert.equal(await page.locator('.vh-tool-cluster .vc-source-logo').count(),6,'Six supported built-in providers have coloured logos');
-  assert.equal(await page.locator('.vh-tool-hub').count(),1,'One central Vimbre mark');
-  assert.equal(await page.locator('.vh-tool-connections line').count(),6,'A connection for each provider');
-  for (const name of ['Microsoft Teams','Trello','Slack','Outlook','GitHub','Asana']) assert.equal(await page.locator('.vh-tool-cluster').getByRole('link',{name:name+' integration'}).count(),1);
-  assert.equal(await page.locator('.vh-tool-cluster').getByText('Notion').count(),0);
-  assert.equal(await page.locator('.vh-tool-cluster').getByText('Yahoo Mail').count(),0);
-  assert.equal(await page.locator('.vh-tool-cluster').getByRole('link',{name:'MCP connector'}).getAttribute('href'),'/signup');
-  assert.equal(await page.locator('.vh-tool-cluster').getByRole('link',{name:'MCP connector'}).count(),1);
+  assert.equal(await page.locator('.vh-integration-set:first-child .vc-source-logo').count(),6,'Six supported built-in providers have coloured logos');
+  assert.equal(await page.locator('.vh-integration-set-copy a').count(),0,'The visual duplicate cannot capture focus or clicks');
+  assert.equal(await page.locator('.vh-integration-marquee').count(),1,'One continuous logo marquee');
+  for (const name of ['Microsoft Teams','Trello','Slack','Outlook','GitHub','Asana']) assert.equal(await page.locator('.vh-integration-row').getByRole('link',{name:name+' integration'}).count(),1);
+  assert.equal(await page.locator('.vh-integration-row').getByText('Notion').count(),0);
+  assert.equal(await page.locator('.vh-integration-row').getByText('Yahoo Mail').count(),0);
+  assert.equal(await page.locator('.vh-integration-row').getByRole('link',{name:'MCP connector'}).getAttribute('href'),'/signup');
+  assert.equal(await page.locator('.vh-integration-row').getByRole('link',{name:'MCP connector'}).count(),1);
   assert.equal(await page.locator('#walkthrough').count(),0,'Removed the unapproved workspace walkthrough');
   assert.equal(await page.getByText('Explore the workspace').count(),0);
   assert.equal(await page.locator('.vh-trust-actions .vh-button').count(),2,'Mid-page CTAs are styled as buttons');
@@ -73,17 +72,6 @@ const {chromium}=require('playwright');
    assert(Math.abs(closing.center-width/2)<4&&closing.alignment==='center','Closing headline centered at '+width);
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
    assert.deepEqual(order,['Free','Starter','Growth','Business']);
-   if (width === 390 || width === 1440) {
-    const clusterFits=await page.locator('.vh-tool-cluster').evaluate(cluster=>{
-     const bounds=cluster.getBoundingClientRect();
-     const connections=cluster.querySelector('.vh-tool-connections').getBoundingClientRect();
-     return connections.width>=bounds.width-2 && [...cluster.querySelectorAll('.vh-tool-glass,.vh-tool-mcp,.vh-tool-hub')].every(tile=>{
-      const box=tile.getBoundingClientRect();
-      return box.left>=bounds.left && box.right<=bounds.right && box.top>=bounds.top && box.bottom<=bounds.bottom;
-     });
-    });
-    assert(clusterFits,'Integration tiles and connection drawing fit at '+width+'px');
-   }
    if (width <= 767) {
     const login=page.locator('.rs-header .rs-login');
     assert(await login.isVisible(),'Log in must be visible at '+width+'px');
@@ -111,7 +99,7 @@ const {chromium}=require('playwright');
   await staticPage.getByRole('heading',{name:'Your tools track the what. Vimbre keeps the why.'}).waitFor();
   assert.equal(await staticPage.locator('h1').count(),1);
   await noJs.close();
-  console.log('Landing browser checks passed: interactive scroll-story hero, integrations, CTA styling, sample demo, pricing, mobile, analytics and static rendering.');
+  console.log('Landing browser checks passed: 3D hero previews, integrations, CTA styling, sample demo, pricing, mobile, analytics and static rendering.');
  }finally{
   if(browser)await browser.close();
   await new Promise(resolve=>server.httpServer.close(resolve));
