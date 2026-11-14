@@ -9,20 +9,23 @@ const feedbackSpring = { type: 'spring' as const, stiffness: 410, damping: 33, m
 const driftSpring = { stiffness: 12, damping: 8, mass: 1.5 }
 const labels = ['Conversation', 'Tasks and decision', 'Handover'] as const
 const reason = 'The supplier has already confirmed it.'
+const introDuration = 3000
+const advanceAfter = 6000
+const sceneCues = ['source', 'decision', 'handover'] as const
 
 const scenes = [
-  <ol className="vh-stage-thread">
+  <ol key="conversation" className="vh-stage-thread">
     <li><strong>Ada</strong><span>Ben, please send the revised quote by Thursday 19 November.</span></li>
-    <li><strong>Ben</strong><span>I’ll send it. Let’s keep the current price because <mark data-reason="source">the supplier has already confirmed it.</mark></span></li>
+    <li><strong>Ben</strong><span>I’ll send it. Let’s keep the current price because <mark data-reason="source">the supplier has already confirmed it.<i className="vh-stage-highlight" aria-hidden="true" /></mark></span></li>
     <li><strong>Maya</strong><span>I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.</span></li>
   </ol>,
-  <dl className="vh-stage-records">
+  <dl key="decision" className="vh-stage-records">
     <div><dt>Task</dt><dd><strong>Send the revised quote</strong><span>Ben · 19 November 2026</span></dd></div>
     <div><dt>Task</dt><dd><strong>Update the client notes</strong><span>Maya · 20 November 2026</span></dd></div>
-    <div><dt>Decision</dt><dd><strong>Keep the current price</strong><mark data-reason="decision">{reason}</mark></dd></div>
+    <div><dt>Decision</dt><dd><strong>Keep the current price</strong><mark data-reason="decision">{reason}<i className="vh-stage-highlight" aria-hidden="true" /></mark></dd></div>
   </dl>,
-  <dl className="vh-stage-records">
-    <div><dt>Cover person</dt><dd><strong>Maya</strong><span>Ada is away from Monday. Maya will follow up on the quote.</span></dd></div>
+  <dl key="handover" className="vh-stage-records">
+    <div><dt>Cover person</dt><dd><strong><mark data-reason="handover">Maya<i className="vh-stage-highlight" aria-hidden="true" /></mark></strong><span>Ada is away from Monday. Maya will follow up on the quote.</span></dd></div>
     <div><dt>What comes first</dt><dd><strong>Follow up on the revised quote.</strong><span>Keep the current price. {reason}</span></dd></div>
   </dl>,
 ]
@@ -38,7 +41,7 @@ export function useHeroProductStage() {
   const id = useId()
   const stage = useRef<HTMLDivElement>(null)
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const introPlayed = useRef(false)
+  const introElapsed = useRef(0)
   const interaction = useRef(false)
   const timer = useRef<number[]>([])
 
@@ -48,7 +51,7 @@ export function useHeroProductStage() {
     interaction.current = true
     setInteracted(true)
     setActive(index)
-    setCue(index === 0 ? 'source' : index === 1 ? 'decision' : 'handover')
+    setCue(sceneCues[index])
     setReplay(value => value + 1)
   }
   const pause = () => {
@@ -92,20 +95,29 @@ export function useHeroProductStage() {
 
   useEffect(() => {
     if (!enabled || !visible || interacted) return
-    if (!introPlayed.current) {
-      setCue('source')
-      timer.current = [
-        window.setTimeout(() => setCue('travel'), 780),
-        window.setTimeout(() => { setActive(1); setCue('decision') }, 1480),
-        window.setTimeout(() => { setActive(2); setCue('handover') }, 2260),
-        window.setTimeout(() => { introPlayed.current = true; setCue('idle') }, 3000),
-      ]
-    }
+    const elapsed = introElapsed.current
+    const started = performance.now()
+    if (elapsed === 0) setCue('source')
+
+    const beats = [
+      [780, () => setCue('travel')],
+      [1480, () => { setActive(1); setCue('decision') }],
+      [2260, () => { setActive(2); setCue('handover') }],
+      [introDuration, () => setCue('idle')],
+    ] as const
+    timer.current = beats
+      .filter(([time]) => time > elapsed)
+      .map(([time, play]) => window.setTimeout(play, time - elapsed))
+
     const advance = window.setInterval(() => {
       setCue('idle')
       setActive(index => (index + 1) % labels.length)
-    }, 6000)
-    return () => { clear(); window.clearInterval(advance) }
+    }, advanceAfter)
+    return () => {
+      introElapsed.current = Math.min(introDuration, elapsed + performance.now() - started)
+      clear()
+      window.clearInterval(advance)
+    }
   }, [enabled, visible, interacted])
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -151,7 +163,7 @@ function ProductCard({ index, state, spread, lean, children }: {
     <motion.article className="vh-stage-card" data-depth={depth}
       style={state.enabled ? { x, y, z, scale } : undefined}
       id={state.id + '-panel-' + index} role="tabpanel" aria-labelledby={state.id + '-tab-' + index}
-      aria-hidden={!front}>
+      aria-hidden={!front} tabIndex={front ? 0 : -1}>
       <h2 className="vh-stage-card-title">{labels[index]}</h2>
       <div className="vh-stage-card-body">{children}</div>
       <button className="vh-stage-pick" type="button" tabIndex={-1} aria-label={labels[index]} aria-hidden="true"
@@ -174,7 +186,8 @@ function useStageTransform(stage: RefObject<HTMLDivElement | null>, state: Stage
 
   useEffect(() => {
     if (!state.enabled || !state.visible) {
-      for (const value of [tiltX, tiltY, lightX, lightY, spread, drift]) value.jump(0)
+      for (const value of [tiltX, tiltY, lightX, lightY, drift]) value.jump(0)
+      if (!state.enabled) spread.jump(0)
       return
     }
     const node = stage.current
@@ -204,6 +217,7 @@ function useStageTransform(stage: RefObject<HTMLDivElement | null>, state: Stage
     const box = event.currentTarget.getBoundingClientRect()
     const x = (event.clientX - box.left) / box.width - .5
     const y = (event.clientY - box.top) / box.height - .5
+    state.pause()
     tiltX.set(-y * 9)
     tiltY.set(x * 12)
     lightX.set(x * box.width * .55)
@@ -232,6 +246,18 @@ export function HeroProductStage({ state, descriptions }: { state: StageState; d
       endX: Math.max(12, decision.left - box.left), endY: decision.top - box.top,
     })
   }, [state.cue, state.enabled, state.stage])
+  useEffect(() => {
+    if (!state.enabled || !state.visible || state.cue === 'idle' || state.cue === 'travel') return
+    const highlight = state.stage.current?.querySelector<HTMLElement>(
+      `[data-reason="${state.cue}"] .vh-stage-highlight`,
+    )
+    if (!highlight) return
+    const pulse = highlight.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }], {
+      duration: 720, easing: 'cubic-bezier(.22, 1, .36, 1)',
+    })
+    return () => pulse.cancel()
+  }, [state.cue, state.enabled, state.visible, state.replay, state.stage])
+
   return (
     <div className="vh-hero-product vh-stage" ref={state.stage} data-cue={state.enabled ? state.cue : 'idle'}
       onPointerMove={event => { transform.pointer(event); if (state.enabled && event.pointerType === 'mouse') lightOpacity.set(.48) }}
@@ -250,11 +276,6 @@ export function HeroProductStage({ state, descriptions }: { state: StageState; d
           initial={{ x: flight.x, y: flight.y, opacity: 1 }}
           animate={{ x: flight.endX, y: flight.endY, opacity: 0 }}
           transition={sceneSpring}>{reason}</motion.div>
-      )}
-      {state.enabled && state.cue !== 'idle' && state.cue !== 'travel' && (
-        <motion.span key={state.cue + state.replay} className="vh-stage-cue" aria-hidden="true"
-          initial={{ opacity: .8, scale: .97 }} animate={{ opacity: 0, scale: 1.05 }}
-          transition={sceneSpring} />
       )}
       <motion.div className="vh-stage-light" aria-hidden="true" style={{ x: transform.lightX, y: transform.lightY, opacity: near }} />
     </div>
