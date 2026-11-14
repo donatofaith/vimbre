@@ -46,7 +46,7 @@
   inset: 141px 18px 20px;
   border-radius: 16px;
   border: 1px solid #b8d0ea;
-  background: rgb(247 251 255 / .97);
+  background: #f8fbff;
   box-shadow: 0 22px 40px #173b641f, inset 0 1px 0 #fff;
   overflow: hidden;
 }
@@ -60,7 +60,9 @@
   transform: translate3d(-10px, -108px, -96px) scale(.914);
   box-shadow: 0 7px 18px #173b6414;
 }
-.vh-home .vh-stage-card-title {
+.rs-homepage .vh-home .vh-stage-card-title {
+  max-width: none;
+  letter-spacing: -.012em;
   font: 800 16px/1.25 'Plus Jakarta Sans Variable', sans-serif;
   padding: 13px 16px;
   color: #0b1424;
@@ -145,7 +147,7 @@
   .vh-stage-card-body { font-size: 14px; }
 }
 @media (max-width: 480px) {
-  .vh-stage { height: 422px; }
+  .vh-stage { height: 416px; }
   .vh-stage-card, .vh-stage-cue { inset-inline: 5px; }
   .vh-stage-card-body { font-size: 13px; }
   .vh-stage-tabs { gap: 4px; }
