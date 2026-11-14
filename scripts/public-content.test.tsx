@@ -15,7 +15,7 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).toContain('Task tools track the what. Vimbre keeps the why.')
  expect(html).toContain('Work continuity software')
  expect(html).not.toContain('story-scene-4')
- expect(html).toContain('aria-label="Product screenshots"')
+ expect(html).toContain('role="tablist" aria-label="How it works"')
  expect(html).toContain('id="product-demo"')
  expect(html).toContain('Extract this')
  expect(html).not.toContain('id="walkthrough"')

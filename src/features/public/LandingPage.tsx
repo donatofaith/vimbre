@@ -8,6 +8,7 @@ import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { continuityDefinition, homepageFaq } from './homepage-content'
+import { HeroProductStage, HeroProductTabs, useHeroProductStage } from './HeroProductStage'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
@@ -40,35 +41,6 @@ const features = [
   ['Cover', 'Once a handover is approved, the cover person sees what comes first. The owner can take work back on return.', frames[2]],
   ['Handovers', 'Prepare a handover for leave, an exit or a sudden absence using the records you select.', { src: '/product/handover-sheet.webp', alt: 'Handover draft with summary, priorities, tasks and decisions.' }],
 ] as const
-
-function HeroScreens() {
-  const [active, setActive] = useState(0)
-  const [chosen, setChosen] = useState(false)
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let timer: ReturnType<typeof setInterval> | undefined
-    function sync() {
-      clearInterval(timer)
-      if (!reduced.matches && !document.hidden && !chosen) timer = setInterval(() => setActive(value => (value + 1) % frames.length), 4000)
-    }
-    sync()
-    reduced.addEventListener('change', sync)
-    document.addEventListener('visibilitychange', sync)
-    return () => {
-      clearInterval(timer)
-      reduced.removeEventListener('change', sync)
-      document.removeEventListener('visibilitychange', sync)
-    }
-  }, [chosen])
-  return <div className="vh-hero-product">
-    <div className="vh-hero-screens">{frames.map(({ src, alt }, index) =>
-      <img key={src} src={src} alt={alt} data-active={active === index} aria-hidden={active !== index} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'low'} decoding="async" />
-    )}</div>
-    <div className="vh-dots" role="group" aria-label="Product screenshots">{frames.map(({ alt }, index) =>
-      <button type="button" key={alt} aria-label={alt} aria-pressed={active === index} onClick={() => { setActive(index); setChosen(true) }} />
-    )}</div>
-  </div>
-}
 
 function useHomepageEffects() {
   const page = useRef<HTMLDivElement>(null)
@@ -106,6 +78,7 @@ function useHomepageEffects() {
 
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
+  const hero = useHeroProductStage()
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -123,8 +96,9 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
               <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
             </div>
             {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
+            <HeroProductTabs titles={howItWorks.map(([title]) => title)} state={hero} />
           </div>
-          <HeroScreens />
+          <HeroProductStage state={hero} descriptions={frames.map(frame => frame.alt)} />
         </div>
       </section>
 

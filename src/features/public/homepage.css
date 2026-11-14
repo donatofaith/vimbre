@@ -63,16 +63,6 @@
 .vh-home .vh-ghost { background: transparent; color: var(--vh-blue); }
 .vh-home .vh-ghost:hover { background: #e9f0ff; }
 .vh-home .vh-note { font-size: 16px; }
-.vh-hero-screens {
-  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--vh-line);
-  border-radius: 16px; background: var(--vh-white); box-shadow: 0 24px 64px rgb(11 20 36 / .09);
-}
-.vh-hero-screens img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 400ms ease; }
-.vh-hero-screens img[data-active="true"] { opacity: 1; }
-.vh-dots { display: flex; justify-content: center; }
-.vh-dots button { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; }
-.vh-dots button::after { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; margin: auto; background: #a0b1cc; }
-.vh-dots button[aria-pressed="true"]::after { background: var(--vh-blue); }
 .vh-tools { border-block: 1px solid var(--vh-line); padding-block: 24px; scroll-margin-top: 64px; }
 .vh-tools .vh-wrap { display: flex; align-items: center; justify-content: center; gap: 24px; flex-wrap: wrap; }
 .vh-tools .vh-eyebrow { margin: 0; }
@@ -148,7 +138,7 @@
   body:has(.cookie-banner) .vh-home :is(.vh-sticky, .website-chat-launcher) { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { html:has(.vh-home) { scroll-behavior: smooth; } }
-@media (prefers-reduced-motion: reduce) { .vh-hero-screens img, .vh-shimmer i { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .vh-shimmer i { transition: none; animation: none; } }
 
 
 /* Restore the side-by-side hero from the previously approved preview. */

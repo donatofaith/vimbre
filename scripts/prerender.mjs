@@ -30,7 +30,6 @@ try {
       '@type': 'FAQPage',
       mainEntity: homepageFaq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
     }),
-    '<link rel="preload" as="image" href="/product/home-capture.webp" fetchpriority="high">',
     '<!--VIMBRE_HOME_HEAD_END-->',
   ].join('\n')
   if (!html.includes(homepageTitle)) throw new Error('Homepage metadata is incomplete')
