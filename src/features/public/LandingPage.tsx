@@ -6,23 +6,13 @@ import { FAQ } from './PublicSections'
 import { plans, workspaceAllowanceNote } from './landing-content'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
-import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
+import { IntegrationCluster } from './IntegrationCluster'
 import { continuityDefinition, homepageFaq } from './homepage-content'
 import { HeroScrollStory } from './HeroScrollStory'
 import type { PointerEvent } from 'react'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
-
-// Public built-in integrations. Notion, Yahoo Mail, Gmail and legacy Drive are not marketed as ready.
-const marketingIntegrations = [
-  { id: 'teams', name: 'Microsoft Teams' },
-  { id: 'trello', name: 'Trello' },
-  { id: 'slack', name: 'Slack' },
-  { id: 'outlook', name: 'Outlook' },
-  { id: 'github', name: 'GitHub' },
-  { id: 'asana', name: 'Asana' },
-] as const
 
 const frames = [
   { src: '/product/home-capture.webp', alt: 'Capture with Ada, Ben and Maya’s pasted conversation about a revised quote and leave cover.' },
@@ -112,24 +102,8 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <HeroScrollStory descriptions={frames.map(frame => frame.alt)} />
       </section>
 
-      <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
-        <div className="vh-wrap">
-          <p className="vh-eyebrow">Works with the tools you already use</p>
-          <div className="vh-integration-row" role="group" aria-label="Available built-in integrations">
-            <div className="vh-integration-marquee">
-              <div className="vh-integration-track">
-                <div className="vh-integration-set">
-                  {marketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to={authenticated?'/app/settings#connections':signup} key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}
-                </div>
-                <div className="vh-integration-set vh-integration-set-copy" aria-hidden="true">
-                  {marketingIntegrations.map(({id,name})=><span className="vh-integration-mark" key={id}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></span>)}
-                </div>
-              </div>
-            </div>
-            <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗</span></Link>
-          </div>
-        </div>
-      </section>
+      <IntegrationCluster providerUrl={authenticated ? '/app/settings#connections' : signup}
+        connectorUrl={authenticated ? '/app/capture?connect=mcp' : signup} />
 
       <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
         <div className="vh-wrap">
