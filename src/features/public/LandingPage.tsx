@@ -8,7 +8,7 @@ import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { continuityDefinition, homepageFaq } from './homepage-content'
-import { HeroProductStage, HeroProductTabs, useHeroProductStage } from './HeroProductStage'
+import { HeroGlassStage } from './HeroGlassStage'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
@@ -78,7 +78,6 @@ function useHomepageEffects() {
 
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
-  const hero = useHeroProductStage()
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -87,7 +86,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
     <div className="vh-home" ref={page}>
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
         <div className="vh-wrap vh-hero-grid">
-          <div>
+          <div className="vh-hero-copy-block">
             <p className="vh-eyebrow">Work continuity software</p>
             <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
             <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
@@ -96,9 +95,8 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
               <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
             </div>
             {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
-            <HeroProductTabs titles={['Chats become tasks.', 'Reasons get saved.', 'Handovers get drafted.']} state={hero} />
           </div>
-          <HeroProductStage state={hero} descriptions={frames.map(frame => frame.alt)} />
+          <HeroGlassStage />
         </div>
       </section>
 

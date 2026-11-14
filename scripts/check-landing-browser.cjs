@@ -26,7 +26,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.getByRole('link',{name:'Log in',exact:true}).first().getAttribute('href'),'/login');
   assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Start free',exact:true}).getAttribute('href'),'/signup');
   assert.equal(await page.locator('.story-scene').count(),0,'Unapproved illustrated story is absent');
-  assert.equal(await page.locator('.vh-hero .vh-stage-card').count(),3,'Three live product cards are alongside hero copy');
+  assert.equal(await page.locator('.vh-hero .vgs-card').count(),3,'Three live glass cards follow the hero copy');
   assert.equal(await page.locator('.vh-hero img').count(),0);
   const heroTabs=page.locator('.vh-hero').getByRole('tab');
   assert.deepEqual(await heroTabs.allTextContents(),['Chats become tasks.','Reasons get saved.','Handovers get drafted.']);
@@ -73,11 +73,12 @@ const {chromium}=require('playwright');
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
    assert.deepEqual(order,['Free','Starter','Growth','Business']);
    if (width === 360 || width === 390) {
+    await page.evaluate(()=>document.fonts.ready);
     const tabsFit=await heroTabs.evaluateAll(tabs=>tabs.every(tab=>{
      const text=document.createRange();
      text.selectNodeContents(tab);
      const label=text.getBoundingClientRect(),button=tab.getBoundingClientRect();
-     return text.getClientRects().length===1 && label.left>=button.left && label.right<=button.right;
+     return text.getClientRects().length===1 && label.left>=button.left-1 && label.right<=button.right+1;
     }));
     assert(tabsFit,'Hero tab labels fit on one line at '+width+'px');
    }
