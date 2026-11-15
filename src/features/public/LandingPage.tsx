@@ -69,7 +69,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
         <HeroGlassLayout>
           <p className="vh-eyebrow">Work continuity software</p>
-          <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
+          <h1 id="hero-title">Your tools track the what. Vimbre keeps the <span className="vh-hero-accent">why</span>.</h1>
           <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
           <div className="vh-actions">
             <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>

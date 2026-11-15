@@ -28,11 +28,9 @@ const poses = [
   { x: 500, y: 85, z: 120, ry: 3, rx: 2, rz: 1, amp: 10, phase: .5, offset: 80 },
 ]
 const blobs = [
-  { width: 760, height: 620, left: 120, top: 60, color: '#2f80ed', opacity: .62, dx: 60, dy: 40, speed: 1, phase: 0 },
-  { width: 640, height: 560, left: 820, top: 240, color: '#5ac8fa', opacity: .58, dx: -70, dy: 50, speed: 1, phase: .3 },
-  { width: 560, height: 520, left: 560, top: -80, color: '#7c5cff', opacity: .42, dx: 50, dy: -40, speed: 2, phase: .5 },
-  { width: 420, height: 360, left: 1100, top: 60, color: '#ffb88c', opacity: .5, dx: -40, dy: 60, speed: 1, phase: .7 },
-  { width: 520, height: 420, left: 260, top: 520, color: '#8fd3ff', opacity: .55, dx: 80, dy: -50, speed: 2, phase: .15 },
+  { width: 760, height: 620, left: 120, top: 60, color: '#2f80ed', opacity: .38, dx: 60, dy: 40, speed: 1, phase: 0 },
+  { width: 640, height: 560, left: 820, top: 240, color: '#accdf7', opacity: .47, dx: -70, dy: 50, speed: 1, phase: .3 },
+  { width: 560, height: 520, left: 560, top: -80, color: '#e6d8c4', opacity: .46, dx: 50, dy: -40, speed: 2, phase: .5 },
 ]
 const dots = (() => {
   let seed = 7
@@ -40,7 +38,7 @@ const dots = (() => {
   return Array.from({ length: 22 }, (_, i) => {
     const size = 2 * (3 + random() * 8)
     return {
-      size, color: ['#2f80ed', '#5ac8fa', '#fff', '#7c5cff'][i % 4], opacity: .35 + random() * .4,
+      size, color: ['#2f80ed', '#accdf7', '#fffdf8', '#e6d8c4'][i % 4], opacity: .35 + random() * .4,
       blur: i % 3 ? 2 : 0, z: i % 5 ? 1 : 30, x: random() * 1500 + 50, y: random() * 800 + 50,
       ax: 10 + random() * 26, ay: 10 + random() * 26, speed: 1 + i % 2, phase: random(),
     }

@@ -15,7 +15,7 @@ const {chromium}=require('playwright');
    await page.route(url,route=>route.fulfill({status:200,contentType:'application/javascript',body:''}));
   }
   const html=await readFile('dist/index.html','utf8');
-  assert(html.includes('Your tools track the what. Vimbre keeps the why.'),'Prerendered homepage matches the current headline');
+  assert.equal(html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]?.replace(/<[^>]*>/g,''),'Your tools track the what. Vimbre keeps the why.','Prerendered homepage matches the current headline');
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
   assert(html.includes('application/ld+json'),'Structured data included');
   await page.goto('http://127.0.0.1:5174/');
