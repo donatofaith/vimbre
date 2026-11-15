@@ -3,11 +3,96 @@ import type { CSSProperties, PointerEvent } from 'react'
 import './hero-glass-stage.css'
 
 const chapters = [
-  { label: 'Chats become tasks.', caption: 'A chat about a revised quote. Tasks, owners and dates, found.', start: 0, end: 2.6 },
-  { label: 'Reasons get saved.', caption: 'The decision is saved with its reason: the supplier already confirmed the price.', start: 2.4, end: 4.5 },
-  { label: 'Handovers get drafted.', caption: 'Ada is away. Maya sees what comes first, and why.', start: 4.4, end: 6.3 },
+  { label: 'Capture', caption: 'A conversation, turned into tasks with owners and dates.', start: 0, end: 2.6 },
+  { label: 'Reason', caption: 'The decision is saved with its reason.', start: 2.4, end: 4.5 },
+  { label: 'Handover', caption: 'Someone’s away? The handover shows what comes first, and why.', start: 4.4, end: 6.3 },
 ]
-const story = 'Ada asks Ben to send the revised quote by Thursday 19 November. Ben keeps the current price because the supplier has already confirmed it. Vimbre saves two tasks and the decision with its reason. Ada is away from Monday, so Maya follows up on the quote and sees what comes first.'
+const industries = [
+  {
+    n: 'Agencies',
+    m1: 'Ben, please send the revised proposal to the client by Thursday 19 November.',
+    m2: 'On it. Let’s keep the agreed retainer because',
+    why: 'the client already approved the scope.',
+    m3: 'I’ll update the project brief by Friday 20 November. Ada is away from Monday. I’ll cover the client.',
+    r1: 'Send the revised proposal',
+    r2: 'Update the project brief',
+    dec: 'Keep the agreed retainer',
+    cv: 'Ada is away from Monday. Maya will look after the client.',
+    wct: 'Follow up on the revised proposal.',
+  },
+  {
+    n: 'Consulting',
+    m1: 'Ben, please send the revised scope to the client by Thursday 19 November.',
+    m2: 'On it. Let’s keep the fixed fee because',
+    why: 'the client signed off the deliverables.',
+    m3: 'I’ll update the engagement plan by Friday 20 November. Ada is away from Monday. I’ll cover the client.',
+    r1: 'Send the revised scope',
+    r2: 'Update the engagement plan',
+    dec: 'Keep the fixed fee',
+    cv: 'Ada is away from Monday. Maya will look after the engagement.',
+    wct: 'Follow up on the revised scope.',
+  },
+  {
+    n: 'Tech',
+    m1: 'Ben, please ship the fix to production by Thursday 19 November.',
+    m2: 'On it. Let’s keep the old API version live because',
+    why: 'two customers still depend on it.',
+    m3: 'I’ll update the release notes by Friday 20 November. Ada is away from Monday. I’ll cover the rollout.',
+    r1: 'Ship the fix to production',
+    r2: 'Update the release notes',
+    dec: 'Keep the old API version live',
+    cv: 'Ada is away from Monday. Maya will run the rollout.',
+    wct: 'Check the fix is live.',
+  },
+  {
+    n: 'Recruitment',
+    m1: 'Ben, please send the shortlist to the client by Thursday 19 November.',
+    m2: 'On it. Let’s keep the agreed salary range because',
+    why: 'the client has already approved the budget.',
+    m3: 'I’ll book the interviews by Friday 20 November. Ada is away from Monday. I’ll cover the candidates.',
+    r1: 'Send the shortlist to the client',
+    r2: 'Book the interviews',
+    dec: 'Keep the agreed salary range',
+    cv: 'Ada is away from Monday. Maya will look after the candidates.',
+    wct: 'Follow up on the shortlist.',
+  },
+  {
+    n: 'Real Estate',
+    m1: 'Ben, please send the revised offer to the seller by Thursday 19 November.',
+    m2: 'On it. Let’s hold the offer price because',
+    why: 'the survey came back clean.',
+    m3: 'I’ll book the second viewing by Friday 20 November. Ada is away from Monday. I’ll cover the buyers.',
+    r1: 'Send the revised offer',
+    r2: 'Book the second viewing',
+    dec: 'Hold the offer price',
+    cv: 'Ada is away from Monday. Maya will look after the buyers.',
+    wct: 'Follow up on the revised offer.',
+  },
+  {
+    n: 'Non-profits',
+    m1: 'Ben, please send the grant report to the funder by Thursday 19 November.',
+    m2: 'On it. Let’s keep the same reporting format because',
+    why: 'the funder already approved it.',
+    m3: 'I’ll update the volunteer rota by Friday 20 November. Ada is away from Monday. I’ll cover the funder.',
+    r1: 'Send the grant report',
+    r2: 'Update the volunteer rota',
+    dec: 'Keep the reporting format',
+    cv: 'Ada is away from Monday. Maya will look after the funder.',
+    wct: 'Follow up on the grant report.',
+  },
+  {
+    n: 'Individuals',
+    m1: 'Ben, please send back the signed contract by Thursday 19 November.',
+    m2: 'Done. Let’s keep the current rate because',
+    why: 'the project scope hasn’t changed.',
+    m3: 'I’ll update the invoice by Friday 20 November. Ada is away from Monday. I’ll cover her inbox.',
+    r1: 'Return the signed contract',
+    r2: 'Update the invoice',
+    dec: 'Keep the current rate',
+    cv: 'Ada is away from Monday. Maya will cover her inbox.',
+    wct: 'Check the signed contract.',
+  }
+]
 const titles = ['Conversation', 'Tasks and decision', 'Handover']
 const END = 9
 const EXIT = 8
@@ -60,9 +145,9 @@ function timeline(t: number) {
 }
 
 type Point = { x: number; y: number }
-type Playhead = { t: number; mode: 'auto' | 'seek' | 'play' | 'hold'; selected: number; idleAt: number }
+type Playhead = { t: number; mode: 'auto' | 'seek' | 'play' | 'hold'; selected: number; idleAt: number; industry: number; swap: number | null; manualSwap: boolean; fade: number }
 type Pointer = { x: number; y: number; targetX: number; targetY: number; fine: boolean; hover: number; hovered: number[] }
-const initialPlayhead = (): Playhead => ({ t: 0, mode: 'auto', selected: 0, idleAt: 0 })
+const initialPlayhead = (): Playhead => ({ t: 0, mode: 'auto', selected: 0, idleAt: 0, industry: 0, swap: null, manualSwap: false, fade: 1 })
 
 function cardPose(i: number, data: ReturnType<typeof timeline>, width: number, seconds: number, pointer: Pointer) {
   const card = poses[i]
@@ -111,6 +196,7 @@ export function HeroGlassStage() {
   const id = useId()
   const frameRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
+  const [industry, setIndustry] = useState(0)
   const [active, setActive] = useState(0)
   const [staticSelection, setStaticSelection] = useState(false)
   const activeRef = useRef(0)
@@ -119,13 +205,61 @@ export function HeroGlassStage() {
   const reduced = useRef(false)
   const pointer = useRef<Pointer>({ x: 0, y: 0, targetX: 0, targetY: 0, fine: false, hover: -1, hovered: [0, 0, 0] })
 
-  function choose(index: number) {
+  // Scroll only the tab row, including when auto-play changes the selection.
+  useEffect(() => {
+    const tabs = tabsRef.current
+    const selected = tabs?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!tabs || !selected) return
+    const buttons = tabs.querySelectorAll('button')
+    const edges = [buttons[0], buttons[buttons.length - 1]]
+    function center(behavior: ScrollBehavior) {
+      if (!tabs || !selected || !window.matchMedia('(width < 600px)').matches) return
+      const row = tabs.getBoundingClientRect()
+      tabs.style.setProperty('--start-space', `${(row.width - edges[0].offsetWidth) / 2 - 24}px`)
+      tabs.style.setProperty('--end-space', `${(row.width - edges[1].offsetWidth) / 2 - 24}px`)
+      const tab = selected.getBoundingClientRect()
+      tabs.scrollTo({ left: tabs.scrollLeft + tab.left - row.left - (row.width - tab.width) / 2, behavior })
+    }
+    center(reduced.current || head.current.t === 0 && industry === 0 ? 'instant' : 'smooth')
+    const sizes = () => [tabs.clientWidth, ...edges.map(edge => edge.offsetWidth)].join(',')
+    let previous = sizes()
+    const observer = new ResizeObserver(() => {
+      const next = sizes()
+      if (next === previous) return
+      previous = next
+      center('instant')
+    })
+    for (const node of [tabs, ...edges]) observer.observe(node)
+    return () => observer.disconnect()
+  }, [industry])
+
+  function pickIndustry(index: number, now: number) {
+    const playback = head.current
+    playback.idleAt = now + 14000
+    if (reduced.current) {
+      playback.industry = index
+      playback.swap = null
+      playback.fade = 1
+      playback.t = chapters[2].end
+      playback.mode = 'hold'
+      setIndustry(index)
+      setActive(2)
+      setStaticSelection(false)
+      return
+    }
+    playback.swap = index
+    playback.manualSwap = true
+    request.current?.()
+  }
+
+  function choose(index: number, now: number) {
     activeRef.current = index
     setActive(index)
     const playback = head.current
+    playback.swap = null
     const start = chapters[index].start
     playback.selected = index
-    playback.idleAt = performance.now() + 14000
+    playback.idleAt = now + 14000
     if (reduced.current) {
       setStaticSelection(true)
       playback.t = chapters[2].end
@@ -170,6 +304,7 @@ export function HeroGlassStage() {
     const maya = frame.querySelector<HTMLElement>('[data-card="2"] .vgs-maya')!
 
     function render(t: number) {
+      const fade = head.current.fade
       const data = timeline(t)
       const sw = elapsed / 1000
       const ptr = pointer.current
@@ -192,7 +327,7 @@ export function HeroGlassStage() {
         const pose = cardPose(i, data, width, sw, ptr)
         const focused = card.contains(document.activeElement)
         card.style.transform = pose.transform
-        card.style.opacity = String(focused ? Math.max(.85, pose.opacity) : pose.opacity)
+        card.style.opacity = String(focused ? Math.max(.85, pose.opacity) * fade : pose.opacity * fade)
         card.style.zIndex = String(ptr.hover === i ? 15 : 10 + i)
         card.style.setProperty('--sx', `${150 - clamp(((sw + i * 1.1) % 9) / 1.6) * 200}%`)
         card.style.setProperty('--mo', String(ptr.hovered[i]))
@@ -223,9 +358,9 @@ export function HeroGlassStage() {
       const cover = maya.getBoundingClientRect()
       const point = (x: number, y: number) => ({ x: (x - sceneBox.left) / scale, y: (y - sceneBox.top) / scale })
       drawThread(paths[0], orbs[0], rings[0], point(lastLine.right - 8 * scale, lastLine.top + lastLine.height / 2),
-        point(dr.left + 6 * scale, dr.top + dr.height / 2), data.threads[0], data.exit)
+        point(dr.left + 6 * scale, dr.top + dr.height / 2), data.threads[0], 1 - (1 - data.exit) * fade)
       drawThread(paths[1], orbs[1], rings[1], point(dr.right - 6 * scale, dr.bottom - 8 * scale),
-        point(cover.left + 4 * scale, cover.top + cover.height / 2), data.threads[1], data.exit)
+        point(cover.left + 4 * scale, cover.top + cover.height / 2), data.threads[1], 1 - (1 - data.exit) * fade)
     }
 
     function tick(now: number) {
@@ -240,19 +375,36 @@ export function HeroGlassStage() {
       last = now
       elapsed += dt * 1000
       const playback = head.current
-      if (playback.mode === 'auto') playback.t = (playback.t + dt) % END
-      else if (playback.mode === 'seek') {
-        const seekTo = chapters[playback.selected].start
-        const delta = seekTo - playback.t
-        playback.t += Math.sign(delta) * Math.min(Math.abs(delta), 4 * dt)
-        if (playback.t === seekTo) playback.mode = 'play'
-      } else if (playback.mode === 'play') {
-        playback.t = Math.min(chapters[playback.selected].end, playback.t + dt)
-        if (playback.t >= chapters[playback.selected].end) playback.mode = 'hold'
-      } else if (now >= playback.idleAt) playback.mode = 'auto'
-      const chapter = playback.mode === 'auto'
-        ? playback.t >= 4.41 ? 2 : playback.t >= 2.41 ? 1 : 0
-        : playback.selected
+      if (playback.swap !== null) {
+        playback.fade = Math.max(0, playback.fade - dt / .28)
+        if (playback.fade === 0) {
+          playback.industry = playback.swap
+          playback.swap = null
+          playback.t = 0
+          playback.mode = playback.manualSwap ? 'play' : 'auto'
+          playback.selected = 2
+          setIndustry(playback.industry)
+        }
+      } else {
+        playback.fade = Math.min(1, playback.fade + dt / .4)
+        if (playback.mode === 'auto') {
+          playback.t = Math.min(END, playback.t + dt)
+          if (playback.t === END) {
+            playback.swap = (playback.industry + 1) % industries.length
+            playback.manualSwap = false
+            playback.fade = 0
+          }
+        } else if (playback.mode === 'seek') {
+          const seekTo = chapters[playback.selected].start
+          const delta = seekTo - playback.t
+          playback.t += Math.sign(delta) * Math.min(Math.abs(delta), 4 * dt)
+          if (playback.t === seekTo) playback.mode = 'play'
+        } else if (playback.mode === 'play') {
+          playback.t = Math.min(chapters[playback.selected].end, playback.t + dt)
+          if (playback.t >= chapters[playback.selected].end) playback.mode = 'hold'
+        } else if (now >= playback.idleAt) playback.mode = 'auto'
+      }
+      const chapter = playback.t >= 4.41 ? 2 : playback.t >= 2.41 ? 1 : 0
       if (chapter !== activeRef.current) {
         activeRef.current = chapter
         setActive(chapter)
@@ -329,24 +481,30 @@ export function HeroGlassStage() {
     card.style.setProperty('--my', `${(event.clientY - bounds.top) / bounds.height * card.offsetHeight}px`)
   }
 
+  const content = industries[industry]
+  const why = content.why[0].toUpperCase() + content.why.slice(1)
+  const story = `Ada asks Ben: ${content.m1} Ben: ${content.m2} ${content.why} Vimbre saves two tasks and the decision with its reason. ${content.cv} It shows what comes first: ${content.wct}`
+
+  const cards = cardContent(content, why)
+
   return <div className="vgs" data-static-selection={staticSelection}>
-    <div className="vgs-tabs" role="tablist" aria-label="How it works" ref={tabsRef}>
-      {chapters.map(({ label }, i) =>
-        <button key={label} type="button" className="vgs-tab" id={`${id}-tab-${i}`} role="tab" aria-selected={active === i}
-          aria-controls={`${id}-frame`} tabIndex={active === i ? 0 : -1} onClick={() => choose(i)}
+    <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabsRef}>
+      {industries.map(({ n: label }, i) =>
+        <button key={label} type="button" className="vgs-tab" id={`${id}-tab-${i}`} role="tab" aria-selected={industry === i}
+          aria-controls={`${id}-frame`} tabIndex={industry === i ? 0 : -1} onClick={event => pickIndustry(i, event.timeStamp)}
           onKeyDown={event => {
-            const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2
-              : event.key === 'ArrowLeft' ? (i + 2) % 3 : event.key === 'ArrowRight' ? (i + 1) % 3 : -1
+            const next = event.key === 'Home' ? 0 : event.key === 'End' ? industries.length - 1
+              : event.key === 'ArrowLeft' ? (i + industries.length - 1) % industries.length : event.key === 'ArrowRight' ? (i + 1) % industries.length : -1
             if (next < 0) return
             event.preventDefault()
-            choose(next)
+            pickIndustry(next, event.timeStamp)
             tabsRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
           }}>{label}</button>)}
     </div>
     <div className="vgs-captions" aria-live="polite">
       {chapters.map(({ caption }, i) => <p key={caption} className="vgs-caption" data-current={active === i} aria-hidden={active !== i}>{caption}</p>)}
     </div>
-    <div className="vgs-frame" id={`${id}-frame`} ref={frameRef} role="tabpanel" aria-labelledby={`${id}-tab-${active}`}
+    <div className="vgs-frame" id={`${id}-frame`} ref={frameRef} role="tabpanel" aria-labelledby={`${id}-tab-${industry}`}
       aria-describedby={`${id}-story`} onPointerMove={movePointer} onPointerLeave={() => {
         pointer.current.targetX = 0
         pointer.current.targetY = 0
@@ -361,8 +519,8 @@ export function HeroGlassStage() {
         {titles.map((title, i) => <article key={title} className="vgs-card" data-card={i} data-current={active === i} aria-label={title}
           onPointerMove={event => light(event, i)} onPointerLeave={() => { pointer.current.hover = -1 }}>
           <h2 className="vgs-lab"><i aria-hidden="true" />{title}</h2>
-          {cardContent[i]}
-          <button type="button" aria-label={chapters[i].label} onClick={() => choose(i)} />
+          {cards[i]}
+          <button type="button" aria-label={chapters[i].label} onClick={event => choose(i, event.timeStamp)} />
         </article>)}
         <svg className="vgs-th" viewBox="0 0 1600 900" aria-hidden="true">
           <defs><linearGradient id={`${id}-thread`} gradientUnits="userSpaceOnUse" x2="1600"><stop stopColor="#2f80ed" /><stop offset="1" stopColor="#4fc3f7" /></linearGradient></defs>
@@ -382,21 +540,23 @@ function blobStyle(index: number): CSSProperties {
   return { width, height, left, top, opacity, '--blob-color': color } as CSSProperties
 }
 
-const cardContent = [
-  <div key="chat">
-    <div className="vgs-msg" data-beat><span className="vgs-av vgs-ada" aria-hidden="true">A</span><div className="vgs-bub"><b>Ada</b>Ben, please send the revised quote by Thursday 19 November.</div></div>
-    <div className="vgs-msg" data-beat><span className="vgs-av vgs-ben" aria-hidden="true">B</span><div className="vgs-bub"><b>Ben</b>I’ll send it. Let’s keep the current price because <span className="vgs-hl">the supplier has already confirmed it.</span></div></div>
-    <div className="vgs-msg" data-beat><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.</div></div>
-  </div>,
-  <div key="reasons">
-    <div className="vgs-row" data-beat><span className="vgs-tag">Task</span><div><div className="vgs-rt">Send the revised quote</div><div className="vgs-rm">Ben · 19 November 2026</div></div></div>
-    <div className="vgs-row" data-beat><span className="vgs-tag">Task</span><div><div className="vgs-rt">Update the client notes</div><div className="vgs-rm">Maya · 20 November 2026</div></div></div>
-    <div className="vgs-row vgs-dec" data-beat><span className="vgs-tag">Decision</span><div><div className="vgs-rt">Keep the current price</div><div className="vgs-rm"><span className="vgs-hl">The supplier has already confirmed it.</span></div></div></div>
-  </div>,
-  <div key="handover">
-    <div className="vgs-sm" data-beat>Cover person</div>
-    <div className="vgs-cov" data-beat><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div><div className="vgs-big">Maya</div><div className="vgs-rm">Ada is away from Monday. Maya will follow up on the quote.</div></div></div>
-    <div className="vgs-sm" data-beat>What comes first</div>
-    <div className="vgs-cov vgs-priority" data-beat><div><div className="vgs-big">Follow up on the revised quote.</div><div className="vgs-rm">Keep the current price. The supplier has already confirmed it.</div></div></div>
-  </div>,
-]
+function cardContent(content: typeof industries[number], why: string) {
+  return [
+    <div key="chat">
+      <div className="vgs-msg" data-beat><span className="vgs-av vgs-ada" aria-hidden="true">A</span><div className="vgs-bub"><b>Ada</b>{content.m1}</div></div>
+      <div className="vgs-msg" data-beat><span className="vgs-av vgs-ben" aria-hidden="true">B</span><div className="vgs-bub"><b>Ben</b>{content.m2}{' '}<span className="vgs-hl">{content.why}</span></div></div>
+      <div className="vgs-msg" data-beat><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>{content.m3}</div></div>
+    </div>,
+    <div key="reasons">
+      <div className="vgs-row" data-beat><span className="vgs-tag">Task</span><div><div className="vgs-rt">{content.r1}</div><div className="vgs-rm">Ben · 19 November 2026</div></div></div>
+      <div className="vgs-row" data-beat><span className="vgs-tag">Task</span><div><div className="vgs-rt">{content.r2}</div><div className="vgs-rm">Maya · 20 November 2026</div></div></div>
+      <div className="vgs-row vgs-dec" data-beat><span className="vgs-tag">Decision</span><div><div className="vgs-rt">{content.dec}</div><div className="vgs-rm"><span className="vgs-hl">{why}</span></div></div></div>
+    </div>,
+    <div key="handover">
+      <div className="vgs-sm" data-beat>Cover person</div>
+      <div className="vgs-cov" data-beat><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div><div className="vgs-big">Maya</div><div className="vgs-rm">{content.cv}</div></div></div>
+      <div className="vgs-sm" data-beat>What comes first</div>
+      <div className="vgs-cov vgs-priority" data-beat><div><div className="vgs-big">{content.wct}</div><div className="vgs-rm">{content.dec}. {why}</div></div></div>
+    </div>,
+  ]
+}

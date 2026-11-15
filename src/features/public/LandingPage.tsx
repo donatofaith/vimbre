@@ -94,7 +94,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
               <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
               <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
             </div>
-            {!authenticated && <p className="vh-note">Free for up to 3 people. No card.</p>}
+            {!authenticated && <p className="vh-note">No credit card required, start free</p>}
           </div>
           <HeroGlassStage />
         </div>
