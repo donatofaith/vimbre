@@ -11,19 +11,6 @@ const steps = [
 
 const delay = (seconds: number) => ({ '--hiw-delay': `${seconds}s` }) as CSSProperties
 
-const blobs = [
-  { width: 420, height: 380, left: '2%', top: '8%', '--blob-color': '#2f80ed', opacity: .5 },
-  { width: 380, height: 340, right: 0, top: '30%', '--blob-color': '#5ac8fa', opacity: .5 },
-  { width: 300, height: 280, left: '36%', top: '-4%', '--blob-color': '#7c5cff', opacity: .34 },
-  { width: 260, height: 240, right: '14%', bottom: '-2%', '--blob-color': '#ffb88c', opacity: .4 },
-]
-
-function Backdrop() {
-  return <div className="hiw-backdrop" aria-hidden="true">
-    {blobs.map(blob => <span className="vgs-blob" key={blob['--blob-color']} style={blob as CSSProperties} />)}
-  </div>
-}
-
 function Panel({ title, tone, className = '', ai, children }: {
   title: string; tone?: 'green' | 'violet'; className?: string; ai?: boolean; children: ReactNode
 }) {
@@ -161,14 +148,14 @@ export function HowItWorks() {
               <button type="button" className="hiw-step-button" aria-label={title} aria-current={active === i ? 'step' : undefined}
                 aria-controls={`hiw-scene-${i}`} onClick={event => select(i, event.timeStamp)} />
             </div>
-            <div className="hiw-mobile-scene"><Backdrop /><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div>
+            <div className="hiw-mobile-scene"><div className="hiw-backdrop" aria-hidden="true" /><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div>
           </li>)}
         </ol>
         <div className="hiw-stage" onPointerMove={tilt} onPointerLeave={event => {
           event.currentTarget.style.removeProperty('--hiw-tilt-x')
           event.currentTarget.style.removeProperty('--hiw-tilt-y')
         }}>
-          <Backdrop />
+          <div className="hiw-backdrop" aria-hidden="true" />
           {steps.map(([title], i) => <div key={title} id={`hiw-scene-${i}`} className="hiw-scene" data-active={active === i}
             aria-hidden={active !== i}><div className="hiw-tilt"><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div></div>)}
         </div>

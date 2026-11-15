@@ -1,27 +1,42 @@
 .rs-homepage .sample-demo.vh-section { padding-block: 80px 90px; }
-.sample-demo { --ink: #102a43; --muted: #526579; color: var(--ink); overflow: clip; }
+.sample-demo {
+  --ink: var(--vh-hero-navy);
+  --muted: #526579;
+  color: var(--ink);
+  background: var(--vh-hero-navy);
+  overflow: clip;
+}
 .sample-head { text-align: center; margin-bottom: 26px; }
-.rs-homepage .sample-head h2 { margin-inline: auto; }
+.rs-homepage .sample-head h2 { margin-inline: auto; color: var(--vh-hero-porcelain); }
 .rs-homepage .sample-head .sample-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   margin: 12px 0 0;
   padding: 7px 14px;
-  color: #1747a3;
-  background: linear-gradient(135deg, #eaf2ff, #f3f8ff);
-  border: 1px solid #d6e6ff;
+  color: var(--vh-hero-porcelain);
+  background: #20466e;
+  border: 1px solid #446489;
   border-radius: 999px;
   font-size: 13px;
   font-weight: 650;
 }
-.sample-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2f80ed; box-shadow: 0 0 0 4px #2f80ed2e; }
+.sample-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #a5cdff; }
 .sample-grid { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: stretch; }
 .sample-backdrop { position: absolute; inset: -28px -20px; z-index: -1; overflow: clip; pointer-events: none; mask-image: radial-gradient(ellipse at center, #000 50%, transparent 78%); }
 .sample-backdrop .vgs-blob { width: 420px; height: 360px; will-change: auto; }
 .sample-backdrop .vgs-blob:first-child { --blob-color: #2f80ed; left: -80px; top: 20%; opacity: .32; }
-.sample-backdrop .vgs-blob:last-child { --blob-color: #5ac8fa; right: -80px; top: 10%; opacity: .34; }
+.sample-backdrop .vgs-blob:last-child { --blob-color: #accdf7; right: -80px; top: 10%; opacity: .28; }
 .sample-panel { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 24px 26px; border-radius: 28px; overflow: hidden; }
+.sample-demo .sample-panel {
+  background: linear-gradient(145deg, #fffdf8 25%, #f5f3ef);
+  border-color: var(--vh-hero-porcelain);
+  box-shadow: 0 18px 50px rgb(0 0 0 / .22);
+}
+.rs-homepage .sample-demo .sample-action .vh-button { background: var(--vh-hero-action); border-color: var(--vh-hero-action); }
+.rs-homepage .sample-demo .sample-action .vh-button:hover { background: #1b4c99; }
+.sample-demo :focus-visible { outline-color: #accdf7; }
+.sample-demo .sample-panel :focus-visible { outline-color: var(--vh-hero-action); }
 .rs-site .sample-panel .vgs-lab { margin: 0; font-size: 16px; font-weight: 650; color: #3b5266; }
 .sample-output > .vgs-lab i { background: #18b78a; box-shadow: 0 0 0 5px #18b78a29; }
 .sample-handover .vgs-lab i { background: #7c5cff; box-shadow: 0 0 0 5px #7c5cff29; }
@@ -60,12 +75,16 @@
 .sample-results .vgs-rt { font-size: 17px; overflow-wrap: anywhere; }
 .sample-results .vgs-rm { font-size: 13.5px; }
 .sample-results .vgs-dec .vgs-tag { color: white; background: #2563d9; }
-.sample-handover { border-radius: 22px; padding: 18px 20px; }
+.sample-demo .sample-handover { border-radius: 22px; padding: 18px 20px; background: var(--vh-hero-porcelain); box-shadow: 0 5px 16px #102a4312; }
 .sample-small { margin-top: 10px; color: #4b647c; font-size: 12px; font-weight: 650; }
 .sample-cover { display: flex; align-items: center; gap: 11px; margin-top: 5px; font-size: 14.5px; line-height: 1.35; color: var(--muted); }
 .sample-after { display: flex; gap: 12px; justify-content: center; margin-top: 26px; visibility: hidden; }
 .sample-demo[data-phase="done"] .sample-after { visibility: visible; }
 .sample-after a { gap: 7px; }
+.rs-homepage .sample-demo .sample-after a.vh-button { background: var(--vh-hero-porcelain); color: var(--vh-hero-navy); border-color: var(--vh-hero-porcelain); }
+.rs-homepage .sample-demo .sample-after button.vh-button { color: var(--vh-hero-porcelain); background: transparent; border-color: #abc1da; }
+.rs-homepage .sample-demo .sample-after a.vh-button:hover { background: var(--vh-stage-blue); }
+.rs-homepage .sample-demo .sample-after button.vh-button:hover { background: #20466e; }
 .sample-spinner { width: 15px; height: 15px; border: 2.5px solid #fff6; border-top-color: white; border-radius: 50%; animation: sample-spin .7s linear infinite; }
 @media (prefers-reduced-motion: no-preference) {
   .sample-demo[data-phase="done"] .sample-results > * { animation: sample-rise .6s var(--sample-delay) both cubic-bezier(.2,.9,.3,1.15); }
