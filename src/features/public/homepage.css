@@ -280,20 +280,6 @@
 .rs-homepage .vh-founder figcaption { margin-top: 22px; }
 .rs-homepage .vh-trust > .vh-card:last-child { padding: 28px; }
 .rs-homepage .vh-trust > .vh-card:last-child li { line-height: 1.65; }
-.rs-homepage #product-demo .vh-demo { gap: 20px; align-items: stretch; }
-.rs-homepage #product-demo .vh-demo > .vh-card { padding: 26px; }
-.rs-homepage #product-demo .vh-demo-output { border-top: 3px solid #2563eb; }
-.rs-homepage #product-demo .vh-thread li {
- padding: 16px 18px; border: 1px solid #e5ecf7;
- background: #f4f7fc; border-radius: 11px;
-}
-.rs-homepage #product-demo .vh-thread strong { color: #1d467d; }
-.rs-homepage #product-demo .vh-results { gap: 9px; }
-.rs-homepage #product-demo .vh-results > div {
- padding: 14px 16px; border-color: #dfebf9; background: #fbfdff; border-radius: 10px;
-}
-.rs-homepage #product-demo .vh-results dt { font-size: 12px; letter-spacing: .045em; text-transform: uppercase; }
-.rs-homepage #product-demo .vh-results mark { padding: 5px 8px; border-radius: 6px; background: #ffe5c7; }
 .rs-homepage #pricing .vh-pricing { gap: 16px; align-items: stretch; margin-top: 34px; }
 .rs-homepage #pricing .vh-pricing > article {
  position: relative; padding: 26px 22px 22px; border-color: #dce5f1;
@@ -360,7 +346,6 @@
  .rs-homepage .vh-founder { padding: 20px; }
  .rs-homepage .vh-founder img { max-height: 310px; }
  .rs-homepage .vh-trust > .vh-card:last-child { padding: 22px; }
- .rs-homepage #product-demo .vh-demo > .vh-card { padding: 22px; }
  .rs-homepage #pricing .vh-pricing { gap: 14px; }
  .rs-homepage #pricing .vh-pricing > article { padding: 24px; }
  .rs-homepage #questions .rs-faq-list details { padding-inline: 14px; }
