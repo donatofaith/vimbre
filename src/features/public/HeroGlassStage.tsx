@@ -1,525 +1,225 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { CSSProperties, PointerEvent, ReactNode, RefObject } from 'react'
+import type { CSSProperties, FocusEvent, PointerEvent, ReactNode } from 'react'
 import { industries } from './industry-examples'
+import type { IndustryPack } from './industry-examples'
 import './hero-glass-stage.css'
 
-const chapters = [
-  { label: 'Capture', caption: 'A conversation, turned into tasks with owners and dates.', start: 0, end: 2.6 },
-  { label: 'Reason', caption: 'The decision is saved with its reason.', start: 2.4, end: 4.5 },
-  { label: 'Handover', caption: 'Someone’s away? The handover shows what comes first, and why.', start: 4.4, end: 6.3 },
-]
-const titles = ['Conversation', 'Tasks and decision', 'Handover']
-const END = 9
-const EXIT = 8
-const TAU = Math.PI * 2
-const clamp = (x: number) => Math.max(0, Math.min(1, x))
-const segment = (t: number, a: number, b: number) => clamp((t - a) / (b - a))
-const easeOut = (p: number) => 1 - (1 - p) ** 3
-const easeInOut = (p: number) => p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2
-const overshoot = (p: number) => 1 + 2.35 * (p - 1) ** 3 + 1.35 * (p - 1) ** 2
-const entrances = [[0, 1.1], [2.6, 3.5], [4.5, 5.4]]
-const beats = [
-  [.5, .9], [.9, 1.3], [1.3, 1.7], [3.2, 3.55], [3.4, 3.75], [3.7, 4.1],
-  [5, 5.25], [5.1, 5.45], [5.45, 5.7], [5.55, 5.95],
-]
-const poses = [
-  { x: -500, y: -20, z: -120, ry: 17, rx: 4, rz: -1, amp: 9, phase: 0, offset: -60 },
-  { x: 10, y: -125, z: 0, ry: 9, rx: 3, rz: 0, amp: 8, phase: .25, offset: 40 },
-  { x: 500, y: 85, z: 120, ry: 3, rx: 2, rz: 1, amp: 10, phase: .5, offset: 80 },
-]
-const blobs = [
-  { width: 760, height: 620, left: 120, top: 60, color: '#2f80ed', opacity: .38, dx: 60, dy: 40, speed: 1, phase: 0 },
-  { width: 640, height: 560, left: 820, top: 240, color: '#accdf7', opacity: .47, dx: -70, dy: 50, speed: 1, phase: .3 },
-  { width: 560, height: 520, left: 560, top: -80, color: '#e6d8c4', opacity: .46, dx: 50, dy: -40, speed: 2, phase: .5 },
-]
-const dots = (() => {
-  let seed = 7
-  const random = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 }
-  return Array.from({ length: 22 }, (_, i) => {
-    const size = 2 * (3 + random() * 8)
-    return {
-      size, color: ['#2f80ed', '#accdf7', '#fffdf8', '#e6d8c4'][i % 4], opacity: .35 + random() * .4,
-      blur: i % 3 ? 2 : 0, z: i % 5 ? 1 : 30, x: random() * 1500 + 50, y: random() * 800 + 50,
-      ax: 10 + random() * 26, ay: 10 + random() * 26, speed: 1 + i % 2, phase: random(),
-    }
-  })
-})()
+const assetSizes = '(min-width: 1100px) min(625px, 51vw), (min-width: 768px) 590px, 90vw'
+const advanceAfter = 8000
+const swapDelay = 180
 
-function timeline(t: number) {
-  return {
-    cards: entrances.map(([a, b]) => segment(t, a, b)),
-    exit: easeInOut(segment(t, EXIT, END)),
-    details: beats.map(([a, b], i) => (i >= 3 && i <= 5 ? overshoot : easeOut)(segment(t, a, b))),
-    highlights: [easeOut(segment(t, 1.9, 2.6)), easeOut(segment(t, 4, 4.5))],
-    threads: [[2.4, 3.4], [4.3, 5.3]].map(([a, b]) => ({
-      progress: easeInOut(segment(t, a, b)), ring: segment(t, b, b + .55),
-    })),
-  }
+function sources(path: string, responsive?: boolean) {
+  if (!responsive) return undefined
+  const variant = (width: number) => path.replace(/\.webp$/, `-${width}.webp`)
+  return `${variant(600)} 600w, ${path} 900w, ${variant(1200)} 1200w`
 }
 
-type Point = { x: number; y: number }
-type Playhead = { t: number; mode: 'auto' | 'seek' | 'play' | 'hold'; selected: number; idleAt: number; industry: number; swap: number | null; manualSwap: boolean; fade: number }
-type Pointer = { x: number; y: number; targetX: number; targetY: number; fine: boolean; hover: number; hovered: number[] }
-const initialPlayhead = (): Playhead => ({ t: 0, mode: 'auto', selected: 0, idleAt: 0, industry: 0, swap: null, manualSwap: false, fade: 1 })
-
-function cardPose(i: number, data: ReturnType<typeof timeline>, width: number, seconds: number, pointer: Pointer) {
-  const card = poses[i]
-  const progress = data.cards[i]
-  const entry = overshoot(progress)
-  const out = data.exit
-  const hover = pointer.hovered[i]
-  const float = Math.sin(TAU * (seconds / (i === 1 ? 4.5 : 8) + card.phase)) * card.amp * (pointer.fine ? 1 : 1.6)
-  const opacity = clamp(progress * 2.2) * (1 - out)
-  if (width < 1100) {
-    const depth = data.cards.slice(i + 1).reduce((a, b) => a + b, 0)
-    const y = -depth * (width < 600 ? 40 : 48) + (1 - entry) * 60 + float * .6 + out * 40
-    const scale = (1 - .055 * depth) * (.94 + .06 * entry) * (1 - .03 * out) * (1 + .02 * hover)
-    return {
-      transform: `translate(-50%,-50%) translate3d(${pointer.x * (8 + i * 4)}px,${y + (width < 600 ? 26 : 20) - hover * 5}px,${-depth * 60}px) rotateX(${depth * 2 - pointer.y * 2}deg) rotateY(${pointer.x * 3}deg) scale(${scale})`,
-      opacity: opacity * (1 - .34 * Math.min(depth, 2)),
-    }
-  }
-  const parallax = (card.z + 420) / 420
-  const x = card.x + pointer.x * 46 * parallax + (1 - entry) * card.offset
-  const y = card.y + pointer.y * 22 * parallax + float + (1 - entry) * 70 + out * 52
-  const scale = (.9 + .1 * entry) * (1 - .03 * out) * (1 + .035 * hover)
-  return {
-    transform: `translate(-50%,-50%) translate3d(${x * .95}px,${y * .95}px,${card.z * (.6 + .4 * entry) + hover * 50}px) rotateY(${card.ry - pointer.x * 5 * parallax + (1 - entry) * 14 - hover * 3}deg) rotateX(${card.rx - pointer.y * 3.2}deg) rotateZ(${card.rz}deg) scale(${scale * .95})`,
-    opacity,
-  }
+function layerSources(pack: IndustryPack) {
+  const assets = pack.assets
+  if (!assets) return []
+  return [assets.body, assets.extras, assets.shadow].filter((path): path is string => Boolean(path))
 }
 
-function drawThread(path: SVGPathElement, orb: SVGCircleElement, ring: SVGCircleElement, a: Point, b: Point,
-  { progress, ring: pulse }: ReturnType<typeof timeline>['threads'][number], exit: number) {
-  const dx = (b.x - a.x) * .55
-  const u = 1 - progress
-  path.setAttribute('d', `M${a.x},${a.y} C${a.x + dx},${a.y} ${b.x - dx},${b.y} ${b.x},${b.y}`)
-  path.style.strokeDashoffset = String(1 - progress)
-  path.style.opacity = String(progress > 0 ? 1 - exit : 0)
-  orb.setAttribute('cx', String(u ** 3 * a.x + 3 * u ** 2 * progress * (a.x + dx) + 3 * u * progress ** 2 * (b.x - dx) + progress ** 3 * b.x))
-  orb.setAttribute('cy', String(a.y + (b.y - a.y) * (3 * progress ** 2 - 2 * progress ** 3)))
-  orb.style.opacity = String(progress > 0 && progress < 1 ? 1 - exit : 0)
-  ring.setAttribute('cx', String(b.x))
-  ring.setAttribute('cy', String(b.y))
-  ring.setAttribute('r', String(10 + pulse * 52))
-  ring.style.opacity = String(pulse > 0 && pulse < 1 ? (1 - pulse) * .8 * (1 - exit) : 0)
+function finishSentence(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 export function HeroGlassLayout({ children }: { children: ReactNode }) {
   const id = useId()
-  const frameRef = useRef<HTMLDivElement>(null)
-  const tabsRef = useRef<HTMLDivElement>(null)
-  const [industry, setIndustry] = useState(0)
-  const [active, setActive] = useState(0)
-  const [staticSelection, setStaticSelection] = useState(false)
-  const activeRef = useRef(0)
-  const head = useRef(initialPlayhead())
-  const request = useRef<(() => void) | null>(null)
-  const reduced = useRef(false)
-  const pointer = useRef<Pointer>({ x: 0, y: 0, targetX: 0, targetY: 0, fine: false, hover: -1, hovered: [0, 0, 0] })
-
-  // Keep keyboard and touch selections in view without scrolling the page.
-  useEffect(() => {
-    const tabs = tabsRef.current
-    const selected = tabs?.querySelector<HTMLElement>('[aria-selected="true"]')
-    if (!tabs || !selected) return
-    const buttons = tabs.querySelectorAll('button')
-    const edges = [buttons[0], buttons[buttons.length - 1]]
-    function center(behavior: ScrollBehavior) {
-      if (!tabs || !selected || !window.matchMedia('(width < 1024px)').matches) return
-      const row = tabs.getBoundingClientRect()
-      if (row.width >= 700 && tabs.scrollWidth <= tabs.clientWidth) return
-      tabs.style.setProperty('--start-space', `${(row.width - edges[0].offsetWidth) / 2 - 24}px`)
-      tabs.style.setProperty('--end-space', `${(row.width - edges[1].offsetWidth) / 2 - 24}px`)
-      const tab = selected.getBoundingClientRect()
-      tabs.scrollTo({ left: tabs.scrollLeft + tab.left - row.left - (row.width - tab.width) / 2, behavior })
-    }
-    center(reduced.current || head.current.t === 0 && industry === 0 ? 'instant' : 'smooth')
-    const sizes = () => [tabs.clientWidth, ...edges.map(edge => edge.offsetWidth)].join(',')
-    let previous = sizes()
-    const observer = new ResizeObserver(() => {
-      const next = sizes()
-      if (next === previous) return
-      previous = next
-      center('instant')
-    })
-    for (const node of [tabs, ...edges]) observer.observe(node)
-    return () => observer.disconnect()
-  }, [industry])
-
-  function pickIndustry(index: number, now: number) {
-    const playback = head.current
-    playback.idleAt = now + 14000
-    if (index === playback.industry && playback.swap === null) return
-    if (reduced.current || index === 0 || playback.industry === 0) {
-      playback.industry = index
-      playback.swap = null
-      playback.fade = 1
-      const showFinal = reduced.current || index === 0
-      playback.t = showFinal ? chapters[2].end : 0
-      playback.mode = showFinal ? 'hold' : 'play'
-      playback.selected = 2
-      activeRef.current = showFinal ? 2 : 0
-      setIndustry(index)
-      setActive(activeRef.current)
-      setStaticSelection(false)
-      request.current?.()
-      return
-    }
-    playback.swap = index
-    playback.manualSwap = true
-    request.current?.()
-  }
-
-  function choose(index: number, now: number) {
-    activeRef.current = index
-    setActive(index)
-    const playback = head.current
-    playback.swap = null
-    const start = chapters[index].start
-    playback.selected = index
-    playback.idleAt = now + 14000
-    if (reduced.current) {
-      setStaticSelection(true)
-      playback.t = chapters[2].end
-      playback.mode = 'hold'
-      return
-    }
-    if (playback.t >= EXIT) {
-      playback.t = Math.max(0, start - .01)
-      playback.mode = 'play'
-    } else {
-      playback.mode = Math.abs(playback.t - start) < .02 ? 'play' : 'seek'
-    }
-    request.current?.()
-  }
+  const [selection, setSelection] = useState({ index: 0, previous: 0, revision: 0 })
+  const [motion, setMotion] = useState(false)
+  const [inView, setInView] = useState(false)
+  const [tabVisible, setTabVisible] = useState(true)
+  const [focused, setFocused] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  const tabList = useRef<HTMLDivElement>(null)
+  const swap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const touchStart = useRef<{ id: number; x: number; y: number } | null>(null)
+  const pack = industries[selection.index]
 
   useEffect(() => {
-    const frame = frameRef.current
-    if (!frame) return
-    const root = frame.closest<HTMLElement>('.vgs')!
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const fine = window.matchMedia('(pointer: fine)')
-    const compactTouch = window.matchMedia('(pointer: coarse) and (max-width: 1023px)')
-    const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
-    let lite = false
-    let width = frame.clientWidth
-    let visible = false
-    let animation = 0
-    let last: number | null = null
-    let elapsed = 0
-    let slowFrames = 0
-    let lastThreadPaint = -Infinity
-    const cards = [...frame.querySelectorAll<HTMLElement>('.vgs-card')]
-    const buttons = cards.map(card => card.querySelector('button')!)
-    const details = [...frame.querySelectorAll<HTMLElement>('[data-beat]')]
-    const highlights = [...frame.querySelectorAll<HTMLElement>('.vgs-hl')]
-    const blobElements = [...frame.querySelectorAll<HTMLElement>('.vgs-blob')]
-    const dotElements = [...frame.querySelectorAll<HTMLElement>('.vgs-dot')]
-    const paths = [...frame.querySelectorAll<SVGPathElement>('.vgs-line')]
-    const orbs = [...frame.querySelectorAll<SVGCircleElement>('.vgs-orb')]
-    const rings = [...frame.querySelectorAll<SVGCircleElement>('.vgs-ring')]
-    const scene = frame.querySelector<HTMLElement>('.vgs-scene')!
-    const decision = details[5]
-    const maya = frame.querySelector<HTMLElement>('[data-card="2"] .vgs-maya')!
-
-    function render(t: number) {
-      const fade = head.current.fade
-      const data = timeline(t)
-      const sw = elapsed / 1000
-      const ptr = pointer.current
-      ptr.x += (ptr.targetX - ptr.x) * .08
-      ptr.y += (ptr.targetY - ptr.y) * .08
-      const effects = root.dataset.lite !== 'true'
-      if (effects) {
-        blobElements.forEach((element, i) => {
-          const { dx, dy, speed, phase } = blobs[i]
-          const angle = TAU * (sw / 16 * speed + phase)
-          element.style.transform = `translate(${Math.sin(angle) * dx * 1.6 + ptr.x * 30}px,${Math.cos(angle) * dy * 1.6 + ptr.y * 20}px)`
-        })
-        if (width >= 1100) dotElements.forEach((element, i) => {
-          const { x, y, ax, ay, speed, phase, z } = dots[i]
-          const angle = TAU * (sw / 12 * speed + phase)
-          element.style.transform = `translate(${x + Math.sin(angle) * ax + ptr.x * (z > 5 ? 40 : 12)}px,${y + Math.cos(angle) * ay}px)`
-        })
-      }
-      cards.forEach((card, i) => {
-        ptr.hovered[i] += ((ptr.hover === i ? 1 : 0) - ptr.hovered[i]) * .14
-        const pose = cardPose(i, data, width, sw, ptr)
-        const focused = card.contains(document.activeElement)
-        card.style.transform = pose.transform
-        card.style.opacity = String(focused ? Math.max(.85, pose.opacity) * fade : pose.opacity * fade)
-        card.style.zIndex = String(ptr.hover === i ? 15 : 10 + i)
-        if (effects) {
-          card.style.setProperty('--sx', `${150 - clamp(((sw + i * 1.1) % 9) / 1.6) * 200}%`)
-          card.style.setProperty('--mo', String(ptr.hovered[i]))
-        }
-        const button = buttons[i]
-        const ready = data.cards[i] > .5 && pose.opacity > .08
-        button.style.pointerEvents = ready || focused ? 'auto' : 'none'
-        button.tabIndex = ready || focused ? 0 : -1
-      })
-      details.forEach((element, i) => {
-        const p = data.details[i]
-        const record = i >= 3 && i <= 5
-        element.style.opacity = String(record ? clamp(p * 1.4) : p)
-        element.style.transform = record ? `translateX(${(1 - p) * -28}px) scale(${.96 + .04 * p})` : `translateY(${(1 - p) * (i < 3 ? 16 : 14)}px)`
-      })
-      highlights.forEach((element, i) => element.style.setProperty('--highlight', String(data.highlights[i])))
-      if (width < 1100) return
-      if (t < 2.4) {
-        for (const node of [...paths, ...orbs, ...rings]) node.style.opacity = '0'
-        return
-      }
-      if (elapsed - lastThreadPaint < 28) return
-      lastThreadPaint = elapsed
-      const scale = width / 1600
-      const sceneBox = scene.getBoundingClientRect()
-      const lastLine = Array.from(highlights[0].getClientRects()).at(-1)
-      if (!lastLine) return
-      const dr = decision.getBoundingClientRect()
-      const cover = maya.getBoundingClientRect()
-      const point = (x: number, y: number) => ({ x: (x - sceneBox.left) / scale, y: (y - sceneBox.top) / scale })
-      drawThread(paths[0], orbs[0], rings[0], point(lastLine.right - 8 * scale, lastLine.top + lastLine.height / 2),
-        point(dr.left + 6 * scale, dr.top + dr.height / 2), data.threads[0], 1 - (1 - data.exit) * fade)
-      drawThread(paths[1], orbs[1], rings[1], point(dr.right - 6 * scale, dr.bottom - 8 * scale),
-        point(cover.left + 4 * scale, cover.top + cover.height / 2), data.threads[1], 1 - (1 - data.exit) * fade)
-    }
-
-    function tick(now: number) {
-      animation = 0
-      const gap = last === null ? 0 : now - last
-      const dt = Math.min(.05, gap / 1000)
-      slowFrames = gap > 34 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
-      if (!lite && slowFrames >= 12) {
-        lite = true
-        root.dataset.lite = 'true'
-      }
-      last = now
-      elapsed += dt * 1000
-      const playback = head.current
-      if (playback.swap !== null) {
-        playback.fade = Math.max(0, playback.fade - dt / .28)
-        if (playback.fade === 0) {
-          playback.industry = playback.swap
-          playback.swap = null
-          playback.t = 0
-          playback.mode = playback.manualSwap ? 'play' : 'auto'
-          playback.selected = 2
-          setIndustry(playback.industry)
-        }
-      } else {
-        playback.fade = Math.min(1, playback.fade + dt / .4)
-        if (playback.mode === 'auto') {
-          playback.t = Math.min(END, playback.t + dt)
-          if (playback.t === END) {
-            playback.swap = (playback.industry + 1) % industries.length
-            playback.manualSwap = false
-            playback.fade = 0
-          }
-        } else if (playback.mode === 'seek') {
-          const seekTo = chapters[playback.selected].start
-          const delta = seekTo - playback.t
-          playback.t += Math.sign(delta) * Math.min(Math.abs(delta), 4 * dt)
-          if (playback.t === seekTo) playback.mode = 'play'
-        } else if (playback.mode === 'play') {
-          playback.t = Math.min(chapters[playback.selected].end, playback.t + dt)
-          if (playback.t >= chapters[playback.selected].end) playback.mode = 'hold'
-        } else if (now >= playback.idleAt) playback.mode = 'auto'
-      }
-      const chapter = playback.t >= 4.41 ? 2 : playback.t >= 2.41 ? 1 : 0
-      if (chapter !== activeRef.current) {
-        activeRef.current = chapter
-        setActive(chapter)
-      }
-      render(playback.t)
-      schedule()
-    }
-
-    function schedule() {
-      if (visible && !document.hidden && !reduced.current && head.current.industry !== 0) {
-        if (!animation) animation = window.requestAnimationFrame(tick)
-      } else {
-        window.cancelAnimationFrame(animation)
-        animation = 0
-        last = null
-      }
-    }
-    function preferences() {
-      reduced.current = media.matches
-      pointer.current.fine = fine.matches
-      lite = lite || device.connection?.saveData === true || (device.deviceMemory ?? 8) <= 4 || !CSS.supports('backdrop-filter', 'blur(1px)') && !CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
-      root.dataset.lite = String(lite || (!media.matches && compactTouch.matches))
-      root.dataset.running = String(!media.matches)
-      if (media.matches) {
-        for (const node of [...cards, ...details, ...highlights, ...blobElements]) node.removeAttribute('style')
-        blobElements.forEach((element, i) => Object.assign(element.style, blobStyle(i)))
-        cards.forEach(card => {
-          const button = card.querySelector('button')!
-          button.style.pointerEvents = ''
-          button.tabIndex = 0
-        })
-        for (const node of [...paths, ...orbs, ...rings]) node.style.opacity = '0'
-      } else if (visible && !document.hidden) render(head.current.t)
-      schedule()
-    }
-    const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      schedule()
-    })
-    intersection.observe(frame.closest('.vh-hero') ?? frame)
-    const resize = new ResizeObserver(() => { width = frame.clientWidth; schedule() })
-    resize.observe(frame)
-    document.addEventListener('visibilitychange', schedule)
-    media.addEventListener('change', preferences)
-    compactTouch.addEventListener('change', preferences)
-    fine.addEventListener('change', preferences)
-    request.current = schedule
-    preferences()
+    const preferences = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    const updateMotion = () => setMotion(preferences.matches)
+    const updateVisibility = () => setTabVisible(document.visibilityState === 'visible')
+    const frame = requestAnimationFrame(() => { updateMotion(); updateVisibility() })
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .15 })
+    if (root.current) observer.observe(root.current)
+    preferences.addEventListener('change', updateMotion)
+    document.addEventListener('visibilitychange', updateVisibility)
     return () => {
-      window.cancelAnimationFrame(animation)
-      intersection.disconnect()
-      resize.disconnect()
-      document.removeEventListener('visibilitychange', schedule)
-      media.removeEventListener('change', preferences)
-      compactTouch.removeEventListener('change', preferences)
-      fine.removeEventListener('change', preferences)
-      request.current = null
+      cancelAnimationFrame(frame)
+      clearTimeout(swap.current)
+      observer.disconnect()
+      preferences.removeEventListener('change', updateMotion)
+      document.removeEventListener('visibilitychange', updateVisibility)
     }
   }, [])
 
-  function movePointer(event: PointerEvent<HTMLDivElement>) {
-    const ptr = pointer.current
-    if (event.pointerType !== 'mouse' || !ptr.fine || reduced.current) return
+  useEffect(() => {
+    function warmImages() {
+      for (const pack of industries.slice(1)) {
+        for (const path of layerSources(pack)) {
+          const image = new Image()
+          image.sizes = assetSizes
+          image.srcset = sources(path, pack.assets?.responsive) ?? ''
+          image.src = path
+        }
+      }
+    }
+    if ('requestIdleCallback' in window) {
+      const task = window.requestIdleCallback(warmImages)
+      return () => window.cancelIdleCallback(task)
+    }
+    const task = setTimeout(warmImages, 1500)
+    return () => clearTimeout(task)
+  }, [])
+
+  useEffect(() => {
+    const row = tabList.current
+    const selected = row?.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (!row || !selected) return
+    const center = () => {
+      if (!window.matchMedia('(max-width: 767px)').matches) return
+      const tabs = row.querySelectorAll('button')
+      row.style.setProperty('--tabs-start', `${Math.max(0, (row.clientWidth - tabs[0].offsetWidth) / 2 - 8)}px`)
+      row.style.setProperty('--tabs-end', `${Math.max(0, (row.clientWidth - tabs[tabs.length - 1].offsetWidth) / 2 - 8)}px`)
+      const offset = selected.getBoundingClientRect().left - row.getBoundingClientRect().left
+      row.scrollTo({ left: row.scrollLeft + offset - (row.clientWidth - selected.offsetWidth) / 2, behavior: motion ? 'smooth' : 'instant' })
+    }
+    center()
+    const resize = new ResizeObserver(center)
+    resize.observe(row)
+    return () => resize.disconnect()
+  }, [selection.index, motion])
+
+  useEffect(() => {
+    if (!motion || !inView || !tabVisible || focused || leaving) return
+    const auto = setTimeout(() => {
+      setLeaving(true)
+      swap.current = setTimeout(() => {
+        setSelection({ index: (selection.index + 1) % industries.length, previous: selection.index, revision: selection.revision + 1 })
+        setLeaving(false)
+      }, swapDelay)
+    }, advanceAfter)
+    return () => clearTimeout(auto)
+  }, [motion, inView, tabVisible, focused, leaving, selection])
+
+  function select(index: number) {
+    clearTimeout(swap.current)
+    if (index === selection.index) {
+      setLeaving(false)
+      return
+    }
+    const show = () => {
+      setSelection({ index, previous: selection.index, revision: selection.revision + 1 })
+      setLeaving(false)
+    }
+    if (!motion) {
+      show()
+      return
+    }
+    setLeaving(true)
+    swap.current = setTimeout(show, swapDelay)
+  }
+
+  function setParallax(event: PointerEvent<HTMLDivElement>) {
+    if (!motion || event.pointerType !== 'mouse') return
     const bounds = event.currentTarget.getBoundingClientRect()
-    ptr.targetX = ((event.clientX - bounds.left) / bounds.width - .5) * 2
-    ptr.targetY = ((event.clientY - bounds.top) / bounds.height - .5) * 2
+    event.currentTarget.style.setProperty('--pointer-x', String(2 * (event.clientX - bounds.left) / bounds.width - 1))
+    event.currentTarget.style.setProperty('--pointer-y', String(2 * (event.clientY - bounds.top) / bounds.height - 1))
   }
 
-  function light(event: PointerEvent<HTMLElement>, index: number) {
-    const ptr = pointer.current
-    if (event.pointerType !== 'mouse' || !ptr.fine || reduced.current) return
-    ptr.hover = index
-    const card = event.currentTarget
-    const bounds = card.getBoundingClientRect()
-    card.style.setProperty('--mx', `${(event.clientX - bounds.left) / bounds.width * card.offsetWidth}px`)
-    card.style.setProperty('--my', `${(event.clientY - bounds.top) / bounds.height * card.offsetHeight}px`)
+  function swipeStart(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'touch' || !event.isPrimary) return
+    touchStart.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
-  const content = industries[industry]
-  const why = content.why[0].toUpperCase() + content.why.slice(1)
-  const story = `Ada asks Ben: ${content.m1} Ben: ${content.m2} ${content.why} Vimbre saves two tasks and the decision with its reason. ${content.cv} It shows what comes first: ${content.wct}`
+  function swipeEnd(event: PointerEvent<HTMLDivElement>) {
+    const start = touchStart.current
+    if (start?.id !== event.pointerId) return
+    touchStart.current = null
+    const x = event.clientX - start.x
+    const y = event.clientY - start.y
+    if (Math.abs(x) < 40 || Math.abs(x) <= Math.abs(y)) return
+    select((selection.index + (x < 0 ? 1 : -1) + industries.length) % industries.length)
+  }
 
-  const cards = cardContent(content, why)
+  function handleBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
+  }
 
-  return <div className="vgs vh-wrap vh-hero-grid" data-static-selection={staticSelection}>
+  const counter = `${String(selection.index + 1).padStart(2, '0')} / ${String(industries.length).padStart(2, '0')} · ${pack.n}`
+  const style = {
+    '--scene-accent': pack.accent,
+    '--previous-accent': industries[selection.previous].accent,
+    '--body-scale': pack.assets?.scale ?? 1,
+  } as CSSProperties
+
+  return <div className="vh-wrap vh-hero-grid vgs" ref={root} onFocus={() => setFocused(true)} onBlur={handleBlur} style={style}>
     <div className="vh-hero-copy-block">{children}</div>
-    <div className="vgs-demo-block">
-      <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabsRef}>
-        {industries.map(({ n: label }, i) =>
-          <button key={label} type="button" className="vgs-tab" id={`${id}-tab-${i}`} role="tab" aria-selected={industry === i}
-            aria-controls={`${id}-frame`} tabIndex={industry === i ? 0 : -1} onClick={event => pickIndustry(i, event.timeStamp)}
-            onKeyDown={event => {
-              const next = event.key === 'Home' ? 0 : event.key === 'End' ? industries.length - 1
-                : event.key === 'ArrowLeft' ? (i + industries.length - 1) % industries.length : event.key === 'ArrowRight' ? (i + 1) % industries.length : -1
-              if (next < 0) return
-              event.preventDefault()
-              pickIndustry(next, event.timeStamp)
-              tabsRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
-            }}>{label}</button>)}
-      </div>
-      <HeroGlassStage {...{ id, frameRef, industry, story, cards, active, movePointer, light, choose }} resetHover={() => { pointer.current.hover = -1 }} resetPointer={() => {
-        pointer.current.targetX = 0
-        pointer.current.targetY = 0
-        pointer.current.hover = -1
-      }} />
-      <div className="vgs-captions" aria-live="polite">
-        {chapters.map(({ caption }, i) => {
-          const current = (industry === 0 ? 1 : active) === i
-          return <p key={caption} className="vgs-caption" data-current={current} aria-hidden={!current}>{caption}</p>
-        })}
+    <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabList}>
+      {industries.map(({ id: key, n }, index) => (
+        <button key={key} type="button" className="vgs-tab" id={`${id}-tab-${index}`} role="tab" aria-selected={selection.index === index}
+          aria-controls={`${id}-stage`} tabIndex={selection.index === index ? 0 : -1} onClick={() => select(index)}
+          onKeyDown={event => {
+            const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
+            const next = direction ? (index + direction + industries.length) % industries.length
+              : event.key === 'Home' ? 0 : event.key === 'End' ? industries.length - 1 : null
+            if (next === null) return
+            event.preventDefault()
+            select(next)
+            tabList.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
+          }}>{n}</button>
+      ))}
+    </div>
+    <p className="vgs-counter">{counter}</p>
+    <div className="vgs-object-stage" id={`${id}-stage`} role="tabpanel" aria-live="polite" aria-atomic="true" aria-labelledby={`${id}-tab-${selection.index}`} aria-describedby={`${id}-description`}
+      data-motion={motion} data-leaving={leaving} data-paused={!inView || !tabVisible}
+      onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => { touchStart.current = null }}
+      onPointerMove={setParallax} onPointerLeave={event => {
+        event.currentTarget.style.removeProperty('--pointer-x')
+        event.currentTarget.style.removeProperty('--pointer-y')
+      }}>
+      <p className="vgs-sr" id={`${id}-description`}>An example of a conversation becoming a task, a decision with its reason, and a handover.</p>
+      <div className="vgs-scene-circle" aria-hidden="true"><span key={selection.revision} /></div>
+      <div className="vgs-object-scene" key={selection.revision} data-assets={Boolean(pack.assets)}>
+        {pack.assets && <SceneObject pack={pack} priority={selection.revision === 0} />}
+        <article className="vgs-object-card">
+          <p className="vgs-thread-label">{pack.n} thread</p>
+          <div className="vgs-card-results">
+            <h2>{pack.dec}</h2>
+            <div className="vgs-why-block">
+              <span className="vgs-why-pill">Why</span>
+              <p className="vgs-why-text">{finishSentence(pack.why)}</p>
+            </div>
+            <p className="vgs-scene-task"><span>Task</span>{pack.r1}</p>
+            <p className="vgs-scene-handover"><span aria-hidden="true">↗</span>{pack.wct}</p>
+          </div>
+          {motion && <div className="vgs-scene-chat" aria-hidden="true">
+            <p><b>Ada</b><span>{pack.m1}</span></p>
+            <p><b>Ben</b><span>{pack.m2} {pack.why}</span></p>
+          </div>}
+        </article>
       </div>
     </div>
   </div>
 }
 
-function HeroGlassStage({ id, frameRef, industry, story, cards, active, movePointer, light, choose, resetHover, resetPointer }: {
-  id: string; frameRef: RefObject<HTMLDivElement | null>; industry: number; story: string; cards: ReactNode[]; active: number
-  movePointer: (event: PointerEvent<HTMLDivElement>) => void; light: (event: PointerEvent<HTMLElement>, index: number) => void
-  choose: (index: number, now: number) => void; resetHover: () => void; resetPointer: () => void
-}) {
-  return <div className="vgs-viewport">
-    <div className="vgs-frame" data-prototype={industry === 0} id={`${id}-frame`} ref={frameRef} role="tabpanel" aria-labelledby={`${id}-tab-${industry}`}
-      aria-describedby={`${id}-story`} onPointerMove={movePointer} onPointerLeave={resetPointer}>
-      <p className="vgs-sr" id={`${id}-story`}>{story}</p>
-      {industry === 0 && <AgencyProposal />}
-      <div className="vgs-scene" hidden={industry === 0}>
-        {blobs.map(({ color }, i) => <div key={color} className="vgs-blob" style={blobStyle(i)} aria-hidden="true" />)}
-        {dots.map(({ size, color, opacity, blur, z, x, y }) => <div key={x} className="vgs-dot" aria-hidden="true"
-          style={{ width: size, height: size, background: color, opacity, filter: `blur(${blur}px)`, zIndex: z, transform: `translate(${x}px,${y}px)` }} />)}
-        <div className="vgs-vig" aria-hidden="true" />
-        {titles.map((title, i) => <article key={title} className="vgs-card vgs-glass" data-card={i} data-current={active === i} aria-label={title}
-          onPointerMove={event => light(event, i)} onPointerLeave={resetHover}>
-          <h2 className="vgs-lab"><i aria-hidden="true" />{title}</h2>
-          {cards[i]}
-          <button type="button" aria-label={chapters[i].label} onClick={event => choose(i, event.timeStamp)} />
-        </article>)}
-        <svg className="vgs-th" viewBox="0 0 1600 900" aria-hidden="true">
-          <defs><linearGradient id={`${id}-thread`} gradientUnits="userSpaceOnUse" x2="1600"><stop stopColor="#2f80ed" /><stop offset="1" stopColor="#4fc3f7" /></linearGradient></defs>
-          {[0, 1].map(i => <g key={i}>
-            <path className="vgs-line" stroke={`url(#${id}-thread)`} pathLength="1" strokeDasharray="1 2" strokeDashoffset="1" opacity="0" />
-            <circle className="vgs-orb" r="9" fill="#fff" stroke="#2f80ed" strokeWidth="3" opacity="0" />
-            <circle className="vgs-ring" r="10" fill="none" stroke="#2f80ed" strokeWidth="3" opacity="0" />
-          </g>)}
-        </svg>
+function SceneObject({ pack, priority }: { pack: IndustryPack; priority: boolean }) {
+  const assets = pack.assets!
+  return <div className="vgs-object-arrival" aria-hidden="true">
+    <div className="vgs-object-shadow">
+      {assets.shadow && <img src={assets.shadow} srcSet={sources(assets.shadow, assets.responsive)} sizes={assetSizes} alt="" />}
+    </div>
+    <div className="vgs-object-shift">
+      <div className="vgs-object-float">
+        <img className="vgs-object-body" src={assets.body} srcSet={sources(assets.body, assets.responsive)} sizes={assetSizes}
+          fetchPriority={priority ? 'high' : 'auto'} decoding="async" alt="" />
+        {assets.extras && <img className="vgs-object-extras" src={assets.extras} srcSet={sources(assets.extras, assets.responsive)} sizes={assetSizes} alt="" />}
+        <span className="vgs-object-tag">{pack.tag}</span>
       </div>
     </div>
   </div>
-}
-
-function AgencyProposal() {
-  const example = industries[0]
-  return <div className="vgs-agency">
-    <img className="vgs-agency-art" src="/product/hero-agencies.webp"
-      srcSet="/product/hero-agencies-480.webp 480w, /product/hero-agencies.webp 900w"
-      sizes="(max-width: 599px) 90vw, (max-width: 1023px) 66vw, 580px"
-      width={900} height={760} alt="" fetchPriority="high" />
-    <article className="vgs-agency-record vgs-glass">
-      <h2 className="vgs-lab"><i aria-hidden="true" />Tasks and decision</h2>
-      <div className="vgs-row">
-        <span className="vgs-tag">Task</span>
-        <div><div className="vgs-rt">{example.r1}</div><div className="vgs-rm">Ben · 19 November 2026</div></div>
-      </div>
-      <div className="vgs-row vgs-dec">
-        <span className="vgs-tag">Decision</span>
-        <div><div className="vgs-rt">{example.dec}</div><div className="vgs-rm"><span className="vgs-hl">{example.why[0].toUpperCase() + example.why.slice(1)}</span></div></div>
-      </div>
-    </article>
-  </div>
-}
-
-function blobStyle(index: number): CSSProperties {
-  const { width, height, left, top, color, opacity } = blobs[index]
-  return { width, height, left, top, opacity, '--blob-color': color } as CSSProperties
-}
-
-function cardContent(content: typeof industries[number], why: string) {
-  return [
-    <div key="chat">
-      <div className="vgs-msg" data-beat><span className="vgs-av vgs-ada" aria-hidden="true">A</span><div className="vgs-bub"><b>Ada</b>{content.m1}</div></div>
-      <div className="vgs-msg" data-beat><span className="vgs-av vgs-ben" aria-hidden="true">B</span><div className="vgs-bub"><b>Ben</b>{content.m2}{' '}<span className="vgs-hl">{content.why}</span></div></div>
-      <div className="vgs-msg" data-beat><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>{content.m3}</div></div>
-    </div>,
-    <div key="reasons">
-      <div className="vgs-row" data-beat><span className="vgs-tag">Task</span><div><div className="vgs-rt">{content.r1}</div><div className="vgs-rm">Ben · 19 November 2026</div></div></div>
-      <div className="vgs-row" data-beat><span className="vgs-tag">Task</span><div><div className="vgs-rt">{content.r2}</div><div className="vgs-rm">Maya · 20 November 2026</div></div></div>
-      <div className="vgs-row vgs-dec" data-beat><span className="vgs-tag">Decision</span><div><div className="vgs-rt">{content.dec}</div><div className="vgs-rm"><span className="vgs-hl">{why}</span></div></div></div>
-    </div>,
-    <div key="handover">
-      <div className="vgs-sm" data-beat>Cover person</div>
-      <div className="vgs-cov" data-beat><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div><div className="vgs-big">Maya</div><div className="vgs-rm">{content.cv}</div></div></div>
-      <div className="vgs-sm" data-beat>What comes first</div>
-      <div className="vgs-cov vgs-priority" data-beat><div><div className="vgs-big">{content.wct}</div><div className="vgs-rm">{content.dec}. {why}</div></div></div>
-    </div>,
-  ]
 }

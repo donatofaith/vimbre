@@ -1,6 +1,33 @@
-export const industries = [
+export type HeroAssets = {
+  body: string
+  responsive?: boolean
+  scale?: number
+  extras?: string
+  shadow?: string
+}
+
+export type IndustryPack = {
+  id: string
+  n: string
+  tag: string
+  accent: string
+  assets?: HeroAssets
+  m1: string
+  m2: string
+  why: string
+  m3: string
+  r1: string
+  r2: string
+  dec: string
+  cv: string
+  wct: string
+}
+
+export const industries: readonly IndustryPack[] = [
   {
     n: 'Agencies',
+    id: 'agencies', tag: 'Scope approved', accent: '#215cbb',
+    assets: { body: '/product/hero-agencies.webp', responsive: true, scale: 1.32 },
     m1: 'Ben, please send the revised proposal to the client by Thursday 19 November.',
     m2: 'On it. Let’s keep the agreed retainer because',
     why: 'the client already approved the scope.',
@@ -13,6 +40,8 @@ export const industries = [
   },
   {
     n: 'Consulting',
+    id: 'consulting', tag: 'Signed off', accent: '#3d53a0',
+
     m1: 'Ben, please send the revised scope to the client by Thursday 19 November.',
     m2: 'On it. Let’s keep the fixed fee because',
     why: 'the client signed off the deliverables.',
@@ -25,6 +54,8 @@ export const industries = [
   },
   {
     n: 'Tech',
+    id: 'tech', tag: '2 customers', accent: '#166f70',
+
     m1: 'Ben, please ship the fix to production by Thursday 19 November.',
     m2: 'On it. Let’s keep the old API version live because',
     why: 'two customers still depend on it.',
@@ -37,6 +68,8 @@ export const industries = [
   },
   {
     n: 'Recruitment',
+    id: 'recruitment', tag: 'Budget approved', accent: '#654787',
+
     m1: 'Ben, please send the shortlist to the client by Thursday 19 November.',
     m2: 'On it. Let’s keep the agreed salary range because',
     why: 'the client has already approved the budget.',
@@ -49,6 +82,8 @@ export const industries = [
   },
   {
     n: 'Real Estate',
+    id: 'realestate', tag: 'Survey clear', accent: '#2a6849',
+
     m1: 'Ben, please send the revised offer to the seller by Thursday 19 November.',
     m2: 'On it. Let’s hold the offer price because',
     why: 'the survey came back clean.',
@@ -61,6 +96,8 @@ export const industries = [
   },
   {
     n: 'Non-profits',
+    id: 'nonprofits', tag: 'Funder approved', accent: '#8a4b2b',
+
     m1: 'Ben, please send the grant report to the funder by Thursday 19 November.',
     m2: 'On it. Let’s keep the same reporting format because',
     why: 'the funder already approved it.',
@@ -73,6 +110,8 @@ export const industries = [
   },
   {
     n: 'Individuals',
+    id: 'individuals', tag: 'Scope unchanged', accent: '#395679',
+
     m1: 'Ben, please send back the signed contract by Thursday 19 November.',
     m2: 'Done. Let’s keep the current rate because',
     why: 'the project scope hasn’t changed.',
