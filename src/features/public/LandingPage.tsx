@@ -7,7 +7,7 @@ import { plans, workspaceAllowanceNote } from './landing-content'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
-import { continuityDefinition, homepageFaq } from './homepage-content'
+import { homepageFaq } from './homepage-content'
 import { HeroGlassStage } from './HeroGlassStage'
 import './homepage.css'
 
@@ -116,21 +116,6 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             </div>
             <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗</span></Link>
           </div>
-        </div>
-      </section>
-
-      <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
-        <div className="vh-wrap">
-          <div className="vh-three">
-            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map(story => <div className="vh-card" key={story}><p>{story}</p></div>)}
-          </div>
-          <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
-          <div className="vh-comparison">
-            <div className="vh-card"><h3>Without Vimbre</h3><ul><li>Where was that decision made?</li><li>Who agreed the new deadline?</li><li>What should Sarah finish first?</li></ul><p>Searching for answers.</p></div>
-            <div className="vh-card"><h3>With Vimbre</h3><ul><li>Decision recorded with its reason</li><li>Owner and deadline set</li><li>Handover ready with priorities</li></ul><p>Context kept.</p></div>
-          </div>
-          <p className="vh-beat"><strong>Your team already said all of this. Vimbre just didn’t let it disappear.</strong></p>
-          <p>{continuityDefinition}</p>
         </div>
       </section>
 
