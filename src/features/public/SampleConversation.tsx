@@ -59,6 +59,7 @@ export function SampleConversation({ signup }: { signup: string }) {
     <div className="vh-wrap">
       <div className="sample-head">
         <h2 id="sample-title">Test Vimbre at work</h2>
+        <p className="sample-eyebrow">Try the demo</p>
       </div>
       <div className="sample-grid">
         <div className="sample-backdrop" aria-hidden="true">

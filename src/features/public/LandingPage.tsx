@@ -9,7 +9,6 @@ import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { homepageFaq } from './homepage-content'
 import { HeroGlassLayout } from './HeroGlassStage'
-import { LiveToday } from './LiveToday'
 import { HowItWorks } from './HowItWorks'
 import './homepage.css'
 
@@ -115,8 +114,6 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <HowItWorks />
 
       <SampleConversation signup={start} />
-
-      <LiveToday />
 
       <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap">
         <div className="vh-founder-editorial">

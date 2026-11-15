@@ -2,6 +2,20 @@
 .sample-demo { --ink: #102a43; --muted: #526579; color: var(--ink); overflow: clip; }
 .sample-head { text-align: center; margin-bottom: 26px; }
 .rs-homepage .sample-head h2 { margin-inline: auto; }
+.rs-homepage .sample-head .sample-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 7px 14px;
+  color: #1747a3;
+  background: linear-gradient(135deg, #eaf2ff, #f3f8ff);
+  border: 1px solid #d6e6ff;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.sample-eyebrow::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #2f80ed; box-shadow: 0 0 0 4px #2f80ed2e; }
 .sample-grid { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; align-items: stretch; }
 .sample-backdrop { position: absolute; inset: -28px -20px; z-index: -1; overflow: clip; pointer-events: none; mask-image: radial-gradient(ellipse at center, #000 50%, transparent 78%); }
 .sample-backdrop .vgs-blob { width: 420px; height: 360px; will-change: auto; }
