@@ -9,6 +9,7 @@ import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { homepageFaq } from './homepage-content'
 import { HeroGlassStage } from './HeroGlassStage'
+import { HowItWorks } from './HowItWorks'
 import './homepage.css'
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
@@ -23,22 +24,10 @@ const marketingIntegrations = [
   { id: 'asana', name: 'Asana' },
 ] as const
 
-const frames = [
-  { src: '/product/home-capture.webp', alt: 'Capture with Ada, Ben and Maya’s pasted conversation about a revised quote and leave cover.' },
-  { src: '/product/home-drafts.webp', alt: 'Capture review with two tasks, their owners and due dates, and the highlighted reason for keeping the current price. The Save 3 drafts button is visible.' },
-  { src: '/product/home-handover.webp', alt: 'Ada’s leave handover showing Maya as cover and the revised quote as the first priority.' },
-]
-
-const howItWorks = [
-  ['Connect or paste', 'Link an available tool or paste a conversation into Capture.', frames[0]],
-  ['Vimbre extracts. You confirm.', 'Review the tasks, decisions and reasons Vimbre suggests before saving them as records.', frames[1]],
-  ['It keeps working for you', 'Plan your day with reasons, review the week and prepare a handover when someone is away.', frames[2]],
-] as const
-
 const features = [
   ['Listen', 'Confirm everyone has agreed before recording with your microphone. Review the transcript before asking Vimbre to draft tasks and decisions.', { src: '/product/home-listen.webp', alt: 'Listen dialog with the consent checkbox and Start recording button.' }],
   ['My day', 'Review your priorities for the day and see why each one matters.', { src: '/product/home-myday.webp', alt: 'Vimbre My day with the task list and Plan my day control.' }],
-  ['Cover', 'Once a handover is approved, the cover person sees what comes first. The owner can take work back on return.', frames[2]],
+  ['Cover', 'Once a handover is approved, the cover person sees what comes first. The owner can take work back on return.', { src: '/product/home-handover.webp', alt: 'Ada’s leave handover showing Maya as cover and the revised quote as the first priority.' }],
   ['Handovers', 'Prepare a handover for leave, an exit or a sudden absence using the records you select.', { src: '/product/handover-sheet.webp', alt: 'Handover draft with summary, priorities, tasks and decisions.' }],
 ] as const
 
@@ -70,7 +59,7 @@ function useHomepageEffects() {
         })
       })
     }, { threshold: .2 })
-    if (!reduced.matches) root.querySelectorAll('#how-it-works [data-reveal], section[aria-labelledby="live-title"] [data-reveal], .vh-founder-section [data-reveal]').forEach(node => reveal.observe(node))
+    if (!reduced.matches) root.querySelectorAll('section[aria-labelledby="live-title"] [data-reveal], .vh-founder-section [data-reveal]').forEach(node => reveal.observe(node))
     return () => { reveal.disconnect(); heroObserver.disconnect() }
   }, [])
   return { page, showSticky, supportReady }
@@ -132,18 +121,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         </div>
       </section>
 
-      <section id="how-it-works" className="vh-section" aria-labelledby="steps-title">
-        <div className="vh-wrap">
-          <h2 id="steps-title">How it works</h2>
-          <div className="vh-three">
-            {howItWorks.map(([title, copy, photo], index) => <article className="vh-card vh-feature" data-reveal={index} key={title}>
-              {index === 1 && <span className="vh-chip">AI</span>}
-              <h3>{title}</h3><p>{copy}</p>
-              <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
-            </article>)}
-          </div>
-        </div>
-      </section>
+      <HowItWorks />
 
       <SampleConversation signup={start} />
 

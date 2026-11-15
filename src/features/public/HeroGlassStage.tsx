@@ -516,7 +516,7 @@ export function HeroGlassStage() {
         {dots.map(({ size, color, opacity, blur, z, x, y }) => <div key={x} className="vgs-dot" aria-hidden="true"
           style={{ width: size, height: size, background: color, opacity, filter: `blur(${blur}px)`, zIndex: z, transform: `translate(${x}px,${y}px)` }} />)}
         <div className="vgs-vig" aria-hidden="true" />
-        {titles.map((title, i) => <article key={title} className="vgs-card" data-card={i} data-current={active === i} aria-label={title}
+        {titles.map((title, i) => <article key={title} className="vgs-card vgs-glass" data-card={i} data-current={active === i} aria-label={title}
           onPointerMove={event => light(event, i)} onPointerLeave={() => { pointer.current.hover = -1 }}>
           <h2 className="vgs-lab"><i aria-hidden="true" />{title}</h2>
           {cards[i]}

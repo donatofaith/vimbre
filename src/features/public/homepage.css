@@ -244,26 +244,6 @@
 .rs-homepage #product .vh-comparison .vh-card:last-child { background: #e9f1ff; border-color: #cadbf9; }
 .rs-homepage #product .vh-comparison .vh-card:last-child h3 { color: #1d4ed8; }
 .rs-homepage #product .vh-comparison li { line-height: 1.6; }
-.rs-homepage #how-it-works .vh-three { counter-reset: vh-step; gap: 18px; }
-.rs-homepage #how-it-works .vh-three > .vh-feature {
- counter-increment: vh-step; position: relative;
- display: flex; flex-direction: column; min-height: 100%;
- padding: 24px; border-top: 3px solid #d4e2fa;
-}
-.rs-homepage #how-it-works .vh-three > .vh-feature:nth-child(2) { border-top-color: #2563eb; }
-.rs-homepage #how-it-works .vh-three > .vh-feature::before {
- content: counter(vh-step, decimal-leading-zero); display: inline-grid; place-items: center;
- width: 40px; height: 40px; flex: 0 0 40px;
- margin-bottom: 22px; border-radius: 12px; background: #eaf1ff; color: #2456ab;
- font: 750 15px/1 'Geist Variable', sans-serif;
-}
-.rs-homepage #how-it-works .vh-feature .vh-chip { position: absolute; right: 24px; top: 26px; }
-.rs-homepage #how-it-works .vh-feature h3 { font-size: clamp(21px, 2vw, 24px); }
-.rs-homepage #how-it-works .vh-feature > p { margin-top: 14px; font-size: 16px; }
-.rs-homepage #how-it-works .vh-feature img {
- margin-top: auto; padding-top: 24px; border: 0; background: transparent;
- border-radius: 12px; aspect-ratio: 4/3; object-fit: contain;
-}
 .rs-homepage section[aria-labelledby="live-title"] .vh-four { gap: 18px; }
 .rs-homepage section[aria-labelledby="live-title"] .vh-feature {
  display: flex; flex-direction: column; min-height: 100%;
@@ -372,9 +352,6 @@
  .rs-homepage #product .vh-three > .vh-card { min-height: auto; padding: 18px 20px; }
  .rs-homepage #product .vh-beat { margin-block: 32px 20px; }
  .rs-homepage #product .vh-comparison .vh-card { padding: 22px; }
- .rs-homepage #how-it-works .vh-three { gap: 14px; }
- .rs-homepage #how-it-works .vh-three > .vh-feature { padding: 22px; }
- .rs-homepage #how-it-works .vh-feature img { max-height: 300px; }
  .rs-homepage section[aria-labelledby="live-title"] .vh-four { gap: 14px; }
  .rs-homepage section[aria-labelledby="live-title"] .vh-feature { padding: 20px; }
  .rs-homepage section[aria-labelledby="live-title"] .vh-feature img { max-height: 275px; }

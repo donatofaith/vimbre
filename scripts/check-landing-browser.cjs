@@ -59,8 +59,9 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#product .vh-comparison > .vh-card').count(),2);
   assert.equal(await page.getByText('Your team already said all of this.',{exact:false}).count(),0);
   assert.equal(await page.locator('#product + #how-it-works').count(),1,'How it works follows the comparison section');
-  assert.equal(await page.locator('#how-it-works .vh-feature').count(),3,'Three-step overview retained');
-  assert.match(await page.locator('#how-it-works .vh-feature').first().evaluate(el=>getComputedStyle(el,'::before').content), /vh-step|"01"/, 'Three-step story is numbered');
+  assert.equal(await page.locator('#how-it-works .hiw-step').count(),3,'Three live steps retained');
+  assert.equal(await page.locator('#how-it-works img').count(),0,'Scenes render as HTML');
+  assert.equal(await page.locator('#how-it-works .hiw-mobile-scene:visible').count(),3,'Reduced motion shows all scenes');
   assert.equal(await page.locator('#pricing .vh-pricing article[data-popular="true"]').count(),1,'One recommended plan remains');
 
   await page.locator('#product-demo').getByRole('button',{name:'Extract this'}).click();
