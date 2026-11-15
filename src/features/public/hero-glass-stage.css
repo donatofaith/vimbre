@@ -359,6 +359,7 @@ svg.th {
 .vgs-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .vgs[data-lite="true"] .vgs-card { background: #f3f8fff2; --vgs-card-filter: none; }
 .vgs[data-lite="true"] .vgs-blob { filter: none; background: radial-gradient(closest-side, var(--blob-color), transparent); }
+.vgs[data-lite="true"] .vgs-card::before, .vgs[data-lite="true"] .vgs-card::after { display: none; }
 .vgs[data-lite="true"] .vgs-dot { display: none; }
 @supports not (backdrop-filter: blur(1px)) {
   .vgs-glass { background: #f3f8fff2; }

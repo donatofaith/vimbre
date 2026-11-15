@@ -197,6 +197,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
     const root = frame.closest<HTMLElement>('.vgs')!
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     const fine = window.matchMedia('(pointer: fine)')
+    const compactTouch = window.matchMedia('(pointer: coarse) and (max-width: 1023px)')
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
     let lite = false
     let width = frame.clientWidth
@@ -226,7 +227,8 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
       const ptr = pointer.current
       ptr.x += (ptr.targetX - ptr.x) * .08
       ptr.y += (ptr.targetY - ptr.y) * .08
-      if (!lite) {
+      const effects = root.dataset.lite !== 'true'
+      if (effects) {
         blobElements.forEach((element, i) => {
           const { dx, dy, speed, phase } = blobs[i]
           const angle = TAU * (sw / 16 * speed + phase)
@@ -245,8 +247,10 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
         card.style.transform = pose.transform
         card.style.opacity = String(focused ? Math.max(.85, pose.opacity) * fade : pose.opacity * fade)
         card.style.zIndex = String(ptr.hover === i ? 15 : 10 + i)
-        card.style.setProperty('--sx', `${150 - clamp(((sw + i * 1.1) % 9) / 1.6) * 200}%`)
-        card.style.setProperty('--mo', String(ptr.hovered[i]))
+        if (effects) {
+          card.style.setProperty('--sx', `${150 - clamp(((sw + i * 1.1) % 9) / 1.6) * 200}%`)
+          card.style.setProperty('--mo', String(ptr.hovered[i]))
+        }
         const button = buttons[i]
         const ready = data.cards[i] > .5 && pose.opacity > .08
         button.style.pointerEvents = ready || focused ? 'auto' : 'none'
@@ -342,7 +346,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
       reduced.current = media.matches
       pointer.current.fine = fine.matches
       lite = lite || device.connection?.saveData === true || (device.deviceMemory ?? 8) <= 4 || !CSS.supports('backdrop-filter', 'blur(1px)') && !CSS.supports('-webkit-backdrop-filter', 'blur(1px)')
-      root.dataset.lite = String(lite)
+      root.dataset.lite = String(lite || (!media.matches && compactTouch.matches))
       root.dataset.running = String(!media.matches)
       if (media.matches) {
         for (const node of [...cards, ...details, ...highlights, ...blobElements]) node.removeAttribute('style')
@@ -365,6 +369,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
     resize.observe(frame)
     document.addEventListener('visibilitychange', schedule)
     media.addEventListener('change', preferences)
+    compactTouch.addEventListener('change', preferences)
     fine.addEventListener('change', preferences)
     request.current = schedule
     preferences()
@@ -374,6 +379,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
       resize.disconnect()
       document.removeEventListener('visibilitychange', schedule)
       media.removeEventListener('change', preferences)
+      compactTouch.removeEventListener('change', preferences)
       fine.removeEventListener('change', preferences)
       request.current = null
     }
