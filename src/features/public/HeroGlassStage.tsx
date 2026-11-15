@@ -118,7 +118,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
   const reduced = useRef(false)
   const pointer = useRef<Pointer>({ x: 0, y: 0, targetX: 0, targetY: 0, fine: false, hover: -1, hovered: [0, 0, 0] })
 
-  // Scroll only the tab row, including when auto-play changes the selection.
+  // Keep keyboard and touch selections in view without scrolling the page.
   useEffect(() => {
     const tabs = tabsRef.current
     const selected = tabs?.querySelector<HTMLElement>('[aria-selected="true"]')
@@ -150,15 +150,20 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
   function pickIndustry(index: number, now: number) {
     const playback = head.current
     playback.idleAt = now + 14000
-    if (reduced.current) {
+    if (index === playback.industry && playback.swap === null) return
+    if (reduced.current || index === 0 || playback.industry === 0) {
       playback.industry = index
       playback.swap = null
       playback.fade = 1
-      playback.t = chapters[2].end
-      playback.mode = 'hold'
+      const showFinal = reduced.current || index === 0
+      playback.t = showFinal ? chapters[2].end : 0
+      playback.mode = showFinal ? 'hold' : 'play'
+      playback.selected = 2
+      activeRef.current = showFinal ? 2 : 0
       setIndustry(index)
-      setActive(2)
+      setActive(activeRef.current)
       setStaticSelection(false)
+      request.current?.()
       return
     }
     playback.swap = index
@@ -332,7 +337,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
     }
 
     function schedule() {
-      if (visible && !document.hidden && !reduced.current) {
+      if (visible && !document.hidden && !reduced.current && head.current.industry !== 0) {
         if (!animation) animation = window.requestAnimationFrame(tick)
       } else {
         window.cancelAnimationFrame(animation)
@@ -408,8 +413,8 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
   const cards = cardContent(content, why)
 
   return <div className="vgs vh-wrap vh-hero-grid" data-static-selection={staticSelection}>
-    <div className="vh-hero-copy-block">
-      {children}
+    <div className="vh-hero-copy-block">{children}</div>
+    <div className="vgs-demo-block">
       <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabsRef}>
         {industries.map(({ n: label }, i) =>
           <button key={label} type="button" className="vgs-tab" id={`${id}-tab-${i}`} role="tab" aria-selected={industry === i}
@@ -423,15 +428,18 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
               tabsRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
             }}>{label}</button>)}
       </div>
+      <HeroGlassStage {...{ id, frameRef, industry, story, cards, active, movePointer, light, choose }} resetHover={() => { pointer.current.hover = -1 }} resetPointer={() => {
+        pointer.current.targetX = 0
+        pointer.current.targetY = 0
+        pointer.current.hover = -1
+      }} />
       <div className="vgs-captions" aria-live="polite">
-        {chapters.map(({ caption }, i) => <p key={caption} className="vgs-caption" data-current={active === i} aria-hidden={active !== i}>{caption}</p>)}
+        {chapters.map(({ caption }, i) => {
+          const current = (industry === 0 ? 1 : active) === i
+          return <p key={caption} className="vgs-caption" data-current={current} aria-hidden={!current}>{caption}</p>
+        })}
       </div>
     </div>
-    <HeroGlassStage {...{ id, frameRef, industry, story, cards, active, movePointer, light, choose }} resetHover={() => { pointer.current.hover = -1 }} resetPointer={() => {
-      pointer.current.targetX = 0
-      pointer.current.targetY = 0
-      pointer.current.hover = -1
-    }} />
   </div>
 }
 
@@ -441,10 +449,11 @@ function HeroGlassStage({ id, frameRef, industry, story, cards, active, movePoin
   choose: (index: number, now: number) => void; resetHover: () => void; resetPointer: () => void
 }) {
   return <div className="vgs-viewport">
-    <div className="vgs-frame" id={`${id}-frame`} ref={frameRef} role="tabpanel" aria-labelledby={`${id}-tab-${industry}`}
+    <div className="vgs-frame" data-prototype={industry === 0} id={`${id}-frame`} ref={frameRef} role="tabpanel" aria-labelledby={`${id}-tab-${industry}`}
       aria-describedby={`${id}-story`} onPointerMove={movePointer} onPointerLeave={resetPointer}>
       <p className="vgs-sr" id={`${id}-story`}>{story}</p>
-      <div className="vgs-scene">
+      {industry === 0 && <AgencyProposal />}
+      <div className="vgs-scene" hidden={industry === 0}>
         {blobs.map(({ color }, i) => <div key={color} className="vgs-blob" style={blobStyle(i)} aria-hidden="true" />)}
         {dots.map(({ size, color, opacity, blur, z, x, y }) => <div key={x} className="vgs-dot" aria-hidden="true"
           style={{ width: size, height: size, background: color, opacity, filter: `blur(${blur}px)`, zIndex: z, transform: `translate(${x}px,${y}px)` }} />)}
@@ -465,6 +474,27 @@ function HeroGlassStage({ id, frameRef, industry, story, cards, active, movePoin
         </svg>
       </div>
     </div>
+  </div>
+}
+
+function AgencyProposal() {
+  const example = industries[0]
+  return <div className="vgs-agency">
+    <img className="vgs-agency-art" src="/product/hero-agencies.webp"
+      srcSet="/product/hero-agencies-480.webp 480w, /product/hero-agencies.webp 900w"
+      sizes="(max-width: 599px) 90vw, (max-width: 1023px) 66vw, 580px"
+      width={900} height={760} alt="" fetchPriority="high" />
+    <article className="vgs-agency-record vgs-glass">
+      <h2 className="vgs-lab"><i aria-hidden="true" />Tasks and decision</h2>
+      <div className="vgs-row">
+        <span className="vgs-tag">Task</span>
+        <div><div className="vgs-rt">{example.r1}</div><div className="vgs-rm">Ben · 19 November 2026</div></div>
+      </div>
+      <div className="vgs-row vgs-dec">
+        <span className="vgs-tag">Decision</span>
+        <div><div className="vgs-rt">{example.dec}</div><div className="vgs-rm"><span className="vgs-hl">{example.why[0].toUpperCase() + example.why.slice(1)}</span></div></div>
+      </div>
+    </article>
   </div>
 }
 
