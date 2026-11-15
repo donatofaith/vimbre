@@ -24,7 +24,7 @@ function finishSentence(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
-export function HeroGlassLayout({ children }: { children: ReactNode }) {
+export function HeroGlassLayout({ children, actions }: { children: ReactNode; actions: ReactNode }) {
   const id = useId()
   const [selection, setSelection] = useState({ index: 0, previous: 0, revision: 0 })
   const [motion, setMotion] = useState(false)
@@ -61,6 +61,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
       for (const pack of industries.slice(1)) {
         for (const path of layerSources(pack)) {
           const image = new Image()
+          image.fetchPriority = 'low'
           image.sizes = assetSizes
           image.srcset = sources(path, pack.assets?.responsive) ?? ''
           image.src = path
@@ -174,6 +175,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
           }}>{n}</button>
       ))}
     </div>
+    <div className="vh-hero-actions-block">{actions}</div>
     <p className="vgs-counter">{counter}</p>
     <div className="vgs-object-stage" id={`${id}-stage`} role="tabpanel" aria-live="polite" aria-atomic="true" aria-labelledby={`${id}-tab-${selection.index}`} aria-describedby={`${id}-description`}
       data-motion={motion} data-leaving={leaving} data-paused={!inView || !tabVisible}
@@ -182,7 +184,7 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
         event.currentTarget.style.removeProperty('--pointer-x')
         event.currentTarget.style.removeProperty('--pointer-y')
       }}>
-      <p className="vgs-sr" id={`${id}-description`}>An example of a conversation becoming a task, a decision with its reason, and a handover.</p>
+      <p className="vgs-sr" id={`${id}-description`}>An example of a conversation becoming a task, a decision with its reason, and a handover. {pack.cv}</p>
       <div className="vgs-scene-circle" aria-hidden="true"><span key={selection.revision} /></div>
       <div className="vgs-object-scene" key={selection.revision} data-assets={Boolean(pack.assets)}>
         {pack.assets && <SceneObject pack={pack} priority={selection.revision === 0} />}
@@ -197,10 +199,25 @@ export function HeroGlassLayout({ children }: { children: ReactNode }) {
             <p className="vgs-scene-task"><span>Task</span>{pack.r1}</p>
             <p className="vgs-scene-handover"><span aria-hidden="true">↗</span>{pack.wct}</p>
           </div>
-          {motion && <div className="vgs-scene-chat" aria-hidden="true">
-            <p><b>Ada</b><span>{pack.m1}</span></p>
-            <p><b>Ben</b><span>{pack.m2} {pack.why}</span></p>
-          </div>}
+          {motion && <>
+            <div className="vgs-scene-chat" aria-hidden="true">
+              <h3 className="vgs-scene-phase">Conversation</h3>
+              <div className="vgs-scene-message">
+                <span className="vgs-av vgs-ada">A</span><p><b>Ada</b><span>{pack.m1}</span></p>
+              </div>
+              <div className="vgs-scene-message">
+                <span className="vgs-av vgs-ben">B</span><p><b>Ben</b><span>{pack.m2} {pack.why}</span></p>
+              </div>
+            </div>
+            <div className="vgs-handover-preview" aria-hidden="true">
+              <h3 className="vgs-scene-phase">Handover</h3>
+              <div className="vgs-handover-owner">
+                <span className="vgs-av vgs-maya">M</span>
+                <div><strong>Maya</strong><p>{pack.cv}</p></div>
+              </div>
+              <div className="vgs-handover-priority"><strong>What comes first</strong><p>{pack.wct}</p></div>
+            </div>
+          </>}
         </article>
       </div>
     </div>

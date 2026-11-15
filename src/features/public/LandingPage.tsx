@@ -41,19 +41,49 @@ function useHomepageEffects() {
     const heroObserver = new IntersectionObserver(([entry]) => setShowSticky(!entry.isIntersecting && entry.boundingClientRect.bottom <= 64), { rootMargin: '-64px 0px 0px' })
     if (hero) heroObserver.observe(hero)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const activeAnimations = new Set<Animation>()
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.intersectionRatio < .2) return
         reveal.unobserve(entry.target)
         if (reduced.matches) return
         const element = entry.target as HTMLElement
-        element.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], {
-          duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)', delay: Number(element.dataset.reveal || 0) * 70, fill: 'backwards',
+        const animation = element.animate([
+          { opacity: .4, transform: 'translateY(24px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], {
+          duration: 500,
+          easing: 'cubic-bezier(.22, 1, .36, 1)',
+          delay: Number(element.dataset.reveal ?? 0) * 100,
+          fill: 'backwards',
         })
+        activeAnimations.add(animation)
+        const remove = () => activeAnimations.delete(animation)
+        animation.onfinish = remove
+        animation.oncancel = remove
       })
     }, { threshold: .2 })
-    if (!reduced.matches) root.querySelectorAll('.vh-founder-section [data-reveal]').forEach(node => reveal.observe(node))
-    return () => { reveal.disconnect(); heroObserver.disconnect() }
+    const targets = [
+      '#integrations .vh-eyebrow', '#integrations .vh-integration-row',
+      '#product .vh-card', '#product .vh-beat',
+      '#how-it-works > .vh-wrap h2', '.hiw-step-copy',
+      '#product-demo .sample-head', '#product-demo .sample-panel',
+      '.vh-founder-section [data-reveal]', '.vh-trust-links',
+      '#pricing > .vh-wrap > h2', '#pricing .vh-pricing > article', '#pricing .vh-enterprise',
+      '#questions h2', '#questions .rs-faq-list > details',
+      '.vh-closing .vh-wrap', '#contact .contact-intro', '#contact .contact-card',
+    ].join(',')
+    if (!reduced.matches) root.querySelectorAll(targets).forEach(node => reveal.observe(node))
+    const stopAnimations = () => {
+      if (reduced.matches) activeAnimations.forEach(animation => animation.cancel())
+    }
+    reduced.addEventListener('change', stopAnimations)
+    return () => {
+      reveal.disconnect()
+      heroObserver.disconnect()
+      activeAnimations.forEach(animation => animation.cancel())
+      reduced.removeEventListener('change', stopAnimations)
+    }
   }, [])
   return { page, showSticky, supportReady }
 }
@@ -67,15 +97,16 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
   return <PublicFrame authenticated={authenticated} loading={loading} homepage>
     <div className="vh-home" ref={page}>
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
-        <HeroGlassLayout>
-          <p className="vh-eyebrow">Work continuity software</p>
-          <h1 id="hero-title">Your tools track the what. Vimbre keeps the <span className="vh-hero-accent">why</span>.</h1>
-          <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
+        <HeroGlassLayout actions={<>
           <div className="vh-actions">
             <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
             <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
           </div>
           {!authenticated && <p className="vh-note">No credit card required, start free</p>}
+        </>}>
+          <p className="vh-eyebrow">Work continuity software</p>
+          <h1 id="hero-title">Your tools track the what. Vimbre keeps the <span className="vh-hero-accent">why</span>.</h1>
+          <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
         </HeroGlassLayout>
       </section>
 
@@ -101,12 +132,12 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
         <div className="vh-wrap">
           <div className="vh-three">
-            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map(story => <div className="vh-card" key={story}><p>{story}</p></div>)}
+            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map((story, i) => <div className="vh-card" key={story} data-reveal={i}><p>{story}</p></div>)}
           </div>
           <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
           <div className="vh-comparison">
-            <div className="vh-card"><h3>Without Vimbre</h3><ul><li>Where was that decision made?</li><li>Who agreed the new deadline?</li><li>What should Sarah finish first?</li></ul><p>Searching for answers.</p></div>
-            <div className="vh-card"><h3>With Vimbre</h3><ul><li>Decision recorded with its reason</li><li>Owner and deadline set</li><li>Handover ready with priorities</li></ul><p>Context kept.</p></div>
+            <div className="vh-card" data-reveal={0}><h3>Without Vimbre</h3><ul><li>Where was that decision made?</li><li>Who agreed the new deadline?</li><li>What should Sarah finish first?</li></ul><p>Searching for answers.</p></div>
+            <div className="vh-card" data-reveal={1}><h3>With Vimbre</h3><ul><li>Decision recorded with its reason</li><li>Owner and deadline set</li><li>Handover ready with priorities</li></ul><p>Context kept.</p></div>
           </div>
         </div>
       </section>
@@ -143,7 +174,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <h2 id="pricing-title">One price per team. Most tools charge per person.</h2>
         <p>{workspaceAllowanceNote}</p>
         <div className="vh-four vh-pricing">
-          {plans.filter(plan => plan.amount !== null).map(plan => <article className="vh-card" data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
+          {plans.filter(plan => plan.amount !== null).map((plan, i) => <article className="vh-card" data-reveal={i % 3} data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
             {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
             <h3>{plan.name}</h3>
             <p className="vh-price"><strong>{plan.price}</strong><span> / month</span></p>

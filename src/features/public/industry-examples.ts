@@ -41,6 +41,7 @@ export const industries: readonly IndustryPack[] = [
   {
     n: 'Consulting',
     id: 'consulting', tag: 'Signed off', accent: '#3d53a0',
+    assets: { body: '/product/hero/consulting-body.webp', responsive: true, scale: 1.32 },
 
     m1: 'Ben, please send the revised scope to the client by Thursday 19 November.',
     m2: 'On it. Let’s keep the fixed fee because',
@@ -55,6 +56,7 @@ export const industries: readonly IndustryPack[] = [
   {
     n: 'Tech',
     id: 'tech', tag: '2 customers', accent: '#166f70',
+    assets: { body: '/product/hero/tech-body.webp', responsive: true, scale: 1.32 },
 
     m1: 'Ben, please ship the fix to production by Thursday 19 November.',
     m2: 'On it. Let’s keep the old API version live because',
@@ -69,6 +71,7 @@ export const industries: readonly IndustryPack[] = [
   {
     n: 'Recruitment',
     id: 'recruitment', tag: 'Budget approved', accent: '#654787',
+    assets: { body: '/product/hero/recruitment-body.webp', responsive: true, scale: 1.32 },
 
     m1: 'Ben, please send the shortlist to the client by Thursday 19 November.',
     m2: 'On it. Let’s keep the agreed salary range because',
@@ -83,6 +86,7 @@ export const industries: readonly IndustryPack[] = [
   {
     n: 'Real Estate',
     id: 'realestate', tag: 'Survey clear', accent: '#2a6849',
+    assets: { body: '/product/hero/realestate-body.webp', responsive: true, scale: 1.32 },
 
     m1: 'Ben, please send the revised offer to the seller by Thursday 19 November.',
     m2: 'On it. Let’s hold the offer price because',
@@ -97,6 +101,7 @@ export const industries: readonly IndustryPack[] = [
   {
     n: 'Non-profits',
     id: 'nonprofits', tag: 'Funder approved', accent: '#8a4b2b',
+    assets: { body: '/product/hero/nonprofits-body.webp', responsive: true, scale: 1.32 },
 
     m1: 'Ben, please send the grant report to the funder by Thursday 19 November.',
     m2: 'On it. Let’s keep the same reporting format because',
@@ -111,6 +116,7 @@ export const industries: readonly IndustryPack[] = [
   {
     n: 'Individuals',
     id: 'individuals', tag: 'Scope unchanged', accent: '#395679',
+    assets: { body: '/product/hero/individuals-body.webp', responsive: true, scale: 1.32 },
 
     m1: 'Ben, please send back the signed contract by Thursday 19 November.',
     m2: 'Done. Let’s keep the current rate because',
