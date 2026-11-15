@@ -1,5 +1,5 @@
 export const homeSections = {
-  product: '/#how-it-works',
+  product: '/#product',
   howItWorks: '/#product-demo',
   pricing: '/#pricing',
   faq: '/#questions',

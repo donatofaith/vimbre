@@ -119,6 +119,19 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         </div>
       </section>
 
+      <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title">
+        <div className="vh-wrap">
+          <div className="vh-three">
+            {['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map(story => <div className="vh-card" key={story}><p>{story}</p></div>)}
+          </div>
+          <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
+          <div className="vh-comparison">
+            <div className="vh-card"><h3>Without Vimbre</h3><ul><li>Where was that decision made?</li><li>Who agreed the new deadline?</li><li>What should Sarah finish first?</li></ul><p>Searching for answers.</p></div>
+            <div className="vh-card"><h3>With Vimbre</h3><ul><li>Decision recorded with its reason</li><li>Owner and deadline set</li><li>Handover ready with priorities</li></ul><p>Context kept.</p></div>
+          </div>
+        </div>
+      </section>
+
       <section id="how-it-works" className="vh-section" aria-labelledby="steps-title">
         <div className="vh-wrap">
           <h2 id="steps-title">How it works</h2>
