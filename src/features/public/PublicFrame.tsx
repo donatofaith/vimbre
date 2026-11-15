@@ -36,7 +36,7 @@ export function PublicFrame({children,authenticated=false,loading=false,homepage
 }
 
 const footerGroups = [
-  { label: 'Explore', links: [['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['FAQ', homeSections.faq], ['Integrations', homeSections.integrations]] },
+  { label: 'Explore', links: [['Product', homeSections.product], ['How it works', '/how-it-works'], ['Pricing', homeSections.pricing], ['FAQ', '/faq'], ['Integrations', '/integrations']] },
   { label: 'Vimbre for', links: [['Individuals', '/for-individuals'], ['Founders', '/for-founders'], ['Companies', '/for-companies'], ['Handover', '/use-cases/handover']] },
   { label: 'Company', links: [['Blog', '/blog'], ['Careers', '/careers'], ['Contact', '/#contact']] },
 ]

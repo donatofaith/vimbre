@@ -1,0 +1,39 @@
+import { escape } from './website-blog.mjs'
+import { origin } from '../src/lib/public-structured-data.mjs'
+
+// Update a page's date when its public content, links or structured data materially change.
+export const publicLastModified = {
+  '/': '2026-11-15',
+  '/pricing': '2026-11-15',
+  '/faq': '2026-11-15',
+  '/how-it-works': '2026-11-15',
+  '/integrations': '2026-11-15',
+  '/use-cases/handover': '2026-11-15',
+  '/use-cases/decisions': '2026-11-15',
+  '/use-cases/workday-planner': '2026-11-15',
+  '/for-individuals': '2026-11-15',
+  '/for-founders': '2026-11-15',
+  '/for-companies': '2026-11-15',
+  '/blog': '2026-11-15',
+  '/careers': '2026-11-15',
+  '/privacy': '2026-11-15',
+  '/terms': '2026-11-15',
+  '/competition-terms': '2026-11-15',
+}
+
+const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) ? value.slice(0, 10) : undefined
+
+export function sitemapXml(paths, posts = []) {
+  const dates = new Map(paths.map(path => [path, publicLastModified[path]]))
+  for (const post of posts) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) continue
+    const modified = date(post.modified) ?? date(post.published)
+    dates.set('/blog/' + post.slug, modified)
+    if (dates.has('/blog') && modified && modified > dates.get('/blog')) dates.set('/blog', modified)
+  }
+  const entries = [...dates].map(([path, modified]) =>
+    '<url><loc>' + escape(origin + path) + '</loc>' +
+    (modified ? '<lastmod>' + modified + '</lastmod>' : '') + '</url>')
+  return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    entries.join('') + '</urlset>'
+}

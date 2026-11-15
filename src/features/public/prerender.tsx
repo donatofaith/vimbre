@@ -23,5 +23,5 @@ import {CareersContent}from './CareersPage'
 import {PublicFrame}from './PublicFrame'
 export function renderCareers(){return renderToString(<StaticRouter location="/careers"><PublicFrame><CareersContent/></PublicFrame></StaticRouter>)}
 
-export { plans, socialProfiles } from './landing-content'
+export { faq, plans, socialProfiles } from './landing-content'
 export { homepageTitle, homepageDescription, homepageFaq, continuityDefinition } from './homepage-content'

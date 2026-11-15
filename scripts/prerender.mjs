@@ -1,9 +1,10 @@
-import { structuredData, articleStructuredData, organizationId } from '../server/public-structured-data.mjs'
+import { sitemapXml } from '../server/public-sitemap.mjs'
+import { structuredData, publicPageData, organizationId } from '../src/lib/public-structured-data.mjs'
 import { createServer } from 'vite'
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
 try {
-  const { renderLanding, renderBlog, renderLegal,renderCareers, blogPosts,renderPublic,renderAccount,publicPages,metaFor,continuityDefinition,homepageFaq,homepageTitle,plans,socialProfiles } = await server.ssrLoadModule('/src/features/public/prerender.tsx')
+  const { renderLanding, renderBlog, renderLegal,renderCareers, blogPosts,renderPublic,renderAccount,publicPages,metaFor,continuityDefinition,homepageFaq,homepageTitle,faq,plans,socialProfiles } = await server.ssrLoadModule('/src/features/public/prerender.tsx')
   let html = await readFile('dist/index.html', 'utf8')
   const rendered = renderLanding()
   if (!rendered.includes('Your tools track the what.') || !rendered.includes('Extract this')) throw new Error('Landing prerender is incomplete')
@@ -24,7 +25,7 @@ try {
       operatingSystem: 'Web', url: 'https://vimbre.com', description: continuityDefinition,
       publisher: { '@id': organizationId },
       featureList: 'Meeting transcription with consent, task and decision extraction from chats and emails, AI day planning with reasons, handovers for leave and exits, weekly summaries',
-      offers: paidAndFree.map(plan => ({ '@type': 'Offer', name: plan.name, price: plan.amount.toFixed(2), priceCurrency: 'GBP' })),
+      offers: paidAndFree.map(plan => ({ '@type': 'Offer', name: plan.name, price: plan.amount.toFixed(2), priceCurrency: 'GBP', url: 'https://vimbre.com/pricing' })),
     }),
     structuredData({
       '@type': 'FAQPage',
@@ -76,6 +77,7 @@ try {
     const meta=metaFor(path),canonical='https://vimbre.com'+path
     let page=template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+(['/login','/signup','/forgot','/reset-password'].includes(path)?renderAccount(path):renderPublic(path))+'</div>')
     page=page.replace(/<title>.*?<\/title>/,()=>'<title>'+escape(meta.title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />').replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g,(_,prefix)=>prefix+escape(meta.description)).replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,(_,prefix)=>prefix+escape(meta.title)).replace(/(<meta property="og:url" content=")[^"]*/,'$1'+canonical)
+    if (publicPages[path]) page = page.replace('</head>', () => publicPageData(path, meta, path === '/faq' ? faq : []) + '</head>')
     if((page.match(/<h1(?:\s|>)/g)??[]).length!==1)throw Error('Expected one H1: '+path)
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
@@ -95,28 +97,28 @@ try {
     let page = template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderBlog(post?.slug)+'</div>')
     page=page.replace(/<title>.*?<\/title>/, ()=>'<title>'+escape(title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />')
     page=page.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, (_,prefix)=>prefix+escape(description)).replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,(_,prefix)=>prefix+escape(title)).replace(/(<meta property="og:url" content=")[^"]*/,'$1'+canonical).replace(/(<meta property="og:type" content=")[^"]*/,'$1'+(post?'article':'website'))
-    if (post) page = page.replace('</head>', () => articleStructuredData(post) + '</head>')
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
   await mkdir('dist/careers',{recursive:true})
   const careerPage=template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderCareers()+'</div>').replace(/<title>.*?<\/title>/,'<title>Careers at Vimbre</title>').replace(/(<link rel="canonical" href=")[^"]*/,'$1https://vimbre.com/careers').replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g,'$1No open roles right now. Tell Vimbre about your work and your interest in future opportunities.').replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,'$1Careers at Vimbre').replace(/(<meta property="og:url" content=")[^"]*/,'$1https://vimbre.com/careers')
-  await writeFile('dist/careers/index.html',careerPage)
+  await writeFile('dist/careers/index.html', careerPage.replace('</head>', () => publicPageData('/careers', { title: 'Careers', heading: 'Careers at Vimbre', description: 'Careers and future opportunities at Vimbre.' }) + '</head>'))
   await mkdir('api/generated',{recursive:true})
   const shell=(await readFile('dist/blog/index.html','utf8')).replace(/<main class="rs-section">[\s\S]*?<\/main>/,'<main class="rs-section"><div class="rs-container rf-blog"><!--VIMBRE_BLOG_CONTENT--></div></main>')
   if(!shell.includes('<!--VIMBRE_BLOG_CONTENT-->'))throw Error('Blog shell marker missing')
   await writeFile('api/generated/blog-shell.html',shell)
   await writeFile('api/generated/blog-preview-posts.json', JSON.stringify(blogPosts))
-  await writeFile('api/generated/sitemap-base.json',JSON.stringify(['/',...Object.keys(publicPages),'/blog','/careers','/privacy','/terms']))
+  await writeFile('api/generated/sitemap-base.json',JSON.stringify(['/',...Object.keys(publicPages),'/blog','/careers','/privacy','/terms','/competition-terms']))
   const legalStyles=Object.entries(manifest).filter(([key])=>key.includes('LegalPage')).flatMap(([,item])=>item.css??[]).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
   for (const [name,title] of [['privacy','Vimbre Privacy Policy'],['terms','Vimbre Terms and Conditions'],['competition','Stars and competition terms']]) {
     const path = name==='competition'?'/competition-terms':'/'+name
     const canonical = 'https://vimbre.com'+path
     let page = template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderLegal(name)+'</div>')
     page=page.replace('</head>',legalStyles+'</head>').replace(/<title>.*?<\/title>/,()=>'<title>'+escape(title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />').replace(/(<meta property="og:url" content=")[^"]*/,'$1'+canonical).replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,(_,prefix)=>prefix+escape(title)).replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g,(_,prefix)=>prefix+escape(title+' for the Vimbre service.'))
+    page = page.replace('</head>', () => publicPageData(path, { title, heading: title, description: title + ' for the Vimbre service.' }) + '</head>')
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
-  const urls=['/careers','/',...Object.keys(publicPages),'/blog','/privacy','/terms',...blogPosts.map(post=>'/blog/'+post.slug)]
-  await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(path=>'<url><loc>https://vimbre.com'+path+'</loc></url>').join('')+'</urlset>')
+  const urls=['/',...Object.keys(publicPages),'/blog','/careers','/privacy','/terms','/competition-terms']
+  await writeFile('dist/sitemap.xml', sitemapXml(urls, blogPosts))
   // Keep a normal stylesheet link in the pre-rendered HTML for browsers and replay tools.
   const home = await readFile('dist/index.html', 'utf8')
   const publicHtml = {};

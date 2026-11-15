@@ -670,3 +670,5 @@
     text-align: center;
   }
 }
+
+.rf-blog-author { margin-block: 32px; padding-block: 16px; border-block: 1px solid #dce5ef; }
