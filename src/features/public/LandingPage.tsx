@@ -8,7 +8,8 @@ import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { homepageFaq } from './homepage-content'
-import { HeroGlassStage } from './HeroGlassStage'
+import { HeroGlassLayout } from './HeroGlassStage'
+import { LiveToday } from './LiveToday'
 import { HowItWorks } from './HowItWorks'
 import './homepage.css'
 
@@ -22,13 +23,6 @@ const marketingIntegrations = [
   { id: 'outlook', name: 'Outlook' },
   { id: 'github', name: 'GitHub' },
   { id: 'asana', name: 'Asana' },
-] as const
-
-const features = [
-  ['Listen', 'Confirm everyone has agreed before recording with your microphone. Review the transcript before asking Vimbre to draft tasks and decisions.', { src: '/product/home-listen.webp', alt: 'Listen dialog with the consent checkbox and Start recording button.' }],
-  ['My day', 'Review your priorities for the day and see why each one matters.', { src: '/product/home-myday.webp', alt: 'Vimbre My day with the task list and Plan my day control.' }],
-  ['Cover', 'Once a handover is approved, the cover person sees what comes first. The owner can take work back on return.', { src: '/product/home-handover.webp', alt: 'Ada’s leave handover showing Maya as cover and the revised quote as the first priority.' }],
-  ['Handovers', 'Prepare a handover for leave, an exit or a sudden absence using the records you select.', { src: '/product/handover-sheet.webp', alt: 'Handover draft with summary, priorities, tasks and decisions.' }],
 ] as const
 
 function useHomepageEffects() {
@@ -59,7 +53,7 @@ function useHomepageEffects() {
         })
       })
     }, { threshold: .2 })
-    if (!reduced.matches) root.querySelectorAll('section[aria-labelledby="live-title"] [data-reveal], .vh-founder-section [data-reveal]').forEach(node => reveal.observe(node))
+    if (!reduced.matches) root.querySelectorAll('.vh-founder-section [data-reveal]').forEach(node => reveal.observe(node))
     return () => { reveal.disconnect(); heroObserver.disconnect() }
   }, [])
   return { page, showSticky, supportReady }
@@ -74,19 +68,16 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
   return <PublicFrame authenticated={authenticated} loading={loading} homepage>
     <div className="vh-home" ref={page}>
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
-        <div className="vh-wrap vh-hero-grid">
-          <div className="vh-hero-copy-block">
-            <p className="vh-eyebrow">Work continuity software</p>
-            <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
-            <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
-            <div className="vh-actions">
-              <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
-              <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
-            </div>
-            {!authenticated && <p className="vh-note">No credit card required, start free</p>}
+        <HeroGlassLayout>
+          <p className="vh-eyebrow">Work continuity software</p>
+          <h1 id="hero-title">Your tools track the what. Vimbre keeps the why.</h1>
+          <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
+          <div className="vh-actions">
+            <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
+            <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
           </div>
-          <HeroGlassStage />
-        </div>
+          {!authenticated && <p className="vh-note">No credit card required, start free</p>}
+        </HeroGlassLayout>
       </section>
 
       <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
@@ -103,7 +94,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
                 </div>
               </div>
             </div>
-            <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗</span></Link>
+            <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector <span aria-hidden="true">↗︎</span></Link>
           </div>
         </div>
       </section>
@@ -125,31 +116,13 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
 
       <SampleConversation signup={start} />
 
-      <section className="vh-section" aria-labelledby="live-title"><div className="vh-wrap">
-        <h2 id="live-title">Already working, not a waitlist.</h2>
-        <div className="vh-four">
-          {features.map(([title, copy, photo], index) => <article className="vh-card vh-feature" data-reveal={index} key={title}>
-            <h3>{title}</h3><p>{copy}</p>{photo && <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />}
-          </article>)}
-        </div>
-      </div></section>
-
-      <section className="vh-section vh-panel" aria-labelledby="audience-title"><div className="vh-wrap">
-        <h2 id="audience-title">Who it’s for</h2>
-        <div className="vh-three">
-          {[
-            ['Going on leave?', 'Prepare a handover from the work you’ve already recorded.', '/use-cases/handover'],
-            ['Carrying the whole company in your head?', 'Keep client commitments, decisions and next steps together. Available to founders and individuals.', '/for-founders'],
-            ['Running a team?', 'Keep who agreed, what they decided and why, even after someone leaves.', '/for-companies'],
-          ].map(([title, copy, href]) => <Link className="vh-card vh-audience" key={href} to={href}><h3>{title}</h3><p>{copy}</p></Link>)}
-        </div>
-      </div></section>
+      <LiveToday />
 
       <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap">
         <div className="vh-founder-editorial">
           <figure className="vh-founder-portrait" data-reveal={0}>
             <img src="/product/favour-founder.webp" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
-            <figcaption>Favour Dimola-Joshua<span>Founder · Glasgow</span></figcaption>
+            <figcaption>Favour Dimola-Joshua<span>Founder</span></figcaption>
           </figure>
           <div className="vh-founder-message" data-reveal={1}>
             <p className="vh-eyebrow">Why Vimbre exists</p>

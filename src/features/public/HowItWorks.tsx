@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
+import { useDemoPlayback } from './use-demo-playback'
 import './how-it-works.css'
 
 const steps = [
@@ -32,7 +33,9 @@ function Panel({ title, tone, className = '', ai, children }: {
   </div>
 }
 
-function Scene({ step }: { step: number }) {
+function Scene({ step, pressed, saving, advance }: {
+  step: number; pressed: boolean; saving: boolean; advance: (step: number, time: number) => void
+}) {
   if (step === 0) return <Panel title="Capture">
     <div className="hiw-tools hiw-reveal" style={delay(.1)}>
       <span>Link a tool</span>
@@ -46,7 +49,7 @@ function Scene({ step }: { step: number }) {
       <div className="vgs-bub hiw-reveal" style={delay(.95)}><b>Ben</b>I’ll send it. Let’s keep the current price because the supplier has already confirmed it.</div>
       <div className="vgs-bub hiw-reveal" style={delay(1.35)}><b>Maya</b>I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.</div>
     </div>
-    <span className="hiw-action hiw-extract hiw-reveal" style={delay(1.9)}>Extract</span>
+    <button type="button" className="hiw-action hiw-extract" data-pressed={pressed} onClick={event => advance(1, event.timeStamp)}>Extract</button>
   </Panel>
 
   if (step === 1) return <Panel title="Review drafts" tone="green" ai>
@@ -56,7 +59,7 @@ function Scene({ step }: { step: number }) {
       <div className="vgs-row vgs-dec hiw-reveal" style={delay(.55)}><span className="vgs-tag">Decision</span><div><div className="vgs-rt">Keep the current price</div><div className="vgs-rm"><span className="vgs-hl hiw-highlight" style={delay(1.2)}>The supplier has already confirmed it.</span></div></div><span className="hiw-check" style={delay(1.7)} aria-hidden="true" /></div>
     </div>
     <div className="hiw-save-wrap hiw-reveal" style={delay(.8)}>
-      <span className="hiw-action hiw-save"><span aria-hidden="true">Save 3 drafts</span><span>Saved ✓</span></span>
+      <button type="button" className="hiw-action hiw-save" data-saved={saving} aria-disabled={saving} onClick={event => advance(2, event.timeStamp)}>{saving ? 'Saved ✓' : 'Save 3 drafts'}</button>
     </div>
   </Panel>
 
@@ -78,79 +81,65 @@ function Scene({ step }: { step: number }) {
   </div>
 }
 
-const motionQuery = '(prefers-reduced-motion: no-preference)'
-const pinnedQuery = `(min-width: 900px) and ${motionQuery}`
-
 export function HowItWorks() {
-  const track = useRef<HTMLDivElement>(null)
-  const pin = useRef<HTMLDivElement>(null)
+  const { ref: region, playing } = useDemoPlayback(.2, true)
   const [active, setActive] = useState(0)
-  const activeStep = useRef(0)
+  const [pausedUntil, setPausedUntil] = useState(0)
+  const [action, setAction] = useState<number | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   useEffect(() => {
-    const element = track.current
-    const pinned = pin.current
-    if (!element || !pinned) return
-    const media = window.matchMedia(pinnedQuery)
-    const motion = window.matchMedia(motionQuery)
-    let frame: number | null = null
-    let lastScrollFrame = 0
-    let slowFrames = 0
-    function update(now: number) {
-      frame = null
-      if (!media.matches || !element || !pinned) return
-      const { height, top } = element.getBoundingClientRect()
-      const offset = parseFloat(getComputedStyle(pinned).top) || 0
-      const travel = height - pinned.offsetHeight
-      if (travel <= 0) return
-      if (top <= offset && top >= offset - travel && element.dataset.lite !== 'true') {
-        const gap = now - lastScrollFrame
-        lastScrollFrame = now
-        slowFrames = gap > 120 ? 0 : gap > 30 ? slowFrames + 1 : Math.max(0, slowFrames - 1)
-        if (slowFrames >= 6) element.dataset.lite = 'true'
+    if (!playing || action !== null) return
+    const timeout = setTimeout(() => {
+      const remaining = pausedUntil - performance.now()
+      if (remaining > 0) {
+        resume = setTimeout(() => setActive((active + 1) % steps.length), remaining)
+      } else {
+        setActive((active + 1) % steps.length)
       }
-      const next = Math.max(0, Math.min(steps.length - 1, Math.floor((offset - top) / travel * steps.length)))
-      if (activeStep.current === next) return
-      activeStep.current = next
-      setActive(next)
-    }
-    function schedule() {
-      if (frame === null && media.matches) frame = window.requestAnimationFrame(update)
-    }
+    }, 7000)
+    let resume: ReturnType<typeof setTimeout> | undefined
+    return () => { clearTimeout(timeout); clearTimeout(resume) }
+  }, [active, playing, pausedUntil, action])
 
-    const sceneObserver = new IntersectionObserver(entries => {
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.isIntersecting && motion.matches) {
-          entry.target.setAttribute('data-entered', 'true')
-          sceneObserver.unobserve(entry.target)
-        }
+        if (!entry.isIntersecting) continue
+        entry.target.setAttribute('data-entered', 'true')
+        observer.unobserve(entry.target)
       }
     }, { threshold: .35 })
-    element.querySelectorAll('.hiw-mobile-scene, .hiw-stage').forEach(scene => sceneObserver.observe(scene))
+    region.current?.querySelectorAll('.hiw-mobile-scene, .hiw-stage').forEach(scene => observer.observe(scene))
+    return () => observer.disconnect()
+  }, [region])
 
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    media.addEventListener('change', schedule)
-    schedule()
-    return () => {
-      sceneObserver.disconnect()
-      if (frame !== null) window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-      media.removeEventListener('change', schedule)
+  function select(index: number, time: number) {
+    clearTimeout(timer.current)
+    setAction(null)
+    setActive(index)
+    setPausedUntil(time + 12000)
+  }
+
+  function advance(index: number, time: number) {
+    if (action !== null) return
+    setPausedUntil(time + 12000)
+    setAction(index)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const go = () => {
+      setAction(null)
+      setActive(index)
+      const steps = region.current?.querySelectorAll<HTMLElement>('.hiw-step')
+      if (window.matchMedia('(max-width: 899px)').matches) {
+        steps?.[index]?.scrollIntoView({ block: 'start', behavior: reduce ? 'instant' : 'smooth' })
+      } else if (region.current?.querySelector('.hiw-stage')?.contains(document.activeElement)) {
+        steps?.[index]?.querySelector('button')?.focus({ preventScroll: true })
+      }
     }
-  }, [])
-
-  function scrollToStep(index: number) {
-    const element = track.current
-    const pinned = pin.current
-    if (!element || !pinned || !window.matchMedia(pinnedQuery).matches) return
-    const { height, top } = element.getBoundingClientRect()
-    const offset = parseFloat(getComputedStyle(pinned).top) || 0
-    window.scrollTo({
-      top: window.scrollY + top - offset + (height - pinned.offsetHeight) * (index + .5) / steps.length,
-      behavior: 'smooth',
-    })
+    if (reduce && index === 1) go()
+    else timer.current = setTimeout(go, index === 2 ? 1200 : 160)
   }
 
   function tilt(event: PointerEvent<HTMLDivElement>) {
@@ -163,17 +152,16 @@ export function HowItWorks() {
 
   return <section id="how-it-works" className="vh-section hiw" aria-labelledby="steps-title">
     <div className="vh-wrap"><h2 id="steps-title">How it works</h2></div>
-    <div className="hiw-track" ref={track}>
-      <div className="vh-wrap hiw-pin" ref={pin}>
+    <div className="vh-wrap hiw-layout" ref={region}>
         <ol className="hiw-steps">
           {steps.map(([title, text], i) => <li key={title} className="hiw-step" data-active={active === i}>
             <div className="hiw-step-copy">
               <h3><span className="hiw-number" aria-hidden="true">{i + 1}</span>{title}</h3>
               <p>{text}</p>
               <button type="button" className="hiw-step-button" aria-label={title} aria-current={active === i ? 'step' : undefined}
-                aria-controls={`hiw-scene-${i}`} onClick={() => scrollToStep(i)} />
+                aria-controls={`hiw-scene-${i}`} onClick={event => select(i, event.timeStamp)} />
             </div>
-            <div className="hiw-mobile-scene"><Backdrop /><Scene step={i} /></div>
+            <div className="hiw-mobile-scene"><Backdrop /><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div>
           </li>)}
         </ol>
         <div className="hiw-stage" onPointerMove={tilt} onPointerLeave={event => {
@@ -182,9 +170,8 @@ export function HowItWorks() {
         }}>
           <Backdrop />
           {steps.map(([title], i) => <div key={title} id={`hiw-scene-${i}`} className="hiw-scene" data-active={active === i}
-            aria-hidden={active !== i}><div className="hiw-tilt"><Scene step={i} /></div></div>)}
+            aria-hidden={active !== i}><div className="hiw-tilt"><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div></div>)}
         </div>
-      </div>
     </div>
   </section>
 }

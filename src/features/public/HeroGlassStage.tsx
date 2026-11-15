@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import type { CSSProperties, PointerEvent } from 'react'
+import type { CSSProperties, PointerEvent, ReactNode, RefObject } from 'react'
 import { industries } from './industry-examples'
 import './hero-glass-stage.css'
 
@@ -107,7 +107,7 @@ function drawThread(path: SVGPathElement, orb: SVGCircleElement, ring: SVGCircle
   ring.style.opacity = String(pulse > 0 && pulse < 1 ? (1 - pulse) * .8 * (1 - exit) : 0)
 }
 
-export function HeroGlassStage() {
+export function HeroGlassLayout({ children }: { children: ReactNode }) {
   const id = useId()
   const frameRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
@@ -128,8 +128,9 @@ export function HeroGlassStage() {
     const buttons = tabs.querySelectorAll('button')
     const edges = [buttons[0], buttons[buttons.length - 1]]
     function center(behavior: ScrollBehavior) {
-      if (!tabs || !selected || !window.matchMedia('(width < 600px)').matches) return
+      if (!tabs || !selected || !window.matchMedia('(width < 1024px)').matches) return
       const row = tabs.getBoundingClientRect()
+      if (row.width >= 700 && tabs.scrollWidth <= tabs.clientWidth) return
       tabs.style.setProperty('--start-space', `${(row.width - edges[0].offsetWidth) / 2 - 24}px`)
       tabs.style.setProperty('--end-space', `${(row.width - edges[1].offsetWidth) / 2 - 24}px`)
       const tab = selected.getBoundingClientRect()
@@ -193,7 +194,7 @@ export function HeroGlassStage() {
   useEffect(() => {
     const frame = frameRef.current
     if (!frame) return
-    const root = frame.parentElement!
+    const root = frame.closest<HTMLElement>('.vgs')!
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     const fine = window.matchMedia('(pointer: fine)')
     const device = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } }
@@ -402,29 +403,42 @@ export function HeroGlassStage() {
 
   const cards = cardContent(content, why)
 
-  return <div className="vgs" data-static-selection={staticSelection}>
-    <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabsRef}>
-      {industries.map(({ n: label }, i) =>
-        <button key={label} type="button" className="vgs-tab" id={`${id}-tab-${i}`} role="tab" aria-selected={industry === i}
-          aria-controls={`${id}-frame`} tabIndex={industry === i ? 0 : -1} onClick={event => pickIndustry(i, event.timeStamp)}
-          onKeyDown={event => {
-            const next = event.key === 'Home' ? 0 : event.key === 'End' ? industries.length - 1
-              : event.key === 'ArrowLeft' ? (i + industries.length - 1) % industries.length : event.key === 'ArrowRight' ? (i + 1) % industries.length : -1
-            if (next < 0) return
-            event.preventDefault()
-            pickIndustry(next, event.timeStamp)
-            tabsRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
-          }}>{label}</button>)}
+  return <div className="vgs vh-wrap vh-hero-grid" data-static-selection={staticSelection}>
+    <div className="vh-hero-copy-block">
+      {children}
+      <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabsRef}>
+        {industries.map(({ n: label }, i) =>
+          <button key={label} type="button" className="vgs-tab" id={`${id}-tab-${i}`} role="tab" aria-selected={industry === i}
+            aria-controls={`${id}-frame`} tabIndex={industry === i ? 0 : -1} onClick={event => pickIndustry(i, event.timeStamp)}
+            onKeyDown={event => {
+              const next = event.key === 'Home' ? 0 : event.key === 'End' ? industries.length - 1
+                : event.key === 'ArrowLeft' ? (i + industries.length - 1) % industries.length : event.key === 'ArrowRight' ? (i + 1) % industries.length : -1
+              if (next < 0) return
+              event.preventDefault()
+              pickIndustry(next, event.timeStamp)
+              tabsRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true })
+            }}>{label}</button>)}
+      </div>
+      <div className="vgs-captions" aria-live="polite">
+        {chapters.map(({ caption }, i) => <p key={caption} className="vgs-caption" data-current={active === i} aria-hidden={active !== i}>{caption}</p>)}
+      </div>
     </div>
-    <div className="vgs-captions" aria-live="polite">
-      {chapters.map(({ caption }, i) => <p key={caption} className="vgs-caption" data-current={active === i} aria-hidden={active !== i}>{caption}</p>)}
-    </div>
+    <HeroGlassStage {...{ id, frameRef, industry, story, cards, active, movePointer, light, choose }} resetHover={() => { pointer.current.hover = -1 }} resetPointer={() => {
+      pointer.current.targetX = 0
+      pointer.current.targetY = 0
+      pointer.current.hover = -1
+    }} />
+  </div>
+}
+
+function HeroGlassStage({ id, frameRef, industry, story, cards, active, movePointer, light, choose, resetHover, resetPointer }: {
+  id: string; frameRef: RefObject<HTMLDivElement | null>; industry: number; story: string; cards: ReactNode[]; active: number
+  movePointer: (event: PointerEvent<HTMLDivElement>) => void; light: (event: PointerEvent<HTMLElement>, index: number) => void
+  choose: (index: number, now: number) => void; resetHover: () => void; resetPointer: () => void
+}) {
+  return <div className="vgs-viewport">
     <div className="vgs-frame" id={`${id}-frame`} ref={frameRef} role="tabpanel" aria-labelledby={`${id}-tab-${industry}`}
-      aria-describedby={`${id}-story`} onPointerMove={movePointer} onPointerLeave={() => {
-        pointer.current.targetX = 0
-        pointer.current.targetY = 0
-        pointer.current.hover = -1
-      }}>
+      aria-describedby={`${id}-story`} onPointerMove={movePointer} onPointerLeave={resetPointer}>
       <p className="vgs-sr" id={`${id}-story`}>{story}</p>
       <div className="vgs-scene">
         {blobs.map(({ color }, i) => <div key={color} className="vgs-blob" style={blobStyle(i)} aria-hidden="true" />)}
@@ -432,7 +446,7 @@ export function HeroGlassStage() {
           style={{ width: size, height: size, background: color, opacity, filter: `blur(${blur}px)`, zIndex: z, transform: `translate(${x}px,${y}px)` }} />)}
         <div className="vgs-vig" aria-hidden="true" />
         {titles.map((title, i) => <article key={title} className="vgs-card vgs-glass" data-card={i} data-current={active === i} aria-label={title}
-          onPointerMove={event => light(event, i)} onPointerLeave={() => { pointer.current.hover = -1 }}>
+          onPointerMove={event => light(event, i)} onPointerLeave={resetHover}>
           <h2 className="vgs-lab"><i aria-hidden="true" />{title}</h2>
           {cards[i]}
           <button type="button" aria-label={chapters[i].label} onClick={event => choose(i, event.timeStamp)} />

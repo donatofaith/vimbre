@@ -1,24 +1,31 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { industries } from './industry-examples'
 import { trackMarketing } from './marketing-analytics'
 import './sample-conversation.css'
 
 type Phase = 'ready' | 'reading' | 'highlight' | 'done'
 const scanAt = 700
 const resultsAt = 1700
+const example = {
+  m1: 'Ben, please send the revised quote by Thursday 19 November.',
+  m2: 'I’ll send it. Let’s keep the current price because',
+  why: 'the supplier has already confirmed it.',
+  m3: 'I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.',
+  r1: 'Send the revised quote',
+  r2: 'Update the client notes',
+  dec: 'Keep the current price',
+  cv: 'Ada is away from Monday. Maya will follow up on the quote.',
+  wct: 'Follow up on the revised quote.',
+}
+
 
 export function SampleConversation({ signup }: { signup: string }) {
-  const id = useId()
-  const [industry, setIndustry] = useState(0)
   const [phase, setPhase] = useState<Phase>('ready')
   const scanTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const resultTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const extractButton = useRef<HTMLButtonElement>(null)
-  const tabs = useRef<HTMLDivElement>(null)
   const output = useRef<HTMLHeadingElement>(null)
   const busy = phase === 'reading' || phase === 'highlight'
-  const example = industries[industry]
   const reason = example.why[0].toUpperCase() + example.why.slice(1)
 
   function clearTimers() {
@@ -30,12 +37,6 @@ export function SampleConversation({ signup }: { signup: string }) {
   useEffect(() => {
     if (phase === 'done' && document.activeElement === extractButton.current) output.current?.focus({ preventScroll: true })
   }, [phase])
-
-  function pick(index: number) {
-    clearTimers()
-    setIndustry(index)
-    setPhase('ready')
-  }
 
   function extract() {
     if (phase !== 'ready') return
@@ -57,33 +58,9 @@ export function SampleConversation({ signup }: { signup: string }) {
     <noscript><style>{'.sample-demo .sample-results{visibility:visible}.sample-demo .sample-after a{visibility:visible}.sample-demo .sample-placeholder,.sample-demo #sample-extract,.sample-demo .sample-after button{visibility:hidden}'}</style></noscript>
     <div className="vh-wrap">
       <div className="sample-head">
-        <p className="sample-eyebrow">Try the demo</p>
-        <h2 id="sample-title">Watch a conversation become work</h2>
+        <h2 id="sample-title">Test Vimbre at work</h2>
       </div>
-      <div className="sample-chips" ref={tabs} role="tablist" aria-label="Choose an example">
-        {industries.map(({ n }, i) => <button key={n} id={`${id}-tab-${i}`} type="button" role="tab" className="sample-chip"
-          aria-selected={industry === i} aria-controls={`${id}-example`} tabIndex={industry === i ? 0 : -1}
-          onClick={() => pick(i)} onKeyDown={event => {
-            const count = industries.length
-            const next = event.key === 'ArrowRight' ? (i + 1) % count
-              : event.key === 'ArrowLeft' ? (i + count - 1) % count
-                : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : -1
-            if (next < 0) return
-            event.preventDefault()
-            pick(next)
-            const row = tabs.current
-            const target = row?.querySelectorAll('button')[next]
-            target?.focus({ preventScroll: true })
-            if (row && target) {
-              const bounds = row.getBoundingClientRect()
-              const chip = target.getBoundingClientRect()
-              if (chip.left < bounds.left || chip.right > bounds.right) {
-                row.scrollLeft += (chip.left + chip.right - bounds.left - bounds.right) / 2
-              }
-            }
-          }}>{n}</button>)}
-      </div>
-      <div className="sample-grid" id={`${id}-example`} role="tabpanel" aria-labelledby={`${id}-tab-${industry}`}>
+      <div className="sample-grid">
         <div className="sample-backdrop" aria-hidden="true">
           <span className="vgs-blob" /><span className="vgs-blob" />
         </div>
@@ -125,7 +102,7 @@ export function SampleConversation({ signup }: { signup: string }) {
       <div className="sample-after">
         <Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Start free <span aria-hidden="true">→</span></Link>
         <button type="button" className="vh-button vh-ghost" onClick={() => {
-          pick(industry)
+          setPhase('ready')
           extractButton.current?.focus()
         }}>Try again</button>
       </div>

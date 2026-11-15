@@ -37,7 +37,7 @@ export function PublicFrame({children,authenticated=false,loading=false,homepage
 
 const footerGroups = [
   { label: 'Explore', links: [['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['FAQ', homeSections.faq], ['Integrations', homeSections.integrations]] },
-  { label: 'Vimbre for', links: [['Individuals', '/for-individuals'], ['Founders', '/for-founders'], ['Companies', '/for-companies']] },
+  { label: 'Vimbre for', links: [['Individuals', '/for-individuals'], ['Founders', '/for-founders'], ['Companies', '/for-companies'], ['Handover', '/use-cases/handover']] },
   { label: 'Company', links: [['Blog', '/blog'], ['Careers', '/careers'], ['Contact', '/#contact']] },
 ]
 
@@ -49,12 +49,6 @@ function PublicFooter() {
         <Link className="rs-footer-brand" to="/" aria-label="Vimbre home">
           <img src="/vimbre-lockup-compact-light.svg" width={153} height={48} alt="" decoding="async"/>
         </Link>
-        <p>Leave nothing to memory.</p>
-        <nav className="public-footer-socials" aria-label="Vimbre on social media">
-          {socialProfiles.map(({label, url, icon}) => <a key={url} href={url} aria-label={`Vimbre on ${label}`} title={label}>
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={icon}/></svg>
-          </a>)}
-        </nav>
         </div>
         <nav className="public-footer-links" aria-label="Footer">
           {footerGroups.map(group => <div className="public-footer-group" key={group.label}>
@@ -66,7 +60,14 @@ function PublicFooter() {
         </nav>
       </div>
       <div className="public-footer-bottom">
-        <p>© 2026 Genade Global Service Limited.</p>
+        <div className="public-footer-credit">
+          <p>© 2026 Genade Global Service Limited.</p>
+          <nav className="public-footer-socials" aria-label="Vimbre on social media">
+            {socialProfiles.map(({label, url, icon}) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Vimbre on ${label}`} title={label}>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={icon}/></svg>
+            </a>)}
+          </nav>
+        </div>
         <nav aria-label="Legal and privacy">
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
