@@ -127,19 +127,6 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote>
           </div>
         </div>
-        <div className="vh-data-trust" aria-labelledby="data-trust-title">
-          <div className="vh-data-trust-heading">
-            <h3 id="data-trust-title">Your data</h3>
-            <Link to="/privacy">Read the privacy policy <span aria-hidden="true">↗</span></Link>
-          </div>
-          <ul>
-            <li>You keep ownership of the content you add and create.</li>
-            <li>Built-in connections use provider APIs to import the items you select.</li>
-            <li>Before recording, you confirm everyone agreed. Audio is sent for transcription when you choose to transcribe it.</li>
-            <li>Workspace roles determine who on your team can see each record.</li>
-            <li>You can delete supported records and request account deletion. Recovery and retention periods apply.</li>
-          </ul>
-        </div>
         <div className="vh-trust-links" aria-label="Get started or try the demo">
           <div>
             <h3>Keep the work moving.</h3>

@@ -73,7 +73,7 @@ it('shows only the signup action after the handover steps',()=>{
  expect(html).not.toContain('No card required</span>')
  expect(html).not.toContain('Drafts are private until you confirm them.')
 })
-it('keeps the founder portrait, original quote and privacy details distinct',()=>{
+it('keeps the founder portrait and original quote above the calls to action',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>)
  expect(html).toContain('vh-founder-editorial')
  expect(html).toContain('vh-founder-portrait')
@@ -82,6 +82,6 @@ it('keeps the founder portrait, original quote and privacy details distinct',()=
  expect(html).toContain('vh-integration-marquee')
  expect(html).toContain('vh-integration-set-copy')
  expect(html).toContain('A client once asked me when a decision was made')
- expect(html).toContain('vh-data-trust')
- expect(html).toContain('Read the privacy policy')
+ expect(html).not.toContain('data-trust-title')
+ expect(html).toContain('Keep the work moving.')
 })
