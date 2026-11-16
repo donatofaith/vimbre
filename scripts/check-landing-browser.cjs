@@ -38,7 +38,10 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vgs-object-body').getAttribute('src'),'/product/hero/consulting-body.webp');
   assert.equal(await page.locator('.vgs-object-tag').textContent(),'Signed off');
   assert.equal(await page.locator('.vgs-counter').count(),0);
-  assert.equal(await page.locator('.vh-hero-copy-block + .vh-hero-actions-block + .vgs-tabs').count(),1,'Tabs follow the CTA block');
+  assert.equal(await page.locator('.vh-hero-copy-block + .vgs-tabs + .vh-hero-actions-block').count(),1,'Tabs precede the CTA block');
+  assert(await page.locator('.vgs-object-stage').evaluate(stage=>
+   stage.getBoundingClientRect().left-document.querySelector('.vh-hero-copy-block').getBoundingClientRect().right>=64),
+   'The desktop stage has a visible gutter from the hero copy');
   assert.match(await page.locator('.vgs-why-text').textContent(),/client signed off the deliverables/);
   assert.equal(await page.locator('.vh-hero .vh-note').textContent(),'No credit card required, start free');
   assert.equal((html.match(/Keep the agreed retainer/g)||[]).length,1,'The Agencies decision appears once in prerendered HTML');
@@ -84,7 +87,7 @@ const {chromium}=require('playwright');
   await page.getByRole('link',{name:'Try it below'}).click();
   await page.waitForURL('**/#product-demo');
   await demo.getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
-  assert.equal(await demo.locator('#sample-title + .sample-eyebrow').textContent(),'Try the demo');
+  assert.equal(await demo.locator('.sample-eyebrow:has(+ #sample-title)').textContent(),'Try the demo');
   assert.equal(await demo.getByRole('tab').count(),0);
   assert.match(await demo.locator('.sample-messages').textContent(),/revised quote/);
   assert.match(await demo.locator('.sample-messages').textContent(),/supplier has already confirmed it/);
@@ -92,6 +95,10 @@ const {chromium}=require('playwright');
   await demo.getByRole('heading',{name:'Handover draft'}).waitFor();
   assert.equal(await demo.locator('[aria-live="polite"] .vgs-row').count(),3);
   assert.equal(await demo.getByRole('link',{name:'Start free'}).getAttribute('href'),'/signup');
+  assert(await demo.locator('.sample-output .sample-after').evaluate(actions=>{
+   const [primary,secondary]=actions.children;
+   return getComputedStyle(primary).backgroundColor===getComputedStyle(secondary).color;
+  }),'The result actions use the same blue for the primary fill and secondary text');
   await demo.getByRole('button',{name:'Try again'}).click();
   assert(await demo.getByRole('button',{name:'Extract this'}).evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('#live-title').count(),0);

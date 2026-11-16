@@ -35,11 +35,21 @@ export function SampleConversation({ signup }: { signup: string }) {
 
   useEffect(() => () => clearTimers(), [])
   useEffect(() => {
-    if (phase === 'done' && document.activeElement === extractButton.current) output.current?.focus({ preventScroll: true })
+    const trigger = extractButton.current
+    const heading = output.current
+    if (phase !== 'done' || !trigger || !heading || document.activeElement !== trigger) return
+    const triggerRect = trigger.getBoundingClientRect()
+    const headingRect = heading.getBoundingClientRect()
+    heading.focus({ preventScroll: true })
+    if (triggerRect.bottom > 0 && triggerRect.top < window.innerHeight && headingRect.top > window.innerHeight * .45) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      heading.scrollIntoView({ block: 'start', behavior: reduce ? 'instant' : 'smooth' })
+    }
   }, [phase])
 
   function extract() {
     if (phase !== 'ready') return
+    extractButton.current?.focus({ preventScroll: true })
     trackMarketing('hero_demo_run', {})
     function complete() {
       setPhase('done')
@@ -58,8 +68,8 @@ export function SampleConversation({ signup }: { signup: string }) {
     <noscript><style>{'.sample-demo .sample-results{visibility:visible}.sample-demo .sample-after a{visibility:visible}.sample-demo .sample-placeholder,.sample-demo #sample-extract,.sample-demo .sample-after button{visibility:hidden}'}</style></noscript>
     <div className="vh-wrap">
       <div className="sample-head">
-        <h2 id="sample-title">Test Vimbre at work</h2>
         <p className="sample-eyebrow">Try the demo</p>
+        <h2 id="sample-title" className="vh-section-title">Test Vimbre <span>at work</span></h2>
       </div>
       <div className="sample-grid">
         <div className="sample-backdrop" aria-hidden="true">
@@ -98,14 +108,14 @@ export function SampleConversation({ signup }: { signup: string }) {
               </div>
             </div>
           </div>
+          <div className="sample-after">
+            <Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Start free <span aria-hidden="true">→</span></Link>
+            <button type="button" className="vh-button vh-ghost" onClick={() => {
+              setPhase('ready')
+              extractButton.current?.focus()
+            }}>Try again</button>
+          </div>
         </div>
-      </div>
-      <div className="sample-after">
-        <Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Start free <span aria-hidden="true">→</span></Link>
-        <button type="button" className="vh-button vh-ghost" onClick={() => {
-          setPhase('ready')
-          extractButton.current?.focus()
-        }}>Try again</button>
       </div>
     </div>
   </section>

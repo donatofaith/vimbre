@@ -35,6 +35,16 @@
 }
 .vh-home h1 { font-size: 64px; }
 .vh-home h2 { font-size: 40px; }
+.rs-homepage .vh-home .vh-section-title {
+  font-family: 'Geist Variable', sans-serif;
+  font-size: clamp(32px, 5.1vw, 66px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.055em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.vh-section-title span { color: var(--section-title-accent, #215cbb); }
 .vh-home h3 { font-size: 28px; }
 .vh-home { font-size: 18px; }
 .vh-home p { margin-block: 16px 0; }

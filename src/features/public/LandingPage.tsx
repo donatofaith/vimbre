@@ -193,7 +193,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section className="vh-section vh-closing" aria-labelledby="closing-title"><div className="vh-wrap">
         <h2 id="closing-title">You’ll forget. Vimbre won’t.</h2>
         <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>
-        {!authenticated && <p>No card required for Free.</p>}
+        {!authenticated && <p>Free Forever</p>}
       </div></section>
       <ContactSection />
       {showSticky && !authenticated && <div className="vh-sticky"><Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'sticky' })}>Start free</Link></div>}

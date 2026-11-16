@@ -24,5 +24,5 @@ it('keeps login and free signup visible for unauthenticated visitors',()=>{
  expect(html).toContain('href="/signup?plan=free"')
  expect(html).toContain('Start 7-day trial')
  expect(html).toContain('7 days free · Card required')
- expect(html).toContain('No card required for Free.')
+ expect(html).toContain('Free Forever')
 })

@@ -1,5 +1,5 @@
 .rs-homepage .hiw.vh-section { padding-block: 90px 70px; background: var(--vh-hero-paper); }
-.rs-homepage .hiw #steps-title { text-align: center; margin: 0 auto 12px; }
+.rs-homepage .hiw #steps-title { text-align: center; margin: 0 auto 20px; }
 .hiw { --muted: #526579; color: #102a43; }
 .hiw .hiw-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 34px; }
 .hiw-step-copy { position: relative; }

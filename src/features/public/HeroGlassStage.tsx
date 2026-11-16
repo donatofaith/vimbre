@@ -162,7 +162,6 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
 
   return <div className="vh-wrap vh-hero-grid vgs" onFocus={() => setFocused(true)} onBlur={handleBlur} style={style}>
     <div className="vh-hero-copy-block">{children}</div>
-    <div className="vh-hero-actions-block">{actions}</div>
     <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabList}>
       {industries.map(({ id: key, n }, index) => (
         <button key={key} type="button" className="vgs-tab" id={`${id}-tab-${index}`} role="tab" aria-selected={selection.index === index}
@@ -178,6 +177,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
           }}>{n}</button>
       ))}
     </div>
+    <div className="vh-hero-actions-block">{actions}</div>
     <div className="vgs-object-stage" ref={stage} id={`${id}-stage`} role="tabpanel" aria-live="polite" aria-atomic="true" aria-labelledby={`${id}-tab-${selection.index}`} aria-describedby={`${id}-description`}
       data-motion={motion && hasEntered} data-first={selection.revision === 0} data-leaving={leaving} data-paused={!inView || !tabVisible}
       onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => { touchStart.current = null }}

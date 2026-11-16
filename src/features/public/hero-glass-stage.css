@@ -177,7 +177,7 @@
 .rs-site.rs-homepage .vh-hero .vh-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "copy" "actions" "tabs" "stage";
+  grid-template-areas: "copy" "tabs" "actions" "stage";
   gap: 14px;
 }
 .vh-hero-copy-block { grid-area: copy; min-width: 0; }
@@ -455,9 +455,9 @@
   .rs-site.rs-homepage .vh-hero .vh-hero-grid {
     grid-template-columns: minmax(0, 4.7fr) minmax(0, 7.3fr);
     grid-template-rows: auto auto 1fr;
-    grid-template-areas: "copy stage" "actions stage" "tabs stage";
+    grid-template-areas: "copy stage" "tabs stage" "actions stage";
     align-items: start;
-    column-gap: clamp(22px, 2.8vw, 40px);
+    column-gap: clamp(64px, 7.2vw, 112px);
   }
   .vh-hero-copy-block { padding-top: clamp(22px, 3.4vw, 49px); }
   .rs-homepage .vh-hero h1 { font-size: clamp(42px, 3.75vw, 55px); }
