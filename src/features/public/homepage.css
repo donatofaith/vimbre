@@ -423,3 +423,24 @@
   .vh-integration-track { width: 100%; animation: none; }
   .vh-integration-set { min-width: 0; width: 100%; flex-wrap: wrap; justify-content: center; gap: 4px 26px; padding-inline: 0; }
 }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-scroll-reveal="waiting"]:not(:focus-within) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  [data-scroll-reveal="entered"]:not(:focus-within) {
+    animation: vh-rise-into-view 500ms cubic-bezier(.22, 1, .36, 1) backwards;
+    animation-delay: calc(80ms * var(--vh-reveal-order, 0));
+  }
+
+  [data-reveal="1"] { --vh-reveal-order: 1; }
+  [data-reveal="2"] { --vh-reveal-order: 2; }
+
+  @keyframes vh-rise-into-view {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}

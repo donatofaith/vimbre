@@ -41,48 +41,43 @@ function useHomepageEffects() {
     const heroObserver = new IntersectionObserver(([entry]) => setShowSticky(!entry.isIntersecting && entry.boundingClientRect.bottom <= 64), { rootMargin: '-64px 0px 0px' })
     if (hero) heroObserver.observe(hero)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const activeAnimations = new Set<Animation>()
-    const reveal = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.intersectionRatio < .2) return
-        reveal.unobserve(entry.target)
-        if (reduced.matches) return
-        const element = entry.target as HTMLElement
-        const animation = element.animate([
-          { opacity: .4, transform: 'translateY(24px)' },
-          { opacity: 1, transform: 'translateY(0)' },
-        ], {
-          duration: 500,
-          easing: 'cubic-bezier(.22, 1, .36, 1)',
-          delay: Number(element.dataset.reveal ?? 0) * 100,
-          fill: 'backwards',
-        })
-        activeAnimations.add(animation)
-        const remove = () => activeAnimations.delete(animation)
-        animation.onfinish = remove
-        animation.oncancel = remove
-      })
-    }, { threshold: .2 })
-    const targets = [
-      '#integrations .vh-eyebrow', '#integrations .vh-integration-row',
+    const targets = root.querySelectorAll<HTMLElement>([
+      '#integrations .vh-eyebrow',
       '#product .vh-card', '#product .vh-beat',
       '#how-it-works > .vh-wrap h2', '.hiw-step-copy',
-      '#product-demo .sample-head', '#product-demo .sample-panel',
+      '#product-demo .sample-head > *', '#product-demo .sample-panel',
       '.vh-founder-section [data-reveal]', '.vh-trust-links',
       '#pricing > .vh-wrap > h2', '#pricing .vh-pricing > article', '#pricing .vh-enterprise',
       '#questions h2', '#questions .rs-faq-list > details',
-      '.vh-closing .vh-wrap', '#contact .contact-intro', '#contact .contact-card',
-    ].join(',')
-    if (!reduced.matches) root.querySelectorAll(targets).forEach(node => reveal.observe(node))
-    const stopAnimations = () => {
-      if (reduced.matches) activeAnimations.forEach(animation => animation.cancel())
+      '.vh-closing .vh-wrap > *', '#contact .contact-intro', '#contact .contact-card',
+    ].join(','))
+    const reveal = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        reveal.unobserve(entry.target)
+        const element = entry.target as HTMLElement
+        element.dataset.scrollReveal = 'entered'
+      })
+    }, { rootMargin: '0px 0px -28px' })
+
+    // Leave any content already visible at hydration alone. Only arm future entrances.
+    if (!reduced.matches) {
+      targets.forEach(element => {
+        if (element.getBoundingClientRect().top < window.innerHeight) return
+        element.dataset.scrollReveal = 'waiting'
+        reveal.observe(element)
+      })
     }
-    reduced.addEventListener('change', stopAnimations)
-    return () => {
+    const resetReveal = () => {
       reveal.disconnect()
+      targets.forEach(element => { delete element.dataset.scrollReveal })
+    }
+    const onMotionPreferenceChange = () => { if (reduced.matches) resetReveal() }
+    reduced.addEventListener('change', onMotionPreferenceChange)
+    return () => {
+      resetReveal()
       heroObserver.disconnect()
-      activeAnimations.forEach(animation => animation.cancel())
-      reduced.removeEventListener('change', stopAnimations)
+      reduced.removeEventListener('change', onMotionPreferenceChange)
     }
   }, [])
   return { page, showSticky, supportReady }

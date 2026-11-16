@@ -4,7 +4,7 @@ import { industries } from './industry-examples'
 import type { IndustryPack } from './industry-examples'
 import './hero-glass-stage.css'
 
-const assetSizes = '(min-width: 1100px) min(625px, 51vw), (min-width: 768px) 590px, 90vw'
+const assetSizes = '(min-width: 1024px) min(660px, 53vw), (min-width: 768px) 620px, 90vw'
 const advanceAfter = 8000
 const swapDelay = 180
 
@@ -28,11 +28,11 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
   const id = useId()
   const [selection, setSelection] = useState({ index: 0, previous: 0, revision: 0 })
   const [motion, setMotion] = useState(false)
-  const [inView, setInView] = useState(false)
+  const [{ inView, hasEntered }, setStageVisibility] = useState({ inView: false, hasEntered: false })
   const [tabVisible, setTabVisible] = useState(true)
   const [focused, setFocused] = useState(false)
   const [leaving, setLeaving] = useState(false)
-  const root = useRef<HTMLDivElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const tabList = useRef<HTMLDivElement>(null)
   const swap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const touchStart = useRef<{ id: number; x: number; y: number } | null>(null)
@@ -43,8 +43,11 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     const updateMotion = () => setMotion(preferences.matches)
     const updateVisibility = () => setTabVisible(document.visibilityState === 'visible')
     const frame = requestAnimationFrame(() => { updateMotion(); updateVisibility() })
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .15 })
-    if (root.current) observer.observe(root.current)
+    const observer = new IntersectionObserver(([entry]) => {
+      const visible = entry.intersectionRatio >= .15
+      setStageVisibility(previous => ({ inView: visible, hasEntered: visible || previous.hasEntered }))
+    }, { threshold: .15 })
+    if (stage.current) observer.observe(stage.current)
     preferences.addEventListener('change', updateMotion)
     document.addEventListener('visibilitychange', updateVisibility)
     return () => {
@@ -151,15 +154,15 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
   }
 
-  const counter = `${String(selection.index + 1).padStart(2, '0')} / ${String(industries.length).padStart(2, '0')} · ${pack.n}`
   const style = {
     '--scene-accent': pack.accent,
     '--previous-accent': industries[selection.previous].accent,
     '--body-scale': pack.assets?.scale ?? 1,
   } as CSSProperties
 
-  return <div className="vh-wrap vh-hero-grid vgs" ref={root} onFocus={() => setFocused(true)} onBlur={handleBlur} style={style}>
+  return <div className="vh-wrap vh-hero-grid vgs" onFocus={() => setFocused(true)} onBlur={handleBlur} style={style}>
     <div className="vh-hero-copy-block">{children}</div>
+    <div className="vh-hero-actions-block">{actions}</div>
     <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabList}>
       {industries.map(({ id: key, n }, index) => (
         <button key={key} type="button" className="vgs-tab" id={`${id}-tab-${index}`} role="tab" aria-selected={selection.index === index}
@@ -175,10 +178,8 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
           }}>{n}</button>
       ))}
     </div>
-    <div className="vh-hero-actions-block">{actions}</div>
-    <p className="vgs-counter">{counter}</p>
-    <div className="vgs-object-stage" id={`${id}-stage`} role="tabpanel" aria-live="polite" aria-atomic="true" aria-labelledby={`${id}-tab-${selection.index}`} aria-describedby={`${id}-description`}
-      data-motion={motion} data-leaving={leaving} data-paused={!inView || !tabVisible}
+    <div className="vgs-object-stage" ref={stage} id={`${id}-stage`} role="tabpanel" aria-live="polite" aria-atomic="true" aria-labelledby={`${id}-tab-${selection.index}`} aria-describedby={`${id}-description`}
+      data-motion={motion && hasEntered} data-first={selection.revision === 0} data-leaving={leaving} data-paused={!inView || !tabVisible}
       onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={() => { touchStart.current = null }}
       onPointerMove={setParallax} onPointerLeave={event => {
         event.currentTarget.style.removeProperty('--pointer-x')

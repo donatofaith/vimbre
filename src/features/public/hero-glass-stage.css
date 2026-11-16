@@ -177,7 +177,7 @@
 .rs-site.rs-homepage .vh-hero .vh-hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "copy" "tabs" "actions" "counter" "stage";
+  grid-template-areas: "copy" "actions" "tabs" "stage";
   gap: 14px;
 }
 .vh-hero-copy-block { grid-area: copy; min-width: 0; }
@@ -208,20 +208,11 @@
   background: var(--vh-hero-action);
   color: #fff;
 }
-.rs-homepage .vgs .vgs-counter {
-  grid-area: counter;
-  margin: 0;
-  color: #495d73;
-  font: 700 12px/1.4 "Geist Variable", sans-serif;
-  letter-spacing: .105em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
 .vgs-object-stage {
   grid-area: stage;
   position: relative;
   isolation: isolate;
-  width: min(100%, 640px);
+  width: min(100%, 660px);
   min-height: clamp(450px, 66vw, 575px);
   margin-inline: auto;
   touch-action: pan-y;
@@ -239,22 +230,22 @@
 }
 .vgs-scene-circle {
   position: absolute;
-  width: min(77%, 490px);
-  aspect-ratio: 1;
-  top: 7%;
-  right: 8%;
+  width: 100%;
+  height: 92%;
+  top: 0;
+  right: 0;
   border-radius: 50%;
   overflow: hidden;
-  background: linear-gradient(145deg, #2f80ed 0%, #1f5190 54%, #102a43 100%);
+  background: radial-gradient(ellipse at 56% 47%, #cee1ff 0%, #dce8f649 53%, transparent 72%);
 }
 .vgs-scene-circle::before, .vgs-scene-circle span { position: absolute; inset: 0; }
 .vgs-scene-circle::before {
   content: '';
-  background: radial-gradient(ellipse at 82% 27%, var(--scene-accent), transparent 73%);
-  opacity: .4;
+  background: radial-gradient(ellipse at 62% 47%, var(--scene-accent), transparent 69%);
+  opacity: .14;
 }
 .vgs-scene-circle span {
-  background: radial-gradient(ellipse at 82% 27%, var(--previous-accent), transparent 73%);
+  background: radial-gradient(ellipse at 62% 47%, var(--previous-accent), transparent 69%);
   opacity: 0;
 }
 .vgs-object-stage:not(:has(.vgs-object-body)) .vgs-scene-circle { right: 50%; transform: translateX(50%); }
@@ -272,9 +263,9 @@
 }
 .vgs-object-shadow {
   position: absolute;
-  left: 33%;
-  bottom: 19%;
-  width: 62%;
+  left: 22%;
+  bottom: 18%;
+  width: 69%;
   height: 8%;
   background: radial-gradient(ellipse, #102a4352, transparent 70%);
 }
@@ -282,10 +273,10 @@
 .vgs-object-shadow img { width: 100%; height: 100%; object-fit: contain; }
 .vgs-object-shift {
   position: absolute;
-  width: min(85%, 540px);
-  aspect-ratio: 1.15;
-  right: 5%;
-  top: 5%;
+  width: 100%;
+  height: 89%;
+  right: 0;
+  top: 0;
 }
 .vgs-object-float { position: absolute; inset: 0; }
 .vgs-object-body, .vgs-object-extras {
@@ -298,8 +289,8 @@
 }
 .vgs-object-tag {
   position: absolute;
-  right: 9%;
-  top: 65%;
+  right: 3%;
+  top: 78%;
   padding: 7px 10px;
   border: 1px solid #fff9;
   border-radius: 6px 6px 9px 9px;
@@ -333,8 +324,8 @@
 }
 .vgs-object-scene[data-assets="true"] .vgs-object-card {
   position: absolute;
-  left: 1%;
-  bottom: 8%;
+  left: 0;
+  bottom: 2%;
 }
 .rs-homepage .vgs-object-card .vgs-thread-label {
   margin: 0 0 9px;
@@ -460,20 +451,20 @@
 .vgs-handover-priority { background: #f0ede7; }
 .rs-homepage .vgs-handover-preview p { margin: 0; line-height: 1.35; }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .rs-site.rs-homepage .vh-hero .vh-hero-grid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-    grid-template-areas: "copy stage" "tabs stage" "actions stage" "counter stage";
+    grid-template-columns: minmax(0, 4.7fr) minmax(0, 7.3fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas: "copy stage" "actions stage" "tabs stage";
     align-items: start;
-    column-gap: clamp(22px, 3.3vw, 48px);
+    column-gap: clamp(22px, 2.8vw, 40px);
   }
-  .vh-hero-copy-block { padding-top: clamp(24px, 3.4vw, 49px); }
-  .rs-homepage .vh-hero h1 { font-size: clamp(42px, 4.1vw, 60px); }
-  .vgs-object-stage { width: 100%; }
+  .vh-hero-copy-block { padding-top: clamp(22px, 3.4vw, 49px); }
+  .rs-homepage .vh-hero h1 { font-size: clamp(42px, 3.75vw, 55px); }
+  .vgs-object-stage { width: 100%; min-height: clamp(460px, 38vw, 550px); }
+  .vgs-object-scene[data-assets="true"] .vgs-object-card { width: min(66%, 365px); }
 }
 @media (max-width: 767px) {
-  .rs-site.rs-homepage .vh-hero .vh-hero-grid { grid-template-areas: "copy" "tabs" "actions" "stage" "counter"; }
   .vgs-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -487,21 +478,20 @@
   .vgs-tabs::after { width: var(--tabs-end, max(0px, calc(50% - 54px))); }
   .rs-site .vgs .vgs-tab { flex: none; scroll-snap-align: center; }
   .vgs-object-stage { min-height: clamp(415px, 112vw, 495px); }
-  .vgs-scene-circle { width: min(72%, 370px); top: 5%; right: 10%; }
+  .vgs-scene-circle { height: 79%; }
   .vgs-object-stage:not(:has(.vgs-object-body)) .vgs-scene-circle { top: 50%; transform: translate(50%, -50%); }
-  .vgs-object-shift { width: min(76%, 440px); top: 0; right: 5%; }
-  .vgs-object-shadow { bottom: 38%; left: 28%; }
-  .vgs-object-tag { top: 57%; right: 3%; }
+  .vgs-object-shift { height: 74%; }
+  .vgs-object-shadow { bottom: 24%; left: 18%; }
+  .vgs-object-tag { top: 81%; right: 3%; }
   .vgs-object-scene[data-assets="true"] .vgs-object-card { bottom: 3%; left: 3%; width: min(94%, 374px); }
   .vgs-object-card { padding: 14px; }
   .rs-site.rs-homepage .vh-hero .vgs-object-card .vgs-why-text { font-size: 19px; }
-  .rs-homepage .vgs .vgs-counter { text-align: center; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .vgs-object-stage[data-motion="true"] .vgs-scene-circle span { animation: vgs-fade-out .4s both; }
-  .vgs-object-stage[data-motion="true"] .vgs-object-arrival { animation: vgs-rise .74s var(--spring) both; }
-  .vgs-object-stage[data-motion="true"] .vgs-object-shadow { animation: vgs-fade-in .65s both; }
-  .vgs-object-stage[data-motion="true"] .vgs-object-card { animation: vgs-card-in .57s .4s var(--spring) both; }
+  .vgs-object-stage[data-motion="true"]:not([data-first="true"]) .vgs-object-arrival { animation: vgs-rise .74s var(--spring) both; }
+  .vgs-object-stage[data-motion="true"]:not([data-first="true"]) .vgs-object-shadow { animation: vgs-fade-in .65s both; }
+  .vgs-object-stage[data-motion="true"]:not([data-first="true"]) .vgs-object-card { animation: vgs-card-in .57s .4s var(--spring) both; }
   .vgs-object-stage[data-motion="true"] .vgs-card-results { animation: vgs-results-pass 5.9s both; }
   .vgs-object-stage[data-motion="true"] .vgs-card-results h2 { animation: vgs-reveal .28s 2.12s both; }
   .vgs-object-stage[data-motion="true"] .vgs-why-text { animation: vgs-reveal .36s 2.6s both; }
@@ -518,7 +508,11 @@
   .vgs-object-stage[data-motion="true"][data-paused="true"] .vgs-why-block::before,
   .vgs-object-stage[data-motion="true"][data-paused="true"] .vgs-scene-message p span::after { animation-play-state: paused; }
   @media (pointer: fine) {
-    .vgs-object-stage[data-motion="true"] .vgs-object-shift { translate: calc(10px * var(--pointer-x)) calc(8px * var(--pointer-y)); }
+    .vgs-object-stage[data-motion="true"] .vgs-object-shift {
+      transform: perspective(1050px) rotateX(calc(-5deg * var(--pointer-y))) rotateY(calc(7deg * var(--pointer-x)));
+      translate: calc(10px * var(--pointer-x)) calc(8px * var(--pointer-y));
+      transition: transform 180ms var(--spring), translate 180ms var(--spring);
+    }
     .vgs-object-stage[data-motion="true"] .vgs-object-extras { translate: calc(10px * var(--pointer-x)) calc(8px * var(--pointer-y)); }
     .vgs-object-stage[data-motion="true"] .vgs-object-shadow { translate: calc(-9px * var(--pointer-x)) calc(-4px * var(--pointer-y)); }
     .vgs-object-stage[data-motion="true"] .vgs-object-card { translate: calc(4px * var(--pointer-x)) calc(4px * var(--pointer-y)); }
@@ -530,7 +524,7 @@
 }
 @keyframes vgs-rise { from { opacity: 0; transform: translateY(26px) scale(.96); } }
 @keyframes vgs-fade-in { from { opacity: 0; } }
-@keyframes vgs-fade-out { from { opacity: .4; } to { opacity: 0; } }
+@keyframes vgs-fade-out { from { opacity: .14; } to { opacity: 0; } }
 @keyframes vgs-card-in { from { opacity: 0; transform: translate(-13px, 13px); } }
 @keyframes vgs-reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes vgs-highlight { from { transform: scaleX(0); } }
