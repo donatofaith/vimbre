@@ -101,19 +101,17 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  justify-content: flex-start;
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid #dce5ef;
+  justify-content: center;
+  margin-top: 26px;
   visibility: hidden;
 }
-.sample-demo[data-phase="done"] .sample-after { visibility: visible; }
+.sample-demo:not([data-phase="ready"]) .sample-after { visibility: visible; }
 .rs-homepage .sample-demo .sample-after .vh-button { width: auto; min-height: 46px; padding-inline: 18px; }
 .sample-after a { gap: 7px; }
-.rs-homepage .sample-demo .sample-after a.vh-button { background: var(--vh-hero-action); color: white; border-color: var(--vh-hero-action); }
-.rs-homepage .sample-demo .sample-after button.vh-button { color: var(--vh-hero-action); background: transparent; border-color: #9db7d9; }
-.rs-homepage .sample-demo .sample-after a.vh-button:hover { background: #1b4c99; border-color: #1b4c99; }
-.rs-homepage .sample-demo .sample-after button.vh-button:hover { background: #e6f0ff; border-color: var(--vh-hero-action); }
+.rs-homepage .sample-demo .sample-after a.vh-button { background: #2563c4; color: white; border-color: #78a9eb; }
+.rs-homepage .sample-demo .sample-after button.vh-button { color: #a5cdff; background: transparent; border-color: #7897bc; }
+.rs-homepage .sample-demo .sample-after a.vh-button:hover { background: #1d54ad; border-color: #a5cdff; }
+.rs-homepage .sample-demo .sample-after button.vh-button:hover { background: #20466e; border-color: #a5cdff; }
 .sample-spinner { width: 15px; height: 15px; border: 2.5px solid #fff6; border-top-color: white; border-radius: 50%; animation: sample-spin .7s linear infinite; }
 @media (prefers-reduced-motion: no-preference) {
   .sample-demo[data-phase="done"] .sample-results > * { animation: sample-rise .6s var(--sample-delay) both cubic-bezier(.2,.9,.3,1.15); }
@@ -121,7 +119,6 @@
   .sample-results > :nth-child(2) { --sample-delay: .2s; }
   .sample-results > :nth-child(3) { --sample-delay: .4s; }
   .sample-results > :nth-child(4) { --sample-delay: .65s; }
-  .sample-demo[data-phase="done"] .sample-after { animation: sample-rise .4s .3s both cubic-bezier(.22,1,.36,1); }
 }
 @keyframes sample-scan { 0% { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateY(190px); opacity: 0; } }
 @keyframes sample-spin { to { transform: rotate(360deg); } }

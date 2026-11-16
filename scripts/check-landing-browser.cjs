@@ -95,10 +95,12 @@ const {chromium}=require('playwright');
   await demo.getByRole('heading',{name:'Handover draft'}).waitFor();
   assert.equal(await demo.locator('[aria-live="polite"] .vgs-row').count(),3);
   assert.equal(await demo.getByRole('link',{name:'Start free'}).getAttribute('href'),'/signup');
-  assert(await demo.locator('.sample-output .sample-after').evaluate(actions=>{
+  assert.equal(await demo.locator('.sample-grid + .sample-after').count(),1,'The actions sit below both demo panels');
+  assert(await demo.locator('.sample-after').evaluate(actions=>{
    const [primary,secondary]=actions.children;
-   return getComputedStyle(primary).backgroundColor===getComputedStyle(secondary).color;
-  }),'The result actions use the same blue for the primary fill and secondary text');
+   return getComputedStyle(primary).backgroundColor==='rgb(37, 99, 196)' &&
+    getComputedStyle(secondary).color==='rgb(165, 205, 255)';
+  }),'The actions use a blue primary fill and readable blue secondary text');
   await demo.getByRole('button',{name:'Try again'}).click();
   assert(await demo.getByRole('button',{name:'Extract this'}).evaluate(el=>document.activeElement===el));
   assert.equal(await page.locator('#live-title').count(),0);

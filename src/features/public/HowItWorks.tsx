@@ -138,7 +138,7 @@ export function HowItWorks() {
   }
 
   return <section id="how-it-works" className="vh-section hiw" aria-labelledby="steps-title">
-    <div className="vh-wrap"><h2 id="steps-title" className="vh-section-title">How it <span>works</span></h2></div>
+    <div className="vh-wrap"><h2 id="steps-title">How it works</h2></div>
     <div className="vh-wrap hiw-layout" ref={region}>
         <ol className="hiw-steps">
           {steps.map(([title, text], i) => <li key={title} className="hiw-step" data-active={active === i}>

@@ -5,6 +5,7 @@ import type { IndustryPack } from './industry-examples'
 import './hero-glass-stage.css'
 
 const assetSizes = '(min-width: 1024px) min(660px, 53vw), (min-width: 768px) 620px, 90vw'
+const phoneQuery = '(max-width: 767px)'
 const advanceAfter = 8000
 const swapDelay = 180
 
@@ -24,11 +25,19 @@ function finishSentence(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+function centerIndustryTab(row: HTMLDivElement, behavior: ScrollBehavior) {
+  const selected = row.querySelector<HTMLElement>('[aria-selected="true"]')
+  if (!selected) return
+  const offset = selected.getBoundingClientRect().left - row.getBoundingClientRect().left
+  row.scrollTo({ left: row.scrollLeft + offset - (row.clientWidth - selected.offsetWidth) / 2, behavior })
+}
+
 export function HeroGlassLayout({ children, actions }: { children: ReactNode; actions: ReactNode }) {
   const id = useId()
   const [selection, setSelection] = useState({ index: 0, previous: 0, revision: 0 })
   const [motion, setMotion] = useState(false)
   const [{ inView, hasEntered }, setStageVisibility] = useState({ inView: false, hasEntered: false })
+  const [tabsInView, setTabsInView] = useState(false)
   const [tabVisible, setTabVisible] = useState(true)
   const [focused, setFocused] = useState(false)
   const [leaving, setLeaving] = useState(false)
@@ -43,17 +52,37 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     const updateMotion = () => setMotion(preferences.matches)
     const updateVisibility = () => setTabVisible(document.visibilityState === 'visible')
     const frame = requestAnimationFrame(() => { updateMotion(); updateVisibility() })
-    const observer = new IntersectionObserver(([entry]) => {
-      const visible = entry.intersectionRatio >= .15
-      setStageVisibility(previous => ({ inView: visible, hasEntered: visible || previous.hasEntered }))
+    const stageNode = stage.current
+    const tabsNode = tabList.current
+    const phone = window.matchMedia(phoneQuery)
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const visible = entry.intersectionRatio >= .15
+        if (entry.target === stageNode) {
+          setStageVisibility(previous => ({ inView: visible, hasEntered: visible || previous.hasEntered }))
+        } else {
+          setTabsInView(phone.matches && visible)
+        }
+      }
     }, { threshold: .15 })
-    if (stage.current) observer.observe(stage.current)
+    if (stageNode) observer.observe(stageNode)
+    function observePhoneTabs() {
+      if (!tabsNode) return
+      if (phone.matches) observer.observe(tabsNode)
+      else {
+        observer.unobserve(tabsNode)
+        setTabsInView(false)
+      }
+    }
+    observePhoneTabs()
+    phone.addEventListener('change', observePhoneTabs)
     preferences.addEventListener('change', updateMotion)
     document.addEventListener('visibilitychange', updateVisibility)
     return () => {
       cancelAnimationFrame(frame)
       clearTimeout(swap.current)
       observer.disconnect()
+      phone.removeEventListener('change', observePhoneTabs)
       preferences.removeEventListener('change', updateMotion)
       document.removeEventListener('visibilitychange', updateVisibility)
     }
@@ -81,24 +110,30 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
 
   useEffect(() => {
     const row = tabList.current
-    const selected = row?.querySelector<HTMLElement>('[aria-selected="true"]')
-    if (!row || !selected) return
-    const center = () => {
-      if (!window.matchMedia('(max-width: 767px)').matches) return
+    if (!row) return
+    function alignEdges() {
+      if (!row || !window.matchMedia(phoneQuery).matches) return
       const tabs = row.querySelectorAll('button')
       row.style.setProperty('--tabs-start', `${Math.max(0, (row.clientWidth - tabs[0].offsetWidth) / 2 - 8)}px`)
       row.style.setProperty('--tabs-end', `${Math.max(0, (row.clientWidth - tabs[tabs.length - 1].offsetWidth) / 2 - 8)}px`)
-      const offset = selected.getBoundingClientRect().left - row.getBoundingClientRect().left
-      row.scrollTo({ left: row.scrollLeft + offset - (row.clientWidth - selected.offsetWidth) / 2, behavior: motion ? 'smooth' : 'instant' })
+      centerIndustryTab(row, 'instant')
     }
-    center()
-    const resize = new ResizeObserver(center)
+    alignEdges()
+    const resize = new ResizeObserver(alignEdges)
     resize.observe(row)
     return () => resize.disconnect()
-  }, [selection.index, motion])
+  }, [])
 
   useEffect(() => {
-    if (!motion || !inView || !tabVisible || focused || leaving) return
+    const row = tabList.current
+    if (row && window.matchMedia(phoneQuery).matches) {
+      centerIndustryTab(row, motion && selection.revision > 0 ? 'smooth' : 'instant')
+    }
+  }, [selection.revision, motion])
+
+  const storyInView = inView || tabsInView
+  useEffect(() => {
+    if (!motion || !storyInView || !tabVisible || focused || leaving) return
     const auto = setTimeout(() => {
       setLeaving(true)
       swap.current = setTimeout(() => {
@@ -107,7 +142,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
       }, swapDelay)
     }, advanceAfter)
     return () => clearTimeout(auto)
-  }, [motion, inView, tabVisible, focused, leaving, selection])
+  }, [motion, storyInView, tabVisible, focused, leaving, selection])
 
   function select(index: number) {
     clearTimeout(swap.current)
@@ -160,7 +195,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     '--body-scale': pack.assets?.scale ?? 1,
   } as CSSProperties
 
-  return <div className="vh-wrap vh-hero-grid vgs" onFocus={() => setFocused(true)} onBlur={handleBlur} style={style}>
+  return <div className="vh-wrap vh-hero-grid vgs" onFocus={event => setFocused(!window.matchMedia(phoneQuery).matches || event.target.matches(':focus-visible'))} onBlur={handleBlur} style={style}>
     <div className="vh-hero-copy-block">{children}</div>
     <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabList}>
       {industries.map(({ id: key, n }, index) => (

@@ -108,14 +108,15 @@ export function SampleConversation({ signup }: { signup: string }) {
               </div>
             </div>
           </div>
-          <div className="sample-after">
-            <Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Start free <span aria-hidden="true">→</span></Link>
-            <button type="button" className="vh-button vh-ghost" onClick={() => {
-              setPhase('ready')
-              extractButton.current?.focus()
-            }}>Try again</button>
-          </div>
         </div>
+      </div>
+      <div className="sample-after">
+        <Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Start free <span aria-hidden="true">→</span></Link>
+        <button type="button" className="vh-button vh-ghost" onClick={() => {
+          clearTimers()
+          setPhase('ready')
+          extractButton.current?.focus()
+        }}>Try again</button>
       </div>
     </div>
   </section>

@@ -469,7 +469,7 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    scroll-snap-type: x mandatory;
+    scroll-snap-type: x proximity;
     mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     padding: 5px 0;
   }

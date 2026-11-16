@@ -320,6 +320,13 @@
 }
 .rs-homepage .vh-closing .vh-button { margin-inline: auto; }
 .rs-homepage .vh-closing p { margin-top: 16px; text-align: center; }
+.rs-homepage .vh-closing .vh-free-forever {
+  color: #dceaff;
+  font-family: 'Plus Jakarta Sans Variable', sans-serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 650;
+}
 .rs-homepage .vh-founder-section {
   padding-top: clamp(70px, 7.5vw, 112px);
   background: var(--vh-hero-paper);
