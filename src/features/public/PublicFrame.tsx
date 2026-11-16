@@ -47,7 +47,7 @@ function PublicFooter() {
       <div className="rs-footer-top">
         <div className="public-footer-identity">
         <Link className="rs-footer-brand" to="/" aria-label="Vimbre home">
-          <img src="/vimbre-lockup-compact-light.svg" width={153} height={48} alt="" decoding="async"/>
+          <img src="/vimbre-lockup-compact-light.svg" width={153} height={48} alt="Vimbre logo" decoding="async"/>
         </Link>
         </div>
         <nav className="public-footer-links" aria-label="Footer">

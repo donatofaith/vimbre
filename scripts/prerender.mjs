@@ -21,14 +21,14 @@ try {
   const homeHead = [
     '<!--VIMBRE_HOME_HEAD_START-->',
     structuredData({
-      '@type': 'SoftwareApplication', name: 'Vimbre', applicationCategory: 'BusinessApplication',
+      '@type': 'SoftwareApplication', '@id': 'https://vimbre.com/#software', name: 'Vimbre', applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web', url: 'https://vimbre.com', description: continuityDefinition,
       publisher: { '@id': organizationId },
       featureList: 'Meeting transcription with consent, task and decision extraction from chats and emails, AI day planning with reasons, handovers for leave and exits, weekly summaries',
-      offers: paidAndFree.map(plan => ({ '@type': 'Offer', name: plan.name, price: plan.amount.toFixed(2), priceCurrency: 'GBP', url: 'https://vimbre.com/pricing' })),
+      offers: paidAndFree.map(plan => ({ '@type': 'Offer', name: plan.name, price: plan.amount.toFixed(2), priceCurrency: 'GBP', url: 'https://vimbre.com/pricing#plan-' + plan.name.toLowerCase() })),
     }),
     structuredData({
-      '@type': 'FAQPage',
+      '@type': 'FAQPage', '@id': 'https://vimbre.com/#faq',
       mainEntity: homepageFaq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
     }),
     '<!--VIMBRE_HOME_HEAD_END-->',

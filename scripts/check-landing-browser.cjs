@@ -114,10 +114,11 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vh-founder-portrait figcaption span').textContent(),'Founder');
   const plans=page.locator('.vh-pricing > article');
   assert.equal(await plans.count(),4);
-  assert((await plans.first().locator('li').allInnerTexts()).includes('3 AI requests per day'));
+  assert(!(await plans.first().locator('li').allInnerTexts()).includes('3 AI requests per day'));
   assert((await plans.first().locator('li').allInnerTexts()).includes('15 AI requests per month'));
-  assert.equal(await plans.nth(1).getByRole('link',{name:'Start 3-day trial'}).getAttribute('href'),'/signup?plan=starter');
-  assert((await page.locator('#pricing').innerText()).includes('3-day trial'));
+  assert.equal(await plans.nth(1).getByRole('link',{name:'Start 14-day trial'}).getAttribute('href'),'/signup?plan=starter');
+  assert((await page.locator('#pricing').innerText()).includes('14-day trial'));
+  for (const index of [1,2,3]) assert.equal(await plans.nth(index).locator('.vh-note').textContent(),'14 days free · No card required');
   for(const width of [320,360,390,430,640,768,834,899,900,1023,1024,1366,1440,1920]){
    await page.setViewportSize({width,height:900});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width);

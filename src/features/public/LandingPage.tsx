@@ -166,7 +166,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       </div></section>
 
       <section id="pricing" className="vh-section vh-panel" aria-labelledby="pricing-title"><div className="vh-wrap">
-        <h2 id="pricing-title">One price per team. Most tools charge per person.</h2>
+        <h2 id="pricing-title">One monthly price per workspace.</h2>
         <p>{workspaceAllowanceNote}</p>
         <div className="vh-four vh-pricing">
           {plans.filter(plan => plan.amount !== null).map((plan, i) => <article className="vh-card" data-reveal={i % 3} data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
@@ -174,10 +174,9 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <h3>{plan.name}</h3>
             <p className="vh-price"><strong>{plan.price}</strong><span> / month</span></p>
             <p>{plan.size}</p>
-            {plan.name === 'Starter' && <p>£29 for your whole team of 10. Most tools would charge for each seat.</p>}
-            {plan.amount!==null&&plan.amount>0&&<p className="vh-note">3 days free · Card required</p>}
+            {plan.amount!==null&&plan.amount>0&&<p className="vh-note">14 days free · No card required</p>}
             <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
-            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Start 3-day trial'}</Link>
+            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Start 14-day trial'}</Link>
           </article>)}
         </div>
         <div className="vh-enterprise" aria-label="Enterprise plans">
