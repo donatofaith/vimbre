@@ -214,6 +214,17 @@
   ],
   "redirects": [
     {
+      "source": "/:path(.*)",
+      "has": [{ "type": "host", "value": "www.vimbre.com" }],
+      "destination": "https://vimbre.com/:path",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path((?:pricing|faq|how-it-works|integrations|for-individuals|for-founders|for-companies|careers|privacy|terms|competition-terms|tour|use-cases/(?:handover|decisions|workday-planner)|blog(?:/[a-z0-9-]+)?))/",
+      "destination": "/:path",
+      "statusCode": 301
+    },
+    {
       "source": "/tour",
       "destination": "/#product-demo",
       "statusCode": 307
@@ -257,7 +268,7 @@
       "maxDuration": 45
     },
     "api/blog-page.mjs": {
-      "includeFiles": "api/generated/blog-shell.html"
+      "includeFiles": "api/generated/blog-*"
     },
     "api/sitemap.mjs": {
       "includeFiles": "api/generated/sitemap-base.json"

@@ -18,7 +18,7 @@ export const faq = [
   ['Does Vimbre confirm work automatically?', 'No. Drafts are stored privately for review; only you can confirm them. Optional Watch rules must be set up and enabled by you; they can prepare drafts, not confirmed tasks.'],
   ['What happens when I hit my AI limit?', 'AI drafting pauses until the allowance resets or your company upgrades. Your saved records, tasks and manual entry remain available.'],
   ['Can I use Vimbre on my own?', 'Yes. Choose As an Individual or As a sole founder when you create your account. Company accounts are available for teams.'],
-  ['Which tools can I connect?', 'Pasting email text, conversations or notes is available now. Connection options cover Microsoft Teams, Trello, Slack, Outlook, GitHub, Notion and Asana, subject to provider setup and company permission. Yahoo Mail does not currently have a direct connection. You choose the account and approve access. Some organisations require approval from their IT administrator.'],
+  ['Which tools can I connect?', 'Pasting email text, conversations or notes is available now. Connection options cover Microsoft Teams, Trello, Slack, Outlook, GitHub and Asana, subject to provider setup and company permission. Notion and Yahoo Mail are not currently advertised as ready. You choose the account and approve access. Some organisations require approval from their IT administrator.'],
   ['How is company information protected?', 'Access follows company roles and permissions. Capture sources and pending drafts remain private to their owner; confirmed records follow the company access rules. Contact support@vimbre.com for specific privacy or retention questions.'],
 ]
 // Request ceilings checked against the live ai_limits configuration on 28 October 2026.

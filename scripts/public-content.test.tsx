@@ -3,9 +3,85 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {StaticRouter} from 'react-router-dom'
 import {LandingPage} from '../src/features/public/LandingPage'
 import {PublicPageContent} from '../src/features/public/PublicPage'
-import {definition,heroDescription,publicPages} from '../src/features/public/public-content'
-import {schema,plans,faq} from '../src/features/public/landing-content'
+import {publicPages} from '../src/features/public/public-content'
+import {schema,plans} from '../src/features/public/landing-content'
 import {walkthrough} from '../src/features/public/walkthrough.config'
-it('keeps visible copy, schema and pricing together without ratings',()=>{const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>);expect(html).toContain(heroDescription);expect(html).toContain('Work continuity software');expect(html).toContain('Follow a conversation through review, tasks and a clear handover.');expect(html).toContain('class="rf-rotating-word"');expect(html).toContain('Start free');expect(html).toContain('No card required');expect(html).not.toContain('Drafts are private until you confirm them.');expect(html).not.toContain('Get started');expect(html).not.toContain('Start free trial');expect(plans.flatMap(plan=>plan.items).join(' ')).not.toContain('Daily ceiling');expect(plans.map(plan=>plan.items.find(item=>item.includes('AI requests per day')))).toEqual(['3 AI requests per day','40 AI requests per day','200 AI requests per day','1,000 AI requests per day','Custom AI requests per day']);expect(html).not.toContain('public-role-picker');expect(html.match(/Declutter your conversations, decisions and handovers./g)).toHaveLength(1);expect(html).toContain('href="/#product-demo"');expect(html).not.toContain('href="/tour"');expect(html).not.toContain('Start the tour');expect(html).not.toContain('>Vimbre in brief<');expect(html).not.toContain('Ready to declutter your work?');expect(html.match(/id="closing-cta-title"/g)).toHaveLength(1);expect(html).toContain('Start with your first conversation.');expect(html).not.toContain('Follow the work through the current app.');expect(html).not.toContain('Subscriptions bill monthly per company.');expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/);const app=schema['@graph'].find(x=>x['@type']==='SoftwareApplication')!;expect(app.description).toBe(definition);expect(app.offers?.map(x=>x.name)).toEqual(plans.map(x=>x.name));expect(schema['@graph'].find(x=>x['@type']==='FAQPage')?.mainEntity).toHaveLength(faq.length)})
-it('renders every requested public page with one H1 and readable static content',()=>{for(const path of Object.keys(publicPages)){const html=renderToStaticMarkup(<StaticRouter location={path}><PublicPageContent path={path}/></StaticRouter>);expect(html.match(/<h1/g)).toHaveLength(1);expect(html).not.toContain('Vimbre in brief');expect(html.length).toBeGreaterThan(1500)}})
-it('uses six current-app steps with both viewport sizes and pixel densities',()=>{expect(walkthrough.map(s=>s.id)).toEqual(['conversations','tasks','decisions','contacts','handovers','week']);for(const s of walkthrough){expect(s.route).toMatch(/^\/app/);expect(s.screenshots.desktop.twoX).toContain('/walkthrough/');expect(s.screenshots.mobile.oneX).toContain('mobile')}})
+import {homepageFaq,homepageTitle} from '../src/features/public/homepage-content'
+
+it('keeps the new homepage, pricing and review flows consistent',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>)
+ expect(homepageTitle).toContain('Vimbre')
+ expect(html.match(/<h1\b/g)).toHaveLength(1)
+ expect(html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]?.replace(/<[^>]*>/g, '')).toBe('Your tools track the what. Vimbre keeps the why.')
+ expect(html).toContain('Work continuity software')
+ expect(html).not.toContain('story-scene-4')
+ expect(html).toContain('role="tablist" aria-label="Choose your industry"')
+ expect(html).toContain('id="product-demo"')
+ expect(html).toContain('Extract this')
+ expect(html).not.toContain('id="walkthrough"')
+ expect(html).not.toContain('Explore the workspace')
+ expect(html).toContain('GitHub integration')
+ expect(html).toContain('Microsoft Teams integration')
+ expect(html).toContain('Trello integration')
+ expect(html).toContain('Slack integration')
+ expect(html).toContain('Outlook integration')
+ expect(html).toContain('Asana integration')
+ expect(html).toContain('More than 250 people?')
+ expect(html).toContain('Talk to our team')
+ expect(html).not.toContain('Subscriptions bill monthly per company.')
+ expect(html).not.toContain('Try Starter, Growth or Business free for 3 days.')
+ expect(html).not.toContain('Gmail integration')
+ expect(html).not.toContain('Yahoo Mail integration')
+ expect(html).not.toContain('Notion integration')
+ expect(html).toContain('vh-trust-actions')
+ expect(html).toContain('3-day trial')
+ expect(html).not.toContain('New subscribers get 3 days free')
+ expect(html).not.toContain('Drafts are private until you confirm them.')
+ expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/)
+ const daily=plans.map(plan=>plan.items.find(item=>item.includes('AI requests per day')))
+ expect(daily).toEqual(['3 AI requests per day','40 AI requests per day','200 AI requests per day','1,000 AI requests per day','Custom AI requests per day'])
+ for(const plan of plans){
+  const items=plan.items.join(' ')
+  expect(items.indexOf('AI requests per day')).toBeLessThan(items.indexOf('AI requests per month'))
+ }
+ expect(homepageFaq.length).toBeGreaterThanOrEqual(6)
+ const app=schema['@graph'].find(x=>x['@type']==='SoftwareApplication')!
+ expect(app.offers?.map(x=>x.name)).toEqual(plans.map(x=>x.name))
+})
+it('renders requested public pages with one H1 and readable static content',()=>{
+ for(const path of Object.keys(publicPages)){
+  const html=renderToStaticMarkup(<StaticRouter location={path}><PublicPageContent path={path}/></StaticRouter>)
+  expect(html.match(/<h1/g)).toHaveLength(1)
+  expect(html).not.toContain('Vimbre in brief')
+  expect(html.length).toBeGreaterThan(1500)
+ }
+})
+it('keeps the six verified walkthrough steps with two device sizes',()=>{
+ expect(walkthrough.map(s=>s.id)).toEqual(['conversations','tasks','decisions','contacts','handovers','week'])
+ for(const step of walkthrough){
+  expect(step.route).toMatch(/^\/app/)
+  expect(step.screenshots.desktop.twoX).toContain('/walkthrough/')
+  expect(step.screenshots.mobile.oneX).toContain('mobile')
+ }
+})
+
+// Keep handover CTAs focused: no old copy explaining free signup or draft privacy.
+it('shows only the signup action after the handover steps',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/use-cases/handover"><PublicPageContent path="/use-cases/handover"/></StaticRouter>)
+ expect(html).toContain('public-handover-cta')
+ expect(html).toContain('Start free')
+ expect(html).not.toContain('No card required</span>')
+ expect(html).not.toContain('Drafts are private until you confirm them.')
+})
+it('keeps the founder portrait and original quote above the calls to action',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>)
+ expect(html).toContain('vh-founder-editorial')
+ expect(html).toContain('vh-founder-portrait')
+ expect(html).toContain('vh-founder-message')
+ expect(html).not.toContain('vh-founder-attribution')
+ expect(html).toContain('vh-integration-marquee')
+ expect(html).toContain('vh-integration-set-copy')
+ expect(html).toContain('A client once asked me when a decision was made')
+ expect(html).not.toContain('data-trust-title')
+ expect(html).toContain('Keep the work moving.')
+})

@@ -22,3 +22,6 @@ export function renderAccount(path:string){const mode=path==='/signup'?'signup':
 import {CareersContent}from './CareersPage'
 import {PublicFrame}from './PublicFrame'
 export function renderCareers(){return renderToString(<StaticRouter location="/careers"><PublicFrame><CareersContent/></PublicFrame></StaticRouter>)}
+
+export { faq, plans, socialProfiles } from './landing-content'
+export { homepageTitle, homepageDescription, homepageFaq, continuityDefinition } from './homepage-content'

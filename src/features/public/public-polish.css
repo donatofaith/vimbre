@@ -185,12 +185,14 @@
   margin-bottom: 24px;
 }
 .public-footer-identity { display: grid; gap: 12px; }
-.rs-site[data-theme] .marketing-footer .public-footer-socials { display: flex; flex-wrap: wrap; gap: 6px; }
+.public-footer-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.rs-site[data-theme] .marketing-footer .public-footer-socials { display: flex; flex-wrap: wrap; gap: 8px; }
 .rs-site[data-theme] .marketing-footer .public-footer-socials a {
-  display: inline-grid; place-items: center; width: 44px; height: 44px;
-  border: 1px solid rgb(255 255 255 / 24%); border-radius: 50%; color: #fff;
+  display: inline-grid; place-items: center; width: 36px; height: 36px; min-height: 36px;
+  color: #a7b7ca;
 }
-.rs-site[data-theme] .marketing-footer .public-footer-socials a:hover { background: rgb(255 255 255 / 12%); }
+.rs-site[data-theme] .marketing-footer .public-footer-socials a:hover { color: #859ab3; }
+.rs-site[data-theme] .marketing-footer .public-footer-socials svg { width: 19px; height: 19px; fill: currentColor; stroke: none; }
 .rs-site[data-theme] .marketing-footer .public-footer-socials a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rs-site[data-theme] .marketing-footer .public-footer-links {
   display: grid;
@@ -212,7 +214,7 @@
   border-top: 1px solid rgb(255 255 255 / 16%);
 }
 .rs-site[data-theme] .public-footer-bottom p { font-size: var(--public-small); }
-.rs-site[data-theme] .public-footer-bottom nav { gap: 0 clamp(12px, 2vw, 24px); }
+.rs-site[data-theme] .public-footer-bottom > nav { gap: 0 clamp(12px, 2vw, 24px); }
 .rs-site[data-theme] .public-footer-group h2 {
   margin: 0 0 8px;
   color: #fff;
@@ -255,7 +257,7 @@
     gap: 8px;
     padding-top: 8px;
   }
-  .rs-site[data-theme] .public-footer-bottom nav {
+  .rs-site[data-theme] .public-footer-bottom > nav {
     grid-row: 1;
     display: flex;
     align-items: center;
@@ -281,4 +283,34 @@
   aspect-ratio: 16 / 9;
   object-fit: cover;
   margin-block: 0 16px;
+}
+
+/* Mobile account access: display Log in alongside Start free, rather than hiding it.
+   Applies to homepage and all public pages, without changing either destination. */
+@media (max-width: 767px) {
+  .rs-site[data-theme] .rs-header .rs-header-inner { gap: 6px; }
+  .rs-site[data-theme] .rs-header .rs-header-actions { gap: 7px; }
+  .rs-site[data-theme] .rs-header .rs-login {
+    display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+    min-height: 44px; font-size: 13px; font-weight: 700;
+    white-space: nowrap; color: #2455a4; padding: 4px 2px;
+  }
+  .rs-site[data-theme] .rs-header .rs-header-cta {
+    min-height: 42px; padding: 8px 11px; font-size: 12px; white-space: nowrap;
+  }
+  .rs-site[data-theme] .rs-header .rs-menu {
+    display: grid; place-items: center; flex: 0 0 40px;
+    min-width: 40px; width: 40px; min-height: 44px; padding: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .rs-site[data-theme] .rs-header .rs-brand .vimbre-logo-full {
+    width: clamp(76px, 23vw, 98px); height: auto;
+  }
+  .rs-site[data-theme] .rs-header .rs-header-actions { gap: 5px; }
+  .rs-site[data-theme] .rs-header .rs-login { font-size: 12px; padding: 2px 1px; }
+  .rs-site[data-theme] .rs-header .rs-header-cta { padding: 7px 8px; font-size: 11px; }
+  .rs-site[data-theme] .rs-header .rs-menu {
+    min-width: 36px; width: 36px; flex-basis: 36px; padding: 6px;
+  }
 }

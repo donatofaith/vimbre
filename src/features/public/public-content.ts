@@ -1,7 +1,9 @@
+import { homepageDescription, homepageTitle } from './homepage-content'
+
 export const heroDescription='Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.'
 export const definition='Vimbre turns your chats, emails and meetings into tasks and decisions you can review, then hands work over with the full context.'
 export const searchTagline='Declutter your conversations, decisions and handovers.'
-export const landingTitle='Vimbre | '+searchTagline
+export const landingTitle=homepageTitle
 export const headline='Declutter your conversations, decisions and handovers.'
 export const integrations=[
  {id:'teams',name:'Microsoft Teams',detail:'Bring selected conversations into Capture.'},
@@ -9,9 +11,7 @@ export const integrations=[
  {id:'slack',name:'Slack',detail:'Bring selected conversations into Capture.'},
  {id:'outlook',name:'Outlook',detail:'Bring selected email into Capture.'},
  {id:'github',name:'GitHub',detail:'Bring selected repository records into Capture.'},
- {id:'notion',name:'Notion',detail:'Bring selected pages into Capture.'},
  {id:'asana',name:'Asana',detail:'Bring selected tasks into Capture.'},
- {id:'yahoo',name:'Yahoo Mail',detail:'Bring selected email into Capture.'},
 ]
 export const features=['Conversation capture and reviewed task drafts','Daily task planning','Decision records','Role contacts','Reviewed handovers','Weekly and monthly summaries','Team chat and private workspace questions']
 export const publicPages:Record<string,{title:string;description:string;heading:string;intro:string;sections:[string,string][]}>={
@@ -26,4 +26,4 @@ export const publicPages:Record<string,{title:string;description:string;heading:
  '/for-founders':{title:'Vimbre for sole founders',description:'Keep client work, decisions, contacts and priorities connected with a Vimbre sole founder account.',heading:'How can sole founders use Vimbre?',intro:'Keep track of the decisions and commitments behind your business.',sections:[['Start as a sole founder','Choose As a sole founder at signup and give your workspace a name.'],['Keep client context','Save the tasks, decisions and contacts you need to follow through on conversations.'],['Prepare for help or cover','Keep role records and selected work ready for a handover when someone supports you.']]},
  '/for-companies':{title:'Vimbre for companies',description:'Use Vimbre to keep team tasks, decisions, role records and reviewed handovers connected within company permissions.',heading:'How can companies use Vimbre?',intro:'Keep work ready to continue when people are away, change roles or need context.',sections:[['Set up the team','Invite members and organise departments and managers where needed.'],['Keep responsibility clear','Use tasks, decision records and role information to preserve the context behind work.'],['Prepare for cover','Review handovers and give cover access to the selected work. Managers see the permitted team overview.']]},
 }
-export const metaFor=(path:string)=>path==='/'?{title:landingTitle,description:definition}:publicPages[path]??({title:path==='/tour'?'Product tour | Vimbre':path==='/signup'?'Create your account | Vimbre':path==='/forgot'?'Reset your password | Vimbre':path==='/reset-password'?'Choose a new password | Vimbre':'Log in | Vimbre',description:path==='/tour'?'See the Vimbre product preview on the landing page.':definition})
+export const metaFor=(path:string)=>path==='/'?{title:landingTitle,description:homepageDescription}:publicPages[path]??({title:path==='/tour'?'Product tour | Vimbre':path==='/signup'?'Create your account | Vimbre':path==='/forgot'?'Reset your password | Vimbre':path==='/reset-password'?'Choose a new password | Vimbre':'Log in | Vimbre',description:path==='/tour'?'See the Vimbre product preview on the landing page.':definition})

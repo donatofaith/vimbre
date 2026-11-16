@@ -7,7 +7,7 @@ import {LandingHeader} from './LandingHeader'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
 import './landing.css'
 import './public-pages.css'
-export function PublicFrame({children,authenticated=false,loading=false}:{children:ReactNode;authenticated?:boolean;loading?:boolean}){
+export function PublicFrame({children,authenticated=false,loading=false,homepage=false}:{children:ReactNode;authenticated?:boolean;loading?:boolean;homepage?:boolean}){
   const main = useRef<HTMLElement>(null)
   const {pathname} = useLocation()
   useEffect(() => {
@@ -32,12 +32,12 @@ export function PublicFrame({children,authenticated=false,loading=false}:{childr
     main.current.querySelectorAll(cards).forEach(card => observer.observe(card))
     return () => { observer.disconnect(); stop(); media.removeEventListener('change', stop) }
   }, [pathname])
-  return <div className="rs-site" data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
+  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><LandingHeader authenticated={authenticated} loading={loading} homepage={homepage}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
 }
 
 const footerGroups = [
-  { label: 'Explore', links: [['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['FAQ', homeSections.faq], ['Integrations', homeSections.integrations]] },
-  { label: 'Vimbre for', links: [['Individuals', '/for-individuals'], ['Founders', '/for-founders'], ['Companies', '/for-companies']] },
+  { label: 'Explore', links: [['Product', homeSections.product], ['How it works', '/how-it-works'], ['Pricing', homeSections.pricing], ['FAQ', '/faq'], ['Integrations', '/integrations']] },
+  { label: 'Vimbre for', links: [['Individuals', '/for-individuals'], ['Founders', '/for-founders'], ['Companies', '/for-companies'], ['Handover', '/use-cases/handover']] },
   { label: 'Company', links: [['Blog', '/blog'], ['Careers', '/careers'], ['Contact', '/#contact']] },
 ]
 
@@ -49,11 +49,6 @@ function PublicFooter() {
         <Link className="rs-footer-brand" to="/" aria-label="Vimbre home">
           <img src="/vimbre-lockup-compact-light.svg" width={153} height={48} alt="" decoding="async"/>
         </Link>
-        <nav className="public-footer-socials" aria-label="Vimbre on social media">
-          {socialProfiles.map(({label, url, icon}) => <a key={url} href={url} aria-label={`Vimbre on ${label}`} title={label}>
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={icon}/></svg>
-          </a>)}
-        </nav>
         </div>
         <nav className="public-footer-links" aria-label="Footer">
           {footerGroups.map(group => <div className="public-footer-group" key={group.label}>
@@ -65,7 +60,14 @@ function PublicFooter() {
         </nav>
       </div>
       <div className="public-footer-bottom">
-        <p>© 2026 Genade Global Service Limited.</p>
+        <div className="public-footer-credit">
+          <p>© 2026 Genade Global Service Limited.</p>
+          <nav className="public-footer-socials" aria-label="Vimbre on social media">
+            {socialProfiles.map(({label, url, icon}) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Vimbre on ${label}`} title={label}>
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d={icon}/></svg>
+            </a>)}
+          </nav>
+        </div>
         <nav aria-label="Legal and privacy">
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>

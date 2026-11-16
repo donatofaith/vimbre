@@ -1,3 +1,4 @@
+import { sitemapXml } from "../server/public-sitemap.mjs";
 import { readFileSync } from "node:fs";
 import { readMarketingRelease } from "../server/marketing-release.mjs";
 import {
@@ -46,28 +47,27 @@ export default async function handler(req, res) {
     }
     if (path === "/sitemap.xml") {
       const { publishedPosts } = await import("../server/website-blog.mjs");
-      const posts = await publishedPosts();
-      const paths = [
-        ...Object.keys(pages),
-        "/blog",
-        ...posts.map((p) => "/blog/" + p.slug),
-      ].filter(
-        (p) =>
-          !(c?.sitemapExcludes ?? []).some((x) => matches(p, x)) &&
-          !c?.pages?.[p]?.robots?.startsWith("noindex"),
-      );
+      let posts = [];
+      try {
+        posts = await publishedPosts();
+      } catch {
+        if (process.env.VERCEL_ENV === "preview") {
+          posts = JSON.parse(readFileSync(new URL("./generated/blog-preview-posts.json", import.meta.url), "utf8"));
+        }
+      }
+      const indexable = (path) =>
+        !(c?.sitemapExcludes ?? []).some((pattern) => matches(path, pattern)) &&
+        !c?.pages?.[path]?.robots?.startsWith("noindex") &&
+        !c?.redirects?.some((redirect) => redirect.from === path);
+      const paths = [...Object.keys(pages), "/blog"].filter(indexable);
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
-      return res.end(
-        '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-          paths
-            .map((p) => "<url><loc>https://vimbre.com" + p + "</loc></url>")
-            .join("") +
-          "</urlset>",
-      );
+      return res.end(req.method === "HEAD" ? "" : sitemapXml(paths, posts.filter((post) => indexable("/blog/" + post.slug))));
     }
     if (!Object.hasOwn(pages, path)) {
+      res.statusCode = 404;
+      res.setHeader("X-Robots-Tag", "noindex");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
-      return res.end(req.method === "HEAD" ? "" : pages["/"]);
+      return res.end(req.method === "HEAD" ? "" : '<!doctype html><html lang="en"><title>Page not found | Vimbre</title><h1>Page not found</h1><a href="/">Back to Vimbre</a></html>');
     }
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.end(

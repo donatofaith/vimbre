@@ -375,3 +375,300 @@
 /* Keep the desktop intro on a shared center line and clear inherited paragraph spacing. */
 .rs-site[data-theme] .public-product > .rs-container { align-items: center; }
 .rs-site[data-theme] .public-product > .rs-container > .public-product-intro { margin-block-start: 0; }
+
+/* The first preview follows the actual My day hub within the isolated Demo workspace. */
+.rs-site .public-hub-frame { overflow: hidden; background: #f5f7fb; }
+.rs-site .public-hero-progress { display: flex; gap: 6px; padding: 10px 16px; border-top: 1px solid #e2e8f0; background: #f8fafd; }
+.rs-site .public-hero-progress > span { flex: 1; height: 3px; overflow: hidden; border-radius: 4px; background: #dce5f1; }
+.rs-site .public-hero-progress > .is-active::after { content: ''; display: block; width: 100%; height: 100%; background: #2867ce; transform-origin: left; animation: public-hub-progress 5s linear both; }
+@keyframes public-hub-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .rs-site .public-hero-progress > .is-active::after { animation: none; }
+}
+
+
+/* One focused transformation in the hero; the full interactive tour remains below. */
+.rs-site .public-hero-motion {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.04fr);
+  align-items: center;
+  gap: 18px;
+  width: min(100%, 1040px);
+  min-height: 465px;
+  margin: 32px auto 0;
+  padding: clamp(22px, 3vw, 44px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #e1eaf5;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #f8fbff 0%, #eef5ff 58%, #f7faff 100%);
+  box-shadow: 0 24px 75px rgba(28, 72, 130, .09);
+  text-align: left;
+  isolation: isolate;
+}
+.public-motion-glow {
+  position: absolute;
+  inset: -45% -20%;
+  z-index: -1;
+  background: radial-gradient(circle at 76% 48%, rgba(92,158,255,.23), transparent 39%);
+  animation: public-motion-breathe 12s ease-in-out infinite alternate;
+}
+.public-motion-source {
+  padding: 24px;
+  border: 1px solid #dbe6f4;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 36px rgba(28,72,130,.09);
+  animation: public-motion-source 12s ease-in-out infinite;
+}
+.public-motion-topline { display: flex; align-items: center; gap: 9px; color: #14304e; font-size: 14px; font-weight: 700; }
+.public-motion-source-type { margin-left: auto; color: #708297; font-size: 12px; font-weight: 500; }
+.public-motion-icon { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: #e9f1ff; color: #2367c8; font-size: 17px; font-weight: 700; }
+.public-motion-icon--source { background: #2668cb; color: #fff; font-size: 15px; }
+.public-motion-message { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; }
+.public-motion-avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #dbeaff; color: #174c93; font-size: 12px; font-weight: 700; }
+.public-motion-avatar--sam { background: #e8e8ff; color: #5451a0; }
+.public-motion-message p { display: grid; gap: 3px; margin: 0; color: #52667d; font-size: 13px; line-height: 1.5; }
+.public-motion-message strong { color: #19334d; font-size: 13px; }
+.public-motion-agreement { margin: 20px 0 0; padding: 13px 15px; border-left: 3px solid #3983df; border-radius: 0 9px 9px 0; background: #f3f8ff; color: #385776; font-size: 13px; line-height: 1.5; }
+.public-motion-link { display: grid; justify-items: center; gap: 9px; color: #2867ce; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.public-motion-link i { display: block; width: 56px; height: 2px; background: linear-gradient(90deg, #69a9f2, #2867ce); transform-origin: left; animation: public-motion-line 12s ease-in-out infinite; }
+.public-motion-link i::after { content: ''; display: block; width: 8px; height: 8px; border-right: 2px solid #2867ce; border-top: 2px solid #2867ce; transform: translate(47px,-4px) rotate(45deg); }
+.public-motion-results { display: grid; gap: 12px; }
+.public-motion-result { display: grid; gap: 6px; padding: 15px 18px; border: 1px solid #dfe8f5; border-radius: 15px; background: #fff; box-shadow: 0 12px 26px rgba(28,72,130,.08); }
+.public-motion-result-label { display: flex; align-items: center; gap: 8px; color: #2867ce; font-size: 12px; font-weight: 700; }
+.public-motion-result-label .public-motion-icon { width: 24px; height: 24px; font-size: 15px; }
+.public-motion-result strong { color: #17324f; font-size: 15px; line-height: 1.35; }
+.public-motion-result > span { color: #61768c; font-size: 12px; line-height: 1.45; }
+.public-motion-result--task { animation: public-motion-task 12s ease-in-out infinite; }
+.public-motion-result--decision { animation: public-motion-decision 12s ease-in-out infinite; }
+.public-motion-result--handover { animation: public-motion-handover 12s ease-in-out infinite; border-color: #b9d1f3; background: #f9fcff; }
+.public-motion-footnote { position: absolute; bottom: 12px; right: 44px; color: #6c7f93; font-size: 11px; }
+@keyframes public-motion-source { 0%, 100% { transform: translateY(6px); opacity: .8; } 12%, 84% { transform: translateY(0); opacity: 1; } }
+@keyframes public-motion-line { 0%, 12%, 100% { transform: scaleX(.45); opacity: .35; } 23%, 85% { transform: scaleX(1); opacity: 1; } 95% { opacity: .35; } }
+@keyframes public-motion-task { 0%, 17%, 100% { opacity: .82; transform: translateY(5px); } 28%, 88% { opacity: 1; transform: none; } }
+@keyframes public-motion-decision { 0%, 35%, 100% { opacity: .82; transform: translateY(5px); } 46%, 88% { opacity: 1; transform: none; } }
+@keyframes public-motion-handover { 0%, 56%, 100% { opacity: .82; transform: translateY(5px); } 67%, 88% { opacity: 1; transform: none; } }
+@keyframes public-motion-breathe { from { transform: translateX(-8%) scale(.9); } to { transform: translateX(7%) scale(1.1); } }
+@media (max-width: 767px) {
+  .rs-site .public-hero-motion {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-height: 0;
+    margin-top: 28px;
+    padding: 16px 16px 42px;
+    border-radius: 19px;
+  }
+  .public-motion-source { padding: 16px; border-radius: 14px; }
+  .public-motion-message { margin-top: 12px; }
+  .public-motion-agreement { margin-top: 12px; padding: 9px 11px; }
+  .public-motion-link { display: flex; justify-content: center; align-items: center; gap: 12px; }
+  .public-motion-link i { width: 32px; transform: rotate(90deg); }
+  .public-motion-link i::after { transform: translate(24px,-4px) rotate(45deg); }
+  .public-motion-results { gap: 8px; }
+  .public-motion-result { padding: 10px 13px; gap: 3px; border-radius: 12px; }
+  .public-motion-footnote { right: 16px; bottom: 12px; left: 16px; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-motion-source, .public-motion-link i, .public-motion-result, .public-motion-glow { animation: none; opacity: 1; transform: none; }
+}
+
+
+/* Welcoming hero and soft lower-edge highlights on the existing CTA labels. */
+.rs-site .public-hero {
+  background: radial-gradient(circle at 48% 66%, rgba(194,222,255,.50), transparent 56%), linear-gradient(135deg,#fffdfa 0%,#f5faff 58%,#ebf4ff 100%);
+}
+.rs-site .public-hero > .rs-container { max-width: 1200px; }
+.rs-site .public-hero h1 { color: #143454; }
+.rs-site .rs-header-cta,
+.rs-site .public-hero .rs-actions .rs-button:not(.rs-button-outline),
+.rs-site .vimbre-cta-action .rs-button {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg,#347ce0 0%,#1e56b5 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(255,255,255,.28), 0 10px 22px rgba(25,79,162,.18);
+  border: 1px solid rgba(36,89,170,.55);
+}
+.rs-site .rs-header-cta::after,
+.rs-site .public-hero .rs-actions .rs-button::after,
+.rs-site .vimbre-cta-action .rs-button::after {
+  content: '';
+  position: absolute;
+  inset: auto 12% 1px;
+  height: 2px;
+  pointer-events: none;
+  border-radius: 50%;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);
+}
+.rs-site .public-hero .rs-actions .rs-button-outline {
+  box-shadow: inset 0 -2px 0 rgba(255,255,255,.85), 0 8px 18px rgba(36,92,168,.08);
+}
+.rs-site .rs-header-cta:hover,
+.rs-site .public-hero .rs-actions .rs-button:not(.rs-button-outline):hover,
+.rs-site .vimbre-cta-action .rs-button:hover {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.65), inset 0 -3px 0 rgba(255,255,255,.35), 0 15px 28px rgba(25,79,162,.24);
+  transform: translateY(-2px);
+}
+.rs-site .public-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity .7s ease, transform .8s cubic-bezier(.2,.75,.2,1);
+}
+.rs-site .public-reveal.is-visible { opacity: 1; transform: translateY(0); }
+.rs-site .public-intro .public-link-grid > a:nth-child(2) { transition-delay: .09s; }
+.rs-site .public-intro .public-link-grid > a:nth-child(3) { transition-delay: .18s; }
+@media(max-width:767px) {
+ .rs-site .public-hero { padding-top: 46px; }
+ .rs-site .public-hero .rs-hero-subhead { max-width: 37ch; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .rs-site .public-reveal { opacity: 1; transform: none; transition: none; }
+ .rs-site .rs-header-cta:hover,
+ .rs-site .public-hero .rs-actions .rs-button:not(.rs-button-outline):hover,
+ .rs-site .vimbre-cta-action .rs-button:hover { transform: none; }
+}
+
+/* Rounded CTA silhouette and the narrow reflected light beneath it. */
+.rs-site .rs-header-cta,
+.rs-site .rs-button,
+.rs-site .public-hero .rs-actions .rs-button,
+.rs-site .vimbre-cta-action .rs-button {
+  border-radius: 999px;
+}
+.rs-site .rs-header-cta::after,
+.rs-site .public-hero .rs-actions .rs-button::after,
+.rs-site .vimbre-cta-action .rs-button::after {
+  inset: auto 17% 2px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);
+}
+
+
+/* Keep the CTA pills, but remove the white inset and reflected-light effects. */
+.rs-site .rs-header-cta,
+.rs-site .rs-button,
+.rs-site .vimbre-cta-action .rs-button {
+  box-shadow: 0 10px 22px rgba(25,79,162,.18);
+}
+.rs-site .public-hero .rs-actions .rs-button-outline {
+  box-shadow: 0 8px 18px rgba(36,92,168,.08);
+}
+.rs-site .rs-header-cta:hover,
+.rs-site .rs-button:not(.rs-button-outline):hover,
+.rs-site .vimbre-cta-action .rs-button:hover {
+  box-shadow: 0 15px 28px rgba(25,79,162,.24);
+}
+.rs-site .rs-button-outline:hover {
+  box-shadow: 0 12px 22px rgba(36,92,168,.12);
+}
+.rs-site .rs-header-cta::after,
+.rs-site .rs-button::after,
+.rs-site .rs-header-cta::before,
+.rs-site .rs-button::before {
+  content: none !important;
+  display: none !important;
+}
+.rs-site .public-hero .public-cta-note {
+  max-width: 32ch;
+  margin: 10px 0 0;
+  color: #657d95;
+  font-size: 13px;
+  line-height: 1.45;
+}
+@media (max-width: 767px) {
+  .rs-site .public-hero .public-cta-note {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+/* Keep the signup reassurance directly beneath its primary action. */
+.rs-site[data-theme] .public-hero .rs-actions { align-items:flex-start; }
+.rs-site[data-theme] .public-hero .rs-primary-action {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+}
+.rs-site[data-theme] .public-hero .public-cta-note {
+  width:100%;
+  max-width:none;
+  margin:0;
+  color:#62758a;
+  font-size:12px;
+  line-height:1.25;
+  text-align:center;
+}
+
+/* Balanced hero actions with the reassurance centered under the CTA pair. */
+.rs-site[data-theme] .public-hero .rs-actions {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.rs-site[data-theme] .public-hero .public-cta-note {
+  width:fit-content;
+  max-width:none;
+  margin:8px auto 0;
+  color:#63778c;
+  font-size:12px;
+  line-height:1.35;
+  text-align:center;
+}
+
+/* Visible frosted glass on landing cards, using the page's blue surfaces behind them. */
+.rs-site[data-theme] :is(
+  .public-link-grid > a,
+  .public-integrations > article,
+  .rs-plan,
+  .public-faq details,
+  .contact-card,
+  .public-hero-card
+) {
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(242,248,255,.62)) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(155%);
+  backdrop-filter:blur(18px) saturate(155%);
+  border-color:rgba(255,255,255,.94) !important;
+  box-shadow:0 14px 38px rgba(29,69,116,.10),inset 0 1px 0 rgba(255,255,255,.96);
+}
+.rs-site[data-theme] .public-hero .rs-button {
+  background:linear-gradient(135deg,#3479e6,#2059bd);
+  -webkit-backdrop-filter:blur(14px) saturate(150%);
+  backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 8px 24px rgba(37,99,217,.26),0 0 26px rgba(78,142,239,.19),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.rs-site[data-theme] .public-hero .rs-text-link {
+  min-height:46px;
+  padding:10px 18px;
+  border:1px solid rgba(255,255,255,.92);
+  border-radius:999px;
+  background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  backdrop-filter:blur(18px) saturate(160%);
+  box-shadow:0 8px 24px rgba(36,76,122,.10),inset 0 1px 0 rgba(255,255,255,.94);
+}
+.rs-site[data-theme] .public-hero .rs-text-link:hover {
+  background:rgba(255,255,255,.72);
+}
+@media(max-width:520px) {
+  .rs-site[data-theme] .public-hero .rs-actions { gap:10px; }
+  .rs-site[data-theme] .public-hero .rs-actions > .rs-button,
+  .rs-site[data-theme] .public-hero .rs-actions > .rs-text-link {
+    min-height:44px;
+    padding:10px 14px;
+    font-size:13px;
+  }
+}
+
+/* Center the reassurance note beneath the hero action group on desktop. */
+@media (min-width: 768px) {
+  .rs-site .public-hero .public-cta-note {
+    margin: 8px auto 0;
+    text-align: center;
+  }
+}
+
+.rf-blog-author { margin-block: 32px; padding-block: 16px; border-block: 1px solid #dce5ef; }
