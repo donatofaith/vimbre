@@ -119,7 +119,7 @@ const {chromium}=require('playwright');
   assert.equal(await plans.nth(1).getByRole('link',{name:'Start 14-day trial'}).getAttribute('href'),'/signup?plan=starter');
   assert((await page.locator('#pricing').innerText()).includes('14-day trial'));
   for (const index of [1,2,3]) assert.equal(await plans.nth(index).locator('.vh-note').textContent(),'14 days free · No card required');
-  for(const width of [320,360,390,430,640,768,834,899,900,1023,1024,1440,1920]){
+  for(const width of [320,360,390,430,640,768,834,899,900,1023,1024,1366,1440,1920]){
    await page.setViewportSize({width,height:900});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width);
    assert.equal(await stage.isVisible(),width>=900);
@@ -137,6 +137,17 @@ const {chromium}=require('playwright');
      return text.getClientRects().length===1 && label.left>=button.left-1 && label.right<=button.right+1;
     }));
     assert(tabsFit,'Hero tab labels fit on one line at '+width+'px');
+   }
+   if (width === 1366) {
+    const fontSize = selector => page.locator(selector).evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+    assert(await fontSize('#hero-title') <= 44, 'Hero headline stays within the laptop type scale');
+    for (const selector of ['#steps-title', '#sample-title', '#pricing-title', '#closing-title']) {
+     assert(await fontSize(selector) <= 36, 'Homepage section heading stays within the laptop type scale: '+selector);
+    }
+   }
+   if (width === 390 || width === 1366) {
+    const heights = await page.locator('.vh-hero .vh-actions .vh-button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+    assert.deepEqual(heights, width === 390 ? [44,44] : [40,40], 'Hero button heights at '+width+'px');
    }
    if (width <= 767) {
     const login=page.locator('.rs-header .rs-login');
