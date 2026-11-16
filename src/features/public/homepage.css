@@ -124,11 +124,6 @@
 .vh-pricing ul { flex: 1; }
 .vh-faq { max-width: 900px; }
 .vh-faq .rs-faq-list { margin-top: 32px; }
-.vh-closing { background: var(--vh-blue); color: var(--vh-white); text-align: center; }
-.vh-home .vh-closing h2, .vh-home .vh-closing p { color: #fff; }
-.vh-closing h2 { margin-bottom: 24px; }
-.vh-home .vh-closing .vh-button { background: var(--vh-white); color: var(--vh-blue); }
-.vh-closing .vh-button:focus-visible { outline-color: var(--vh-white); }
 .vh-sticky { display: none; }
 @media (max-width: 1024px) {
   .vh-home h1 { font-size: 48px; }
@@ -281,8 +276,6 @@
 .rs-homepage #questions .rs-faq-list details[open] { background: #f8fbff; border-color: #bad1f5; }
 .rs-homepage #questions .rs-faq-list summary { min-height: 60px; display: flex; align-items: center; gap: 16px; }
 .rs-homepage #questions .rs-faq-list details p { padding-bottom: 22px; font-size: 15px; line-height: 1.7; }
-.rs-homepage .vh-closing { background: linear-gradient(120deg, #102846, #194e9b); }
-.rs-homepage .vh-closing .vh-button { box-shadow: 0 6px 20px rgb(4 14 37 / .18); }
 @media (max-width: 1024px) {
  .rs-homepage .vh-section:not(.vh-hero) { padding-block: 76px; }
  .rs-homepage #pricing .vh-pricing > article { padding: 24px; }
@@ -312,20 +305,38 @@
 
 /* Focused editorial story and scroll response, inspired by the recorded feature-card sequence.
    Leave the existing hero, demo placement and all CTA destinations unchanged. */
+.rs-homepage .vh-section.vh-closing {
+  background: var(--vh-hero-paper);
+  padding-block: clamp(40px, 5vw, 72px);
+}
 .rs-homepage .vh-closing .vh-wrap {
-  display: flex; flex-direction: column; align-items: center; text-align: center;
+  max-width: 1060px;
+  padding: clamp(40px, 7vw, 86px) clamp(22px, 5vw, 72px);
+  border: 1px solid #23466d;
+  border-radius: clamp(20px, 3vw, 36px);
+  background: var(--vh-hero-navy);
+  text-align: center;
 }
 .rs-homepage .vh-home .vh-closing h2 {
-  max-width: 100%; margin: 0 auto 24px; text-align: center; text-wrap: balance;
+  max-width: 17ch;
+  margin: 0 auto clamp(24px, 3vw, 34px);
+  color: var(--vh-hero-porcelain);
+  font-size: clamp(29px, 5vw, 58px);
+  line-height: 1.12;
 }
-.rs-homepage .vh-closing .vh-button { margin-inline: auto; }
-.rs-homepage .vh-closing p { margin-top: 16px; text-align: center; }
-.rs-homepage .vh-closing .vh-free-forever {
-  color: #dceaff;
-  font-family: 'Plus Jakarta Sans Variable', sans-serif;
-  font-size: 17px;
-  font-style: italic;
-  font-weight: 650;
+.vh-closing-actions { display: grid; justify-items: center; gap: 12px; }
+.rs-homepage .vh-home .vh-closing .vh-button {
+  width: min(100%, 220px);
+  background: var(--vh-hero-porcelain);
+  border-color: var(--vh-hero-porcelain);
+  color: #174b90;
+}
+.rs-homepage .vh-home .vh-closing .vh-button:hover { background: #e5efff; border-color: #e5efff; }
+.vh-closing .vh-button:focus-visible { outline-color: #c7dcfa; }
+.rs-homepage .vh-home .vh-free-forever {
+  margin: 0;
+  color: #c7dcfa;
+  font: 550 15px/1.5 'Geist Variable', sans-serif;
 }
 .rs-homepage .vh-founder-section {
   padding-top: clamp(70px, 7.5vw, 112px);
@@ -381,8 +392,6 @@
   .rs-homepage .vh-founder-message h2 { font-size: 32px; }
 }
 @media (max-width: 767px) {
-  .rs-homepage .vh-closing .vh-wrap { align-items: stretch; }
-  .rs-homepage .vh-home .vh-closing h2 { max-width: 100%; margin-inline: auto; font-size: clamp(27px, 7.5vw, 34px); }
   .rs-homepage .vh-founder-editorial { grid-template-columns: 1fr; gap: 32px; }
   .rs-homepage .vh-founder-portrait { width: min(100%, 460px); margin-inline: auto; }
   .rs-homepage .vh-founder-portrait img { max-height: 420px; aspect-ratio: 4 / 4; }
@@ -445,19 +454,20 @@
 @media (prefers-reduced-motion: no-preference) {
   [data-scroll-reveal="waiting"]:not(:focus-within) {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(var(--vh-reveal-distance, 26px));
   }
 
   [data-scroll-reveal="entered"]:not(:focus-within) {
-    animation: vh-rise-into-view 500ms cubic-bezier(.22, 1, .36, 1) backwards;
+    animation: vh-rise-into-view 680ms cubic-bezier(.2, .72, .26, 1) backwards;
     animation-delay: calc(80ms * var(--vh-reveal-order, 0));
   }
 
+  :is(h2, .sample-head > p, .hiw-step-copy)[data-scroll-reveal] { --vh-reveal-distance: 42px; }
   [data-reveal="1"] { --vh-reveal-order: 1; }
   [data-reveal="2"] { --vh-reveal-order: 2; }
 
   @keyframes vh-rise-into-view {
-    from { opacity: 0; transform: translateY(24px); }
+    from { opacity: 0; transform: translateY(var(--vh-reveal-distance, 26px)); }
     to { opacity: 1; transform: translateY(0); }
   }
 }

@@ -105,7 +105,7 @@
   margin-top: 26px;
   visibility: hidden;
 }
-.sample-demo:not([data-phase="ready"]) .sample-after { visibility: visible; }
+.sample-demo[data-phase="done"] .sample-after { visibility: visible; }
 .rs-homepage .sample-demo .sample-after .vh-button { width: auto; min-height: 46px; padding-inline: 18px; }
 .sample-after a { gap: 7px; }
 .rs-homepage .sample-demo .sample-after a.vh-button { background: #2563c4; color: white; border-color: #78a9eb; }
@@ -114,14 +114,27 @@
 .rs-homepage .sample-demo .sample-after button.vh-button:hover { background: #20466e; border-color: #a5cdff; }
 .sample-spinner { width: 15px; height: 15px; border: 2.5px solid #fff6; border-top-color: white; border-radius: 50%; animation: sample-spin .7s linear infinite; }
 @media (prefers-reduced-motion: no-preference) {
-  .sample-demo[data-phase="done"] .sample-results > * { animation: sample-rise .6s var(--sample-delay) both cubic-bezier(.2,.9,.3,1.15); }
+  .sample-demo {
+    --sample-result-duration: .6s;
+    --sample-handover-delay: .65s;
+  }
+  .sample-demo[data-phase="done"] .sample-results > * {
+    animation: sample-rise var(--sample-result-duration) var(--sample-delay) both cubic-bezier(.2,.9,.3,1.15);
+  }
+  .sample-demo[data-phase="done"] .sample-after {
+    animation: sample-actions-in .23s calc(var(--sample-result-duration) + var(--sample-handover-delay)) both cubic-bezier(.22,1,.36,1);
+  }
   .sample-results > :nth-child(1) { --sample-delay: .05s; }
   .sample-results > :nth-child(2) { --sample-delay: .2s; }
   .sample-results > :nth-child(3) { --sample-delay: .4s; }
-  .sample-results > :nth-child(4) { --sample-delay: .65s; }
+  .sample-results > :nth-child(4) { --sample-delay: var(--sample-handover-delay); }
 }
 @keyframes sample-scan { 0% { transform: translateY(0); opacity: 0; } 15%, 85% { opacity: 1; } 100% { transform: translateY(190px); opacity: 0; } }
 @keyframes sample-spin { to { transform: rotate(360deg); } }
+@keyframes sample-actions-in {
+  from { visibility: hidden; transform: translateY(8px); opacity: 0; }
+  to { visibility: visible; transform: translateY(0); opacity: 1; }
+}
 @keyframes sample-rise { from { transform: translateY(16px) scale(.97); opacity: 0; } }
 @media (max-width: 899px) {
   .rs-homepage .sample-demo.vh-section { padding-block: 56px 64px; }

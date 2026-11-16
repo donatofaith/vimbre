@@ -49,7 +49,7 @@ function useHomepageEffects() {
       '.vh-founder-section [data-reveal]', '.vh-trust-links',
       '#pricing > .vh-wrap > h2', '#pricing .vh-pricing > article', '#pricing .vh-enterprise',
       '#questions h2', '#questions .rs-faq-list > details',
-      '.vh-closing .vh-wrap > *', '#contact .contact-intro', '#contact .contact-card',
+      '.vh-closing h2', '.vh-closing-actions', '#contact .contact-intro', '#contact .contact-card',
     ].join(','))
     const reveal = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -58,7 +58,7 @@ function useHomepageEffects() {
         const element = entry.target as HTMLElement
         element.dataset.scrollReveal = 'entered'
       })
-    }, { rootMargin: '0px 0px -28px' })
+    }, { rootMargin: '0px 0px -96px' })
 
     // Leave any content already visible at hydration alone. Only arm future entrances.
     if (!reduced.matches) {
@@ -192,8 +192,10 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
       <section className="vh-section vh-closing" aria-labelledby="closing-title"><div className="vh-wrap">
         <h2 id="closing-title">You’ll forget. Vimbre won’t.</h2>
-        <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>
-        {!authenticated && <p className="vh-free-forever">Free Forever</p>}
+        <div className="vh-closing-actions" data-reveal={1}>
+          <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>
+          {!authenticated && <p className="vh-free-forever">Free plan, forever.</p>}
+        </div>
       </div></section>
       <ContactSection />
       {showSticky && !authenticated && <div className="vh-sticky"><Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'sticky' })}>Start free</Link></div>}
