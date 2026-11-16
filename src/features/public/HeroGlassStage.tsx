@@ -262,16 +262,16 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
 
 function SceneObject({ pack, priority }: { pack: IndustryPack; priority: boolean }) {
   const assets = pack.assets!
-  return <div className="vgs-object-arrival" aria-hidden="true">
+  return <div className="vgs-object-arrival">
     <div className="vgs-object-shadow">
       {assets.shadow && <img src={assets.shadow} srcSet={sources(assets.shadow, assets.responsive)} sizes={assetSizes} alt="" />}
     </div>
     <div className="vgs-object-shift">
       <div className="vgs-object-float">
         <img className="vgs-object-body" src={assets.body} srcSet={sources(assets.body, assets.responsive)} sizes={assetSizes}
-          fetchPriority={priority ? 'high' : 'auto'} decoding="async" alt="" />
+          fetchPriority={priority ? 'high' : 'auto'} decoding="async" alt={assets.alt} />
         {assets.extras && <img className="vgs-object-extras" src={assets.extras} srcSet={sources(assets.extras, assets.responsive)} sizes={assetSizes} alt="" />}
-        <span className="vgs-object-tag">{pack.tag}</span>
+        <span className="vgs-object-tag" aria-hidden="true">{pack.tag}</span>
       </div>
     </div>
   </div>

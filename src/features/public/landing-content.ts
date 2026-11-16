@@ -16,7 +16,7 @@ export const record = [
 export const faq = [
   ['Is Vimbre a chat or project management tool?', 'No. Vimbre is designed to work alongside your existing tools. It keeps the decisions, actions, role information and handover context behind the work connected.'],
   ['Does Vimbre confirm work automatically?', 'No. Drafts are stored privately for review; only you can confirm them. Optional Watch rules must be set up and enabled by you; they can prepare drafts, not confirmed tasks.'],
-  ['What happens when I hit my AI limit?', 'AI drafting pauses until the allowance resets or your company upgrades. Your saved records, tasks and manual entry remain available.'],
+  ['What happens when I hit my AI limit?', 'Free workspaces can use up to 3 AI requests in a day within their monthly allowance. AI drafting pauses when a limit is reached until that limit resets or your company upgrades. Your saved records, tasks and manual entry remain available.'],
   ['Can I use Vimbre on my own?', 'Yes. Choose As an Individual or As a sole founder when you create your account. Company accounts are available for teams.'],
   ['Which tools can I connect?', 'Pasting email text, conversations or notes is available now. Connection options cover Microsoft Teams, Trello, Slack, Outlook, GitHub and Asana, subject to provider setup and company permission. Notion and Yahoo Mail are not currently advertised as ready. You choose the account and approve access. Some organisations require approval from their IT administrator.'],
   ['How is company information protected?', 'Access follows company roles and permissions. Capture sources and pending drafts remain private to their owner; confirmed records follow the company access rules. Contact support@vimbre.com for specific privacy or retention questions.'],
@@ -24,7 +24,7 @@ export const faq = [
 // Request ceilings checked against the live ai_limits configuration on 28 October 2026.
 // These are requests across AI tools, not a promise of this many generated task cards.
 export const plans = [
-  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', '3 AI requests per day', '15 AI requests per month', '100 chat messages / month', '100 MB of uploads', 'No card required'] },
+  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', '15 AI requests per month', '100 chat messages / month', '100 MB of uploads', 'No card required'] },
   { name: 'Starter', price: '£29', amount: 29, seats: 10, size: 'Up to 10 people', positioning: 'For a small team keeping work ready for cover.', items: ['120 transcription minutes per month', 'Up to 4 connected tools', '40 AI requests per day', 'Up to 500 AI requests per month', 'AI usage control', 'Tasks, role records and reviewed handovers'] },
   { name: 'Growth', price: '£99', amount: 99, seats: 50, size: 'Up to 50 people', positioning: 'More people and more room for AI drafting.', items: ['600 transcription minutes per month', 'Up to 8 connected tools', '200 AI requests per day', 'Up to 3,000 AI requests per month', 'AI usage control', 'Five times the Starter team capacity'] },
   { name: 'Business', price: '£249', amount: 249, seats: 250, size: 'Up to 250 people', positioning: 'A larger company allowance for wider use.', items: ['1,800 transcription minutes per month', 'All supported tools', '1,000 AI requests per day', 'Up to 15,000 AI requests per month', 'AI usage control', 'Five times the Growth team capacity'] },
@@ -45,9 +45,9 @@ export const schema = {
   '@graph': [
     { '@type': 'Organization', '@id': 'https://vimbre.com/#organization', name: 'Vimbre', legalName: 'Genade Global Services Ltd', url: 'https://vimbre.com/', logo: 'https://vimbre.com/favicon-192.png', sameAs: socialProfiles.map(profile => profile.url) },
     { '@type': 'WebSite', '@id': 'https://vimbre.com/#website', name: 'Vimbre', url: 'https://vimbre.com/', publisher: { '@id': 'https://vimbre.com/#organization' } },
-    { '@type': 'SoftwareApplication', name: 'Vimbre', url: 'https://vimbre.com/', featureList:features, applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
+    { '@type': 'SoftwareApplication', '@id': 'https://vimbre.com/#software', name: 'Vimbre', url: 'https://vimbre.com/', featureList:features, applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
       description: definition,
-      publisher: { '@id': 'https://vimbre.com/#organization' }, offers: plans.map(plan=>({'@type':'Offer',name:plan.name,...(plan.amount===null?{description:'Custom pricing for 250+ people'}:{price:plan.amount,priceCurrency:'GBP',priceSpecification:{'@type':'UnitPriceSpecification',price:plan.amount,priceCurrency:'GBP',unitText:'month'}}),url:'https://vimbre.com/pricing#plan-'+plan.name.toLowerCase()})) },
+      publisher: { '@id': 'https://vimbre.com/#organization' }, offers: plans.filter(plan=>plan.amount!==null).map(plan=>({'@type':'Offer',name:plan.name,price:plan.amount,priceCurrency:'GBP',priceSpecification:{'@type':'UnitPriceSpecification',price:plan.amount,priceCurrency:'GBP',unitText:'month'},url:'https://vimbre.com/pricing#plan-'+plan.name.toLowerCase()})) },
     { '@type': 'FAQPage', mainEntity: faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) },
   ],
 }

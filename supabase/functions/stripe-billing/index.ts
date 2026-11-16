@@ -1,8 +1,16 @@
 import Stripe from 'stripe'
 import {createClient} from '@supabase/supabase-js'
-import {plans as sandboxPlans,PORTAL_CONFIGURATION as sandboxPortal,STRIPE_ACCOUNT as sandboxAccount,remainingTrial,type Plan} from './catalog.ts'
+import {plans as sandboxPlans,PORTAL_CONFIGURATION as sandboxPortal,STRIPE_ACCOUNT as sandboxAccount,remainingTrial,TRIAL_DAYS as LIVE_TRIAL_DAYS,type Plan} from './catalog.ts'
 import {livePlans,LIVE_ACCOUNT,LIVE_PORTAL,LIVE_CHECKOUT_ENABLED} from './live-catalog.ts'
 import {consoleProjection} from './console-projection.ts'
+const TRIAL_OFFER_VERSION = 'fourteen-day-no-card-v1'
+const noCardTrial = {
+ payment_method_collection: 'if_required' as const,
+ subscription_data: {
+  trial_period_days: LIVE_TRIAL_DAYS,
+  trial_settings: {end_behavior: {missing_payment_method: 'cancel' as const}},
+ },
+}
 const origins=new Set(['https://vimbre.com','https://www.vimbre.com','https://vimbre.co.uk','https://www.vimbre.co.uk','http://localhost:5173'])
 const service=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
 function makeHandler(sandbox:boolean){
@@ -43,7 +51,7 @@ async function webhook(req:Request){
    try{
      for(const plan of Object.values(plans)){const price=await stripe.prices.retrieve(plan.price);if(price.livemode===sandbox||!price.active||price.currency!=='gbp'||price.unit_amount!==plan.amount)throw Error('Price mismatch')}
      const portal=await stripe.billingPortal.configurations.retrieve(PORTAL_CONFIGURATION);if(!portal.active||portal.livemode===sandbox)throw Error('Portal mismatch')
-     const draft=await stripe.checkout.sessions.create({mode:'subscription',line_items:[{price:plans.starter.price,quantity:1}],payment_method_collection:'always',subscription_data:{trial_period_days:3},success_url:returnUrl,cancel_url:returnUrl,integration_identifier:'vimbre_readiness_'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>String.fromCharCode(97+n%26)).join(''),metadata:{application:'vimbre',readiness_probe:'true'}})
+     const draft=await stripe.checkout.sessions.create({mode:'subscription',line_items:[{price:plans.starter.price,quantity:1}],...noCardTrial,success_url:returnUrl,cancel_url:returnUrl,integration_identifier:'vimbre_readiness_'+Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>String.fromCharCode(97+n%26)).join(''),metadata:{application:'vimbre',readiness_probe:'true'}})
      await stripe.checkout.sessions.expire(draft.id)
      return Response.json({ready:true,prices:3,portal:true,draft_checkout_expired:true,charges_made:0})
    }catch{return Response.json({ready:false,error:'Stripe live configuration check failed.'},{status:503})}
@@ -85,7 +93,7 @@ return async(req:Request)=>{
        const customer=await stripe.customers.retrieve(customerId)
        if(!customer.deleted)hasPaymentMethod=hasPaymentMethod||Boolean(customer.invoice_settings.default_payment_method||customer.default_source)
      }
-     return Response.json({...account,has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
+     return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
    }
    if(!sandbox&&!LIVE_CHECKOUT_ENABLED)return Response.json({error:'Subscriptions are not available yet.'},{status:503,headers})
    if(!Deno.env.get(secretName))return Response.json({error:'Billing is temporarily unavailable. Please try again.'},{status:503,headers})
@@ -111,7 +119,13 @@ return async(req:Request)=>{
    const subscriptions=await stripe.subscriptions.list({customer:customerId,status:'all',limit:100})
    if(subscriptions.has_more||subscriptions.data.some(s=>!['canceled','incomplete_expired'].includes(s.status)))return Response.json({error:'A subscription already exists. Use Manage billing.'},{status:409,headers})
    const existing=await stripe.checkout.sessions.list({customer:customerId,status:'open',limit:100})
-   if(existing.data.length||existing.has_more){const current=existing.data.find(s=>s.mode==='subscription'&&s.metadata?.application==='vimbre');if(current?.url)return Response.json({url:current.url},{headers});return Response.json({error:'A checkout is already in progress.'},{status:409,headers})}
+   const startsFreeTrial=!sandbox&&!account.trial_consumed
+   const offer=sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
+   const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
+   if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
+   const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&session.url)
+   if(reusable?.url)return Response.json({url:reusable.url},{headers})
+   for(const session of owned)await stripe.checkout.sessions.expire(session.id)
    const providerPrice=await stripe.prices.retrieve(plan.price)
    if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==plan.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!=='month')throw Error('price_mismatch')
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
@@ -120,7 +134,20 @@ return async(req:Request)=>{
    // paid checkout is explicit in the UI and never silently charges before the trial deadline.
    if(sandbox&&!trialEnd&&Date.parse(account.trial_ends_at)>Date.now())return Response.json({error:'Your free trial is still running. Add billing after it ends, or manage an existing subscription.'},{status:409,headers})
    const suffix=account.checkout_token.replaceAll('-','').slice(0,8).split('').map((c:string)=>String.fromCharCode(97+parseInt(c,16))).join('')
-   const session=await stripe.checkout.sessions.create({mode:'subscription',allow_promotion_codes:true,customer:customerId,line_items:[{price:plan.price,quantity:1}],payment_method_collection:'always',client_reference_id:account.company_id,metadata:{application:'vimbre',company_id:account.company_id},subscription_data:{metadata:{application:'vimbre',company_id:account.company_id},billing_mode:{type:'flexible'},...(trialEnd?{trial_end:trialEnd,trial_settings:{end_behavior:{missing_payment_method:'cancel' as const}}}:!sandbox&&!account.trial_consumed?{trial_period_days:3,trial_settings:{end_behavior:{missing_payment_method:'cancel' as const}}}:{})},success_url:returnUrl+(sandbox?'&':'?')+'checkout=returned',cancel_url:returnUrl,integration_identifier:'vimbre_'+(sandbox?'sandbox':'live')+'_'+suffix},{idempotencyKey:'vimbre-'+(sandbox?'test':'live')+'-checkout-'+account.checkout_token})
+   if(startsFreeTrial!==(!sandbox&&!account.trial_consumed))return Response.json({error:'Trial eligibility changed. Reopen billing and try again.'},{status:409,headers})
+   const session=await stripe.checkout.sessions.create({
+    mode:'subscription',allow_promotion_codes:true,customer:customerId,
+    line_items:[{price:plan.price,quantity:1}],
+    payment_method_collection:startsFreeTrial?noCardTrial.payment_method_collection:'always',
+    client_reference_id:account.company_id,
+    metadata:{application:'vimbre',company_id:account.company_id,offer,plan:input.plan},
+    subscription_data:{
+     metadata:{application:'vimbre',company_id:account.company_id},billing_mode:{type:'flexible'},
+     ...(startsFreeTrial?noCardTrial.subscription_data:trialEnd?{trial_end:trialEnd,trial_settings:noCardTrial.subscription_data.trial_settings}:{}),
+    },
+    success_url:returnUrl+(sandbox?'&':'?')+'checkout=returned',cancel_url:returnUrl,
+    integration_identifier:'vimbre_'+(sandbox?'sandbox':'live')+'_'+suffix,
+   },{idempotencyKey:'vimbre-'+(sandbox?'test':'live')+'-checkout-'+account.checkout_token+'-'+offer+'-'+input.plan})
    return Response.json({url:session.url},{headers})
  }catch{return Response.json({error:'Billing could not be updated. Your workspace has not changed.'},{status:503,headers})}
 }
