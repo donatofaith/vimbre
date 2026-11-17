@@ -13,7 +13,10 @@
   --public-card-border: #dce4ee;
   --public-card-ink: #475569;
   font: 400 var(--public-body)/1.6 'Geist Variable', sans-serif;
+  display: flex;
+  flex-direction: column;
 }
+.rs-site[data-theme] > main { flex: 1 0 auto; }
 @media (max-width: 1023px) {
   .rs-site[data-theme] { --public-section-space: 64px; }
 }
@@ -170,6 +173,15 @@
 .public-integration-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
 .rs-site[data-theme] .public-integrations .public-integration-brand h3 { margin: 0; }
 .public-integration-brand svg { display: block; flex: none; }
+.public-mcp-icon { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 7px; background: #eaf2ff; color: #215cbb; font-size: 19px; font-weight: 700; }
+.rs-site[data-theme] .public-integrations-close { padding: clamp(40px, 6vw, 72px) 0; background: #102a43; text-align: center; }
+.rs-site[data-theme] .public-integrations-close h2 { color: #fff; }
+.rs-site[data-theme] .public-integrations-close p { max-width: 60ch; margin: 16px auto 0; color: #c7dcfa; }
+.rs-site[data-theme] .public-integrations-close .rs-actions { justify-content: center; gap: 16px; }
+.rs-site[data-theme] .public-integrations-close .rs-button { min-height: 52px; border-radius: 8px; }
+.rs-site[data-theme] .public-integrations-close .rs-button-outline { background: transparent; color: #fff; border-color: #8daac9; }
+.rs-site[data-theme] .public-integrations-close .rs-button-outline:hover { background: #23466d; }
+@media(max-width:600px) { .rs-site[data-theme] .public-integrations-close .rs-actions > a { width: 100%; } }
 .public-gmail-mark { border-inline-start: 1px solid var(--public-card-border); padding-inline-start: 8px; }
 
 .rs-site[data-theme] .marketing-footer { padding-block: 48px 24px; }

@@ -26,7 +26,7 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
     <div className="rs-container rs-header-inner">
       <Link className="rs-brand" to="/" aria-label="Vimbre home"><BrandLogo /></Link>
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
-        {[['Product', homeSections.product], ['How it works', '/how-it-works'], ['Pricing', homeSections.pricing], ['Integrations', '/integrations']].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+        {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', '/integrations']].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
         <Link to="/blog" onClick={()=>setMenuOpen(false)}>Blog</Link>
       </nav>
       <div className="rs-header-actions">

@@ -86,11 +86,11 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#pricing .vh-pricing article[data-popular="true"]').count(),1,'One recommended plan remains');
 
   await page.getByRole('link',{name:'How it works',exact:true}).click();
-  await page.waitForURL('**/how-it-works');
-  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product','Product stays in the navigation on the How it works page');
+  await page.waitForURL('**/#product-demo');
+  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product','Product links to the homepage comparison');
   const howDemo=page.locator('#product-demo');
   await howDemo.getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
-  assert.equal(await howDemo.locator('.sample-after').isVisible(),false,'The page contains the interactive demo before it is tried');
+  assert.equal(await howDemo.locator('.sample-after').isVisible(),false,'The homepage contains the interactive demo before it is tried');
   await howDemo.getByRole('button',{name:'Extract this'}).click();
   await howDemo.getByRole('heading',{name:'Handover draft'}).waitFor();
   await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).click();

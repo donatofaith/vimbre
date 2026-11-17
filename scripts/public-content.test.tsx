@@ -3,6 +3,7 @@ import {renderToStaticMarkup} from 'react-dom/server'
 import {StaticRouter} from 'react-router-dom'
 import {LandingPage} from '../src/features/public/LandingPage'
 import {PublicPageContent} from '../src/features/public/PublicPage'
+import {BlogPage} from '../src/features/public/BlogPage'
 import {publicPages} from '../src/features/public/public-content'
 import {schema,plans} from '../src/features/public/landing-content'
 import {walkthrough} from '../src/features/public/walkthrough.config'
@@ -55,6 +56,22 @@ it('renders requested public pages with one H1 and readable static content',()=>
   expect(html).not.toContain('Vimbre in brief')
   expect(html.length).toBeGreaterThan(1500)
  }
+})
+it('sends the public walkthrough link to the homepage demo and presents MCP on integrations',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/integrations"><PublicPageContent path="/integrations"/></StaticRouter>)
+ expect(html).toContain('href="/#product"')
+ expect(html).toContain('href="/#product-demo"')
+ expect(html).toContain('MCP connector')
+ expect(html).toContain('href="/signup"')
+ expect(html).toContain('public-integrations-close')
+ expect(html).toContain('Try the demo')
+ expect(html).not.toContain('Notion, Asana and Yahoo Mail')
+})
+it('lays out the blog index with a featured article and the existing posts',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/blog"><BlogPage/></StaticRouter>)
+ expect(html).toContain('rf-blog-index')
+ expect(html).toContain('rf-blog-featured')
+ expect(html).toContain('rf-blog-card-copy')
 })
 it('keeps the six verified walkthrough steps with two device sizes',()=>{
  expect(walkthrough.map(s=>s.id)).toEqual(['conversations','tasks','decisions','contacts','handovers','week'])
