@@ -407,6 +407,12 @@
 .rf-blog-index .rf-blog-card-copy h2 a:hover { color: #215cbb; }
 .rf-blog-index .rf-blog-card-copy p { margin-bottom: 16px; color: #526579; }
 .rf-blog-index .rf-blog-card-copy .rs-text-link { margin-top: auto; }
+.rf-blog-pagination { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 40px; }
+.rf-blog-pagination a { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; padding: 8px 14px; border: 1px solid #cbd8e6; border-radius: 10px; color: #17324d; font-weight: 700; text-decoration: none; }
+.rf-blog-pagination a:hover { border-color: #2563eb; color: #215cbb; }
+.rf-blog-pagination a[aria-current="page"] { border-color: #2563eb; background: #2563eb; color: #fff; }
+.rf-blog-pagination a:focus-visible { outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px; }
+
 @media(min-width:800px) {
   .rf-blog-index .rf-blog-list .rf-blog-featured { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); }
   .rf-blog-index .rf-blog-list .rf-blog-featured .blog-image { height: 100%; aspect-ratio: 16/10; }
