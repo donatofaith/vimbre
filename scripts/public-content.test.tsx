@@ -69,10 +69,10 @@ it('links the public walkthrough to the homepage demo and presents MCP on integr
  expect(html).toContain('Try the demo')
  expect(html).not.toContain('Notion, Asana and Yahoo Mail')
 })
-it('lays out the blog index with a featured article',()=>{
+it('lays out the six article blog index',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/blog"><BlogPage/></StaticRouter>)
  expect(html).toContain('rf-blog-index')
- expect(html).toContain('rf-blog-featured')
+ expect((html.match(/class="rf-blog-card-copy"/g)??[])).toHaveLength(6)
  expect(html).toContain('rf-blog-card-copy')
 })
 it('keeps the six verified walkthrough steps with two device sizes',()=>{
