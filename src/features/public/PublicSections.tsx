@@ -16,5 +16,9 @@ export function IntegrationList({authenticated=false}:{authenticated?:boolean}) 
       <Link className="public-integration-tag" to={authenticated?'/app/settings#connections':signupUrl()}>{authenticated?'Connect':'Get started'}</Link>
       {tool.detail && <p>{tool.detail}</p>}
     </article>
-  ))}</div>
+  ))}<article>
+    <div className="public-integration-brand"><span className="public-mcp-icon" aria-hidden="true">↗</span><h3>MCP connector</h3></div>
+    <Link className="public-integration-tag" to={authenticated?'/app/capture?connect=mcp':signupUrl()}>{authenticated?'Add connector':'Get started'}</Link>
+    <p>Add a custom MCP server URL, choose a resource and review it in Capture.</p>
+  </article></div>
 }

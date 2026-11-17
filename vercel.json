@@ -270,6 +270,9 @@
     "api/blog-page.mjs": {
       "includeFiles": "api/generated/blog-*"
     },
+    "api/blog.mjs": {
+      "includeFiles": "api/generated/blog-preview-posts.json"
+    },
     "api/sitemap.mjs": {
       "includeFiles": "api/generated/sitemap-base.json"
     },

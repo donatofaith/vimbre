@@ -5,7 +5,7 @@ import './public-polish.css'
 import {homeSections} from './public-navigation'
 import { BrandLogo } from '../../components/ui/BrandLogo'
 
-export function LandingHeader({ authenticated = false, loading = false, homepage = false }: { authenticated?: boolean; loading?: boolean; homepage?: boolean }) {
+export function LandingHeader({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
@@ -26,7 +26,7 @@ export function LandingHeader({ authenticated = false, loading = false, homepage
     <div className="rs-container rs-header-inner">
       <Link className="rs-brand" to="/" aria-label="Vimbre home"><BrandLogo /></Link>
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
-        {(homepage ? [['How it works', '/how-it-works'], ['Pricing', homeSections.pricing], ['Integrations', '/integrations']] : [['Product', homeSections.product], ['How it works', '/how-it-works'], ['Pricing', homeSections.pricing], ['Integrations', '/integrations']]).map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+        {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', '/integrations']].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
         <Link to="/blog" onClick={()=>setMenuOpen(false)}>Blog</Link>
       </nav>
       <div className="rs-header-actions">
@@ -37,4 +37,3 @@ export function LandingHeader({ authenticated = false, loading = false, homepage
     </div>
   </header>
 }
-

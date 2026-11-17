@@ -430,9 +430,10 @@ function ConversationPanel({
   const { reactions, reactTo, reactionError, reacting } = useChatReactions(id, result?.messages.map(message => message.id) ?? [])
   const [reactionPicker, setReactionPicker] = useState<string | null>(null)
   const touchGesture = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
-  const lastTap = useRef<{ id: string; at: number } | null>(null)
+  const [activeMessage, setActiveMessage] = useState<string | null>(null)
   function replyTo(message: Message) {
     setReactionPicker(null)
+    setActiveMessage(null)
     setReply(message)
     document.getElementById('chat-message-input')?.focus()
   }
@@ -723,19 +724,26 @@ function ConversationPanel({
             <div
               className="chat-bubble"
               tabIndex={0}
-              aria-label="Message. Press Enter for message actions."
+              aria-label="Message. Tap or press Enter for Reply and reactions."
+              onClick={event => {
+                if ((event.target as HTMLElement).closest('a, button') || window.getSelection()?.toString().trim()) return
+                setActiveMessage(open => open === m.id ? null : m.id)
+                setReactionPicker(null)
+              }}
               onContextMenu={event => {
                 if ((event.target as HTMLElement).closest('a, button')) return
                 const selectedText = window.getSelection()?.toString().trim()
                 if (selectedText || touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 event.preventDefault()
-                setReactionPicker(m.id)
+                setActiveMessage(m.id)
+                setReactionPicker(null)
               }}
               onKeyDown={event => {
                 if (event.target !== event.currentTarget) return
                 if (event.key === 'Enter' || event.key === ' ' || event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
                   event.preventDefault()
-                  setReactionPicker(open => open === m.id ? null : m.id)
+                  setActiveMessage(open => open === m.id ? null : m.id)
+                  setReactionPicker(null)
                 }
               }}
               onTouchStart={event => {
@@ -770,22 +778,11 @@ function ConversationPanel({
                 const dx = Math.abs(touch.clientX - gesture.x)
                 const dy = Math.abs(touch.clientY - gesture.y)
                 if (gesture.axis === 'x' && dx >= 48 && dx > 1.5 * dy) {
-                  lastTap.current = null
                   replyTo(m)
-                } else if (!gesture.axis && dx < 10 && dy < 10) {
-                  const now = Date.now()
-                  if (lastTap.current?.id === m.id && now - lastTap.current.at < 320) {
-                    setReactionPicker(open => open === m.id ? null : m.id)
-                    lastTap.current = null
-                  } else {
-                    lastTap.current = { id: m.id, at: now }
-                    setReactionPicker(open => open === m.id ? open : null)
-                  }
                 }
               }}
               onTouchCancel={event => {
                 touchGesture.current = null
-                lastTap.current = null
                 event.currentTarget.style.removeProperty('--chat-drag')
                 delete event.currentTarget.dataset.dragging
               }}
@@ -797,14 +794,20 @@ function ConversationPanel({
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
-            <button className="chat-desktop-react" type="button" aria-label="React to message" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(open => open === m.id ? null : m.id)}>♡</button>
+            <div className="chat-quick-actions" data-open={activeMessage === m.id} role="group" aria-label={`Actions for ${m.sender_name}'s message`}>
+              <button type="button" aria-label={`Reply to ${m.sender_name}`} title="Reply" onClick={() => replyTo(m)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Reply</span>
+              </button>
+              <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => {setActiveMessage(m.id);setReactionPicker(open => open === m.id ? null : m.id)}}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
+              </button>
+            </div>
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
             </div>}
             {receipt && index === messages.length - 1 && <span className="chat-receipt">{receipt}</span>}
 
-            {reactionPicker === m.id && <div className="chat-reaction-picker" role="group" aria-label="Message actions" onKeyDown={event => { if (event.key === 'Escape') setReactionPicker(null) }}>
-              <button type="button" onClick={() => replyTo(m)}>Reply</button>
+            {reactionPicker === m.id && <div className="chat-reaction-picker" role="group" aria-label="Choose a reaction" onKeyDown={event => { if (event.key === 'Escape') setReactionPicker(null) }}>
               {receipt && <span className="chat-receipt">{receipt}</span>}
               {chatReactionChoices.map(([emoji, label]) => <button type="button" key={emoji} aria-label={label} disabled={reacting} onClick={() => {
                 setReactionPicker(null)

@@ -800,14 +800,7 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
 .chat-thread .chat-composer-actions > button { flex-shrink: 0; border-radius: 999px; }
 @media (prefers-reduced-motion: reduce) { .chat-message-viewport .chat-bubble { transition: none; } }
 
-.chat-desktop-react { display: none; }
 .chat-thread .chat-composer-actions .chat-send { width: 44px; min-height: 44px; padding: 0; }
-@media (hover: hover) and (pointer: fine) {
-  .chat-desktop-react { display: grid; place-items: center; position: absolute; inset-inline-start: 100%; inset-block-end: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; opacity: 0; }
-  .chat-message[data-own=true] .chat-desktop-react { inset-inline-start: auto; inset-inline-end: 100%; }
-  .chat-message:hover .chat-desktop-react, .chat-message:focus-within .chat-desktop-react { opacity: 1; }
-}
-
 
 /* Keep browser copy controls available when selecting message text. */
 .chat-bubble,
@@ -816,4 +809,84 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
   user-select: text;
   -webkit-user-select: text;
   -webkit-touch-callout: default;
+}
+
+
+/* Actions appear only for the message being used. Touch screens reveal them on tap. */
+.chat-message-viewport .chat-quick-actions {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: calc(100% + 6px);
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 5px 18px rgba(12, 34, 57, .14);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .15s ease, visibility .15s ease;
+}
+.chat-message-viewport .chat-message[data-own=true] .chat-quick-actions {
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + 6px);
+}
+.chat-message-viewport .chat-quick-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.chat-message-viewport .chat-quick-actions button:hover,
+.chat-message-viewport .chat-quick-actions button:focus-visible {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+.chat-message-viewport .chat-quick-actions svg { width: 17px; height: 17px; }
+.chat-message-viewport .chat-quick-actions button > span:last-child { display: inline; font-size: 12px; font-weight: 600; }
+.chat-message-viewport .chat-quick-actions button:first-child { color: var(--blue); }
+@media (hover: hover) and (pointer: fine) {
+  .chat-message-viewport .chat-message:hover .chat-quick-actions,
+  .chat-message-viewport .chat-message:focus-within .chat-quick-actions,
+  .chat-message-viewport .chat-quick-actions[data-open=true] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .chat-message-viewport .chat-quick-actions {
+    position: static;
+    display: none;
+    margin-block-start: 5px;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    box-shadow: 0 3px 12px rgba(12, 34, 57, .1);
+  }
+  .chat-message-viewport .chat-quick-actions[data-open=true] { display: flex; }
+  .chat-message-viewport .chat-quick-actions button {
+    min-width: 72px;
+    min-height: 40px;
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .chat-message-viewport .chat-quick-actions button > span:last-child { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chat-message-viewport .chat-quick-actions { transition: none; }
 }

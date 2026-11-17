@@ -12,7 +12,7 @@
   w.dataLayer = w.dataLayer || [];
   function command() { try { w.dataLayer.push(arguments); } catch (_) {} }
   // Safe defaults also prevent callback URLs, tokens and document titles being measured.
-  command('set', {page_title: 'Vimbre', page_referrer: '', send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false});
+  command('set', {page_title: 'Vimbre', page_referrer: '', send_page_view: false, });
   command('consent', 'default', {analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
   command('set', 'ads_data_redaction', true);
   function load() {
@@ -53,7 +53,7 @@
   }
   function updateConsent() {
     var adConsent = marketing === 'accepted' ? 'granted' : 'denied';
-    command('consent', 'update', {analytics_storage: choice === 'accepted' ? 'granted' : 'denied', ad_storage: adConsent, ad_user_data: adConsent, ad_personalization: 'denied'});
+    command('consent', 'update', {analytics_storage: choice === 'accepted' ? 'granted' : 'denied', ad_storage: adConsent, ad_user_data: adConsent, ad_personalization: adConsent});
     load();
   }
   function updateMarketing() {
