@@ -68,6 +68,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#integrations + #product .vh-three .vh-card').count(),3,'All three scenario cards follow the tools strip');
   assert.equal(await page.locator('#product .vh-three .vh-card').first().getByText('Monday, 9am.',{exact:false}).count(),1);
   assert.equal(await page.locator('#product').getByRole('heading',{name:'Every tool you use stores the task. None of them stores the reason.'}).count(),1);
+  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product','Product is listed in the homepage navigation');
   assert.equal(await page.locator('#product .vh-comparison > .vh-card').count(),2);
   assert.equal(await page.getByText('Your team already said all of this.',{exact:false}).count(),0);
   assert.equal(await page.locator('#product + #how-it-works').count(),1,'How it works follows the comparison section');
@@ -83,6 +84,18 @@ const {chromium}=require('playwright');
   await page.getByRole('button',{name:'It keeps working for you'}).waitFor();
   await stage.locator('.hiw-scene[data-active="true"]').getByText('Ada is away from Monday').waitFor();
   assert.equal(await page.locator('#pricing .vh-pricing article[data-popular="true"]').count(),1,'One recommended plan remains');
+
+  await page.getByRole('link',{name:'How it works',exact:true}).click();
+  await page.waitForURL('**/how-it-works');
+  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product','Product stays in the navigation on the How it works page');
+  const howDemo=page.locator('#product-demo');
+  await howDemo.getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
+  assert.equal(await howDemo.locator('.sample-after').isVisible(),false,'The page contains the interactive demo before it is tried');
+  await howDemo.getByRole('button',{name:'Extract this'}).click();
+  await howDemo.getByRole('heading',{name:'Handover draft'}).waitFor();
+  await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).click();
+  await page.waitForURL('**/#product');
+  await page.locator('#product').getByRole('heading',{name:'Every tool you use stores the task. None of them stores the reason.'}).waitFor();
 
   const demo=page.locator('#product-demo');
   await page.getByRole('link',{name:'Try it below'}).click();

@@ -4,7 +4,8 @@ module.exports=(user,tasks)=>{
  const state={settings:{language:'en-GB',date_style:'medium',work_start:'09:00',work_end:'17:00',quiet_start:'22:00',quiet_end:'08:00'},flags:Object.fromEntries(['ai','email','push','team','rules','templates','calendar'].map(k=>[k,true])),templates:[],rules:[],comments:[],incoming:[],waiting:[],notifications:[],repeats:{},calendar:false,cache:{},lastPlan:null};
  function handle(a){const {p_operation:op,p_id:id,p_data:d={}}=a;const task=()=>{const t=tasks.find(t=>t.id===id);if(!t)throw Error('Unknown fixture task');return t};
  if(op==='overview')return {settings:state.settings,flags:state.flags,incoming:state.incoming,waiting:state.waiting,notifications:state.notifications,away:[],calendar_enabled:state.calendar};
- if(op==='notifications')return {rows:[],unread:0};
+ if(op==='notifications')return {rows:state.notifications,unread:state.notifications.filter(n=>!n.read_at).length};
+ if(op==='notification_read'){const notice=state.notifications.find(n=>n.id===id);if(notice)notice.read_at=new Date().toISOString();return {}};
  if(op==='preferences'){Object.assign(state.settings,d);return {}};
  if(op==='company'){Object.assign(state.flags,d);return {}};
  if(op==='people'||op==='mention_people')return [{id:'33333333-3333-4333-8333-333333333333',name:'Sam Reviewer',role:'employee'}];

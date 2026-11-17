@@ -26,7 +26,7 @@ import {ImportExportPanel} from './ImportExportPanel'
 import {TeamDayPanel} from './TeamDayPanel'
 import {parseQuickTask} from "./quick-add";
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Button } from "../../components/ui/Button";
 import { WorkspaceIcon } from "../../components/ui/WorkspaceIcon";
 import { supabase } from "../../lib/supabase";
@@ -63,7 +63,9 @@ const filters = [
 export function MyDayPage() {
   const { profile } = useAuth();
   const [params] = useSearchParams();
-  return <MyDayContent key={`${profile!.id}:${params.get("task")??""}:${params.get("decision")??""}`} />;
+  const location = useLocation();
+  const reviewDay = params.get("review_day") ?? "";
+  return <MyDayContent key={`${profile!.id}:${params.get("task")??""}:${params.get("decision")??""}:${reviewDay}:${reviewDay?location.key:""}`} />;
 }
 function MyDayContent() {
   const { profile } = useAuth(),

@@ -4,11 +4,23 @@ import {PublicFrame} from './PublicFrame'
 import {FAQ,IntegrationList,Pricing} from './PublicSections'
 import {publicPages} from './public-content'
 import {signupUrl} from './marketing-analytics'
+import {SampleConversation} from './SampleConversation'
 export function PublicPage(){
   const {session,loading}=useAuth()
   return <PublicPageContent authenticated={Boolean(session)} loading={loading}/>
 }
-export function PublicPageContent({path:given,authenticated=false,loading=false}:{path?:string;authenticated?:boolean;loading?:boolean}){const {pathname}=useLocation();const path=given??pathname;const page=publicPages[path];if(!page)return null;const audience=audiences[path];if(audience)return <PublicFrame authenticated={authenticated} loading={loading}><AudiencePage audience={audience} authenticated={authenticated}/></PublicFrame>;return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p>{path==='/pricing'?<Pricing/>:path==='/faq'?<FAQ/>:path==='/integrations'?<IntegrationList authenticated={authenticated}/>:<div className="public-page-sections">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>}{path==='/use-cases/handover'&&<div className="rs-actions public-handover-cta"><Link className="rs-button" to={authenticated?'/app':signupUrl()}>Start free</Link></div>}</div></section></PublicFrame>}
+export function PublicPageContent({path:given,authenticated=false,loading=false}:{path?:string;authenticated?:boolean;loading?:boolean}){
+ const {pathname}=useLocation(),path=given??pathname,page=publicPages[path]
+ if(!page)return null
+ const audience=audiences[path]
+ if(audience)return <PublicFrame authenticated={authenticated} loading={loading}><AudiencePage audience={audience} authenticated={authenticated}/></PublicFrame>
+ if(path==='/how-it-works')return <PublicFrame authenticated={authenticated} loading={loading}>
+  <section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p></div></section>
+  <SampleConversation signup={authenticated?'/app':signupUrl()}/>
+  <section className="rs-section public-page-intro"><div className="rs-container"><div className="public-page-sections">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></div></section>
+ </PublicFrame>
+ return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p>{path==='/pricing'?<Pricing/>:path==='/faq'?<FAQ/>:path==='/integrations'?<IntegrationList authenticated={authenticated}/>:<div className="public-page-sections">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>}{path==='/use-cases/handover'&&<div className="rs-actions public-handover-cta"><Link className="rs-button" to={authenticated?'/app':signupUrl()}>Start free</Link></div>}</div></section></PublicFrame>
+}
 
 type Audience = {
   label: string
