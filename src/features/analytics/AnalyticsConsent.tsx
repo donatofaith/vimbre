@@ -3,6 +3,7 @@ import {Link,useLocation} from 'react-router-dom'
 import {analyticsConsent,resetAnalyticsPage,trackPageView} from '../../lib/analytics'
 import type {AnalyticsConsent as Consent} from '../../lib/analytics'
 import './analytics.css'
+import {supabase} from '../../lib/supabase'
 function marketingConsent():Consent{return typeof window==='undefined'?null:window.vimbreMeta?.consent??null}
 export function CookieSettingsLink(){return <button type="button"className="cookie-settings-link"onClick={()=>window.dispatchEvent(new Event('vimbre:cookie-settings'))}>Cookie settings</button>}
 export function AnalyticsConsent(){
@@ -16,6 +17,15 @@ export function AnalyticsConsent(){
  function save(analytics:boolean,ads:boolean){if(!window.vimbreAnalytics||!window.vimbreMeta){setError('Cookie settings could not be saved. Reload this page and try again.');return}// The first consent grant selects the shared Google script URL.
  window.vimbreMeta.choose(ads?'accepted':'declined')
  window.vimbreAnalytics.choose(analytics?'accepted':'declined')
+ // Analytics/ads preferences are distinct from email-marketing consent.
+ // Only attribute choices to the signed-in account; anonymous cookies do not identify a subscriber.
+ void supabase.auth.getUser().then(({data})=>{
+  if(!data.user)return
+  return Promise.all([
+   supabase.rpc('console_contact_preferences',{p_action:'analytics_cookies',p_value:analytics?'accepted':'declined'}),
+   supabase.rpc('console_contact_preferences',{p_action:'advertising_cookies',p_value:ads?'accepted':'declined'}),
+  ])
+ }).catch(()=>{/* Cookie controls remain usable while preference syncing is unavailable. */})
  setError('');close()}
  const controls=<div className="cookie-actions"><button type="button"onClick={()=>save(false,false)}>Reject optional</button><button type="button"onClick={()=>window.dispatchEvent(new Event('vimbre:cookie-settings'))}>Choose cookies</button><button type="button"onClick={()=>save(true,true)}>Accept all</button></div>
  // Existing analytics acceptance does not silently opt anyone into advertising.

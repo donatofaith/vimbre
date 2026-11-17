@@ -37,4 +37,3 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
     </div>
   </header>
 }
-

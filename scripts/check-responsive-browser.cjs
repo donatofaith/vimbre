@@ -28,7 +28,7 @@ const {webkit}=require('playwright');const assert=require('node:assert/strict');
    const issues=[];if(document.documentElement.scrollWidth>innerWidth+1)issues.push('document overflow');
    for(const el of main.querySelectorAll('input:not([type=checkbox]):not([type=radio]),select,textarea,button,a.button')){
     const r=el.getBoundingClientRect();if(!r.width||!r.height||getComputedStyle(el).visibility==='hidden')continue;
-    if(el.closest('[role=tablist],.vr-tabs,.md-tabs'))continue;
+    if(el.closest('[role=tablist],.vr-tabs,.md-tabs,.vc-history-filters'))continue;
     if(r.left< -1||r.right>innerWidth+1)issues.push((el.getAttribute('aria-label')||el.name||el.textContent).slice(0,60)+' outside viewport');
     if(el.closest('.vc-page')&&el.matches('input:not([type=checkbox]):not([type=radio]),select')){const css=getComputedStyle(el),needed=parseFloat(css.lineHeight)+parseFloat(css.paddingTop)+parseFloat(css.paddingBottom)+parseFloat(css.borderTopWidth)+parseFloat(css.borderBottomWidth);if(Number.isFinite(needed)&&r.height+1<needed)issues.push((el.name||el.id)+' clips control text vertically')}
     if(el.matches('input,select,textarea')){const p=el.parentElement.getBoundingClientRect();if(r.width>p.width+1)issues.push((el.name||el.id)+' wider than field');if(parseFloat(getComputedStyle(el).fontSize)<16)issues.push((el.name||el.id)+' may trigger iOS focus zoom')}
@@ -38,15 +38,15 @@ const {webkit}=require('playwright');const assert=require('node:assert/strict');
  for(const [name,width,height] of matrix){
   await page.setViewportSize({width,height});
   const source=page.getByLabel('Paste the conversation.',{exact:true});await source.waitFor();await source.fill('Confirm the supplier review on Friday.');
-  await page.locator('.vc-details').evaluate(el=>el.open=true);
+  await page.locator('.vc-details:not(.vc-connector-panel)').evaluate(el=>el.open=true);
   await page.getByLabel('Source date',{exact:true}).fill('2026-10-24');
   await fits('Capture '+name);
-  if(width<=1024){assert(await page.getByRole('button',{name:'Menu',exact:true}).isVisible());const sidebar=await page.locator('.vw-sidebar').boundingBox();assert(sidebar.width>=width-2,'Tablet sidebar must not take a content column');await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('link',{name:'My role',exact:true}).waitFor();await page.getByRole('button',{name:'Close menu',exact:true}).click();}
+  if(width<=1024){assert(await page.getByRole('button',{name:'Open workspace menu',exact:true}).isVisible());await page.getByRole('button',{name:'Open workspace menu',exact:true}).click();const sidebar=await page.locator('.vw-sidebar').boundingBox();assert(sidebar&&sidebar.width>=width-2,'Tablet menu should cover the content column');await page.getByRole('link',{name:'My role',exact:true}).waitFor();await page.getByRole('button',{name:'Close menu',exact:true}).click();}
   await source.focus();assert.equal(await source.inputValue(),'Confirm the supplier review on Friday.');
   if(['ipad','ipad-air','ipad-pro-large','ipad-landscape'].includes(name))await page.screenshot({path:`/tmp/vimbre-landing-responsive-capture-${name}.png`,fullPage:true});
  }
- await page.setViewportSize({width:1440,height:1000});await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await page.setViewportSize({width:820,height:1180});assert(await page.getByRole('button',{name:'Menu',exact:true}).isVisible(),'Desktop collapsed preference must not hide tablet menu');
+ await page.setViewportSize({width:1440,height:1000});await page.getByRole('button',{name:'Collapse sidebar',exact:true}).click();await page.setViewportSize({width:820,height:1180});assert(await page.getByRole('button',{name:'Open workspace menu',exact:true}).isVisible(),'Desktop collapsed preference must not hide tablet menu');
  await page.getByRole('button',{name:'Add manually',exact:true}).click();await page.getByLabel('Title',{exact:true}).waitFor();for(const [name,width,height] of matrix){await page.setViewportSize({width,height});await fits('Capture draft '+name)}
- await page.goto('http://127.0.0.1:5173/app/settings');await page.getByRole('heading',{name:'Company settings',exact:true}).waitFor();for(const [name,width,height] of matrix){await page.setViewportSize({width,height});await fits('Settings '+name)}
+ await page.goto('http://127.0.0.1:5173/app/settings');await page.getByRole('heading',{name:'Settings',exact:true}).waitFor();for(const [name,width,height] of matrix){await page.setViewportSize({width,height});await fits('Settings '+name)}
  assert.equal(calls.filter(c=>c.path.endsWith('/ai-run')).length,0);assert.deepEqual(errors,[]);console.log('WebKit touch layout, date fields, tablet menus, collapsed preference, Capture draft and Settings passed across '+matrix.length+' device sizes');
  }finally{await browser.close();await server.close()}})().catch(e=>{console.error(e);process.exit(1)});

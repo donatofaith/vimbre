@@ -1,18 +1,4 @@
-## 12 November 2026 — seven-day, card-required trial (preview only)
-
-New eligible Starter, Growth and Business subscribers receive a seven-day trial after completing Stripe Checkout with a card. Free requires no card. Existing subscriptions and started trials retain their Stripe end dates; trial eligibility is once per workspace.
-
-Checkout requires a card and stores versioned offer metadata, preventing unfinished 14-day sessions from reopening after the trial change. The preview billing page disables paid Checkout until the backend reports trial_days=7. The existing 24-hour database checkout-plan lock can temporarily prevent switching between paid plans; a future reviewed migration should address that behavior if necessary.
-
-No production deployment, live card charge, or subscription change is authorized here. After review approval, deploy the Stripe billing Edge code and check live webhook trial dates, cancellation, reminder queue and a card-required test scenario before publishing the frontend.
-
----
-
 # Live billing release activated — 28 October 2026
-
-## 12 November preview trial update
-
-Faith approved a 14 day paid trial with a card at checkout. The checkout function offers 14 days only when the workspace has not used a paid trial. Stripe supplies the dates through the existing subscription webhook. Open checkout sessions and existing subscriptions retain their original terms. The Free plan remains available without a card. Deploy the updated Stripe and billing mail functions with the reviewed production frontend. The mail confirms the actual trial end date, and the existing reminder still uses the 24 hour window before the charge.
 
 Owner approved the separate billing reminder dispatcher and final activation. Installed migrations: 20261028111439_stripe_live_billing, 20261028112037_hold_live_billing_activation, 20261028112442_billing_trial_dispatch, 20261028112840_activate_live_billing. The hold is now lifted. stripe-billing v9 enables live Checkout; ai-run v29, my-day-mail v19 and billing-mail v3 retain their authentication boundaries.
 

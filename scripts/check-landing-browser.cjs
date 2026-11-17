@@ -68,7 +68,6 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#integrations + #product .vh-three .vh-card').count(),3,'All three scenario cards follow the tools strip');
   assert.equal(await page.locator('#product .vh-three .vh-card').first().getByText('Monday, 9am.',{exact:false}).count(),1);
   assert.equal(await page.locator('#product').getByRole('heading',{name:'Every tool you use stores the task. None of them stores the reason.'}).count(),1);
-  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product','Product is listed in the homepage navigation');
   assert.equal(await page.locator('#product .vh-comparison > .vh-card').count(),2);
   assert.equal(await page.getByText('Your team already said all of this.',{exact:false}).count(),0);
   assert.equal(await page.locator('#product + #how-it-works').count(),1,'How it works follows the comparison section');
@@ -85,17 +84,12 @@ const {chromium}=require('playwright');
   await stage.locator('.hiw-scene[data-active="true"]').getByText('Ada is away from Monday').waitFor();
   assert.equal(await page.locator('#pricing .vh-pricing article[data-popular="true"]').count(),1,'One recommended plan remains');
 
-  await page.getByRole('link',{name:'How it works',exact:true}).click();
+  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product');
+  await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'How it works',exact:true}).click();
   await page.waitForURL('**/#product-demo');
-  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product','Product links to the homepage comparison');
-  const howDemo=page.locator('#product-demo');
-  await howDemo.getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
-  assert.equal(await howDemo.locator('.sample-after').isVisible(),false,'The homepage contains the interactive demo before it is tried');
-  await howDemo.getByRole('button',{name:'Extract this'}).click();
-  await howDemo.getByRole('heading',{name:'Handover draft'}).waitFor();
+  await page.locator('#product-demo').getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
   await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).click();
   await page.waitForURL('**/#product');
-  await page.locator('#product').getByRole('heading',{name:'Every tool you use stores the task. None of them stores the reason.'}).waitFor();
 
   const demo=page.locator('#product-demo');
   await page.getByRole('link',{name:'Try it below'}).click();
@@ -127,11 +121,12 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vh-founder-portrait figcaption span').textContent(),'Founder');
   const plans=page.locator('.vh-pricing > article');
   assert.equal(await plans.count(),4);
-  assert((await plans.first().locator('li').allInnerTexts()).includes('3 AI requests per day'));
+  assert(!(await plans.first().locator('li').allInnerTexts()).includes('3 AI requests per day'));
   assert((await plans.first().locator('li').allInnerTexts()).includes('15 AI requests per month'));
-  assert.equal(await plans.nth(1).getByRole('link',{name:'Start 7-day trial'}).getAttribute('href'),'/signup?plan=starter');
-  assert((await page.locator('#pricing').innerText()).includes('7-day trial'));
-  for(const width of [320,360,390,430,640,768,834,899,900,1023,1024,1440,1920]){
+  assert.equal(await plans.nth(1).getByRole('link',{name:'Start 14-day trial'}).getAttribute('href'),'/signup?plan=starter');
+  assert((await page.locator('#pricing').innerText()).includes('14-day trial'));
+  for (const index of [1,2,3]) assert.equal(await plans.nth(index).locator('.vh-note').textContent(),'14 days free · No card required');
+  for(const width of [320,360,390,430,640,768,834,899,900,1023,1024,1366,1440,1920]){
    await page.setViewportSize({width,height:900});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width);
    assert.equal(await stage.isVisible(),width>=900);
@@ -149,6 +144,17 @@ const {chromium}=require('playwright');
      return text.getClientRects().length===1 && label.left>=button.left-1 && label.right<=button.right+1;
     }));
     assert(tabsFit,'Hero tab labels fit on one line at '+width+'px');
+   }
+   if (width === 1366) {
+    const fontSize = selector => page.locator(selector).evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+    assert(await fontSize('#hero-title') <= 44, 'Hero headline stays within the laptop type scale');
+    for (const selector of ['#steps-title', '#sample-title', '#pricing-title', '#closing-title']) {
+     assert(await fontSize(selector) <= 36, 'Homepage section heading stays within the laptop type scale: '+selector);
+    }
+   }
+   if (width === 390 || width === 1366) {
+    const heights = await page.locator('.vh-hero .vh-actions .vh-button').evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().height));
+    assert.deepEqual(heights, width === 390 ? [44,44] : [40,40], 'Hero button heights at '+width+'px');
    }
    if (width <= 767) {
     const login=page.locator('.rs-header .rs-login');

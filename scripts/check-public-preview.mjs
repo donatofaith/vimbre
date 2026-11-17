@@ -23,8 +23,9 @@ try {
     const header=page.locator('.rs-header')
     assert.equal(await header.getByRole('link',{name:'Log in',exact:true}).count(),1)
     assert.equal(await header.getByRole('link',{name:'Start free',exact:true}).count(),1)
-    assert.equal(await page.locator('.story-scene').count(),4)
-    assert.equal(await page.locator('#walkthrough .public-step-tabs button').count(),6)
+    assert.equal(await page.locator('.vgs-object-stage').count(),1)
+    assert.equal(await page.locator('.vgs-tabs button').count(),7)
+    assert.equal(await page.locator('#product-demo').getByRole('button',{name:'Extract this',exact:true}).count(),1)
    }
   }
   assert.deepEqual(errors,[]);await context.close();console.log('Passed '+width+'px')

@@ -2,7 +2,7 @@
 .rs-homepage .hiw #steps-title {
   margin: 0 auto clamp(22px, 3.4vw, 42px);
   color: var(--vh-hero-navy);
-  font: 675 clamp(31px, 4vw, 48px)/1.15 'Plus Jakarta Sans Variable', sans-serif;
+  font: 675 var(--public-heading)/1.15 'Plus Jakarta Sans Variable', sans-serif;
   letter-spacing: -.045em;
   text-align: center;
 }
@@ -91,8 +91,7 @@
 .hiw-action {
   display: grid;
   place-items: center;
-  min-height: 48px;
-  font-size: 15.5px;
+  min-height: var(--vh-button-height);
   font-weight: 650;
   color: white;
   border-radius: 14px;
@@ -115,7 +114,7 @@
 .hiw .hiw-mobile-scene .hiw-panel { padding: 18px; }
 .hiw-mobile-scene .hiw-day { --vgs-card-filter: none; }
 .hiw-step { scroll-margin-top: 96px; }
-.rs-site .hiw button.hiw-action { border: 0; font-size: 15.5px; font-weight: 650; line-height: 1.3; }
+.rs-site .hiw button.hiw-action { border: 0; font-size: var(--public-control); font-weight: 650; line-height: 1.3; }
 .hiw-action:focus-visible { outline: 3px solid #2f80ed; outline-offset: 3px; }
 .hiw-extract { width: 100%; }
 .hiw-save[data-saved="false"] { background: #2563d9; }

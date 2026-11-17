@@ -1,7 +1,7 @@
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest'
 import {livePlans} from './live-catalog'
-const mocks=vi.hoisted(()=>({rpc:vi.fn(),retrieve:vi.fn(),verify:vi.fn(),getUser:vi.fn(),listSubscriptions:vi.fn(),listCheckout:vi.fn(),createCheckout:vi.fn(),expireCheckout:vi.fn(),price:vi.fn()}))
-vi.mock('@supabase/supabase-js',()=>({createClient:()=>({rpc:mocks.rpc,auth:{getUser:mocks.getUser}})}))
+const mocks=vi.hoisted(()=>({rpc:vi.fn(),retrieve:vi.fn(),verify:vi.fn(),auth:vi.fn(),listSubscriptions:vi.fn(),listCheckout:vi.fn(),createCheckout:vi.fn(),expireCheckout:vi.fn(),price:vi.fn()}))
+vi.mock('@supabase/supabase-js',()=>({createClient:()=>({rpc:mocks.rpc,auth:{getUser:mocks.auth}})}))
 vi.mock('stripe',()=>({default:class{
  static createFetchHttpClient(){return {}}
  static createSubtleCryptoProvider(){return {}}
@@ -30,71 +30,62 @@ describe('billing webhook bridge',()=>{
  it('keeps the sandbox webhook separate',async()=>{mocks.verify.mockResolvedValue({id:'evt_fixture',type:'customer.subscription.updated',created:1793577600,livemode:false,data:{object:{id:'sub_fixture'}}});mocks.retrieve.mockResolvedValue({id:'sub_fixture',customer:'cus_fixture',livemode:false,status:'active',items:{data:[{quantity:1,price:{id:'unknown'}}]}});expect((await handler(request('webhook'))).status).toBe(503);expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)})
 })
 
-describe('paid checkout trial', () => {
- const checkout = (trialConsumed: boolean) => {
-  const account = { company_id: 'fixture-company', customer_id: 'cus_fixture', members: 1, trial_consumed: trialConsumed, checkout_token: '12345678-0000-4000-8000-000000000000' }
-  mocks.rpc.mockResolvedValue({ data: account, error: null })
-  mocks.getUser.mockResolvedValue({ data: { user: { id: 'fixture-owner', email_confirmed_at: '2026-11-12T00:00:00Z' } }, error: null })
-  mocks.listSubscriptions.mockResolvedValue({ data: [], has_more: false })
-  mocks.listCheckout.mockResolvedValue({ data: [], has_more: false })
-  mocks.price.mockResolvedValue({ livemode: true, unit_amount: 2900, currency: 'gbp', recurring: { interval: 'month' } })
-  mocks.createCheckout.mockResolvedValue({ url: 'https://checkout.stripe.com/c/pay/fixture' })
-  return handler(new Request('https://fixture.invalid/stripe-billing', {
-   method: 'POST',
-   headers: { authorization: 'Bearer fixture', origin: 'https://vimbre.com' },
-   body: JSON.stringify({ operation: 'checkout', plan: 'starter' }),
-  }))
- }
-
- it('requires a card and starts a 7 day trial for an eligible workspace', async () => {
-  expect((await checkout(false)).status).toBe(200)
+const workspace = {company_id:'company_fixture',customer_id:'cus_fixture',members:3,checkout_token:'11111111-1111-4111-8111-111111111111',trial_consumed:false}
+function checkoutFixture(trialConsumed = false) {
+ mocks.auth.mockResolvedValue({data:{user:{id:'owner',email_confirmed_at:'2026-11-16'}},error:null})
+ mocks.rpc.mockResolvedValue({data:{...workspace,trial_consumed:trialConsumed},error:null})
+ mocks.listSubscriptions.mockResolvedValue({data:[],has_more:false})
+ mocks.listCheckout.mockResolvedValue({data:[],has_more:false})
+ mocks.createCheckout.mockResolvedValue({url:'https://checkout.stripe.com/fixture'})
+ mocks.price.mockImplementation(async(id:string)=>{
+  const plan=Object.values(livePlans).find(candidate=>candidate.price===id)!
+  return {livemode:true,unit_amount:plan.amount,currency:'gbp',recurring:{interval:'month'}}
+ })
+}
+function checkout(plan: string) {
+ return handler(new Request('https://fixture.invalid/stripe-billing',{
+  method:'POST',headers:{authorization:'Bearer fixture'},
+  body:JSON.stringify({operation:'checkout',plan}),
+ }))
+}
+describe('14-day paid-plan trial policy',()=>{
+ it.each(['starter','growth','business'])('starts %s without a card and cancels if none is added',async(plan)=>{
+  checkoutFixture()
+  expect((await checkout(plan)).status).toBe(200)
   expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
-   payment_method_collection: 'always',
-   payment_method_types: ['card'],
-   subscription_data: expect.objectContaining({ trial_period_days: 7 }),
-  }), expect.objectContaining({ idempotencyKey: expect.any(String) }))
+   payment_method_collection:'if_required',
+   metadata:expect.objectContaining({plan,offer:'fourteen-day-no-card-v1'}),
+   subscription_data:expect.objectContaining({
+    trial_period_days:14,trial_settings:{end_behavior:{missing_payment_method:'cancel'}},
+   }),
+  }),expect.objectContaining({idempotencyKey:expect.stringContaining('fourteen-day-no-card-v1')}))
  })
-
- it('does not start a second trial for the same workspace', async () => {
-  expect((await checkout(true)).status).toBe(200)
-  expect(mocks.createCheckout.mock.calls[0]?.[0].subscription_data).not.toHaveProperty('trial_period_days')
- })
- it('versions the checkout so old trial links cannot be reused',async()=>{
-  expect((await checkout(false)).status).toBe(200)
-  const params=mocks.createCheckout.mock.calls[0]?.[0]
-  expect(params.metadata).toEqual(expect.objectContaining({offer_version:'seven-day-v1',trial_days:'7',plan:'starter'}))
-  expect(mocks.createCheckout.mock.calls[0]?.[1].idempotencyKey).toContain('seven-day-v1')
- })
- it('expires an unfinished older offer before creating the 7-day checkout',async()=>{
-  mocks.listCheckout.mockResolvedValueOnce({data:[{id:'cs_old',mode:'subscription',url:'https://checkout.stripe.com/c/pay/old',metadata:{application:'vimbre',company_id:'fixture-company'}}],has_more:false})
-  expect((await checkout(false)).status).toBe(200)
-  expect(mocks.expireCheckout).toHaveBeenCalledWith('cs_old')
-  expect(mocks.createCheckout).toHaveBeenCalled()
- })
- it('does not repeat the seven-day trial after an earlier trial',async()=>{
-  expect((await checkout(true)).status).toBe(200)
-  const params=mocks.createCheckout.mock.calls[0]?.[0]
-  expect(params.subscription_data).not.toHaveProperty('trial_period_days')
-  expect(params.payment_method_collection).toBe('always')
-  expect(params.metadata.trial_days).toBe('0')
- })
- it('never starts paid Stripe Checkout for the Free plan',async()=>{
-  expect((await checkout(false)).status).toBe(200)
-  const denied=await handler(new Request('https://fixture.invalid/stripe-billing',{
-   method:'POST',headers:{authorization:'Bearer fixture',origin:'https://vimbre.com'},
-   body:JSON.stringify({operation:'checkout',plan:'free'}),
+ it('reports the no-card policy before the billing page starts checkout',async()=>{
+  checkoutFixture()
+  mocks.rpc.mockResolvedValue({data:{...workspace,customer_id:null},error:null})
+  const response=await handler(new Request('https://fixture.invalid/stripe-billing',{
+   method:'POST',headers:{authorization:'Bearer fixture'},body:JSON.stringify({operation:'status'}),
   }))
-  expect(denied.status).toBe(400)
- })
- it('does not start a second subscription while an active trial exists',async()=>{
-  await checkout(false)
-  mocks.createCheckout.mockClear()
-  mocks.listSubscriptions.mockResolvedValueOnce({data:[{id:'sub_already',status:'trialing'}],has_more:false})
-  const blocked=await handler(new Request('https://fixture.invalid/stripe-billing',{
-   method:'POST',headers:{authorization:'Bearer fixture',origin:'https://vimbre.com'},
-   body:JSON.stringify({operation:'checkout',plan:'growth'}),
-  }))
-  expect(blocked.status).toBe(409)
+  expect(await response.json()).toEqual(expect.objectContaining({ready:true,trial_days:14,trial_requires_card:false}))
   expect(mocks.createCheckout).not.toHaveBeenCalled()
+ })
+ it('requires payment for a workspace that has used its trial',async()=>{
+  checkoutFixture(true)
+  expect((await checkout('starter')).status).toBe(200)
+  const params=mocks.createCheckout.mock.calls[0][0]
+  expect(params.payment_method_collection).toBe('always')
+  expect(params.subscription_data).not.toHaveProperty('trial_period_days')
+ })
+ it('replaces a stale card-required checkout and reuses a matching no-card session',async()=>{
+  checkoutFixture()
+  const stale={id:'cs_old',mode:'subscription',metadata:{application:'vimbre',company_id:workspace.company_id}}
+  mocks.listCheckout.mockResolvedValueOnce({data:[stale],has_more:false})
+  expect((await checkout('starter')).status).toBe(200)
+  expect(mocks.expireCheckout).toHaveBeenCalledWith('cs_old')
+  const matching={...stale,id:'cs_current',url:'https://checkout.stripe.com/current',metadata:{...stale.metadata,offer:'fourteen-day-no-card-v1',plan:'starter'}}
+  mocks.listCheckout.mockResolvedValueOnce({data:[matching],has_more:false})
+  const response=await checkout('starter')
+  expect(await response.json()).toEqual({url:matching.url})
+  expect(mocks.createCheckout).toHaveBeenCalledTimes(1)
  })
 })

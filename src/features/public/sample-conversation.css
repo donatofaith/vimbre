@@ -62,7 +62,7 @@
 }
 .sample-demo .sample-messages li:nth-child(2) .vgs-av { order: 1; }
 .sample-demo .sample-action { margin-top: auto; }
-.sample-demo .sample-action .vh-button { width: 100%; min-height: 50px; }
+.sample-demo .sample-action .vh-button { width: 100%; }
 .sample-demo .sample-action .vh-button[aria-disabled="true"] { transform: none; cursor: default; }
 .sample-demo .sample-action p { margin: 12px 0 0; font-size: 14px; text-align: center; color: var(--muted); }
 .sample-scan {
@@ -106,7 +106,7 @@
   visibility: hidden;
 }
 .sample-demo[data-phase="done"] .sample-after { visibility: visible; }
-.rs-homepage .sample-demo .sample-after .vh-button { width: auto; min-height: 46px; padding-inline: 18px; }
+.rs-homepage .sample-demo .sample-after .vh-button { width: auto; }
 .sample-after a { gap: 7px; }
 .rs-homepage .sample-demo .sample-after a.vh-button { background: #2563c4; color: white; border-color: #78a9eb; }
 .rs-homepage .sample-demo .sample-after button.vh-button { color: #a5cdff; background: transparent; border-color: #7897bc; }
