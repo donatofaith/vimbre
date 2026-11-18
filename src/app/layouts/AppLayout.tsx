@@ -33,6 +33,7 @@ const icons: Record<string, string> = {
   '/app/chat': 'chat',
   '/app/help': 'support',
   '/app/weekly-summary': 'calendar',
+  '/app/calendar': 'calendar',
   '/app/role-record': 'record',
   '/app/handovers': 'handover',
   '/app/my-cover-duties': 'cover',

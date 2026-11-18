@@ -28,6 +28,7 @@ export type Database = Omit<GeneratedDatabase, 'public'> & {
       chat_edit:{Args:{p_conversation:string;p_message:string;p_body:string;p_expected_body:string;p_mentions?:string[]};Returns:Json}
       chat_capture_create:{Args:{p_conversation:string;p_message?:string|null;p_capture:string};Returns:Json}
       chat_capture_origin:{Args:{p_capture:string};Returns:Json}
+      calendar_workspace:{Args:{p_operation:string;p_event?:string|null;p_data?:Json};Returns:Json}
       myday_priority_review: {Args:{p_action?:string;p_task?:string|null;p_data?:Json};Returns:Json}
       company_workspace_structure: {Args:Record<PropertyKey,never>;Returns:Json}
       set_member_status: {Args:{p_id:string;p_status:string};Returns:undefined}

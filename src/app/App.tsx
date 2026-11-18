@@ -21,6 +21,7 @@ import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
 
 const SharedHandoverPage = lazy(() => import('../features/handovers/HandoversPage').then(module => ({default:module.SharedHandoverPage})))
 const WeeklySummaryPage = lazy(() => import('../features/my-day/WeeklySummaryPage').then(module => ({default:module.WeeklySummaryPage})))
+const WorkspaceCalendar = lazy(() => import('../features/my-day/WorkspaceCalendar').then(module => ({default:module.WorkspaceCalendar})))
 const CoverPage = lazy(() => import('../features/my-day/HandoversPage').then(module => ({default:module.CoverPage})))
 const HandoverDraftPage = lazy(() => import('../features/ai/HandoverDraftPage').then(module => ({ default: module.HandoverDraftPage })))
 
@@ -217,6 +218,7 @@ export function App() {
               <Route index element={<WorkspacePage />} />
               {import.meta.env.DEV && <Route path="ui" element={<UIPreview />} />}
               <Route path="weekly-summary" element={<WeeklySummaryPage />} />
+              <Route path="calendar" element={<WorkspaceCalendar />} />
               <Route path="chat" element={<ChatPage />} />
               <Route path="capture" element={<CapturePage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
