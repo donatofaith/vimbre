@@ -805,6 +805,7 @@ function ConversationPanel({
               }}
             >
               {editing?.id===m.id?<form className="chat-inline-editor" onSubmit={event=>void saveEdit(event)} onClick={event=>event.stopPropagation()}><label className="sr-only" htmlFor={`edit-${m.id}`}>Edit message</label><textarea id={`edit-${m.id}`} autoFocus rows={3} maxLength={4000} value={editText} disabled={editBusy} onChange={event=>setEditText(event.target.value)}/><div className="chat-edit-actions"><button className="button button-primary" type="submit" disabled={editBusy||!editText.trim()}>{editBusy?"Saving…":"Save"}</button><button className="button button-secondary" type="button" disabled={editBusy} onClick={()=>{setEditing(null);setEditError("")}}>Cancel</button></div>{editError&&<p role="alert" className="field-error">{editError}</p>}</form>:<p className="chat-message-text">{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:messageLinks(part.text))}</p>}
+              {grouped&&m.edited_at&&<span className="chat-edited-label">Edited</span>}
               {m.attachments?.map(file=><ChatAttachment key={file.id} file={file}/>)}
 
               {m.record_path && (
