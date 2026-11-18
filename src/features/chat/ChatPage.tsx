@@ -655,7 +655,7 @@ function ConversationPanel({
           </div>
         </div>
         {result?.can_rename&&<button className="button button-secondary chat-rename"onClick={()=>{setChatName(result.title);setRenaming(v=>!v);setRenameError('')}}aria-label="Rename chat"title="Rename chat"><svg viewBox="0 0 24 24"width="18"height="18"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5ZM14 5l5 5"/></svg></button>}
-        <button type="button" className="button button-secondary chat-ai-extract" aria-label="Extract tasks and decisions from this chat" title="Draft tasks and decisions with VimbreAI" disabled={extracting||!result?.messages.length} onClick={()=>void extractChat()}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Z"/></svg><span>{extracting?"Preparing…":"Extract"}</span></button>
+        <button type="button" className="button button-secondary chat-ai-extract" aria-label="Extract tasks and decisions from this chat" title="Draft tasks and decisions with VimbreAI" disabled={extracting||!result?.messages.length} onClick={()=>void extractChat()}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 5H5v16h14V5h-2M9 3h6v4H9zM8 11h7M8 15h4"/><path d="m14 17 2.4 2.4L21 14.5"/></svg><span>{extracting?"Preparing…":"Extract"}</span></button>
         <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>
       </header>
       {extractError&&<p className="chat-extract-error" role="alert">{extractError}</p>}
@@ -839,16 +839,21 @@ function ConversationPanel({
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
-            <div className="chat-quick-actions" data-open={activeMessage === m.id} role="group" aria-label={`Actions for ${m.sender_name}'s message`}>
-              <button type="button" aria-label={`Reply to ${m.sender_name}`} title="Reply" onClick={() => replyTo(m)}>
+            <div className="chat-quick-actions" role="group" aria-label={`Actions for ${m.sender_name}'s message`}>
+              <button type="button" className="chat-reply-action" aria-label={`Reply to ${m.sender_name}`} title="Reply" onClick={() => replyTo(m)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Reply</span>
               </button>
-              {canEditMessage(m,profile?.id,now)&&<button type="button" aria-label="Edit message" title="Edit message" onClick={()=>startEdit(m)}><span aria-hidden="true">✎</span><span>Edit</span></button>}
-              <button type="button" aria-label="Extract tasks or decisions from this message" title="Extract with VimbreAI" disabled={extracting} onClick={()=>void extractChat(m.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>Extract</span></button>
-              <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => {setActiveMessage(m.id);setReactionPicker(open => open === m.id ? null : m.id)}}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
+              <button type="button" className="chat-more-action" aria-label="More message actions" title="More message actions" aria-expanded={activeMessage===m.id} aria-controls={`chat-actions-${m.id}`} onClick={()=>{setReactionPicker(null);setActiveMessage(value=>value===m.id?null:m.id)}}>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span>
               </button>
             </div>
+            {activeMessage===m.id&&<div id={`chat-actions-${m.id}`} className="chat-message-menu" role="group" aria-label="More message actions">
+              {m.sender_id===profile?.id&&<button type="button" aria-label={canEditMessage(m,profile?.id,now)?"Edit message":"Editing period expired"} title={canEditMessage(m,profile?.id,now)?"Edit message":"Editing is available for 30 minutes after sending"} disabled={!canEditMessage(m,profile?.id,now)} onClick={()=>startEdit(m)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 17l-1 3 3-1L19 7l-3-3L5 17Z"/><path d="M12 20h9"/></svg><span>{canEditMessage(m,profile?.id,now)?"Edit":"Edit (30 min expired)"}</span></button>}
+              <button type="button" aria-label="Extract tasks or decisions from this message" title="Extract tasks and decisions" disabled={extracting} onClick={()=>void extractChat(m.id)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 5H5v16h14V5h-2M9 3h6v4H9zM8 11h7M8 15h4"/><path d="m14 17 2.4 2.4L21 14.5"/></svg><span>Extract</span></button>
+              <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(open => open===m.id?null:m.id)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
+              </button>
+            </div>}
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
             </div>}
