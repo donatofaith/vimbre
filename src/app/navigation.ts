@@ -1,8 +1,8 @@
 export const navigation = [
   { label: 'My day', path: '/app', end: true },
-  { label: 'Calendar', path: '/app/calendar', available: true },
   { label: 'Team activity', path: '/app/team-activity', available: true, leaders: true },
   { label: 'Capture', path: '/app/capture' },
+  { label: 'Calendar', path: '/app/calendar', available: true },
   { label: 'My role', path: '/app/role-record', available: true },
   { label: 'Handovers', path: '/app/handovers' },
   { label: 'Weekly summary', path: '/app/weekly-summary', available: true },

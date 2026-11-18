@@ -55,7 +55,12 @@ export function WorkspaceCalendar(){
     return()=>{live=false}
   },[Boolean(form)])
   function reload(){setRetry(value=>value+1)}
-  function shiftMonth(delta:number){setMonth(m=>new Date(m.getFullYear(),m.getMonth()+delta,1))}
+  function jumpToMonth(year:number,monthIndex:number){
+    if(!Number.isInteger(year)||!Number.isInteger(monthIndex)||year<2000||year>2100||monthIndex<0||monthIndex>11)return
+    const date=`${year}-${String(monthIndex+1).padStart(2,'0')}-01`
+    setMonth(new Date(year,monthIndex,1));setSelected(date);setParams({date},{replace:true});setActive(null)
+  }
+  function shiftMonth(delta:number){const next=new Date(month.getFullYear(),month.getMonth()+delta,1);jumpToMonth(next.getFullYear(),next.getMonth())}
   function openForm(day?:string){setError('');setNotice('');setActive(null);setForm(makeForm(day))}
   function openEdit(event:CalendarEvent){
     setError('');setActive(null)
@@ -109,7 +114,7 @@ export function WorkspaceCalendar(){
   const monthLabel=new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric'}).format(month)
   return <main className="wc-page" aria-label="Workspace calendar">
     <div className="wc-heading"><div><h1 tabIndex={-1}>Calendar</h1><p>Meetings, follow-ups, deadlines and handover dates in one place.</p></div><Button onClick={()=>openForm(selected)}>Schedule event</Button></div>
-    <div className="wc-toolbar"><div className="wc-month-controls"><button aria-label="Previous month" onClick={()=>shiftMonth(-1)}>‹</button><h2>{monthLabel}</h2><button aria-label="Next month" onClick={()=>shiftMonth(1)}>›</button><button className="wc-today" onClick={()=>{setMonth(new Date());setSelected(todayKey());setParams({}, {replace:true})}}>Today</button></div><div className="wc-filters"><label><input type="checkbox" checked={showTasks} onChange={e=>setShowTasks(e.target.checked)}/> Tasks</label><label><input type="checkbox" checked={showHandovers} onChange={e=>setShowHandovers(e.target.checked)}/> Handovers</label></div></div>
+    <div className="wc-toolbar"><div className="wc-month-controls"><button aria-label="Previous month" onClick={()=>shiftMonth(-1)}>‹</button><div className="wc-date-selects"><label className="sr-only" htmlFor="wc-month-select">Month</label><select id="wc-month-select" aria-label="Select month" value={month.getMonth()} onChange={event=>jumpToMonth(month.getFullYear(),Number(event.target.value))}>{Array.from({length:12},(_,i)=><option value={i} key={i}>{new Intl.DateTimeFormat("en-GB",{month:"long"}).format(new Date(2026,i,1))}</option>)}</select><label className="sr-only" htmlFor="wc-year-select">Year</label><select id="wc-year-select" aria-label="Select year" value={month.getFullYear()} onChange={event=>jumpToMonth(Number(event.target.value),month.getMonth())}>{Array.from({length:101},(_,i)=><option value={2000+i} key={i}>{2000+i}</option>)}</select></div><button aria-label="Next month" onClick={()=>shiftMonth(1)}>›</button><button className="wc-today" onClick={()=>{setMonth(new Date());setSelected(todayKey());setParams({}, {replace:true})}}>Today</button></div><div className="wc-filters"><label><input type="checkbox" checked={showTasks} onChange={e=>setShowTasks(e.target.checked)}/> Tasks</label><label><input type="checkbox" checked={showHandovers} onChange={e=>setShowHandovers(e.target.checked)}/> Handovers</label></div></div>
     {notice&&<p role="status" className="wc-notice">{notice}</p>}
     {error&&<div role="alert" className="wc-error">{error} {!form&&<button onClick={reload}>Retry</button>}</div>}
     <div className="wc-layout">
