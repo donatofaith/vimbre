@@ -460,8 +460,20 @@ function ConversationPanel({
   const [forwardHasMore,setForwardHasMore]=useState(false)
   const [forwardLoading,setForwardLoading]=useState(false)
   const [copyBusy,setCopyBusy]=useState(false)
-  useEffect(()=>{let live=true;void supabase.rpc('chat_pin_action',{p_conversation:id,p_message:null,p_operation:'list'}).then(({data,error})=>{if(live&&!error&&Array.isArray(data))setPinnedMessages(data as typeof pinnedMessages)});return()=>{live=false}},[id,retry])
-  useEffect(()=>{if(!forwardMessage)return;let live=true;setForwardLoading(true);void supabase.rpc('chat_list',{p_page:forwardPage}).then(({data,error})=>{if(!live)return;if(error||!Array.isArray(data)){setForwardError('Unable to load conversations.');return}const list=data as unknown as Conversation[];setForwardTargets(list.filter(x=>x.id!==id));setForwardHasMore(list.length===50)}).catch(()=>{if(live)setForwardError('Unable to load conversations.')}).finally(()=>{if(live)setForwardLoading(false)});return()=>{live=false}},[forwardMessage?.id,forwardPage,id])
+  useEffect(()=>{let live=true;void (async()=>{try{
+    const {data,error}=await supabase.rpc('chat_pin_action',{p_conversation:id,p_message:null,p_operation:'list'});
+    if(live&&!error&&Array.isArray(data))setPinnedMessages(data as typeof pinnedMessages)
+  }catch{if(live)setActionError('Pinned messages could not be loaded.')}})();return()=>{live=false}},[id])
+  useEffect(()=>{if(!forwardMessage)return;let live=true;setForwardLoading(true);
+    void (async()=>{try{
+      const {data,error}=await supabase.rpc('chat_list',{p_page:forwardPage});
+      if(!live)return;
+      if(error||!Array.isArray(data))throw error??Error('Unable to load conversations');
+      const list=data as unknown as Conversation[];
+      setForwardTargets(list.filter(x=>x.id!==id));setForwardHasMore(list.length===50)
+    }catch{if(live)setForwardError('Unable to load conversations.')}finally{if(live)setForwardLoading(false)}})();
+    return()=>{live=false}
+  },[forwardMessage?.id,forwardPage,id])
   useEffect(()=>{if(!menuMessage)return;const dismiss=(event:PointerEvent)=>{if(!(event.target instanceof Element)||!event.target.closest('.chat-message-action-frame'))setMenuMessage(null)};document.addEventListener('pointerdown',dismiss);return()=>document.removeEventListener('pointerdown',dismiss)},[menuMessage])
   function openForward(message:Message){setMenuMessage(null);setForwardMessage(message);setForwardError('');setForwardPage(0);setForwardFilter('')}
   async function forwardTo(conversation:string){if(!forwardMessage||forwardBusy)return;setForwardBusy(true);setForwardError('');try{const {error}=await supabase.rpc('chat_forward_message',{p_conversation:id,p_message:forwardMessage.id,p_target:conversation,p_new_id:crypto.randomUUID()});if(error)throw error;setForwardMessage(null);setActionNotice('Message forwarded.');refresh()}catch{setForwardError('Could not forward this message. Check access to the destination chat.')}finally{setForwardBusy(false)}}
