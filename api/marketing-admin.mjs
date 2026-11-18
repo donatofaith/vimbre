@@ -117,13 +117,23 @@ export default async function handler(req, res) {
         status: r.status,
       });
     }
-    if (["publish", "rollback", "kill", "purge"].includes(b.action)) {
-      if (b.action === "publish") {
+    if (["publish", "publish_section", "rollback", "kill", "purge"].includes(b.action)) {
+      if (b.action === "publish" || b.action === "publish_section") {
         validateConfiguration(guard.data.configuration);
         validateMarketingRedirects(guard.data.configuration.redirects ?? []);
       }
+      if (b.action === "publish_section" && !["Tracking", "SEO", "Verification", "Crawlers", "Redirects"].includes(b.section)) {
+        throw Error("Choose a valid Marketing and SEO section.");
+      }
       let release = { ok: true };
-      if (b.action !== "purge") {
+      if (b.action === "publish_section") {
+        release = await rpc("console_marketing_release_section", {
+          p_section: b.section,
+          p_revision: b.revision,
+          p_expected_release: b.expectedRelease,
+        });
+        if (!release.ok) return send(release);
+      } else if (b.action !== "purge") {
         release = await rpc("console_marketing_release", {
           p_action: b.action,
           p_revision: b.revision,
@@ -140,8 +150,15 @@ export default async function handler(req, res) {
             ),
           ),
           posts = await publishedPosts();
+        const sectionPaths = b.action === "publish_section" ? ({
+          Tracking: [...Object.keys(pages), ...Object.keys(guard.data.configuration.pages ?? {})],
+          SEO: [...Object.keys(pages), ...Object.keys(guard.data.configuration.pages ?? {})],
+          Verification: Object.keys(pages),
+          Crawlers: ["/robots.txt", "/sitemap.xml"],
+          Redirects: (guard.data.configuration.redirects ?? []).map((r) => r.from),
+        })[b.section] : null;
         await purgeCloudflarePages(
-          [
+          sectionPaths ?? [
             ...Object.keys(pages),
             "/blog",
             "/robots.txt",
