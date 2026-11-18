@@ -108,7 +108,7 @@ const { randomUUID } = require('node:crypto');
     assert(new URL(page.url()).searchParams.get('member')===colleague.id);
     assert.equal(await page.getByText('Figures checked and report sent.',{exact:false}).count(),0,'Private task outcomes remain hidden');
     await page.getByText('Colleague open task',{exact:true}).waitFor();
-    assert.equal(await page.locator('.vw-action-list').getByRole('button',{name:/^Edit /}).count(),0,'Managers cannot edit another member\\'s tasks');
+    assert.equal(await page.locator('.vw-action-list').getByRole('button',{name:/^Edit /}).count(),0,'Managers cannot edit another member\'s tasks');
     await page.getByRole('button',{name:'Back to team overview',exact:true}).click();
     assert.equal(await page.getByLabel('Search team members').count(),0);
     for(let i=0;i<3;i++)teamMembers.push({...colleague,id:randomUUID(),full_name:`Small team ${i}`});
