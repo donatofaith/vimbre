@@ -6,6 +6,7 @@ import {prepareChatFile,prepareChatFolder,chatFileAccept,fileSize,MAX_MESSAGE_BY
 import {subscribeWorkspaceRefresh} from '../workspace/workspace-refresh'
 import {MemberAvatar} from '../people/MemberAvatar'
 import {AskVimbreAI} from './AskVimbreAI'
+import { ChatMessageSearch } from './ChatMessageSearch'
 import {useMessageSelection} from './useMessageSelection'
 import { shouldFollowMessages } from './chat-scroll'
 import { createPortal } from 'react-dom'
@@ -17,7 +18,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { roleLabel } from '../team/team-utils'
 import { supabase } from '../../lib/supabase'
 import { useChat } from './chat-context'
-import { chatTime, mergeMessages, recordPath, messageReceipt } from './chat-types'
+import { chatTime, mergeMessages, recordPath, messageReceipt, canEditMessage } from './chat-types'
 import type {
   ChatPerson,
   Conversation,
@@ -72,7 +73,7 @@ export function ChatPage() {
     <section className="chat-page">
       <h1 className="sr-only" tabIndex={-1}>Messages</h1>
       <div className="chat-workspace" data-conversation={Boolean(selected)||asking}>
-        <aside className="chat-list" aria-label="Conversations"><div className="chat-list-toolbar"><h2>Conversations</h2>{!selected&&<button className="button button-secondary chat-new" aria-label="New chat" title="New chat" onClick={()=>setCreating(true)}><span aria-hidden="true">+</span></button>}</div>
+        <aside className="chat-list" aria-label="Conversations"><div className="chat-list-toolbar"><h2>Conversations</h2>{<button className="button button-secondary chat-new" aria-label="New chat" title="New chat" onClick={()=>setCreating(true)}><span aria-hidden="true">+</span></button>}</div>
           <button className="chat-ask-entry"onClick={()=>{setParams({ask:'vimbre'});setCreating(false)}}aria-current={asking?'page':undefined}><svg viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></svg>Ask VimbreAI</button>
           <label className="chat-search">
             Find a conversation
@@ -155,7 +156,6 @@ export function ChatPage() {
             id={selected}
             anchor={anchor}
             revision={revision + detailReload+listRetry}
-            onNew={()=>setCreating(true)}
             onBack={() => setParams({})}
             onLatest={() => setParams({ conversation: selected })}
             onJump={(message) => {
@@ -409,7 +409,6 @@ function ConversationPanel({
   anchor,
   revision,
   onBack,
-  onNew,
   onLatest,
   onJump,
   onSent,
@@ -418,7 +417,6 @@ function ConversationPanel({
   anchor: string | null
   revision: number
   onBack: () => void
-  onNew: () => void
   onLatest: () => void
   onJump: (message: string) => void
   onSent: () => void
@@ -431,6 +429,18 @@ function ConversationPanel({
   const [reactionPicker, setReactionPicker] = useState<string | null>(null)
   const touchGesture = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
   const [activeMessage, setActiveMessage] = useState<string | null>(null)
+  const [searchOpen,setSearchOpen]=useState(false)
+  const [editing,setEditing]=useState<Message|null>(null)
+  const [editText,setEditText]=useState("")
+  const [editBusy,setEditBusy]=useState(false)
+  const [editError,setEditError]=useState("")
+  const [now,setNow]=useState(Date.now())
+  const longPress=useRef<ReturnType<typeof setTimeout>|null>(null)
+  const ignoreTap=useRef(false)
+  function stopPress(){if(longPress.current!==null){clearTimeout(longPress.current);longPress.current=null}}
+  useEffect(()=>{const t=setInterval(()=>{setNow(Date.now());if(!document.hidden)setRetry(n=>n+1)},20000);return()=>{clearInterval(t);stopPress()}},[id])
+  function startEdit(m:Message){setEditing(m);setEditText(m.body);setEditError("");setActiveMessage(null);setReactionPicker(null)}
+  async function saveEdit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!editing||!result||editBusy)return;const body=editText.trim();if(!body||body.length>4000){setEditError("Enter 1 to 4,000 characters.");return}setEditBusy(true);setEditError("");try{const mentions=bodyMentions(body,result.members,profile?.id);const {data,error}=await supabase.rpc("chat_edit",{p_conversation:id,p_message:editing.id,p_body:body,p_expected_body:editing.body,p_mentions:mentions});if(error||!data)throw error??Error("Save failed");const changed=data as {body:string;edited_at:string|null;mentions:string[]};setResult(old=>old?{...old,messages:old.messages.map(m=>m.id===editing.id?{...m,body:changed.body,edited_at:changed.edited_at,mentions:changed.mentions,mention_names:old.members.filter(p=>changed.mentions.includes(p.id)).map(p=>({id:p.id,name:p.full_name}))}:m.reply?.id===editing.id?{...m,reply:{...m.reply,body:changed.body.slice(0,160)}}:m)}:old);setEditing(null)}catch(e){const message=(e as {message?:string})?.message??"";setEditError(message.includes("30 minutes")?"Messages can be edited for 30 minutes after sending.":message.includes("changed elsewhere")?"Message changed on another device. Reopen and retry.":"Could not edit message. Try again.")}finally{setEditBusy(false)}}
   function replyTo(message: Message) {
     setReactionPicker(null)
     setActiveMessage(null)
@@ -620,8 +630,9 @@ function ConversationPanel({
           )}</div>
         </div>
         {result?.can_rename&&<button className="button button-secondary chat-rename"onClick={()=>{setChatName(result.title);setRenaming(v=>!v);setRenameError('')}}aria-label="Rename chat"title="Rename chat"><svg viewBox="0 0 24 24"width="18"height="18"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5ZM14 5l5 5"/></svg></button>}
-        <button className="button button-secondary chat-new" aria-label="New chat" title="New chat" onClick={onNew}><span aria-hidden="true">+</span></button>
+        <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(v=>!v)}>⌕</button>
       </header>
+      {searchOpen&&<ChatMessageSearch conversation={id} onJump={message=>{setSearchOpen(false);onJump(message)}} onClose={()=>setSearchOpen(false)}/>}
       {renaming&&<form className="chat-rename-form"onSubmit={e=>{e.preventDefault();if(!chatName.trim()||renameBusy)return;setRenameBusy(true);setRenameError('');void Promise.resolve(supabase.rpc('chat_rename',{p_conversation:id,p_title:chatName.trim()})).then(({error})=>{if(error){setRenameError('The chat name could not be changed.');return}setResult(r=>r?{...r,title:chatName.trim()}:r);setRenaming(false);refresh()}).finally(()=>setRenameBusy(false))}}><label>Chat name<input value={chatName}maxLength={80}required onChange={e=>setChatName(e.target.value)}disabled={renameBusy}/></label><button className="button button-primary"disabled={renameBusy}>Save name</button><button className="button button-secondary"type="button"disabled={renameBusy}onClick={()=>setRenaming(false)}>Cancel</button>{renameError&&<p role="alert">{renameError}</p>}</form>}
       {showMembers && result && (
         <ul className="chat-member-list" aria-label="Participants">
@@ -710,7 +721,7 @@ function ConversationPanel({
           >
             {!grouped && <div className="chat-message-meta">
               <MemberAvatar member={result.members.find(p=>p.id===m.sender_id)??{id:m.sender_id,full_name:m.sender_name}}size={26}/><strong>{m.sender_name}</strong>
-              <time dateTime={m.created_at}>{chatTime(m.created_at)}</time>
+              <time dateTime={m.created_at}>{chatTime(m.created_at)}</time>{m.edited_at&&<span className="chat-edited-label">Edited</span>}
             </div>}
               {m.reply && (
                 <button
@@ -726,12 +737,13 @@ function ConversationPanel({
               tabIndex={0}
               aria-label="Message. Tap or press Enter for Reply and reactions."
               onClick={event => {
-                if ((event.target as HTMLElement).closest('a, button') || window.getSelection()?.toString().trim()) return
+                if ((event.target as HTMLElement).closest('a, button, textarea, form') || window.getSelection()?.toString().trim()) return
+                if(ignoreTap.current){ignoreTap.current=false;return}
                 setActiveMessage(open => open === m.id ? null : m.id)
                 setReactionPicker(null)
               }}
               onContextMenu={event => {
-                if ((event.target as HTMLElement).closest('a, button')) return
+                if ((event.target as HTMLElement).closest('a, button, textarea, form')) return
                 const selectedText = window.getSelection()?.toString().trim()
                 if (selectedText || touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 event.preventDefault()
@@ -747,10 +759,12 @@ function ConversationPanel({
                 }
               }}
               onTouchStart={event => {
+                stopPress()
                 const touch = event.touches[0]
-                touchGesture.current = event.touches.length === 1 && !(event.target as HTMLElement).closest('a, button')
+                touchGesture.current = event.touches.length === 1 && !(event.target as HTMLElement).closest('a, button, textarea, form')
                   ? { x: touch.clientX, y: touch.clientY }
                   : null
+                if(touchGesture.current)longPress.current=setTimeout(()=>{longPress.current=null;if(window.getSelection()?.toString().trim())return;ignoreTap.current=true;touchGesture.current=null;setActiveMessage(m.id);setReactionPicker(null)},650)
               }}
               onTouchMove={event => {
                 const gesture = touchGesture.current
@@ -763,12 +777,14 @@ function ConversationPanel({
                 }
                 const dx = event.touches[0].clientX - gesture.x
                 const dy = event.touches[0].clientY - gesture.y
+                if(Math.max(Math.abs(dx),Math.abs(dy))>9)stopPress()
                 if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 8) gesture.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'
                 if (gesture.axis !== 'x') return
                 event.currentTarget.dataset.dragging = dx < 0 ? 'left' : 'right'
                 event.currentTarget.style.setProperty('--chat-drag', Math.max(-64, Math.min(64, dx)) + 'px')
               }}
               onTouchEnd={event => {
+                stopPress()
                 const gesture = touchGesture.current
                 touchGesture.current = null
                 event.currentTarget.style.removeProperty('--chat-drag')
@@ -782,12 +798,13 @@ function ConversationPanel({
                 }
               }}
               onTouchCancel={event => {
+                stopPress()
                 touchGesture.current = null
                 event.currentTarget.style.removeProperty('--chat-drag')
                 delete event.currentTarget.dataset.dragging
               }}
             >
-              <p className="chat-message-text">{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:messageLinks(part.text))}</p>
+              {editing?.id===m.id?<form className="chat-inline-editor" onSubmit={event=>void saveEdit(event)} onClick={event=>event.stopPropagation()}><label className="sr-only" htmlFor={`edit-${m.id}`}>Edit message</label><textarea id={`edit-${m.id}`} autoFocus rows={3} maxLength={4000} value={editText} disabled={editBusy} onChange={event=>setEditText(event.target.value)}/><div className="chat-edit-actions"><button className="button button-primary" type="submit" disabled={editBusy||!editText.trim()}>{editBusy?"Saving…":"Save"}</button><button className="button button-secondary" type="button" disabled={editBusy} onClick={()=>{setEditing(null);setEditError("")}}>Cancel</button></div>{editError&&<p role="alert" className="field-error">{editError}</p>}</form>:<p className="chat-message-text">{mentionParts(m.body,m.mention_names).map((part,index)=>part.id?<span className="chat-mention-inline" key={index}>{part.text}</span>:messageLinks(part.text))}</p>}
               {m.attachments?.map(file=><ChatAttachment key={file.id} file={file}/>)}
 
               {m.record_path && (
@@ -798,6 +815,7 @@ function ConversationPanel({
               <button type="button" aria-label={`Reply to ${m.sender_name}`} title="Reply" onClick={() => replyTo(m)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Reply</span>
               </button>
+              {canEditMessage(m,profile?.id,now)&&<button type="button" aria-label="Edit message" title="Edit message" onClick={()=>startEdit(m)}><span aria-hidden="true">✎</span><span>Edit</span></button>}
               <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => {setActiveMessage(m.id);setReactionPicker(open => open === m.id ? null : m.id)}}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
               </button>
