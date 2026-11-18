@@ -446,6 +446,28 @@ function ConversationPanel({
   }
   const touchGesture = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
   const [activeMessage, setActiveMessage] = useState<string | null>(null)
+  const [menuMessage,setMenuMessage]=useState<string|null>(null)
+  const [pinnedMessages,setPinnedMessages]=useState<{message_id:string;preview:string;pinned_at:string;sender_name:string}[]>([])
+  const [pinBusy,setPinBusy]=useState(false)
+  const [actionError,setActionError]=useState('')
+  const [actionNotice,setActionNotice]=useState('')
+  const [forwardMessage,setForwardMessage]=useState<Message|null>(null)
+  const [forwardTargets,setForwardTargets]=useState<Conversation[]>([])
+  const [forwardPage,setForwardPage]=useState(0)
+  const [forwardFilter,setForwardFilter]=useState('')
+  const [forwardBusy,setForwardBusy]=useState(false)
+  const [forwardError,setForwardError]=useState('')
+  const [forwardHasMore,setForwardHasMore]=useState(false)
+  const [forwardLoading,setForwardLoading]=useState(false)
+  const [copyBusy,setCopyBusy]=useState(false)
+  useEffect(()=>{let live=true;void supabase.rpc('chat_pin_action',{p_conversation:id,p_message:null,p_operation:'list'}).then(({data,error})=>{if(live&&!error&&Array.isArray(data))setPinnedMessages(data as typeof pinnedMessages)});return()=>{live=false}},[id,retry])
+  useEffect(()=>{if(!forwardMessage)return;let live=true;setForwardLoading(true);void supabase.rpc('chat_list',{p_page:forwardPage}).then(({data,error})=>{if(!live)return;if(error||!Array.isArray(data)){setForwardError('Unable to load conversations.');return}const list=data as unknown as Conversation[];setForwardTargets(list.filter(x=>x.id!==id));setForwardHasMore(list.length===50)}).catch(()=>{if(live)setForwardError('Unable to load conversations.')}).finally(()=>{if(live)setForwardLoading(false)});return()=>{live=false}},[forwardMessage?.id,forwardPage,id])
+  useEffect(()=>{if(!menuMessage)return;const dismiss=(event:PointerEvent)=>{if(!(event.target instanceof Element)||!event.target.closest('.chat-message-action-frame'))setMenuMessage(null)};document.addEventListener('pointerdown',dismiss);return()=>document.removeEventListener('pointerdown',dismiss)},[menuMessage])
+  function openForward(message:Message){setMenuMessage(null);setForwardMessage(message);setForwardError('');setForwardPage(0);setForwardFilter('')}
+  async function forwardTo(conversation:string){if(!forwardMessage||forwardBusy)return;setForwardBusy(true);setForwardError('');try{const {error}=await supabase.rpc('chat_forward_message',{p_conversation:id,p_message:forwardMessage.id,p_target:conversation,p_new_id:crypto.randomUUID()});if(error)throw error;setForwardMessage(null);setActionNotice('Message forwarded.');refresh()}catch{setForwardError('Could not forward this message. Check access to the destination chat.')}finally{setForwardBusy(false)}}
+  async function copyMessageLink(message:Message){if(copyBusy)return;setCopyBusy(true);setActionError('');try{await navigator.clipboard.writeText(window.location.origin+'/app/chat?conversation='+encodeURIComponent(id)+'&message='+encodeURIComponent(message.id));setMenuMessage(null);setActionNotice('Message link copied.')}catch{setActionError('Could not copy the link. Please try again.')}finally{setCopyBusy(false)}}
+  async function togglePin(message:Message){if(pinBusy)return;setPinBusy(true);setActionError('');const pinned=pinnedMessages.some(x=>x.message_id===message.id);try{const {error}=await supabase.rpc('chat_pin_action',{p_conversation:id,p_message:message.id,p_operation:pinned?'unpin':'pin'});if(error)throw error;const items=await supabase.rpc('chat_pin_action',{p_conversation:id,p_message:null,p_operation:'list'});if(items.error||!Array.isArray(items.data))throw items.error??Error('Pins unavailable');setPinnedMessages(items.data as typeof pinnedMessages);setMenuMessage(null);setActionNotice(pinned?'Message unpinned.':'Message pinned for everyone.')}catch{setActionError('Could not update pinned messages.')}finally{setPinBusy(false)}}
+  function jumpToMessage(message:string){const target=document.getElementById('message-'+message);if(target&&scroll.current){setHighlight(message);target.scrollIntoView({behavior:'smooth',block:'center'})}else{jumped.current=null;onJump(message)}}
   const [searchOpen,setSearchOpen]=useState(false)
   const [editing,setEditing]=useState<Message|null>(null)
   const [editText,setEditText]=useState("")
@@ -456,9 +478,10 @@ function ConversationPanel({
   const ignoreTap=useRef(false)
   function stopPress(){if(longPress.current!==null){clearTimeout(longPress.current);longPress.current=null}}
   useEffect(()=>{const t=setInterval(()=>{setNow(Date.now());if(!document.hidden)setRetry(n=>n+1)},20000);return()=>{clearInterval(t);stopPress()}},[id])
-  function startEdit(m:Message){setEditing(m);setEditText(m.body);setEditError("");setActiveMessage(null);setReactionPicker(null)}
+  function startEdit(m:Message){setMenuMessage(null);setEditing(m);setEditText(m.body);setEditError("");setActiveMessage(null);setReactionPicker(null)}
   async function saveEdit(event:FormEvent<HTMLFormElement>){event.preventDefault();if(!editing||!result||editBusy)return;const body=editText.trim();if(!body||body.length>4000){setEditError("Enter 1 to 4,000 characters.");return}setEditBusy(true);setEditError("");try{const mentions=bodyMentions(body,result.members,profile?.id);const {data,error}=await supabase.rpc("chat_edit",{p_conversation:id,p_message:editing.id,p_body:body,p_expected_body:editing.body,p_mentions:mentions});if(error||!data)throw error??Error("Save failed");const changed=data as {body:string;edited_at:string|null;mentions:string[]};setResult(old=>old?{...old,messages:old.messages.map(m=>m.id===editing.id?{...m,body:changed.body,edited_at:changed.edited_at,mentions:changed.mentions,mention_names:old.members.filter(p=>changed.mentions.includes(p.id)).map(p=>({id:p.id,name:p.full_name}))}:m.reply?.id===editing.id?{...m,reply:{...m.reply,body:changed.body.slice(0,160)}}:m)}:old);setEditing(null)}catch(e){const message=(e as {message?:string})?.message??"";setEditError(message.includes("30 minutes")?"Messages can be edited for 30 minutes after sending.":message.includes("changed elsewhere")?"Message changed on another device. Reopen and retry.":"Could not edit message. Try again.")}finally{setEditBusy(false)}}
   function replyTo(message: Message) {
+    setMenuMessage(null)
     setReactionPicker(null)
     setActiveMessage(null)
     setReply(message)
@@ -659,6 +682,9 @@ function ConversationPanel({
         <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>
       </header>
       {extractError&&<p className="chat-extract-error" role="alert">{extractError}</p>}
+      {actionNotice&&<p className="chat-action-notice" role="status">{actionNotice}<button type="button" onClick={()=>setActionNotice("")} aria-label="Dismiss notification">×</button></p>}
+      {actionError&&<p className="chat-extract-error" role="alert">{actionError}<button type="button" onClick={()=>setActionError("")} aria-label="Dismiss error">×</button></p>}
+      {pinnedMessages.length>0&&<div className="chat-pin-banner" aria-label="Pinned messages"><span aria-hidden="true">📌</span><button type="button" onClick={()=>jumpToMessage(pinnedMessages[0].message_id)}><strong>Pinned</strong> {pinnedMessages[0].preview}</button><span className="chat-pin-count">{pinnedMessages.length}</span></div>}
       {searchOpen&&<ChatMessageSearch conversation={id} onJump={message=>{setSearchOpen(false);onJump(message)}} onClose={()=>setSearchOpen(false)}/>}
       {renaming&&<form className="chat-rename-form"onSubmit={e=>{e.preventDefault();if(!chatName.trim()||renameBusy)return;setRenameBusy(true);setRenameError('');void Promise.resolve(supabase.rpc('chat_rename',{p_conversation:id,p_title:chatName.trim()})).then(({error})=>{if(error){setRenameError('The chat name could not be changed.');return}setResult(r=>r?{...r,title:chatName.trim()}:r);setRenaming(false);refresh()}).finally(()=>setRenameBusy(false))}}><label>Chat name<input value={chatName}maxLength={80}required onChange={e=>setChatName(e.target.value)}disabled={renameBusy}/></label><button className="button button-primary"disabled={renameBusy}>Save name</button><button className="button button-secondary"type="button"disabled={renameBusy}onClick={()=>setRenaming(false)}>Cancel</button>{renameError&&<p role="alert">{renameError}</p>}</form>}
       {showMembers && result && (
@@ -694,6 +720,16 @@ function ConversationPanel({
           Loading messages…
         </p>
       )}
+      {forwardMessage&&<div className="chat-forward-overlay" onClick={()=>{if(!forwardBusy)setForwardMessage(null)}}>
+        <section className="chat-forward-dialog" role="dialog" aria-modal="true" aria-label="Forward message" onClick={e=>e.stopPropagation()}>
+          <div className="chat-forward-head"><h3>Forward message</h3><button type="button" aria-label="Close forward dialog" disabled={forwardBusy} onClick={()=>setForwardMessage(null)}>×</button></div>
+          <p className="chat-forward-preview">{forwardMessage.body.slice(0,220)}{forwardMessage.body.length>220?"…":""}</p>
+          <label htmlFor="chat-forward-search">Find a conversation</label><input id="chat-forward-search" type="search" placeholder="Search conversations" maxLength={100} autoFocus value={forwardFilter} onChange={e=>setForwardFilter(e.target.value)}/>
+          {forwardError&&<p role="alert" className="chat-forward-error">{forwardError}</p>}
+          <div className="chat-forward-list">{forwardTargets.filter(c=>c.title.toLowerCase().includes(forwardFilter.toLowerCase())).map(c=><button key={c.id} type="button" disabled={forwardBusy} onClick={()=>void forwardTo(c.id)}>{c.title}</button>)}
+          {!forwardLoading&&!forwardTargets.filter(c=>c.title.toLowerCase().includes(forwardFilter.toLowerCase())).length&&<p>No matching conversations.</p>}</div>
+          {forwardLoading&&<p role="status">Loading conversations…</p>}{forwardHasMore&&<button className="button button-secondary" disabled={forwardLoading||forwardBusy} onClick={()=>setForwardPage(p=>p+1)}>Next conversations</button>}
+        </section></div>}
       <div className="chat-message-viewport">
       <div
         className="chat-messages"
@@ -759,6 +795,7 @@ function ConversationPanel({
                   <span className="chat-reply-excerpt">{m.reply.body.trim() || 'Original message'}</span>
                 </button>
               )}
+            <div className="chat-message-action-frame">
             <div
               className="chat-bubble"
               tabIndex={0}
@@ -768,6 +805,7 @@ function ConversationPanel({
                 if(ignoreTap.current){ignoreTap.current=false;return}
                 setActiveMessage(open => open === m.id ? null : m.id)
                 setReactionPicker(null)
+                setMenuMessage(null)
               }}
               onContextMenu={event => {
                 if ((event.target as HTMLElement).closest('a, button, textarea, form')) return
@@ -775,6 +813,7 @@ function ConversationPanel({
                 if (selectedText || touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 event.preventDefault()
                 setActiveMessage(m.id)
+                setMenuMessage(m.id)
                 setReactionPicker(null)
               }}
               onKeyDown={event => {
@@ -791,7 +830,7 @@ function ConversationPanel({
                 touchGesture.current = event.touches.length === 1 && !(event.target as HTMLElement).closest('a, button, textarea, form')
                   ? { x: touch.clientX, y: touch.clientY }
                   : null
-                if(touchGesture.current)longPress.current=setTimeout(()=>{longPress.current=null;if(window.getSelection()?.toString().trim())return;ignoreTap.current=true;touchGesture.current=null;setActiveMessage(m.id);setReactionPicker(null)},650)
+                if(touchGesture.current)longPress.current=setTimeout(()=>{longPress.current=null;if(window.getSelection()?.toString().trim())return;ignoreTap.current=true;touchGesture.current=null;setActiveMessage(m.id);setMenuMessage(m.id);setReactionPicker(null)},650)
               }}
               onTouchMove={event => {
                 const gesture = touchGesture.current
@@ -839,21 +878,22 @@ function ConversationPanel({
                 <Link to={m.record_path}>Open linked record ↗</Link>
               )}
             </div>
-            <div className="chat-quick-actions" role="group" aria-label={`Actions for ${m.sender_name}'s message`}>
-              <button type="button" className="chat-reply-action" aria-label={`Reply to ${m.sender_name}`} title="Reply" onClick={() => replyTo(m)}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Reply</span>
-              </button>
-              <button type="button" className="chat-more-action" aria-label="More message actions" title="More message actions" aria-expanded={activeMessage===m.id} aria-controls={`chat-actions-${m.id}`} onClick={()=>{setReactionPicker(null);setActiveMessage(value=>value===m.id?null:m.id)}}>
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span>
-              </button>
+            <div className="chat-quick-actions" data-open={activeMessage===m.id||menuMessage===m.id||reactionPicker===m.id} role="group" aria-label={"Actions for "+m.sender_name+" message"}>
+              {(["👍","❤️","😂","😮"] as const).map(emoji=><button type="button" className="chat-quick-reaction" key={emoji} title={"React "+emoji} aria-label={"React "+emoji} disabled={reacting} onClick={()=>void reactTo(m.id,emoji)}><span aria-hidden="true">{emoji}</span></button>)}
+              <button type="button" className="chat-quick-emoji-more" aria-label="More reactions" title="More reactions" aria-expanded={reactionPicker===m.id} onClick={()=>{setReactionPicker(v=>v===m.id?null:m.id);setMenuMessage(null);setActiveMessage(m.id)}}><span aria-hidden="true">☺</span></button>
+              <span className="chat-quick-separator" aria-hidden="true"/>
+              <button type="button" className="chat-reply-action" aria-label={"Reply to "+m.sender_name} title="Reply" onClick={()=>replyTo(m)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+              <button type="button" className="chat-more-action" aria-label="More message actions" title="More" aria-expanded={menuMessage===m.id} aria-controls={"chat-actions-"+m.id} onClick={()=>{setReactionPicker(null);setActiveMessage(m.id);setMenuMessage(v=>v===m.id?null:m.id)}}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
             </div>
-            {activeMessage===m.id&&<div id={`chat-actions-${m.id}`} className="chat-message-menu" role="group" aria-label="More message actions">
-              {m.sender_id===profile?.id&&<button type="button" aria-label={canEditMessage(m,profile?.id,now)?"Edit message":"Editing period expired"} title={canEditMessage(m,profile?.id,now)?"Edit message":"Editing is available for 30 minutes after sending"} disabled={!canEditMessage(m,profile?.id,now)} onClick={()=>startEdit(m)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 17l-1 3 3-1L19 7l-3-3L5 17Z"/><path d="M12 20h9"/></svg><span>{canEditMessage(m,profile?.id,now)?"Edit":"Edit (30 min expired)"}</span></button>}
-              <button type="button" aria-label="Extract tasks or decisions from this message" title="Extract tasks and decisions" disabled={extracting} onClick={()=>void extractChat(m.id)}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 5H5v16h14V5h-2M9 3h6v4H9zM8 11h7M8 15h4"/><path d="m14 17 2.4 2.4L21 14.5"/></svg><span>Extract</span></button>
-              <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => setReactionPicker(open => open===m.id?null:m.id)}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
-              </button>
+            {menuMessage===m.id&&<div id={"chat-actions-"+m.id} className="chat-message-menu" role="group" aria-label="Message actions">
+              <button type="button" onClick={()=>replyTo(m)}><span aria-hidden="true">↶</span> Reply</button>
+              <button type="button" onClick={()=>openForward(m)}><span aria-hidden="true">➦</span> Forward</button>
+              <button type="button" disabled={copyBusy} onClick={()=>void copyMessageLink(m)}><span aria-hidden="true">🔗</span> Copy link</button>
+              <button type="button" disabled={extracting} onClick={()=>{setMenuMessage(null);void extractChat(m.id)}}><span aria-hidden="true">▤</span> Extract</button>
+              <button type="button" disabled={pinBusy} onClick={()=>void togglePin(m)}><span aria-hidden="true">♧</span> {pinnedMessages.some(x=>x.message_id===m.id)?"Unpin":"Pin for everyone"}</button>
+              {own&&canEditMessage(m,profile?.id,now)&&<button type="button" onClick={()=>startEdit(m)}><span aria-hidden="true">✎</span> Edit</button>}
             </div>}
+            </div>
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
             </div>}
