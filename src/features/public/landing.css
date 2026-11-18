@@ -461,3 +461,15 @@
 .rs-site .blog-footer .blog-footer-home:focus-visible { outline:2px solid #fff; outline-offset:3px; }
 
 .rs-site .public-card-requirement,.rs-site .public-privacy-note{display:block;color:#526579;font-size:13px;line-height:1.5}.rs-site .public-card-requirement{margin-top:12px}.rs-site .public-privacy-note{margin-top:5px}.rs-site .public-handover-cta{flex-wrap:wrap;align-items:center;gap:10px 18px}.rs-site .public-handover-cta>span,.rs-site .public-handover-cta>small{color:#526579;font-size:13px;line-height:1.5}.rs-site .public-handover-cta>small{flex-basis:100%}
+
+/* Semantic formatting for articles authored in the rich-text CMS. */
+.rf-blog .blog-rich-content{margin:0 0 15px;max-width:100%;overflow-wrap:anywhere}
+.rf-blog .blog-rich-content p,.rf-blog .blog-rich-content div{margin:0 0 14px;line-height:1.7}
+.rf-blog .blog-rich-content table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}
+.rf-blog .blog-rich-content th,.rf-blog .blog-rich-content td{border:1px solid #cbd5e1;padding:10px 12px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.rf-blog .blog-rich-content th{background:#f4f7fb;font-weight:700}
+.rf-blog .blog-rich-content ul,.rf-blog .blog-rich-content ol{padding-left:24px;margin:14px 0}
+.rf-blog .blog-rich-content li{margin-bottom:6px}
+.rf-blog .blog-rich-content blockquote{padding:12px 18px;margin:15px 0;border-left:3px solid #2563eb;background:#f3f6fb}
+.rf-blog .blog-rich-content a{text-decoration:underline;color:#2563eb}
+@media(max-width:600px){.rf-blog .blog-rich-content{overflow-x:auto}.rf-blog .blog-rich-content table{font-size:12px}.rf-blog .blog-rich-content th,.rf-blog .blog-rich-content td{padding:8px}}
