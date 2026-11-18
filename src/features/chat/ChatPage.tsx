@@ -7,6 +7,7 @@ import {subscribeWorkspaceRefresh} from '../workspace/workspace-refresh'
 import {MemberAvatar} from '../people/MemberAvatar'
 import {AskVimbreAI} from './AskVimbreAI'
 import { ChatMessageSearch } from './ChatMessageSearch'
+import { chatLinkFromPart, extractChatLinks, splitChatLinkParts } from './chat-links'
 import {useMessageSelection} from './useMessageSelection'
 import { shouldFollowMessages } from './chat-scroll'
 import { createPortal } from 'react-dom'
@@ -477,7 +478,7 @@ function ConversationPanel({
   useEffect(()=>{if(!menuMessage)return;const dismiss=(event:PointerEvent)=>{if(!(event.target instanceof Element)||!event.target.closest('.chat-message-action-frame'))setMenuMessage(null)};document.addEventListener('pointerdown',dismiss);return()=>document.removeEventListener('pointerdown',dismiss)},[menuMessage])
   function openForward(message:Message){setMenuMessage(null);setForwardMessage(message);setForwardError('');setForwardPage(0);setForwardFilter('')}
   async function forwardTo(conversation:string){if(!forwardMessage||forwardBusy)return;setForwardBusy(true);setForwardError('');try{const {error}=await supabase.rpc('chat_forward_message',{p_conversation:id,p_message:forwardMessage.id,p_target:conversation,p_new_id:crypto.randomUUID()});if(error)throw error;setForwardMessage(null);setActionNotice('Message forwarded.');refresh()}catch{setForwardError('Could not forward this message. Check access to the destination chat.')}finally{setForwardBusy(false)}}
-  async function copyMessageLink(message:Message){if(copyBusy)return;setCopyBusy(true);setActionError('');try{await navigator.clipboard.writeText(window.location.origin+'/app/chat?conversation='+encodeURIComponent(id)+'&message='+encodeURIComponent(message.id));setMenuMessage(null);setActionNotice('Message link copied.')}catch{setActionError('Could not copy the link. Please try again.')}finally{setCopyBusy(false)}}
+  async function copyMessageLink(message:Message){const urls=extractChatLinks(message.body);if(copyBusy||!urls.length)return;setCopyBusy(true);setActionError('');try{await navigator.clipboard.writeText(urls[0]);setMenuMessage(null);setActionNotice(urls.length>1?'First link copied.':'Link copied.')}catch{setActionError('Could not copy the link. Please try again.')}finally{setCopyBusy(false)}}
   async function togglePin(message:Message){if(pinBusy)return;setPinBusy(true);setActionError('');const pinned=pinnedMessages.some(x=>x.message_id===message.id);try{const {error}=await supabase.rpc('chat_pin_action',{p_conversation:id,p_message:message.id,p_operation:pinned?'unpin':'pin'});if(error)throw error;const items=await supabase.rpc('chat_pin_action',{p_conversation:id,p_message:null,p_operation:'list'});if(items.error||!Array.isArray(items.data))throw items.error??Error('Pins unavailable');setPinnedMessages(items.data as typeof pinnedMessages);setMenuMessage(null);setActionNotice(pinned?'Message unpinned.':'Message pinned for everyone.')}catch{setActionError('Could not update pinned messages.')}finally{setPinBusy(false)}}
   function jumpToMessage(message:string){const target=document.getElementById('message-'+message);if(target&&scroll.current){setHighlight(message);target.scrollIntoView({behavior:'smooth',block:'center'})}else{jumped.current=null;onJump(message)}}
   const [searchOpen,setSearchOpen]=useState(false)
@@ -900,7 +901,7 @@ function ConversationPanel({
             {menuMessage===m.id&&<div id={"chat-actions-"+m.id} className="chat-message-menu" role="group" aria-label="Message actions">
               <button type="button" onClick={()=>replyTo(m)}><span aria-hidden="true">↶</span> Reply</button>
               <button type="button" onClick={()=>openForward(m)}><span aria-hidden="true">➦</span> Forward</button>
-              <button type="button" disabled={copyBusy} onClick={()=>void copyMessageLink(m)}><span aria-hidden="true">🔗</span> Copy link</button>
+              {extractChatLinks(m.body).length>0&&<button type="button" disabled={copyBusy} onClick={()=>void copyMessageLink(m)}><span aria-hidden="true">🔗</span> Copy link</button>}
               <button type="button" disabled={extracting} onClick={()=>{setMenuMessage(null);void extractChat(m.id)}}><span aria-hidden="true">▤</span> Extract</button>
               <button type="button" disabled={pinBusy} onClick={()=>void togglePin(m)}><span aria-hidden="true">♧</span> {pinnedMessages.some(x=>x.message_id===m.id)?"Unpin":"Pin for everyone"}</button>
               {own&&canEditMessage(m,profile?.id,now)&&<button type="button" onClick={()=>startEdit(m)}><span aria-hidden="true">✎</span> Edit</button>}
@@ -963,18 +964,10 @@ function ConversationPanel({
   )
 }
 function messageLinks(text: string) {
-  return text.split(/(https?:\/\/[^\s<>"']+)/gi).map((part, index) => {
-    if (!/^https?:\/\//i.test(part)) return part
-    const href = part.replace(/[.,!?;:]+$/, '').replace(/\)+$/, (closing) => {
-      const opens = (part.match(/\(/g) ?? []).length
-      const closes = (part.match(/\)/g) ?? []).length
-      return closing.slice(0, Math.max(0, closing.length - Math.max(0, closes - opens)))
-    })
-    try {
-      const url = new URL(href)
-      if (url.username || url.password) return part
-      return <span key={index}><a className="chat-message-link" href={url.href} target="_blank" rel="noopener noreferrer">{href}</a>{part.slice(href.length)}</span>
-    } catch { return part }
+  return splitChatLinkParts(text).map((part, index) => {
+    const link = chatLinkFromPart(part)
+    if (!link) return part
+    return <span key={index}><a className="chat-message-link" href={link.url} target="_blank" rel="noopener noreferrer">{link.display}</a>{part.slice(link.display.length)}</span>
   })
 }
 
