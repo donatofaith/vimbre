@@ -2,8 +2,11 @@ import { articleData, blogIndexData, serializeStructuredData } from '../../lib/p
 import { blogAuthor } from '../../lib/blog-author.mjs'
 import {blogImage} from '../../lib/blog-image.mjs'
 import {blogInline} from '../../lib/blog-inline.mjs'
+import {blogRichDocument,blogRichLink,blogRichTags} from '../../lib/blog-rich.mjs'
+import type {BlogRichNode} from '../../lib/blog-rich.mjs'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
-import { useEffect,useState } from 'react'
+import { createElement,useEffect,useState } from 'react'
+import type {ReactNode} from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { LandingHeader } from './LandingHeader'
@@ -16,7 +19,22 @@ function ArticleImage({value,featured=false}:{value:unknown;featured?:boolean}) 
   const image=blogImage(value)
   return image ? <img className={featured?'blog-image blog-image-featured':'blog-image'} src={image.url} alt={image.alt} loading={featured?'eager':'lazy'} decoding="async" referrerPolicy="no-referrer"/> : null
 }
+function RichNode({value}:{value:BlogRichNode}) {
+  const render=(node:BlogRichNode,key:string,depth=0):ReactNode=>{
+    if(depth>18)return null
+    const tag=String(node?.type??'').toLowerCase()
+    if(tag==='text')return String(node.text??'')
+    if(tag==='br')return createElement('br',{key})
+    const children=Array.isArray(node.children)?node.children.slice(0,1000).map((child,i)=>render(child,key+'-'+i,depth+1)):[]
+    if(!blogRichTags.has(tag))return children
+    if(tag==='a'){const href=blogRichLink(node.href);return href?createElement('a',{key,href,rel:'noopener noreferrer'},...children):children}
+    return createElement(tag,{key},...children)
+  }
+  return <>{render(value,'root')}</>
+}
 function ArticleParagraph({value}:{value:string}) {
+  const doc=blogRichDocument(value)
+  if(doc)return <div className='blog-rich-content'>{doc.blocks.slice(0,1000).map((node,i)=><RichNode key={i} value={node}/>)}</div>
   return <p>{blogInline(value).map((part,i)=>{
     if(part.kind==='bold')return <strong key={i}>{part.text}</strong>
     if(part.kind==='italic')return <em key={i}>{part.text}</em>
