@@ -618,19 +618,27 @@ function ConversationPanel({
         </button>
         {result?.kind === 'direct' && <MemberAvatar member={result.members.find(member => member.id !== profile?.id) ?? { id, full_name: title }} size={36} />}
         <div className="chat-thread-identity">
-          <h2>{title}</h2><div className="chat-thread-details">{result?.kind==='direct'&&<small>{result.members.find(m=>m.id!==profile?.id)?.job_title}</small>}
-          {result && result.kind !== 'direct' && (
-            <button
-              className="chat-members-button"
-              onClick={() => setShowMembers((v) => !v)}
-              aria-expanded={showMembers}
-            >
-              {result.members.length} participants
-            </button>
-          )}</div>
+          <h2 title={title}>{title}</h2>
+          <div className="chat-thread-details">
+            {result?.kind === 'direct' && result.members.find(member => member.id !== profile?.id)?.job_title && (
+              <span className="chat-contact-role">{result.members.find(member => member.id !== profile?.id)?.job_title}</span>
+            )}
+            {result?.kind !== 'direct' && result && (
+              <button
+                type="button"
+                className="chat-members-button"
+                onClick={() => setShowMembers(value => !value)}
+                aria-expanded={showMembers}
+                aria-label={`View ${result.members.length} ${result.members.length === 1 ? 'participant' : 'participants'}`}
+              >
+                {result.members.length} {result.members.length === 1 ? 'participant' : 'participants'}
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </button>
+            )}
+          </div>
         </div>
         {result?.can_rename&&<button className="button button-secondary chat-rename"onClick={()=>{setChatName(result.title);setRenaming(v=>!v);setRenameError('')}}aria-label="Rename chat"title="Rename chat"><svg viewBox="0 0 24 24"width="18"height="18"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5ZM14 5l5 5"/></svg></button>}
-        <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(v=>!v)}>⌕</button>
+        <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>
       </header>
       {searchOpen&&<ChatMessageSearch conversation={id} onJump={message=>{setSearchOpen(false);onJump(message)}} onClose={()=>setSearchOpen(false)}/>}
       {renaming&&<form className="chat-rename-form"onSubmit={e=>{e.preventDefault();if(!chatName.trim()||renameBusy)return;setRenameBusy(true);setRenameError('');void Promise.resolve(supabase.rpc('chat_rename',{p_conversation:id,p_title:chatName.trim()})).then(({error})=>{if(error){setRenameError('The chat name could not be changed.');return}setResult(r=>r?{...r,title:chatName.trim()}:r);setRenaming(false);refresh()}).finally(()=>setRenameBusy(false))}}><label>Chat name<input value={chatName}maxLength={80}required onChange={e=>setChatName(e.target.value)}disabled={renameBusy}/></label><button className="button button-primary"disabled={renameBusy}>Save name</button><button className="button button-secondary"type="button"disabled={renameBusy}onClick={()=>setRenaming(false)}>Cancel</button>{renameError&&<p role="alert">{renameError}</p>}</form>}
