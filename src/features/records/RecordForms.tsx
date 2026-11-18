@@ -95,7 +95,7 @@ export function DecisionForm({ decision, companyId, ownerId, ownerName, saved, c
     <Input label="Date" name="decided_on" type="date" required defaultValue={decision?.decided_on ?? (initialDraft?.decided_on || localDate())} />
     <Input label="Owner" name="decided_by" required maxLength={200} defaultValue={decision?.decided_by ?? (initialDraft?.decided_by || ownerName)} />
     <TextField label="Next step" name="next_step" value={decision?.next_step ?? initialDraft?.next_step} />
-    <Input label="Link to email or notes (optional)" name="source_url" type="url" maxLength={2048} defaultValue={decision?.source_url ?? initialDraft?.source_url ?? ''} />
+    <Input label="Link to email or notes (optional)" name="source_url" type={decision?.source_url?.startsWith("/app/chat?conversation=")?"text":"url"} maxLength={2048} defaultValue={decision?.source_url ?? initialDraft?.source_url ?? ''} />
     </div>{error && <p role="alert" className="field-error">{error}</p>}<div className="form-actions record-edit-actions"><Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button><Button variant="secondary" disabled={busy} onClick={cancel}>Cancel</Button></div>
   </form></section>
 }

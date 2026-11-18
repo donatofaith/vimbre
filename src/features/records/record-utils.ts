@@ -5,6 +5,8 @@ export const itemKinds = [
 export type ItemKind = typeof itemKinds[number][0]
 export function safeRecordUrl(value: string | null | undefined): string | null {
   if (!value) return null
+  // Guarded Vimbre chat deep links are relative so previews remain on their own origin.
+  if (/^\/app\/chat\?conversation=[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}(?:&message=[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})?$/i.test(value)) return value
   try { const url = new URL(value); return ['http:', 'https:'].includes(url.protocol) && !url.username && !url.password ? url.href : null } catch { return null }
 }
 export function recordError(reason: unknown) {
