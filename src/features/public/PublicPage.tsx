@@ -14,7 +14,7 @@ export function PublicPageContent({path:given,authenticated=false,loading=false}
  if(!page)return null
  const audience=audiences[path]
  if(audience)return <PublicFrame authenticated={authenticated} loading={loading}><AudiencePage audience={audience} authenticated={authenticated}/></PublicFrame>
- return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p>{path==='/pricing'?<Pricing/>:path==='/faq'?<FAQ/>:path==='/integrations'?<IntegrationList authenticated={authenticated}/>:<div className="public-page-sections">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>}{path==='/use-cases/handover'&&<div className="rs-actions public-handover-cta"><Link className="rs-button" to={authenticated?'/app':signupUrl()}>Start free</Link></div>}</div></section>{path==='/integrations'&&<section className="public-integrations-close" aria-labelledby="integrations-close-title"><div className="rs-container"><h2 id="integrations-close-title">See how Vimbre keeps work moving</h2><p>Try the interactive demo, then connect the tools your workspace uses.</p><div className="rs-actions"><Link className="rs-button" to={homeSections.howItWorks}>Try the demo</Link><Link className="rs-button rs-button-outline" to={authenticated?'/app/capture':signupUrl()}>{authenticated?'Open Capture':'Start free'}</Link></div></div></section>}</PublicFrame>
+ return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p>{path==='/pricing'?<Pricing/>:path==='/faq'?<FAQ/>:path==='/integrations'?<><IntegrationList authenticated={authenticated}/><div className="public-page-sections public-integration-explainer">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></>:<div className="public-page-sections">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>}{path==='/use-cases/handover'&&<div className="rs-actions public-handover-cta"><Link className="rs-button" to={authenticated?'/app':signupUrl()}>Start free</Link></div>}</div></section>{path==='/integrations'&&<section className="public-integrations-close" aria-labelledby="integrations-close-title"><div className="rs-container"><h2 id="integrations-close-title">See how Vimbre keeps work moving</h2><p>Try the interactive demo, then connect the tools your workspace uses.</p><div className="rs-actions"><Link className="rs-button" to={homeSections.howItWorks}>Try the demo</Link><Link className="rs-button rs-button-outline" to={authenticated?'/app/capture':signupUrl()}>{authenticated?'Open Capture':'Start free'}</Link></div></div></section>}</PublicFrame>
 }
 
 type Audience = {
@@ -27,6 +27,7 @@ type Audience = {
   closeHeading: string
   example: string
   steps: [string, string][]
+  additional: [string, string][]
 }
 
 const audiences: Record<string, Audience> = {
@@ -48,6 +49,10 @@ const audiences: Record<string, Audience> = {
       ['Give it a date', 'Save “Send revised proposal” as a task and set its due date.'],
       ['Close the loop', 'Mark it done when you send it. It appears in your day review.'],
     ],
+    additional: [
+      ['Keep a record you can trust', 'A personal workspace helps you separate quick notes from commitments you intend to complete. Capture the instruction or conversation, check the suggested task and correct its date before saving. If your plans change, you can update the task while preserving the decision that led to it. The aim is a reliable personal record, not another place to copy every message.'],
+      ['A useful end-of-week review', 'At the end of the week, compare completed actions with work still in progress. Look at the decisions you saved, which follow-ups are overdue and what should move into the next week. This is especially useful for independent workers who manage several client requests without a wider team. You choose which information to keep and which actions to take.']
+    ],
   },
   '/for-founders': {
     label: 'For founders',
@@ -67,6 +72,10 @@ const audiences: Record<string, Audience> = {
       ['Schedule the follow-up', 'Add a task to send the revised scope by the agreed date.'],
       ['Prepare the handover', 'Include the decision and open tasks when someone else takes over the project.'],
     ],
+    additional: [
+      ['When client priorities change', 'A founder may agree to a new delivery date in a call, then discuss implementation in chat and receive a final confirmation by email. Recording the confirmed change, its reason and the follow-up task reduces the chance of giving different answers in different conversations. Check the information before saving; an AI draft is a starting point, not proof that a client approved something.'],
+      ['Prepare to delegate without starting over', 'When a contractor or colleague joins a project, gather the selected tasks, agreed decisions, relevant contacts and open questions in one reviewed handover. Explain what the next person may do, when it is due and where an approval is needed. You do not need to share every client conversation or a private note to give someone enough context to continue.']
+    ],
   },
   '/for-companies': {
     label: 'For companies',
@@ -85,6 +94,10 @@ const audiences: Record<string, Audience> = {
       ['Select what matters', 'Include the open tasks and decisions the covering teammate needs.'],
       ['Send for review', 'Check dates, responsibilities, and context with the reviewer.'],
       ['Pass on the work', 'The covering teammate can see the selected work once access is approved.'],
+    ],
+    additional: [
+      ['Build a consistent record across changes', 'A team can complete the immediate task yet lose the explanation for a decision when the original owner moves to another project. Save confirmed decisions alongside their reasons, task owners and dates. This helps colleagues who join later understand the context rather than relying on informal recollections. Workspace permissions still determine who can see records and conversations.'],
+      ['Cover work with clear limits', 'Before a planned absence, identify the tasks that need attention, the colleagues responsible for cover and the decisions that affect those tasks. Prepare a handover from selected records, check that it is accurate and use the approval process to grant appropriate access. The goal is to continue priority work safely while keeping unrelated or private information out of the handover.']
     ],
   },
 }
@@ -115,6 +128,7 @@ function AudiencePage({audience, authenticated}: {audience: Audience; authentica
         <ol>{audience.steps.map(([title, body], i) => <li key={title}><span aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol>
       </div>
     </section>
+    <section className="rs-section audience-extra"><div className="rs-container"><div className="public-page-sections">{audience.additional.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></div></section>
     <section className="rs-section audience-close">
       <div className="rs-container"><h2>{audience.closeHeading}</h2><Link className="rs-button" to={destination}>{action}</Link></div>
     </section>
