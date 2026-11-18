@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom'
 import {mentionAt,insertMention,bodyMentions,hasMention,mentionParts} from './chat-mentions'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { roleLabel } from '../team/team-utils'
 import { supabase } from '../../lib/supabase'
@@ -422,11 +422,28 @@ function ConversationPanel({
   onSent: () => void
 }) {
   const { profile } = useAuth()
+  const navigate = useNavigate()
   const { typing, announceTyping } = useChatTyping(id, profile?.id)
   const { refresh } = useChat()
   const [result, setResult] = useState<ChatDetail | null>(null)
   const { reactions, reactTo, reactionError, reacting } = useChatReactions(id, result?.messages.map(message => message.id) ?? [])
   const [reactionPicker, setReactionPicker] = useState<string | null>(null)
+  const [extracting,setExtracting]=useState(false)
+  const [extractError,setExtractError]=useState('')
+  const captureRequest=useRef<string|null>(null)
+  async function extractChat(message?:string){
+    if(extracting)return
+    setExtracting(true);setExtractError('');setActiveMessage(null);setReactionPicker(null)
+    captureRequest.current??=crypto.randomUUID()
+    try{
+      const {data,error}=await supabase.rpc('chat_capture_create',{p_conversation:id,p_message:message??null,p_capture:captureRequest.current})
+      if(error||!data||typeof data!=='object'||!('capture_id' in data)||typeof data.capture_id!=='string')throw error??Error('Cannot prepare chat')
+      navigate(`/app/capture?capture=${data.capture_id}&chat_draft=1`)
+    }catch(e){
+      const code=(e as {code?:string})?.code
+      setExtractError(code==='42501'?'You no longer have access to this conversation.':'Could not prepare this chat for review. Please retry.')
+    }finally{setExtracting(false)}
+  }
   const touchGesture = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
   const [activeMessage, setActiveMessage] = useState<string | null>(null)
   const [searchOpen,setSearchOpen]=useState(false)
@@ -638,8 +655,10 @@ function ConversationPanel({
           </div>
         </div>
         {result?.can_rename&&<button className="button button-secondary chat-rename"onClick={()=>{setChatName(result.title);setRenaming(v=>!v);setRenameError('')}}aria-label="Rename chat"title="Rename chat"><svg viewBox="0 0 24 24"width="18"height="18"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5ZM14 5l5 5"/></svg></button>}
+        <button type="button" className="button button-secondary chat-ai-extract" aria-label="Extract tasks and decisions from this chat" title="Draft tasks and decisions with VimbreAI" disabled={extracting||!result?.messages.length} onClick={()=>void extractChat()}><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3L12 2Z"/></svg><span>{extracting?"Preparing…":"Extract"}</span></button>
         <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>
       </header>
+      {extractError&&<p className="chat-extract-error" role="alert">{extractError}</p>}
       {searchOpen&&<ChatMessageSearch conversation={id} onJump={message=>{setSearchOpen(false);onJump(message)}} onClose={()=>setSearchOpen(false)}/>}
       {renaming&&<form className="chat-rename-form"onSubmit={e=>{e.preventDefault();if(!chatName.trim()||renameBusy)return;setRenameBusy(true);setRenameError('');void Promise.resolve(supabase.rpc('chat_rename',{p_conversation:id,p_title:chatName.trim()})).then(({error})=>{if(error){setRenameError('The chat name could not be changed.');return}setResult(r=>r?{...r,title:chatName.trim()}:r);setRenaming(false);refresh()}).finally(()=>setRenameBusy(false))}}><label>Chat name<input value={chatName}maxLength={80}required onChange={e=>setChatName(e.target.value)}disabled={renameBusy}/></label><button className="button button-primary"disabled={renameBusy}>Save name</button><button className="button button-secondary"type="button"disabled={renameBusy}onClick={()=>setRenaming(false)}>Cancel</button>{renameError&&<p role="alert">{renameError}</p>}</form>}
       {showMembers && result && (
@@ -825,6 +844,7 @@ function ConversationPanel({
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg><span>Reply</span>
               </button>
               {canEditMessage(m,profile?.id,now)&&<button type="button" aria-label="Edit message" title="Edit message" onClick={()=>startEdit(m)}><span aria-hidden="true">✎</span><span>Edit</span></button>}
+              <button type="button" aria-label="Extract tasks or decisions from this message" title="Extract with VimbreAI" disabled={extracting} onClick={()=>void extractChat(m.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg><span>Extract</span></button>
               <button type="button" aria-label="React to message" title="React" aria-expanded={reactionPicker === m.id} onClick={() => {setActiveMessage(m.id);setReactionPicker(open => open === m.id ? null : m.id)}}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 2 2.3 3 4 3s3-1 4-3"/><path d="M9 10h.01M15 10h.01"/></svg><span>React</span>
               </button>

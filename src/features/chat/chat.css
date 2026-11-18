@@ -1021,3 +1021,10 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
 @media (prefers-reduced-motion: reduce) {
   .chat-thread .chat-thread-identity .chat-members-button svg { transition: none; }
 }
+
+/* Stage 2: contextual AI extraction actions. */
+.chat-thread .chat-thread-header .chat-ai-extract{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 11px;border-radius:10px;flex-shrink:0;font-size:12px;font-weight:650;white-space:nowrap}
+.chat-thread .chat-thread-header .chat-ai-extract svg{flex:none}
+.chat-extract-error{margin:0;padding:8px 14px;background:color-mix(in srgb,#e05a47 10%,var(--surface));color:var(--text);font-size:12px}
+@media(max-width:760px){.chat-thread .chat-thread-header .chat-ai-extract{width:44px;min-width:44px;min-height:44px;padding:0}.chat-thread .chat-thread-header .chat-ai-extract span{display:none}}
+@media(max-width:420px){.chat-thread .chat-thread-header{gap:6px}.chat-thread .chat-thread-header .chat-ai-extract,.chat-thread .chat-thread-header .chat-thread-search-button{width:38px;min-width:38px}}

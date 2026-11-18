@@ -41,6 +41,10 @@ function CaptureWorkspace(){
  const [listing,setListing]=useState<{rows:CaptureSource[];count:number}|null>(null),[listError,setListError]=useState(false)
  const [loaded,setLoaded]=useState<{capture:string;data:CaptureDetail|null;error:boolean}|null>(null)
  const [sourceSaving,setSourceSaving]=useState(false)
+ const [origin,setOrigin]=useState<{can_open:boolean;changed:boolean;message_count:number;conversation_id:string;messages:{id:string;body:string;seq:number;changed:boolean}[]}|null>(null)
+ const [originError,setOriginError]=useState(false)
+ const [optionsLoaded,setOptionsLoaded]=useState(false)
+ const autoDraftStarted=useRef('')
  const [hasTranscript,setHasTranscript]=useState(false)
  const [text,setText]=useState(''),[sourceText,setSourceText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
  const [shownDrafts,setShownDrafts]=useState<Record<string,number>>({});
@@ -57,10 +61,34 @@ function CaptureWorkspace(){
  const drafts=detail?.items.filter(d=>d.status==='pending')??[],saved=detail?.items.filter(d=>d.status==='confirmed')??[]
  const showSaved=recordView||Boolean(saved.length&&!drafts.length&&!manual)
  const approved=drafts.filter(d=>accepted.includes(`${d.id}:${d.version}`))
- useEffect(()=>{let alive=true;void supabase.rpc('capture_pipeline',{p_operation:'options'}).then(({data,error})=>{if(alive){setOptionsError(Boolean(error)||!data||typeof data!=='object'||!('today' in data));if(!error&&data&&typeof data==='object'&&'today' in data)setOptions(data as unknown as CaptureOptions)}});return()=>{alive=false}},[revision])
+ useEffect(()=>{let alive=true;void supabase.rpc('capture_pipeline',{p_operation:'options'}).then(({data,error})=>{if(alive){setOptionsLoaded(true);setOptionsError(Boolean(error)||!data||typeof data!=='object'||!('today' in data));if(!error&&data&&typeof data==='object'&&'today' in data)setOptions(data as unknown as CaptureOptions)}});return()=>{alive=false}},[revision])
  useEffect(()=>{if(profile!.role==='employee')return;let alive=true;void supabase.rpc('myday_people',{p_query:'',p_page:0}).then(({data})=>{const v=data as unknown as {id:string;full_name:string;role:string;department_id:string|null}[];if(alive&&Array.isArray(v))setPeople(v.filter(r=>profile!.role==='hr_admin'||r.department_id===profile!.department_id).map(r=>({id:r.id,title:r.full_name}))) });return()=>{alive=false}},[profile])
  useEffect(()=>{let alive=true;void supabase.rpc('capture_workspace',{p_action:'list',p_data:{page,filter:historyFilter}}).then(({data,error})=>{if(alive){setListError(Boolean(error));setListing(error?null:data as unknown as {rows:CaptureSource[];count:number})}});return()=>{alive=false}},[page,historyFilter,revision])
  useEffect(()=>{if(!selected)return;let alive=true;void Promise.all([supabase.rpc('capture_workspace',{p_action:'detail',p_id:selected}),supabase.rpc('capture_pipeline',{p_operation:'duplicates',p_id:selected})]).then(([r,d])=>{if(alive){const value=r.data as unknown as CaptureDetail|null;setLoaded(previous=>({capture:selected,data:r.error&&previous?.capture===selected?previous.data:value,error:Boolean(r.error)}));if(value&&loadedSource.current!==selected){loadedSource.current=selected;setSourceText(value.source.source_text);}setDuplicates(Array.isArray(d.data)?d.data as string[]:[])}});return()=>{alive=false}},[selected,key])
+ useEffect(()=>{
+   let live=true
+   if(!selected||detail?.source.source_provider!=='vimbre_chat'){setOrigin(null);setOriginError(false);return}
+   void supabase.rpc('chat_capture_origin',{p_capture:selected}).then(({data,error})=>{
+     if(!live)return
+     setOriginError(Boolean(error))
+     setOrigin(!error&&data&&typeof data==='object'?data as typeof origin:null)
+   })
+   return()=>{live=false}
+ },[selected,detail?.source.source_provider,revision])
+ useEffect(()=>{
+   if(params.get('chat_draft')!=='1'||!selected||autoDraftStarted.current===selected||!detail||loadedSource.current!==selected||!optionsLoaded)return
+   autoDraftStarted.current=selected
+   const next=new URLSearchParams(params);next.delete('chat_draft');setParams(next,{replace:true})
+   if(!options.ai_enabled||options.remaining<1){setError('AI drafting is unavailable on your current plan. You can review this chat and add a draft manually.');return}
+   pending.current=true;setBusy(true);setMessage('Preparing AI suggestions from this chat…');setError('')
+   void runAI('capture_extract',detail.source.source_text,crypto.randomUUID(),undefined,{id:selected,redraft:false}).then(result=>{
+     if(!result.ok){setError(result.message);return}
+     trackContextGenerated('capture_extract',result.request_id,'capture')
+     setMessage('AI suggestions are ready. Review every task and decision before saving.')
+   }).catch(()=>setError('The AI draft could not be prepared. Your chat snapshot is saved for manual review.')).finally(()=>{
+     pending.current=false;setBusy(false);setRevision(value=>value+1)
+   })
+ },[selected,detail,optionsLoaded,options.ai_enabled,options.remaining,params,setParams])
  useEffect(()=>subscribeWorkspaceRefresh(()=>{if(!busy&&!sourceSaving&&!manual)setRevision(n=>n+1)}),[busy,sourceSaving,manual]);
  useEffect(()=>{if(!queueBusy||busy)return;const timer=setInterval(refresh,4000);return()=>clearInterval(timer)},[queueBusy,busy])
  useEffect(()=>{if(selected)window.scrollTo({top:0,left:0,behavior:'instant'})},[selected])
@@ -114,7 +142,8 @@ function CaptureWorkspace(){
     </fieldset></form>}
   </section>:!current?<p role="status">Loading capture…</p>:current.error&&!detail?<div className="vc-card"><p role="alert">This capture could not be loaded.</p><Button variant="secondary" onClick={refresh}>Retry capture</Button></div>:!detail?<p>This capture is unavailable for your account.</p>:<>
    <div className="vc-section-heading vc-capture-title"><div><span className="vc-chip">{detail.source.trashed_at?'Deleted':statusLabels[detail.source.status]??'Needs review'}</span><h2>{detail.source.title===sourceLabel(detail.source.source_text)?'Conversation':detail.source.title}</h2><p className="vc-note">{captureDate(detail.source.source_date)}</p></div><div className="vc-capture-actions"><Button variant="secondary" disabled={busy} title="You can find it later" onClick={()=>void archive()}>{detail.source.deleted_at?'Restore capture':'Archive'}</Button>{!detail.source.trashed_at&&<Button variant="danger" className="vc-delete-capture" disabled={busy||queueBusy} onClick={()=>void deleteCapture()}>Delete</Button>}</div></div>
-   {detail.source.deleted_at&&<p className="notice" role="status">{detail.source.trashed_at?'This capture is deleted. Restore it to make changes.':'This capture is archived. Restore it to make changes.'}</p>}
+   {detail.source.source_provider==='vimbre_chat'&&<section className="vc-chat-origin" aria-label="Chat source and review status"><div className="vc-chat-origin-heading"><strong>Chat evidence</strong><span>{origin?.message_count??'—'} selected messages</span></div><p>VimbreAI uses a private snapshot. No proposed tasks or decisions are saved until you review and confirm them.</p>{origin?.changed&&<p className="vc-chat-warning" role="status">Some source messages were edited after capture. Check the current conversation before approving.</p>}{origin&&!origin.can_open&&<p role="status">Original chat access has changed. This private capture remains available for review.</p>}{originError&&<p role="alert">Could not verify source messages. Refresh before approving.</p>}{origin?.can_open&&<><Link to={`/app/chat?conversation=${origin.conversation_id}`}>Open original conversation</Link><details><summary>View source messages ({origin.message_count})</summary><ul>{origin.messages.map(m=><li key={m.id}><Link to={`/app/chat?conversation=${origin.conversation_id}&message=${m.id}`}>Open message</Link><span>{m.body.slice(0,180)}{m.body.length>180?'…':''}</span>{m.changed&&<em>Edited after capture</em>}</li>)}</ul></details></>}</section>}
+    {detail.source.deleted_at&&<p className="notice" role="status">{detail.source.trashed_at?'This capture is deleted. Restore it to make changes.':'This capture is archived. Restore it to make changes.'}</p>}
    {current?.error&&detail&&<p role="alert">This capture could not be refreshed. <Button variant="secondary"onClick={refresh}>Retry</Button></p>}{queueBusy&&<p role="status" className="notice">Drafting this conversation. You can leave this page and return to check it.</p>}
    {detail.job?.error&&!queueBusy&&!detail.source.error&&<p role="alert" className="vc-error">{detail.job.error}</p>}
    {detail.source.error&&!error&&<div className="vc-error" role="alert"><p>Could not read: {detail.source.error}</p><Button variant="secondary" disabled={busy||options.remaining<1} onClick={()=>void draft('capture_extract',detail.source.draft_attempts>0)}>Retry</Button></div>}
