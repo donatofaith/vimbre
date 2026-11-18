@@ -11,11 +11,14 @@ export function ChatMessageSearch({conversation,onJump,onClose}:{conversation:st
    const current=++version.current;const q=query.trim()
    if(q.length<2){setHits([]);setMore(false);setBusy(false);setError('');return}
    setBusy(true);setError('')
-   const timer=setTimeout(()=>{void supabase.rpc('chat_message_search',{p_conversation:conversation,p_query:q,p_before:null}).then(({data,error:failure})=>{
-     if(version.current!==current)return
-     if(failure||!data||!Array.isArray((data as SearchResult).hits)){setError('Search failed. Please retry.');setHits([]);setMore(false)}
-     else{const result=data as SearchResult;setHits(result.hits);setMore(Boolean(result.has_more))}
-   }).catch(()=>{if(version.current===current)setError('Search failed. Please retry.')}).finally(()=>{if(version.current===current)setBusy(false)})},300)
+   const timer=setTimeout(()=>{void (async()=>{
+     try{const {data,error:failure}=await supabase.rpc('chat_message_search',{p_conversation:conversation,p_query:q,p_before:null});
+       if(version.current!==current)return;
+       if(failure||!data||!Array.isArray((data as SearchResult).hits))throw failure??Error('Search failed');
+       const result=data as SearchResult;setHits(result.hits);setMore(Boolean(result.has_more));
+     }catch{if(version.current===current){setError('Search failed. Please retry.');setHits([]);setMore(false)}}
+     finally{if(version.current===current)setBusy(false)}
+   })()},300)
    return()=>clearTimeout(timer)
  },[conversation,query])
  async function loadMore(){const last=hits.at(-1);if(!last||busy||!more)return;const current=version.current;setBusy(true);setError('')
