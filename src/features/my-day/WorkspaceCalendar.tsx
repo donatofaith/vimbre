@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useMemo,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {supabase} from '../../lib/supabase'
+import type {Json} from '../../lib/database.types'
 import {Button} from '../../components/ui/Button'
 import {calendarDay,calendarMonthDays,calendarMonthRange,calendarTime,calendarDateTime} from './calendar-utils'
 import type {CalendarData,CalendarEvent,CalendarPerson,CalendarDecision} from './calendar-utils'
@@ -16,7 +17,7 @@ function makeForm(day?:string):EventForm{
   return {id:null,title:'',kind:'meeting',details:'',start:localInput(start),end:localInput(end),reminder:'15',attendees:[],decision:''}
 }
 async function calendarCall<T>(operation:string,id:string|null=null,data:Record<string,unknown>={}):Promise<T>{
-  const result=await supabase.rpc('calendar_workspace',{p_operation:operation,p_event:id,p_data:data})
+  const result=await supabase.rpc('calendar_workspace',{p_operation:operation,p_event:id,p_data:data as Json})
   if(result.error)throw result.error
   return result.data as T
 }
