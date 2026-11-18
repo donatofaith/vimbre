@@ -30,6 +30,7 @@ export type Message = {
   mention_names: { id: string; name: string }[]
   record_path: string | null
   created_at: string
+  edited_at?: string | null
 }
 export type ChatDetail = {
   latest_seq?:number
@@ -96,4 +97,11 @@ export function messageReceipt(message:Message,members:ChatPerson[]):string{
  if(!peers.length||peers.some(p=>typeof p.last_read_seq!=='number'))return 'Sent'
  const read=peers.filter(p=>p.last_read_seq!>=message.seq).length
  return read===peers.length?'Read':read>0?`Read by ${read} of ${peers.length}`:'Sent · Unread'
+}
+
+/** Client-side hint; PostgreSQL enforces authorization and the edit window. */
+export function canEditMessage(message: Pick<Message,'sender_id'|'created_at'>, viewerId?: string, at=Date.now()): boolean {
+  const created=Date.parse(message.created_at)
+  const age=at-created
+  return Boolean(viewerId && viewerId===message.sender_id && Number.isFinite(created) && age>=0 && age<30*60_000)
 }
