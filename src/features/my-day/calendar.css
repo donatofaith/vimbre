@@ -1,0 +1,60 @@
+.wc-page{max-width:1320px;margin:0 auto;padding:28px 24px 64px;color:var(--text)}
+.wc-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.wc-heading h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.025em}
+.wc-heading p{margin:7px 0 0;font-size:14px;color:var(--muted)}
+.wc-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:14px}
+.wc-month-controls,.wc-filters{display:flex;gap:10px;align-items:center}
+.wc-month-controls h2{font-size:18px;font-weight:700;min-width:160px;margin:0;text-align:center}
+.wc-month-controls button,.wc-agenda-heading button{min-width:40px;min-height:40px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;font-size:19px}
+.wc-month-controls button.wc-today{padding:0 12px;font-size:13px}
+.wc-filters label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer}
+.wc-filters input{width:17px;height:17px;accent-color:var(--blue)}
+.wc-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,325px);gap:18px;align-items:start}
+.wc-month,.wc-agenda{border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
+.wc-weekdays,.wc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wc-weekdays{border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--blue) 4%,var(--surface))}
+.wc-weekdays strong{text-align:center;padding:12px 3px;font-weight:650;color:var(--muted);font-size:12px}
+.wc-day{min-width:0;min-height:104px;text-align:start;display:flex;flex-direction:column;gap:7px;padding:10px 7px;border:0;border-inline-end:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--text);background:transparent;cursor:pointer}
+.wc-day:hover,.wc-day:focus-visible{background:var(--blue-soft)}
+.wc-day[data-current=false]{opacity:.52}
+.wc-day[data-selected=true]{background:color-mix(in srgb,var(--blue) 11%,var(--surface));box-shadow:inset 0 0 0 2px var(--blue)}
+.wc-day-number{font-size:13px;font-weight:600;display:grid;place-items:center;width:27px;height:27px;border-radius:50%}
+.wc-day[data-today=true] .wc-day-number{background:var(--blue);color:white}
+.wc-day-items{display:grid;gap:3px;min-width:0}
+.wc-entry{font-size:10px;line-height:1.35;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:4px;padding:3px 5px;font-weight:550}
+.wc-entry-event{background:color-mix(in srgb,var(--blue) 15%,var(--surface));color:var(--text)}
+.wc-entry-task{background:color-mix(in srgb,#21a57a 15%,var(--surface));color:var(--text)}
+.wc-entry-handover{background:color-mix(in srgb,#e0a341 20%,var(--surface));color:var(--text)}
+.wc-more-count{font-size:10px;color:var(--muted)}
+.wc-agenda{padding:18px;display:grid;gap:12px;max-height:76dvh;overflow-y:auto}
+.wc-agenda-heading{display:flex;align-items:start;justify-content:space-between;gap:8px;border-bottom:1px solid var(--border);padding-bottom:12px}
+.wc-agenda-heading h2{font-size:16px;line-height:1.3;margin:0}
+.wc-agenda-heading span{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.wc-agenda-heading button{font-size:12px;min-width:68px;min-height:36px;padding:0 8px}
+.wc-agenda-item{border:1px solid var(--border);border-radius:12px;padding:12px;display:grid;gap:6px}
+.wc-category{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
+.wc-agenda-item h3{margin:0;font-size:14px;line-height:1.35}
+.wc-agenda-item p{margin:0;font-size:12px;color:var(--muted)}
+.wc-agenda-item a,.wc-agenda-item button{font-size:12px;color:var(--blue);font-weight:650;width:fit-content;border:0;background:transparent;padding:4px 0;cursor:pointer;text-decoration:none}
+.wc-empty,.wc-notice,.wc-error{font-size:13px;margin:5px 0;color:var(--muted)}
+.wc-notice{padding:12px;background:var(--blue-soft);border-radius:8px;color:var(--text)}
+.wc-error{padding:12px;background:color-mix(in srgb,#d53d36 12%,var(--surface));border-radius:8px;color:var(--text)}
+.wc-panel-overlay{position:fixed;inset:0;z-index:2000;background:rgba(10,20,36,.60);display:flex;align-items:center;justify-content:center;padding:14px}
+.wc-event-panel{width:min(470px,100%);max-height:min(88dvh,810px);overflow:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:16px;box-shadow:0 18px 60px rgba(6,20,40,.3);padding:22px;box-sizing:border-box}
+.wc-panel-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wc-panel-title h2{font-size:20px;margin:0}
+.wc-panel-title button{width:40px;min-height:40px;border:0;background:transparent;color:var(--text);font-size:24px;cursor:pointer}
+.wc-event-panel>p,.wc-event-panel li{font-size:13px;line-height:1.5}
+.wc-event-panel .wc-detail-copy{white-space:pre-wrap}
+.wc-event-form{display:grid;gap:12px;margin-top:15px}
+.wc-event-form>label{display:grid;gap:5px;font-size:12px;font-weight:650}
+.wc-event-form input:not([type=checkbox]),.wc-event-form select,.wc-event-form textarea{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--border);border-radius:9px;padding:9px 11px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.wc-event-form textarea{resize:vertical;min-height:76px}
+.wc-participants{border:1px solid var(--border);border-radius:9px;padding:10px;min-width:0}
+.wc-participants legend{font-size:12px;font-weight:650}
+.wc-participants>div{max-height:100px;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wc-participants label{font-size:12px;display:flex;align-items:center;gap:6px}
+.wc-participants p,.wc-hint{font-size:12px;color:var(--muted);margin:0}
+.wc-form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+@media(max-width:950px){.wc-layout{grid-template-columns:1fr}.wc-agenda{max-height:none}.wc-day{min-height:86px}}
+@media(max-width:640px){.wc-page{padding:18px 12px 50px}.wc-heading h1{font-size:26px}.wc-month-controls h2{min-width:122px;font-size:15px}.wc-toolbar{gap:10px}.wc-day{min-height:66px;padding:5px 2px;gap:3px}.wc-day-number{width:23px;height:23px;font-size:11px}.wc-entry{font-size:8px;padding:2px}.wc-day-items .wc-entry:nth-child(n+2){display:none}.wc-weekdays strong{font-size:10px}.wc-agenda{padding:13px}.wc-event-panel{padding:16px}}
