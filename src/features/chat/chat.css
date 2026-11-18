@@ -890,3 +890,28 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
 @media (prefers-reduced-motion: reduce) {
   .chat-message-viewport .chat-quick-actions { transition: none; }
 }
+
+/* Stage 1 chat search, message editing and accessible action targets. */
+.chat-thread-header .chat-thread-search-button{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;width:44px;min-height:44px;padding:0;font-size:30px;line-height:1}
+.chat-message-search{padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
+.chat-message-search form{display:flex;align-items:end;gap:8px}
+.chat-message-search label{display:grid;gap:4px;flex:1;min-width:0;color:var(--text);font-size:13px;font-weight:600}
+.chat-message-search input{width:100%;box-sizing:border-box;min-width:0;min-height:44px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}
+.chat-message-search form>button{min-width:44px;min-height:44px}
+.chat-message-search-results{max-height:min(34dvh,310px);overflow:auto;margin-top:8px}
+.chat-message-search-results p{font-size:13px;color:var(--muted);margin:8px 0}
+.chat-message-search-results ul{list-style:none;margin:0;padding:0}
+.chat-message-search-results li+li{border-top:1px solid var(--border)}
+.chat-message-search-hit{display:block;width:100%;padding:10px 8px;text-align:start;border:0;border-radius:8px;background:transparent;color:var(--text);cursor:pointer}
+.chat-message-search-hit:hover,.chat-message-search-hit:focus-visible{background:var(--blue-soft)}
+.chat-message-search-hit strong{font-size:13px}
+.chat-message-search-hit time{color:var(--muted);font-size:12px;margin-inline-start:10px}
+.chat-message-search-hit span{display:block;margin-top:4px;font-size:13px;overflow-wrap:anywhere}
+.chat-message-search-more{width:100%;min-height:44px}
+.chat-edited-label{color:var(--muted);font-size:11px;font-style:italic}
+.chat-inline-editor{display:grid;gap:8px;min-width:min(62vw,280px);max-width:100%}
+.chat-inline-editor textarea{box-sizing:border-box;width:100%;min-height:72px;max-height:200px;resize:vertical;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff;color:#0b1424;font:inherit;font-size:16px}
+.chat-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
+.chat-edit-actions button{min-height:40px;font-size:13px}
+.chat-inline-editor .field-error{color:#b42318;font-size:12px}
+@media(max-width:760px){.chat-message-search{padding:10px 12px}.chat-message-search-results{max-height:28dvh}.chat-inline-editor{min-width:min(66vw,250px)}}
