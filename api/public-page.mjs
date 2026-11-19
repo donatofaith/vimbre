@@ -1,5 +1,5 @@
 import { sitemapXml } from "../server/public-sitemap.mjs";
-import {publishedCmsPages,cmsPath,cmsHtml,cmsNavigation} from "../server/website-pages.mjs";
+import {publishedCmsPages,cmsPath,cmsHtml,cmsNavigation,injectCmsNav} from "../server/website-pages.mjs";
 import { readFileSync } from "node:fs";
 import { readMarketingRelease } from "../server/marketing-release.mjs";
 import {
@@ -91,7 +91,7 @@ export default async function handler(req, res) {
     }
     res.setHeader("Content-Type", "text/html; charset=utf-8");
     return res.end(
-      req.method === "HEAD" ? "" : renderMarketing(pages[path], path, c),
+      req.method === "HEAD" ? "" : renderMarketing(injectCmsNav(pages[path],await publishedCmsPages().catch(()=>[])), path, c),
     );
   } catch {
     res.statusCode = 503;
