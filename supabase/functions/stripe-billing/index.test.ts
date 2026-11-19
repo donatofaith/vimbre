@@ -1,6 +1,6 @@
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest'
 import {livePlans} from './live-catalog'
-const mocks=vi.hoisted(()=>({rpc:vi.fn(),retrieve:vi.fn(),verify:vi.fn(),auth:vi.fn(),listSubscriptions:vi.fn(),listCheckout:vi.fn(),createCheckout:vi.fn(),expireCheckout:vi.fn(),price:vi.fn()}))
+const mocks=vi.hoisted(()=>({rpc:vi.fn(),retrieve:vi.fn(),verify:vi.fn(),auth:vi.fn(),listSubscriptions:vi.fn(),listCheckout:vi.fn(),createCheckout:vi.fn(),expireCheckout:vi.fn(),price:vi.fn(),coupon:vi.fn()}))
 vi.mock('@supabase/supabase-js',()=>({createClient:()=>({rpc:mocks.rpc,auth:{getUser:mocks.auth}})}))
 vi.mock('stripe',()=>({default:class{
  static createFetchHttpClient(){return {}}
@@ -8,19 +8,21 @@ vi.mock('stripe',()=>({default:class{
  subscriptions={retrieve:mocks.retrieve,list:mocks.listSubscriptions}
  checkout={sessions:{list:mocks.listCheckout,create:mocks.createCheckout,expire:mocks.expireCheckout}}
  prices={retrieve:mocks.price}
+ coupons={retrieve:mocks.coupon}
  webhooks={constructEventAsync:mocks.verify}
 }}))
 let handler:(req:Request)=>Promise<Response>
+let cyberEnabled=false
 beforeEach(async()=>{
- vi.resetModules();vi.clearAllMocks()
- vi.stubGlobal('Deno',{env:{get:(name:string)=>name==='STRIPE_LIVE_SECRET_KEY'?'rk_live_fixture':name==='STRIPE_SECRET_KEY'?'rk_test_fixture':'fixture'},serve:(callback:typeof handler)=>{handler=callback}})
+ vi.resetModules();vi.clearAllMocks();cyberEnabled=false
+ vi.stubGlobal('Deno',{env:{get:(name:string)=>name==='STRIPE_LIVE_SECRET_KEY'?'rk_live_fixture':name==='CYBER_MONDAY_ENABLED'?(cyberEnabled?'true':'false'):name==='CYBER_MONDAY_COUPON_ID'?'cyber_monday_coupon':name==='STRIPE_SECRET_KEY'?'rk_test_fixture':'fixture'},serve:(callback:typeof handler)=>{handler=callback}})
  mocks.rpc.mockResolvedValue({data:{ok:true},error:null})
  const p=livePlans.starter
  mocks.retrieve.mockResolvedValue({id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'active',metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},items:{data:[{quantity:1,price:{id:p.price,currency:'gbp',unit_amount:p.amount,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},discounts:[],cancel_at_period_end:false})
  mocks.verify.mockResolvedValue({id:'evt_fixture',type:'customer.subscription.updated',created:1793577600,livemode:true,data:{object:{id:'sub_fixture'}}})
  await import('./index')
 })
-afterEach(()=>vi.unstubAllGlobals())
+afterEach(()=>{vi.unstubAllGlobals();vi.useRealTimers()})
 const request=(path='live-webhook')=>new Request('https://fixture.invalid/stripe-billing/'+path,{method:'POST',body:'signed fixture',headers:{'stripe-signature':'fixture'}})
 describe('billing webhook bridge',()=>{
  it('syncs customer billing before the staff copy',async()=>{expect((await handler(request())).status).toBe(200);expect(mocks.rpc.mock.calls.map(call=>call[0])).toEqual(['billing_live_backend','console_billing_sync'])})
@@ -37,6 +39,7 @@ function checkoutFixture(trialConsumed = false) {
  mocks.listSubscriptions.mockResolvedValue({data:[],has_more:false})
  mocks.listCheckout.mockResolvedValue({data:[],has_more:false})
  mocks.createCheckout.mockResolvedValue({url:'https://checkout.stripe.com/fixture'})
+ mocks.coupon.mockResolvedValue({valid:true,livemode:true,percent_off:50,duration:'repeating',duration_in_months:1,redeem_by:Date.parse('2026-12-01T00:00:00Z')/1000})
  mocks.price.mockImplementation(async(id:string)=>{
   const plan=Object.values(livePlans).find(candidate=>candidate.price===id)!
   return {livemode:true,unit_amount:plan.amount,currency:'gbp',recurring:{interval:'month'}}
@@ -87,5 +90,50 @@ describe('14-day paid-plan trial policy',()=>{
   const response=await checkout('starter')
   expect(await response.json()).toEqual({url:matching.url})
   expect(mocks.createCheckout).toHaveBeenCalledTimes(1)
+ })
+})
+
+describe('Cyber Monday trial-safe checkout',()=>{
+ it.each(['starter','growth','business'])('reserves a 50% offer for %s without changing the free trial',async(plan)=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  expect((await checkout(plan)).status).toBe(200)
+  expect(mocks.coupon).toHaveBeenCalledWith('cyber_monday_coupon')
+  expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
+   discounts:[{coupon:'cyber_monday_coupon'}],allow_promotion_codes:false,
+   payment_method_collection:'if_required',
+   metadata:expect.objectContaining({offer:'cyber-monday-2026-trial',plan}),
+   subscription_data:expect.objectContaining({
+    trial_period_days:14,trial_settings:{end_behavior:{missing_payment_method:'cancel'}}
+   })
+  }),expect.objectContaining({idempotencyKey:expect.stringContaining('cyber-monday-2026-trial')}))
+ })
+ it('preserves original Checkout on December 1',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  expect((await checkout('starter')).status).toBe(200)
+  expect(mocks.coupon).not.toHaveBeenCalled()
+  expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
+   allow_promotion_codes:true,payment_method_collection:'if_required',
+   metadata:expect.objectContaining({offer:'fourteen-day-no-card-v1'})
+  }),expect.anything())
+ })
+ it('fails closed for unexpected coupon duration before claiming checkout',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  mocks.coupon.mockResolvedValue({valid:true,livemode:true,percent_off:50,duration:'once',redeem_by:Date.parse('2026-12-01T00:00:00Z')/1000})
+  const response=await checkout('starter')
+  expect(response.status).toBe(503)
+  expect(mocks.createCheckout).not.toHaveBeenCalled()
+  expect(mocks.rpc.mock.calls.every(call=>call[1]?.p_operation!=='checkout_claim')).toBe(true)
+ })
+ it('keeps previously consumed-trial subscriptions card-required',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T08:00:00Z'));cyberEnabled=true
+  checkoutFixture(true)
+  expect((await checkout('starter')).status).toBe(200)
+  const p=mocks.createCheckout.mock.calls[0][0]
+  expect(p.payment_method_collection).toBe('always')
+  expect(p.subscription_data).not.toHaveProperty('trial_period_days')
+  expect(p.discounts).toEqual([{coupon:'cyber_monday_coupon'}])
  })
 })
