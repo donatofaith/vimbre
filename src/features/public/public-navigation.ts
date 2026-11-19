@@ -1,7 +1,7 @@
 export const homeSections = {
-  product: '/#product',
-  howItWorks: '/#product-demo',
+  product: '/#product-demo',
+  howItWorks: '/#how-it-works',
   pricing: '/#pricing',
   faq: '/#questions',
-  integrations: '/#integrations',
+  integrations: '/integrations',
 } as const

@@ -473,3 +473,34 @@
 .rf-blog .blog-rich-content blockquote{padding:12px 18px;margin:15px 0;border-left:3px solid #2563eb;background:#f3f6fb}
 .rf-blog .blog-rich-content a{text-decoration:underline;color:#2563eb}
 @media(max-width:600px){.rf-blog .blog-rich-content{overflow-x:auto}.rf-blog .blog-rich-content table{font-size:12px}.rf-blog .blog-rich-content th,.rf-blog .blog-rich-content td{padding:8px}}
+
+/* Single-post layout: remove doubled outer/inner section padding above the back link. */
+.rs-site[data-theme] > main.rs-section.rs-blog-article-main {
+  padding-top: clamp(16px, 2.6vw, 32px);
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+.rs-site[data-theme] .rf-blog:not(.rf-blog-index) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.rs-site .rf-blog:not(.rf-blog-index) > article > .rs-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin: 0 0 6px;
+}
+.rs-site .rf-blog:not(.rf-blog-index) > article > h1 {
+  margin: 12px 0 16px;
+}
+.rs-site .rf-blog:not(.rf-blog-index) > article > .rf-blog-description {
+  margin-top: 10px;
+}
+@media(max-width:767px) {
+  .rs-site[data-theme] > main.rs-section.rs-blog-article-main {
+    padding-top: 12px;
+    padding-bottom: 48px;
+  }
+  .rs-site .rf-blog:not(.rf-blog-index) > article > h1 {
+    margin: 10px 0 14px;
+  }
+}

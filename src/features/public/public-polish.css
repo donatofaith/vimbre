@@ -337,3 +337,13 @@
   }
   .rs-site[data-theme] .rs-header .rs-blog-shortcut[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
 }
+
+/* Informational page openings should not inherit the generous full-section spacing. */
+.rs-site[data-theme] main > .public-page-intro.rs-section,
+.rs-site[data-theme] main > .cms-page.rs-section {
+  padding-top: clamp(28px, 4vw, 52px);
+}
+@media(max-width:767px) {
+  .rs-site[data-theme] main > .public-page-intro.rs-section,
+  .rs-site[data-theme] main > .cms-page.rs-section { padding-top: 24px; }
+}
