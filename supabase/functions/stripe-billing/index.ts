@@ -121,7 +121,9 @@ return async(req:Request)=>{
    if(subscriptions.has_more||subscriptions.data.some(s=>!['canceled','incomplete_expired'].includes(s.status)))return Response.json({error:'A subscription already exists. Use Manage billing.'},{status:409,headers})
    const existing=await stripe.checkout.sessions.list({customer:customerId,status:'open',limit:100})
    const startsFreeTrial=!sandbox&&!account.trial_consumed
-   const cyber=cyberCheckoutEligibility({sandbox,enabled:Deno.env.get('CYBER_MONDAY_ENABLED')==='true',couponId:Deno.env.get('CYBER_MONDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()})
+   // Sandbox simulation can run before campaign day; live eligibility remains date-gated.
+   const sandboxPreview=sandbox&&Deno.env.get('CYBER_MONDAY_SANDBOX_ENABLED')==='true'
+   const cyber=cyberCheckoutEligibility({sandbox,sandboxPreview,enabled:sandbox?sandboxPreview:Deno.env.get('CYBER_MONDAY_ENABLED')==='true',couponId:Deno.env.get(sandbox?'CYBER_MONDAY_SANDBOX_COUPON_ID':'CYBER_MONDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()})
    const offer=sandbox?'sandbox':cyber?cyber.id+(startsFreeTrial?'-trial':'-paid'):startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
@@ -132,7 +134,7 @@ return async(req:Request)=>{
    if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==plan.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!=='month')throw Error('price_mismatch')
    if(cyber){
      const coupon=await stripe.coupons.retrieve(cyber.couponId)
-     if('deleted' in coupon || !isValidCyberCoupon(coupon))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
+     if('deleted' in coupon || !isValidCyberCoupon(coupon,!sandbox))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
    }
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
    const trialEnd=sandbox?remainingTrial(account.trial_ends_at):undefined
