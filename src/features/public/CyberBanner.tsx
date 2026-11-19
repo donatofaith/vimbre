@@ -21,7 +21,7 @@ export function CyberBanner(){
    {preview&&!live&&<span className="cyber-preview-tag">Preview only</span>}
    <strong>{line===0?'Cyber Monday · 50% off your first paid month':'14-day free trial · No card required'}</strong>
    <span className="cyber-bar-time">{live?('Ends in '+Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m'):'30 November 2026 · London time'}</span>
-   <Link to="/cyber-monday" className="cyber-bar-link">See offer →</Link>
+   <Link to={preview&&!live?"/cyber-monday?cyber_preview=1":"/cyber-monday"} className="cyber-bar-link">See offer →</Link>
    <button type="button" aria-label="Dismiss Cyber Monday announcement" onClick={()=>{window.sessionStorage.setItem('vimbre-cyber-monday-dismissed','yes');setDismissed(true)}}>×</button>
   </div>
  </div>
