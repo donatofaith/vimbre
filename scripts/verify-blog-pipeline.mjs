@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {blogContent} from '../server/website-blog.mjs'
 import {blogRichHtml} from '../src/lib/blog-rich.mjs'
+import {blogStructuredDataScript} from '../src/lib/public-structured-data.mjs'
 import handler from '../api/blog.mjs'
 
 const rich = '@vimbre-rich-v1:'+JSON.stringify({blocks:[
@@ -40,4 +41,13 @@ await handler({method:'GET',url:'/api/blog?format=capabilities'}, {
 assert.equal(status,200,'Blog capability endpoint must return 200')
 assert.equal(JSON.parse(payload).rich_text_version,1,'Console must detect the matching rich-text renderer')
 assert.equal(headers['access-control-allow-origin'],'*','Capability checks must work across console and website domains')
+
+// Blog schema has one designated head script even when FAQ data is present.
+const withFaq={...post,faq:[{question:'Where does context go?',answer:'Into the shared record.'}]}
+const oneGraph=blogStructuredDataScript(withFaq)
+assert.equal((oneGraph.match(/id="vimbre-blog-schema"/g)??[]).length,1)
+assert.equal((oneGraph.match(/"@type":"FAQPage"/g)??[]).length,1)
+assert.equal((oneGraph.match(/"@type":"BlogPosting"/g)??[]).length,1)
+const headShell=(shell.match(/id="vimbre-blog-schema"/g)??[]).length
+assert.equal(headShell,1,'Prerendered blog shell must include exactly one JSON-LD graph')
 console.log('Blog publication pipeline checks passed (rendering, navigation, fixture, security, capabilities).')
