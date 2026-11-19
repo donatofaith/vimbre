@@ -3,6 +3,7 @@ import {createClient} from '@supabase/supabase-js'
 import {plans as sandboxPlans,PORTAL_CONFIGURATION as sandboxPortal,STRIPE_ACCOUNT as sandboxAccount,remainingTrial,TRIAL_DAYS as LIVE_TRIAL_DAYS,type Plan} from './catalog.ts'
 import {livePlans,LIVE_ACCOUNT,LIVE_PORTAL,LIVE_CHECKOUT_ENABLED} from './live-catalog.ts'
 import {consoleProjection} from './console-projection.ts'
+import {cyberCheckoutEligibility,isValidCyberCoupon} from './cyber-monday.ts'
 const TRIAL_OFFER_VERSION = 'fourteen-day-no-card-v1'
 const noCardTrial = {
  payment_method_collection: 'if_required' as const,
@@ -120,7 +121,8 @@ return async(req:Request)=>{
    if(subscriptions.has_more||subscriptions.data.some(s=>!['canceled','incomplete_expired'].includes(s.status)))return Response.json({error:'A subscription already exists. Use Manage billing.'},{status:409,headers})
    const existing=await stripe.checkout.sessions.list({customer:customerId,status:'open',limit:100})
    const startsFreeTrial=!sandbox&&!account.trial_consumed
-   const offer=sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
+   const cyber=cyberCheckoutEligibility({sandbox,enabled:Deno.env.get('CYBER_MONDAY_ENABLED')==='true',couponId:Deno.env.get('CYBER_MONDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()})
+   const offer=sandbox?'sandbox':cyber?cyber.id+(startsFreeTrial?'-trial':'-paid'):startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
    const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&session.url)
@@ -128,6 +130,10 @@ return async(req:Request)=>{
    for(const session of owned)await stripe.checkout.sessions.expire(session.id)
    const providerPrice=await stripe.prices.retrieve(plan.price)
    if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==plan.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!=='month')throw Error('price_mismatch')
+   if(cyber){
+     const coupon=await stripe.coupons.retrieve(cyber.couponId)
+     if(!isValidCyberCoupon(coupon))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
+   }
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
    const trialEnd=sandbox?remainingTrial(account.trial_ends_at):undefined
    // Stripe requires at least 48 hours for a trial Checkout. Shorter remaining trials stay local;
@@ -136,13 +142,13 @@ return async(req:Request)=>{
    const suffix=account.checkout_token.replaceAll('-','').slice(0,8).split('').map((c:string)=>String.fromCharCode(97+parseInt(c,16))).join('')
    if(startsFreeTrial!==(!sandbox&&!account.trial_consumed))return Response.json({error:'Trial eligibility changed. Reopen billing and try again.'},{status:409,headers})
    const session=await stripe.checkout.sessions.create({
-    mode:'subscription',allow_promotion_codes:true,customer:customerId,
+    mode:'subscription',...(cyber?{discounts:[{coupon:cyber.couponId}],allow_promotion_codes:false}:{allow_promotion_codes:true}),customer:customerId,
     line_items:[{price:plan.price,quantity:1}],
     payment_method_collection:startsFreeTrial?noCardTrial.payment_method_collection:'always',
     client_reference_id:account.company_id,
     metadata:{application:'vimbre',company_id:account.company_id,offer,plan:input.plan},
     subscription_data:{
-     metadata:{application:'vimbre',company_id:account.company_id},billing_mode:{type:'flexible'},
+     metadata:{application:'vimbre',company_id:account.company_id,...(cyber?{campaign:cyber.id}:{})},billing_mode:{type:'flexible'},
      ...(startsFreeTrial?noCardTrial.subscription_data:trialEnd?{trial_end:trialEnd,trial_settings:noCardTrial.subscription_data.trial_settings}:{}),
     },
     success_url:returnUrl+(sandbox?'&':'?')+'checkout=returned',cancel_url:returnUrl,
