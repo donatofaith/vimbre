@@ -138,3 +138,64 @@ describe('Cyber Monday trial-safe checkout',()=>{
   expect(p.discounts).toEqual([{coupon:'cyber_monday_coupon'}])
  })
 })
+
+
+describe('live invoice and subscription webhook lifecycle',()=>{
+ const invoice=(status:'paid'|'open',paid:number)=>({
+  id:'in_test_fixture',livemode:true,customer:'cus_fixture',
+  parent:{subscription_details:{subscription:'sub_fixture'}},
+  currency:'gbp',amount_due:status==='paid'?paid:2900,amount_paid:paid,
+  status,attempt_count:status==='paid'?1:2,due_date:null,
+  status_transitions:{paid_at:status==='paid'?1793577650:null},
+  hosted_invoice_url:'https://invoice.stripe.com/i/fixture'
+ })
+ it('projects a successfully paid invoice using verified invoice totals',async()=>{
+  const i=invoice('paid',2900)
+  mocks.verify.mockResolvedValue({id:'evt_invoice_paid_fixture',type:'invoice.paid',created:1793577601,livemode:true,data:{object:i}})
+  const response=await handler(request())
+  expect(response.status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.invoice).toMatchObject({id:'in_test_fixture',amount_due_minor:2900,amount_paid_minor:2900,status:'paid'})
+  expect(projection?.subscription.status).toBe('active')
+ })
+ it('preserves a failed invoice amount without pretending payment was received',async()=>{
+  const i=invoice('open',0)
+  mocks.verify.mockResolvedValue({id:'evt_invoice_failed_fixture',type:'invoice.payment_failed',created:1793577602,livemode:true,data:{object:i}})
+  const response=await handler(request())
+  expect(response.status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.invoice).toMatchObject({amount_due_minor:2900,amount_paid_minor:0,status:'open',attempt_count:2})
+ })
+ it('reports the true discounted invoice amount without counting list-price revenue',async()=>{
+  mocks.retrieve.mockImplementation(async()=>({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'active',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},
+   items:{data:[{quantity:1,price:{id:livePlans.starter.price,currency:'gbp',unit_amount:2900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:['di_cyber_monday'],cancel_at_period_end:false,cancellation_details:{reason:null}
+  }))
+  const i=invoice('paid',1450)
+  mocks.verify.mockResolvedValue({id:'evt_cyber_invoice_fixture',type:'invoice.paid',created:1793577603,livemode:true,data:{object:i}})
+  expect((await handler(request())).status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.subscription.status).toBe('unknown')
+  expect(projection?.invoice).toMatchObject({amount_due_minor:1450,amount_paid_minor:1450,status:'paid'})
+ })
+ it('projects cancelled subscriptions as cancelled, not live MRR',async()=>{
+  mocks.retrieve.mockImplementation(async()=>({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'canceled',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},
+   items:{data:[{quantity:1,price:{id:livePlans.starter.price,currency:'gbp',unit_amount:2900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:[],cancel_at_period_end:false,cancellation_details:{reason:'cancellation_requested'}
+  }))
+  mocks.verify.mockResolvedValue({id:'evt_subscription_deleted_fixture',type:'customer.subscription.deleted',created:1793577604,livemode:true,data:{object:{id:'sub_fixture'}}})
+  expect((await handler(request())).status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.subscription.status).toBe('canceled')
+ })
+ it('requests a retry rather than linking an invoice to another subscription',async()=>{
+  const i={...invoice('paid',2900),parent:{subscription_details:{subscription:'sub_other'}}}
+  mocks.verify.mockResolvedValue({id:'evt_cross_invoice_fixture',type:'invoice.paid',created:1793577605,livemode:true,data:{object:i}})
+  expect((await handler(request())).status).toBe(503)
+  expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)
+ })
+})
