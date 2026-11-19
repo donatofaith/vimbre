@@ -4,9 +4,11 @@ import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
 import {homeSections} from './public-navigation'
 import { BrandLogo } from '../../components/ui/BrandLogo'
+import {useCmsNavigation} from './use-cms-navigation'
 
 export function LandingHeader({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const {pathname}=useLocation()
+  const cmsNavigation=useCmsNavigation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const menu = useRef<HTMLButtonElement>(null)
@@ -29,6 +31,7 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
         {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', '/integrations']].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
         <Link to="/blog" aria-current={pathname.startsWith('/blog')?'page':undefined} onClick={()=>setMenuOpen(false)}>Blog</Link>
+        {cmsNavigation.header.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?"page":undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
       </nav>
       <div className="rs-header-actions">
         <Link className="rs-blog-shortcut" to="/blog" aria-label="Vimbre Blog" aria-current={pathname.startsWith('/blog')?'page':undefined}>Blog</Link>

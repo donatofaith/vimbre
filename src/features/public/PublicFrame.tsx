@@ -4,6 +4,7 @@ import {useEffect,useRef} from 'react'
 import type {ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {LandingHeader} from './LandingHeader'
+import {useCmsNavigation} from './use-cms-navigation'
 import {CyberBanner} from './CyberBanner'
 import './cyber-monday.css'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
@@ -44,6 +45,7 @@ const footerGroups = [
 ]
 
 function PublicFooter() {
+  const cmsNavigation=useCmsNavigation()
   return <footer className="rs-footer marketing-footer">
     <div className="rs-container">
       <div className="rs-footer-top">
@@ -59,6 +61,7 @@ function PublicFooter() {
             {group.links.map(([label, to]) => <li key={to}><Link to={to}>{label}</Link></li>)}
             </ul>
           </div>)}
+          {cmsNavigation.footer.length>0&&<div className="public-footer-group"><h2>More pages</h2><ul>{cmsNavigation.footer.map(item=><li key={item.path}><Link to={item.path}>{item.label}</Link></li>)}</ul></div>}
         </nav>
       </div>
       <div className="public-footer-bottom">

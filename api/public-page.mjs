@@ -1,4 +1,5 @@
 import { sitemapXml } from "../server/public-sitemap.mjs";
+import {publishedCmsPages,cmsPath,cmsHtml,cmsNavigation} from "../server/website-pages.mjs";
 import { readFileSync } from "node:fs";
 import { readMarketingRelease } from "../server/marketing-release.mjs";
 import {
@@ -59,13 +60,28 @@ export default async function handler(req, res) {
           posts = JSON.parse(readFileSync(new URL("./generated/blog-preview-posts.json", import.meta.url), "utf8"));
         }
       }
+      let cmsPages=[];
+      try{cmsPages=await publishedCmsPages()}catch{cmsPages=[]}
       const indexable = (path) =>
         !(c?.sitemapExcludes ?? []).some((pattern) => matches(path, pattern)) &&
         !c?.pages?.[path]?.robots?.startsWith("noindex") &&
         !c?.redirects?.some((redirect) => redirect.from === path);
-      const paths = [...Object.keys(pages), "/blog"].filter(indexable);
+      const cmsPaths=cmsPages.filter(page=>page.includeInSitemap!==false&&!String(page.robots||"").startsWith("noindex")).map(page=>"/"+page.slug);
+      const paths = [...Object.keys(pages), "/blog",...cmsPaths].filter(indexable);
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       return res.end(req.method === "HEAD" ? "" : sitemapXml(paths, posts.filter((post) => indexable("/blog/" + post.slug))));
+    }
+    if (!Object.hasOwn(pages, path) && cmsPath(path)) {
+      const slug=path.slice(1),[record,allRecords]=await Promise.all([publishedCmsPages(slug),publishedCmsPages()]);
+      if(record){
+        let shell=readFileSync(new URL("./generated/cms-shell.html",import.meta.url),"utf8");
+        const navigation={header:cmsNavigation(allRecords,"header"),footer:cmsNavigation(allRecords,"footer")};
+        let html=cmsHtml(shell,record,navigation);
+        html=html.replace("</head>",()=>'<script>window.__VIMBRE_CMS_PAGE__='+JSON.stringify(record).replaceAll("<","\\u003c")+"</script></head>");
+        res.statusCode=200;res.setHeader("Content-Type","text/html; charset=utf-8");
+        if(String(record.robots||"").startsWith("noindex"))res.setHeader("X-Robots-Tag","noindex");
+        return res.end(req.method==="HEAD"?"":renderMarketing(html,path,c));
+      }
     }
     if (!Object.hasOwn(pages, path)) {
       res.statusCode = 404;

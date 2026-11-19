@@ -5,6 +5,7 @@ import {AnalyticsConsent} from '../features/analytics/AnalyticsConsent'
 import { UIPreview } from '../components/ui/UIPreview'
 import { MenuLifecycle } from '../components/ui/MenuLifecycle'
 const PublicPage=lazy(()=>import('../features/public/PublicPage').then(module=>({default:module.PublicPage})))
+const CmsPage=lazy(()=>import('../features/public/CmsPage').then(module=>({default:module.CmsPage})))
 const RoleGuidePage = lazy(() => import('../features/records/RoleGuide').then(module => ({default:module.RoleGuidePage})))
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
@@ -268,16 +269,8 @@ export function App() {
             </Route>
           </Route>
 
-          <Route
-            path="*"
-            element={
-              <main className="standalone">
-                <h1 tabIndex={-1}>Page not found</h1>
-                <p>We could not find that page.</p>
-                <Link to="/">Go to the homepage</Link>
-              </main>
-            }
-          />
+          <Route path="/:cmsSlug" element={<CmsPage/>}/>
+          <Route path="*" element={<main className="standalone"><h1>Page not found</h1><Link to="/">Go to the homepage</Link></main>}/>
         </Routes>
       </Suspense>
     </>

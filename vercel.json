@@ -215,7 +215,12 @@
   "redirects": [
     {
       "source": "/:path(.*)",
-      "has": [{ "type": "host", "value": "www.vimbre.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.vimbre.com"
+        }
+      ],
       "destination": "https://vimbre.com/:path",
       "statusCode": 301
     },
@@ -282,6 +287,9 @@
     "api/marketing-admin.mjs": {
       "includeFiles": "api/generated/**",
       "maxDuration": 60
+    },
+    "api/cms-pages.mjs": {
+      "maxDuration": 15
     }
   }
 }
