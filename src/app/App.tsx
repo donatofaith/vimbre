@@ -15,6 +15,7 @@ import { RequireAuth } from '../features/auth/AuthProvider'
 import { CompanySettings } from '../features/team/CompanySettings'
 import {BillingSettings} from '../features/billing/BillingSettings'
 import { BlogRoute } from '../features/public/BlogPage'
+import {CyberMondayPage} from '../features/public/CyberMondayPage'
 import { HomePage } from '../features/public/HomePage'
 import { HelpPage } from '../features/support/HelpPage'
 import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
@@ -186,6 +187,7 @@ export function App() {
       <Route path="/handover-share" element={<SharedHandoverPage/>}/>
           <Route path="/" element={<HomePage />} />
           <Route path="/tour" element={<Navigate replace to="/#product-demo"/>}/>{Object.keys(publicPages).map(path=><Route key={path} path={path} element={<PublicPage/>}/>)}
+          <Route path="/cyber-monday" element={<CyberMondayPage/>}/>
           <Route path="/careers" element={<CareersPage/>}/><Route path="/blog" element={<BlogRoute/>}/>
           <Route path="/blog/:slug" element={<BlogRoute/>}/>
           <Route path="/privacy" element={<LegalPage page="privacy" />} />

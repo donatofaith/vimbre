@@ -1,0 +1,28 @@
+/* Cyber Monday is isolated from normal Vimbre navigation styles. */
+.cyber-bar{position:relative;z-index:31;background:#0b1424;color:#fff;font-size:13px}
+.cyber-bar-inner{width:min(1200px,calc(100% - 32px));margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 16px;min-height:47px;padding:5px 0}
+.cyber-bar strong{font-size:13px;color:#fff}
+.cyber-bar-time{color:#c5d3e9;font-size:12px}
+.cyber-preview-tag{border:1px solid #8195b2;border-radius:5px;padding:4px 7px;font-size:10px;text-transform:uppercase;color:#e5edff;font-weight:700}
+.cyber-bar-link{color:#fff!important;text-decoration:underline!important;text-underline-offset:3px;font-weight:700;white-space:nowrap;min-height:35px;display:inline-flex;align-items:center}
+.cyber-bar-inner button{margin-left:auto;background:transparent;color:#fff;border:0;min-width:38px;min-height:40px;font-size:23px;cursor:pointer}
+.cyber-discount-note{font-weight:650!important;color:#2563eb!important;font-size:12px!important;margin:7px 0!important}
+.cyber-struck{text-decoration:line-through;opacity:.65;font-size:.65em;margin-left:8px}
+.cyber-page{padding:68px 22px 100px;background:linear-gradient(140deg,#f3f6fb,#fff);color:#0b1424}
+.cyber-page-inner{max-width:1160px;margin:0 auto}
+.cyber-eyebrow{font-size:12px;color:#2563eb;font-weight:700;text-transform:uppercase;letter-spacing:.12em}
+.cyber-page h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.045em;line-height:1.1;max-width:850px;margin:22px 0}
+.cyber-intro{max-width:780px;font-size:18px;line-height:1.6;color:#44566f}
+.cyber-status{display:inline-block;padding:11px 15px;border-radius:9px;background:#eaf1ff;color:#2456a1;font-size:13px;font-weight:700;margin:22px 0}
+.cyber-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.cyber-card{background:#fff;border:1px solid #d7e1ee;border-radius:16px;padding:26px;box-shadow:0 6px 25px rgba(11,20,36,.045)}
+.cyber-tag{font-size:12px;font-weight:700;color:#2355a4;background:#eaf1ff;border-radius:5px;padding:7px 9px}
+.cyber-card h2{font-size:28px;margin:22px 0 8px}
+.cyber-price{font-size:35px;font-weight:800;letter-spacing:-.04em;margin:7px 0}
+.cyber-price small{font-size:13px;font-weight:500;letter-spacing:0}
+.cyber-card p{color:#44566f;font-size:14px}
+.cyber-card a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:28px;border-radius:8px;background:#2563eb;color:#fff!important;text-decoration:none!important;font-weight:700}
+.cyber-terms{max-width:850px;margin-top:55px;line-height:1.6}.cyber-terms h2{font-size:28px}.cyber-terms p{font-size:14px;color:#44566f}
+.cyber-warning{border:1px solid #eccf94;border-radius:8px;padding:12px;background:#fff8e9;color:#865b13!important}
+@media(max-width:767px){.cyber-cards{grid-template-columns:1fr}.cyber-page{padding:36px 16px 70px}.cyber-bar-inner{justify-content:flex-start;padding:8px 0}.cyber-bar strong{flex:1 1 62%}.cyber-bar-inner button{position:absolute;right:2px;top:4px}}
+@media(prefers-reduced-motion:reduce){.cyber-bar *{animation:none!important;transition:none!important}}

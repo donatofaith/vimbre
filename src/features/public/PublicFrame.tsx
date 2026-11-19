@@ -4,6 +4,8 @@ import {useEffect,useRef} from 'react'
 import type {ReactNode} from 'react'
 import {Link,useLocation} from 'react-router-dom'
 import {LandingHeader} from './LandingHeader'
+import {CyberBanner} from './CyberBanner'
+import './cyber-monday.css'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
 import './landing.css'
 import './public-pages.css'
@@ -32,7 +34,7 @@ export function PublicFrame({children,authenticated=false,loading=false,homepage
     main.current.querySelectorAll(cards).forEach(card => observer.observe(card))
     return () => { observer.disconnect(); stop(); media.removeEventListener('change', stop) }
   }, [pathname])
-  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
+  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><CyberBanner/><LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
 }
 
 const footerGroups = [
