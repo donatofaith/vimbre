@@ -124,7 +124,7 @@ return async(req:Request)=>{
    // Sandbox simulation can run before campaign day; live eligibility remains date-gated.
    const sandboxPreview=sandbox&&Deno.env.get('CYBER_MONDAY_SANDBOX_ENABLED')==='true'
    const cyber=cyberCheckoutEligibility({sandbox,sandboxPreview,enabled:sandbox?sandboxPreview:Deno.env.get('CYBER_MONDAY_ENABLED')==='true',couponId:Deno.env.get(sandbox?'CYBER_MONDAY_SANDBOX_COUPON_ID':'CYBER_MONDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()})
-   const offer=sandbox?'sandbox':cyber?cyber.id+(startsFreeTrial?'-trial':'-paid'):startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
+   const offer=cyber?cyber.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
    const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&session.url)
