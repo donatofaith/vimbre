@@ -33,8 +33,10 @@ export function CyberBanner(){
     </div>
    </div>
    <span className="cyber-bar-time">{live?('Ends in '+Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m'):''}</span>
-   <Link to={destination} className="cyber-bar-link">See offer <span aria-hidden="true">→</span></Link>
-   <button className="cyber-bar-dismiss" type="button" aria-label="Dismiss Cyber Monday announcement" onClick={()=>{window.sessionStorage.setItem('vimbre-cyber-monday-dismissed','yes');setDismissed(true)}}>×</button>
+   <div className="cyber-bar-actions">
+    <Link to={destination} className="cyber-bar-link">See offer <span aria-hidden="true">→</span></Link>
+    <button className="cyber-bar-dismiss" type="button" aria-label="Dismiss Cyber Monday announcement" onClick={()=>{window.sessionStorage.setItem('vimbre-cyber-monday-dismissed','yes');setDismissed(true)}}>×</button>
+   </div>
   </div>
  </div>
 }
