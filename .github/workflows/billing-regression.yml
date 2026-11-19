@@ -1,0 +1,46 @@
+name: Stripe billing regression checks
+
+on:
+  pull_request:
+    paths:
+      - 'supabase/functions/stripe-billing/**'
+      - '.github/workflows/billing-regression.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches:
+      - 'fix/stripe-discount-projection-20261119'
+    paths:
+      - 'supabase/functions/stripe-billing/**'
+      - '.github/workflows/billing-regression.yml'
+      - 'package.json'
+      - 'package-lock.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-billing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  billing:
+    name: Test trial, discount and webhook projections
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Run Stripe webhook and Cyber Monday regression tests
+        run: npx vitest run supabase/functions/stripe-billing/index.test.ts supabase/functions/stripe-billing/console-projection.test.ts supabase/functions/stripe-billing/cyber-monday.test.ts
+      - name: Typecheck billing Edge Functions
+        run: npm run typecheck:billing
