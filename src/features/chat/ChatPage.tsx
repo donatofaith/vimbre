@@ -431,13 +431,12 @@ function ConversationPanel({
   const [reactionPicker, setReactionPicker] = useState<string | null>(null)
   const [extracting,setExtracting]=useState(false)
   const [extractError,setExtractError]=useState('')
-  const captureRequest=useRef<string|null>(null)
   async function extractChat(message?:string){
     if(extracting)return
     setExtracting(true);setExtractError('');setActiveMessage(null);setReactionPicker(null)
-    captureRequest.current??=crypto.randomUUID()
+    const requestId=crypto.randomUUID()
     try{
-      const {data,error}=await supabase.rpc('chat_capture_create',{p_conversation:id,p_message:message??null,p_capture:captureRequest.current})
+      const {data,error}=await supabase.rpc('chat_capture_create',{p_conversation:id,p_message:message??null,p_capture:requestId})
       if(error||!data||typeof data!=='object'||!('capture_id' in data)||typeof data.capture_id!=='string')throw error??Error('Cannot prepare chat')
       navigate(`/app/capture?capture=${data.capture_id}&chat_draft=1`)
     }catch(e){
@@ -691,7 +690,6 @@ function ConversationPanel({
           </div>
         </div>
         {result?.can_rename&&<button className="button button-secondary chat-rename"onClick={()=>{setChatName(result.title);setRenaming(v=>!v);setRenameError('')}}aria-label="Rename chat"title="Rename chat"><svg viewBox="0 0 24 24"width="18"height="18"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5ZM14 5l5 5"/></svg></button>}
-        <button type="button" className="button button-secondary chat-ai-extract" aria-label="Extract tasks and decisions from this chat" title="Draft tasks and decisions with VimbreAI" disabled={extracting||!result?.messages.length} onClick={()=>void extractChat()}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 5H5v16h14V5h-2M9 3h6v4H9zM8 11h7M8 15h4"/><path d="m14 17 2.4 2.4L21 14.5"/></svg><span>{extracting?"Preparing…":"Extract"}</span></button>
         <button type="button" className="button button-secondary chat-thread-search-button" aria-label="Search messages" title="Search messages" aria-expanded={searchOpen} onClick={()=>setSearchOpen(value=>!value)}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg></button>
       </header>
       {extractError&&<p className="chat-extract-error" role="alert">{extractError}</p>}

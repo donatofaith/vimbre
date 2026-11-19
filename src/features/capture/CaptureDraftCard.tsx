@@ -8,16 +8,18 @@ import {Input} from '../../components/ui/Input'
 import {Button} from '../../components/ui/Button'
 import type {CaptureDraft,CaptureOptions,Choice} from './capture-types'
 import {draftLabels} from './capture-types'
+import type {Issue} from './capture-validation'
 export function ChoiceField({label,name,rows,value='',onChange}:{label:string;name:string;rows:Choice[];value?:string;onChange?:(v:string)=>void}) {
  return <label className="field vc-choice"><span>{label}</span><select aria-label={label} name={name} defaultValue={value} onChange={e=>onChange?.(e.target.value)}><option value="">None</option>{rows.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select></label>
 }
-export function CaptureDraftCard({draft,options,people,busy,accepted,duplicate,accept,discard,select,cancel,sourceText='',sender='',sourceDate=''}:{draft?:CaptureDraft;options:CaptureOptions;people:Choice[];busy:boolean;accepted:boolean;duplicate:boolean;accept:(data:Record<string,string>)=>Promise<void>;discard:()=>void;select?:(checked:boolean)=>void;cancel?:()=>void;sourceText?:string;sender?:string;sourceDate?:string}) {
+export function CaptureDraftCard({draft,options,people,busy,accepted,duplicate,saveIssue,accept,discard,select,cancel,sourceText='',sender='',sourceDate=''}:{draft?:CaptureDraft;options:CaptureOptions;people:Choice[];busy:boolean;accepted:boolean;duplicate:boolean;saveIssue?:Issue;accept:(data:Record<string,string>)=>Promise<void>;discard:()=>void;select?:(checked:boolean)=>void;cancel?:()=>void;sourceText?:string;sender?:string;sourceDate?:string}) {
  const {profile}=useAuth()
  const [kind,setKind]=useState(draft?.kind??'action'),[editing,setEditing]=useState(!draft),[expanded,setExpanded]=useState(!draft),[error,setError]=useState('')
  const p=draft?.payload??{},v=(key:string)=>p[key]??''
  const [priority,setPriority]=useState(v('priority')||'normal')
  const [owner,setOwner]=useState(v('owner_id')||profile!.id),[choices,setChoices]=useState(options),[choiceError,setChoiceError]=useState(false)
  useEffect(()=>{if(owner===profile!.id)return;let alive=true;void supabase.rpc('capture_pipeline',{p_operation:'options',p_data:{owner_id:owner}}).then(({data,error})=>{if(alive){setChoiceError(Boolean(error));if(!error&&data&&typeof data==='object'&&'today' in data)setChoices(data as unknown as CaptureOptions)}});return()=>{alive=false}},[owner,profile])
+ useEffect(()=>{if(saveIssue)setExpanded(true)},[saveIssue?.message])
  useEffect(()=>{if(!draft)return;setKind(draft.kind);setOwner(draft.payload.owner_id||profile!.id);setPriority(draft.payload.priority||'normal');setEditing(false);setError('')},[draft?.id,draft?.version])
  const activeChoices=owner===profile!.id?options:choices
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setError('');const data=Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string,string>;try{await accept({...data,kind,owner_reviewed:'true'});setEditing(false)}catch{setError('This draft could not be updated. Your changes are still here.')}}
@@ -41,9 +43,10 @@ export function CaptureDraftCard({draft,options,people,busy,accepted,duplicate,a
 
   </fieldset></>}</div>{editing&&<div className="form-actions vc-draft-actions"><Button type="submit" disabled={busy}>{draft?'Accept':'Add draft'}</Button><Button variant="secondary" disabled={busy} onClick={discard}>Dismiss</Button>{cancel&&<Button variant="secondary" disabled={busy} onClick={cancel}>Cancel</Button>}</div>}
   </form>);
- return <li className="vc-review-card" data-accepted={accepted}>
+ return <li className="vc-review-card" id={draft?"vc-draft-"+draft.id:undefined} data-accepted={accepted} data-invalid={Boolean(saveIssue)}>
   {draft&&<div className="vc-draft-row"><label className="vc-check-target"><input type="checkbox" checked={accepted} disabled={busy} aria-label={`Accept draft: ${v('title')}`} onChange={e=>select?.(e.target.checked)}/></label><button type="button" className="vc-draft-title" onClick={()=>setExpanded(!expanded)} aria-expanded={expanded}><strong>{v('title')}</strong><span>{v('owner_id')===profile!.id?'Me':people.find(person=>person.id===v('owner_id'))?.title||'Choose owner'} · {v('due_date')||'No date'}{kind==='action'&&<> · <span className="vc-priority-chip">{v('priority')||'normal'}</span></>}</span></button><button type="button" className="vc-draft-expand" aria-label={`${expanded?'Collapse':'Expand'} ${v('title')}`} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>{expanded?'⌃':'⌄'}</button></div>}
 
+ {saveIssue&&!editing&&<div className="vc-draft-inline-error" role="alert">{saveIssue.message}<button type="button" onClick={()=>{setExpanded(true);setEditing(true)}}>Fix now</button></div>}
  {editing?<RoleDrawer className="vc-draft-dialog" context="Capture" title={draft?'Edit draft':'Add draft'} close={()=>{if(draft)setEditing(false);else cancel?.()}}>{form}</RoleDrawer>:<div hidden={!expanded}>{form}</div>}
  {!expanded&&!editing&&error&&<p role="alert" className="field-error">{error}</p>}
  </li>
