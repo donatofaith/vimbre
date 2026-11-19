@@ -57,7 +57,7 @@ begin
   insert into public.staff_activity_log(staff_user_id, action, outcome, changes) values (actor, 'marketing_section_published', 'allowed', jsonb_build_object('section', p_section, 'release', new_release, 'revision', new_revision, 'previous_release', current_release));
   return jsonb_build_object('ok', true, 'data', jsonb_build_object('id', new_release, 'revision', new_revision, 'section', p_section));
 end;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION private.console_marketing_release(p_action text, p_revision bigint, p_expected_release bigint, p_snippet text)
@@ -173,5 +173,5 @@ begin
   return jsonb_build_object('ok', true, 'data',
     jsonb_build_object('id', new_release, 'revision', release_revision, 'section', target_section));
 end;
-$function$
+$function$;
 
