@@ -59,3 +59,15 @@
 .cyber-warning{border:1px solid #eccf94;border-radius:8px;padding:12px;background:#fff8e9;color:#865b13!important}
 @media(max-width:767px){.cyber-cards{grid-template-columns:1fr}.cyber-page{padding:36px 16px 70px}.cyber-bar-inner{justify-content:flex-start;padding:8px 0}.cyber-bar strong{flex:1 1 62%}.cyber-bar-inner button{position:absolute;right:2px;top:4px}}
 @media(prefers-reduced-motion:reduce){.cyber-bar *{animation:none!important;transition:none!important}}
+
+/* Keep the campaign strip and main navigation together while scrolling. */
+.rs-site .rs-header-shell{position:sticky;top:0;z-index:60;isolation:isolate}
+.rs-site .rs-header-shell .rs-header{position:relative;top:auto;z-index:1}
+.rs-site .rs-header-shell .cyber-bar{z-index:2}
+.rs-site .rs-header-shell .cyber-bar-tag{background:#b8f448;color:#102819}
+.rs-site .rs-header-shell .cyber-ticker-set{font-size:12px;font-weight:650;letter-spacing:.035em}
+.rs-site .rs-header-shell .cyber-ticker-set strong{font-size:13px}
+.rs-site .rs-header-shell .cyber-ticker-dot{color:#80a8f9;font-size:15px}
+.rs-site .rs-header-shell .cyber-bar-link{background:#b8f448;color:#153327!important}
+.rs-site .rs-header-shell .cyber-bar-link:hover{background:#dcff9f}
+@media(max-width:680px){.rs-site .rs-header-shell .cyber-bar-inner{min-height:42px}.rs-site .rs-header-shell .cyber-ticker-set{font-size:11px}.rs-site .rs-header-shell .cyber-bar-tag{font-size:9px}}
