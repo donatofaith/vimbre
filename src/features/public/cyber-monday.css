@@ -1,13 +1,46 @@
-/* Cyber Monday is isolated from normal Vimbre navigation styles. */
-.cyber-bar{position:relative;z-index:31;background:#0b1424;color:#fff;font-size:13px}
-.cyber-bar-inner{width:min(1200px,calc(100% - 32px));margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px 16px;min-height:47px;padding:5px 0}
-.cyber-bar strong{font-size:13px;color:#fff}
-.cyber-bar-time{color:#c5d3e9;font-size:12px}
-.cyber-preview-tag{border:1px solid #8195b2;border-radius:5px;padding:4px 7px;font-size:10px;text-transform:uppercase;color:#e5edff;font-weight:700}
-.cyber-bar-link{color:#fff!important;text-decoration:underline!important;text-underline-offset:3px;font-weight:700;white-space:nowrap;min-height:35px;display:inline-flex;align-items:center}
-.cyber-bar-inner button{margin-left:auto;background:transparent;color:#fff;border:0;min-width:38px;min-height:40px;font-size:23px;cursor:pointer}
-.cyber-discount-note{font-weight:650!important;color:#2563eb!important;font-size:12px!important;margin:7px 0!important}
-.cyber-struck{text-decoration:line-through;opacity:.65;font-size:.65em;margin-left:8px}
+/* Cyber Monday ticker: smooth continuous movement, fixed CTA, reduced-motion fallback. */
+.cyber-bar{position:relative;z-index:31;background:#0c1833;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(10,26,55,.12)}
+.cyber-bar-inner{width:min(1200px,calc(100% - 32px));margin:0 auto;display:flex;align-items:center;gap:12px;min-height:46px}
+.cyber-bar-tag{flex:none;background:#b6fb49;color:#112817;font-size:10px;font-weight:850;letter-spacing:.08em;border-radius:5px;padding:7px 9px;white-space:nowrap}
+.cyber-preview-tag{flex:none;border:1px solid #7e91b1;border-radius:4px;padding:4px 5px;color:#e8efff;font-weight:700;font-size:9px;letter-spacing:.05em}
+.cyber-ticker{overflow:hidden;flex:1 1 0;min-width:0;position:relative;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+.cyber-ticker-track{display:flex;width:max-content;align-items:center;animation:cyber-marquee 30s linear infinite}
+.cyber-ticker-set{display:flex;flex:none;align-items:center;gap:18px;padding-right:18px;white-space:nowrap;color:#e4ecfa;font-size:12px;letter-spacing:.015em}
+.cyber-ticker-set strong{font-weight:850;color:#b6fb49;font-size:13px}
+.cyber-ticker-dot{color:#67a5ff;font-size:10px}
+@keyframes cyber-marquee{to{transform:translateX(-50%)}}
+.cyber-bar:hover .cyber-ticker-track,.cyber-bar:focus-within .cyber-ticker-track{animation-play-state:paused}
+.cyber-bar-time{flex:none;color:#e9f2ff;font-size:11px;white-space:nowrap}
+.cyber-bar-link{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;color:#10254a!important;text-decoration:none!important;white-space:nowrap;border-radius:6px;min-height:34px;padding:7px 12px;font-weight:800;font-size:12px}
+.cyber-bar-link:hover{background:#b6fb49;color:#10254a!important}
+.cyber-bar-dismiss{flex:none;margin-left:0!important;background:transparent;color:#fff;border:0;border-radius:4px;min-width:35px;min-height:40px;font-size:22px;cursor:pointer}
+.cyber-bar-dismiss:hover{background:#284268}
+.cyber-deal-badge{display:inline-flex;align-items:center;align-self:flex-start;gap:4px;background:#eaffd3;color:#235615;border:1px solid #b6e88b;border-radius:5px;padding:5px 9px;font-size:11px!important;font-weight:800!important;letter-spacing:.015em;margin:5px 0 0!important}
+.cyber-price-stack .cyber-price-old{display:block;font-size:14px!important;font-weight:500;color:#78869b;text-decoration:line-through;text-decoration-thickness:1.5px;line-height:1.3;margin:10px 0 3px;white-space:normal}
+.cyber-price-stack .vh-price{margin:0 0 3px!important;white-space:normal!important}
+.cyber-price-stack .vh-price strong{color:#174fc7!important}
+.cyber-price-stack .rs-plan-price{margin-top:0}
+.rs-plan-price.cyber-price-stack{margin-top:14px;color:#174fc7}
+.rs-plan-price.cyber-price-stack strong{display:block;font:800 36px/1.25 var(--heading-font,inherit);color:#174fc7}
+.rs-plan-price.cyber-price-stack span{font-size:12px}
+.cyber-price-after{font-size:12px!important;color:#56667e!important;margin:1px 0 14px!important;line-height:1.5}
+.rs-site #pricing{scroll-margin-top:90px}
+@media(max-width:680px){
+ .cyber-bar-inner{gap:7px;min-height:50px;width:calc(100% - 16px)}
+ .cyber-bar-tag{font-size:9px;padding:6px}
+ .cyber-ticker-set{gap:12px;padding-right:12px}
+ .cyber-ticker-track{animation-duration:23s}
+ .cyber-preview-tag{display:none}
+ .cyber-bar-time{display:none}
+ .cyber-bar-link{padding:6px 8px;min-height:35px;font-size:11px}
+ .cyber-bar-dismiss{min-width:28px;padding:3px;font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .cyber-ticker-track{animation:none!important}
+ .cyber-ticker-set:not(:first-child){display:none}
+ .cyber-bar *{transition:none!important}
+}
+
 .cyber-page{padding:68px 22px 100px;background:linear-gradient(140deg,#f3f6fb,#fff);color:#0b1424}
 .cyber-page-inner{max-width:1160px;margin:0 auto}
 .cyber-eyebrow{font-size:12px;color:#2563eb;font-weight:700;text-transform:uppercase;letter-spacing:.12em}

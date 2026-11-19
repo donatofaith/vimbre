@@ -175,7 +175,12 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
           {plans.filter(plan => plan.amount !== null).map((plan, i) => <article className="vh-card" data-reveal={i % 3} data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
             {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
             <h3>{plan.name}</h3>
-            <p className="vh-price"><strong>{cyber&&plan.amount!==null&&discountable(plan.name)?pounds(discountedPrice(plan.amount)):plan.price}</strong>{cyber&&plan.amount!==null&&discountable(plan.name)&&<span className="cyber-struck">{plan.price}</span>}<span> / month</span></p>{cyber&&plan.amount!==null&&discountable(plan.name)&&<p className="cyber-discount-note">First paid month only · then {plan.price}/month</p>}
+            {cyber&&plan.amount!==null&&discountable(plan.name)&&<span className="cyber-deal-badge">Cyber Monday offer · 50% OFF</span>}
+            <div className={cyber&&plan.amount!==null&&discountable(plan.name)?'cyber-price-stack':''}>
+              {cyber&&plan.amount!==null&&discountable(plan.name)&&<del className="cyber-price-old">{plan.price}/month</del>}
+              <p className="vh-price"><strong>{cyber&&plan.amount!==null&&discountable(plan.name)?pounds(discountedPrice(plan.amount)):plan.price}</strong><span>{cyber&&plan.amount!==null&&discountable(plan.name)?' first paid month':' / month'}</span></p>
+            </div>
+            {cyber&&plan.amount!==null&&discountable(plan.name)&&<p className="cyber-price-after">Then {plan.price}/month</p>}
             <p>{plan.size}</p>
             {plan.amount!==null&&plan.amount>0&&<p className="vh-note">14 days free · No card required</p>}
             <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
