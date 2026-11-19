@@ -10,5 +10,5 @@ if (process.env.VERCEL === '1') {
   for (const path of [...Object.keys(pages), ...posts, '/blog']) {
     await rm(path === '/' ? 'dist/index.html' : 'dist' + path + '/index.html', {force: true})
   }
-  for (const file of ['dist/robots.txt', 'dist/sitemap.xml']) await rm(file, {force: true})
+  for (const file of ['dist/robots.txt', 'dist/sitemap.xml', 'dist/llms.txt']) await rm(file, {force: true})
 }

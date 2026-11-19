@@ -110,7 +110,7 @@
     },
     {
       "source": "/llms.txt",
-      "destination": "/llms.txt"
+      "destination": "/api/public-page?__public_path=/llms.txt"
     },
     {
       "source": "/walkthrough/:path*",

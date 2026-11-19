@@ -35,6 +35,10 @@ export default async function handler(req, res) {
       res.setHeader("Location", redirect.to + (url.search || ""));
       return res.end();
     }
+    if (path === "/llms.txt") {
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      return res.end(req.method === "HEAD" ? "" : (c?.llms || readFileSync(new URL("./generated/llms-base.txt", import.meta.url), "utf8")));
+    }
     if (path === "/robots.txt") {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
       return res.end(

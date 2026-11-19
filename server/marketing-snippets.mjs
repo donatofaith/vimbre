@@ -229,6 +229,8 @@ export function validateConfiguration(c) {
     )
       throw Error("JSON LD must be an object or a list of objects.");
   }
+  if (!text(c.llms ?? "", 24000))
+    throw Error("llms.txt is too long (24,000 characters maximum).");
   if (!text(c.robots ?? "", 16000))
     throw Error("Robots instructions are too long.");
   const excludes = c.sitemapExcludes ?? [];

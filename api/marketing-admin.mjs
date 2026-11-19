@@ -154,7 +154,7 @@ export default async function handler(req, res) {
           Tracking: [...Object.keys(pages), ...Object.keys(guard.data.configuration.pages ?? {})],
           SEO: [...Object.keys(pages), ...Object.keys(guard.data.configuration.pages ?? {})],
           Verification: Object.keys(pages),
-          Crawlers: ["/robots.txt", "/sitemap.xml"],
+          Crawlers: ["/robots.txt", "/sitemap.xml", "/llms.txt"],
           Redirects: (guard.data.configuration.redirects ?? []).map((r) => r.from),
         })[b.section] : null;
         await purgeCloudflarePages(
@@ -163,6 +163,7 @@ export default async function handler(req, res) {
             "/blog",
             "/robots.txt",
             "/sitemap.xml",
+            "/llms.txt",
             ...posts.map((p) => "/blog/" + p.slug),
             ...Object.keys(guard.data.configuration.pages ?? {}),
             ...(guard.data.configuration.redirects ?? []).map((r) => r.from),
