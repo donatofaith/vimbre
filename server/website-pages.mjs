@@ -33,6 +33,24 @@ export function cmsContent(page){
 function putMeta(html,selectorRegex,value){
  return html.replace(selectorRegex,(_,before)=>before+escape(value))
 }
+/** Add crawlable links to the rendered HTML without exposing unpublished pages. */
+export function injectCmsNav(html,pages){
+ const header=cmsNavigation(pages,'header')
+ const footer=cmsNavigation(pages,'footer')
+ const anchors=items=>items.map(item=>'<a href="'+escape(item.path)+'">'+escape(item.label)+'</a>').join('')
+ if(header.length){
+  html=html.replace(/(<nav id="rs-navigation"[^>]*>)/i,(_,start)=>start+anchors(header))
+ }
+ if(footer.length){
+  const links=footer.map(item=>'<li><a href="'+escape(item.path)+'">'+escape(item.label)+'</a></li>').join('')
+  const group='<div class="public-footer-group"><h2>More pages</h2><ul>'+links+'</ul></div>'
+  if(html.includes('class="public-footer-links"')){
+   html=html.replace(/(<\/nav>)(?=[\s\S]*?<\/footer>)/i,match=>match) // preserve existing nested navigation
+   html=html.replace(/(<nav class="public-footer-links"[^>]*>[\s\S]*?)(<\/nav>)/i,(_,start,end)=>start+group+end)
+  }else html=html.replace(/(<nav aria-label="Footer">)([\s\S]*?)(<\/nav>)/i,(_,start,body,end)=>start+body+anchors(footer)+end)
+ }
+ return html
+}
 export function cmsHtml(shell,page,navigation={header:[],footer:[]}){
  const canonical='https://vimbre.com/'+page.slug,title=(page.seoTitle||page.title+' | Vimbre'),
  description=page.metaDescription||page.description,robots=page.robots||'index,follow'
@@ -50,5 +68,6 @@ export function cmsHtml(shell,page,navigation={header:[],footer:[]}){
  const nav=entries=>entries.map(item=>'<a href="'+escape(item.path)+'">'+escape(item.label)+'</a>').join('')
  html=html.replace('<!--VIMBRE_CMS_HEADER-->',()=>nav(navigation.header||[]))
  html=html.replace('<!--VIMBRE_CMS_FOOTER-->',()=>nav(navigation.footer||[]))
+ html=injectCmsNav(html,[...(navigation.header||[]).map(link=>({slug:link.path.slice(1),title:link.label,showHeader:true})),...(navigation.footer||[]).map(link=>({slug:link.path.slice(1),title:link.label,showFooter:true}))])
  return html
 }

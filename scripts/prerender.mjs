@@ -106,7 +106,7 @@ try {
   const shell=(await readFile('dist/blog/index.html','utf8')).replace(/<main class="rs-section">[\s\S]*?<\/main>/,'<main class="rs-section"><div class="rs-container rf-blog"><!--VIMBRE_BLOG_CONTENT--></div></main>')
   if(!shell.includes('<!--VIMBRE_BLOG_CONTENT-->'))throw Error('Blog shell marker missing')
   await writeFile('api/generated/blog-shell.html',shell)
-  const cmsShell=template.replace('<div id="root">'+rendered+'</div>','<div id="root"><!--VIMBRE_CMS_CONTENT--></div>')
+  const cmsShell=shell.replace('<!--VIMBRE_BLOG_CONTENT-->','<!--VIMBRE_CMS_CONTENT-->').replace('class="rs-container rf-blog"','class="rs-container cms-container"')
   if(!cmsShell.includes('<!--VIMBRE_CMS_CONTENT-->'))throw Error('CMS shell marker missing')
   await writeFile('api/generated/cms-shell.html',cmsShell)
   await writeFile('api/generated/blog-preview-posts.json', JSON.stringify(blogPosts))
