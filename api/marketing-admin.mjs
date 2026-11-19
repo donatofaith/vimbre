@@ -7,6 +7,7 @@ import {
 import { validateMarketingRedirects } from "../server/marketing-redirects.mjs";
 import { purgeCloudflarePages } from "../server/marketing-cloudflare.mjs";
 import { publishedPosts } from "../server/website-blog.mjs";
+import { verifyMarketingSection } from "../server/marketing-live-check.mjs";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json");
@@ -71,6 +72,12 @@ export default async function handler(req, res) {
           p_action: "history",
         }),
       });
+    if (b.action === "verify_live") {
+      const live = await rpc("website_marketing_release", {});
+      const configuration = live && typeof live === "object" && !Array.isArray(live) ? live : {};
+      const fallback = readFileSync(new URL("./generated/llms-base.txt", import.meta.url), "utf8");
+      return send({ok:true,data:await verifyMarketingSection({section:b.section,path:b.path||"/",configuration,fallbackLlms:fallback})});
+    }
     if (b.action === "save") {
       validateConfiguration(b.configuration);
       validateMarketingRedirects(b.configuration.redirects ?? []);
