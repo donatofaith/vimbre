@@ -99,8 +99,9 @@ describe('Cyber Monday trial-safe checkout',()=>{
   checkoutFixture()
   expect((await checkout(plan)).status).toBe(200)
   expect(mocks.coupon).toHaveBeenCalledWith('cyber_monday_coupon')
+  expect(mocks.createCheckout.mock.calls[0][0]).not.toHaveProperty('allow_promotion_codes')
   expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
-   discounts:[{coupon:'cyber_monday_coupon'}],allow_promotion_codes:false,
+   discounts:[{coupon:'cyber_monday_coupon'}],
    payment_method_collection:'if_required',
    metadata:expect.objectContaining({offer:'cyber-monday-2026-trial',plan}),
    subscription_data:expect.objectContaining({

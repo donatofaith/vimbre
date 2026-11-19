@@ -132,7 +132,7 @@ return async(req:Request)=>{
    if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==plan.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!=='month')throw Error('price_mismatch')
    if(cyber){
      const coupon=await stripe.coupons.retrieve(cyber.couponId)
-     if(!isValidCyberCoupon(coupon))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
+     if('deleted' in coupon || !isValidCyberCoupon(coupon))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
    }
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
    const trialEnd=sandbox?remainingTrial(account.trial_ends_at):undefined
@@ -142,7 +142,7 @@ return async(req:Request)=>{
    const suffix=account.checkout_token.replaceAll('-','').slice(0,8).split('').map((c:string)=>String.fromCharCode(97+parseInt(c,16))).join('')
    if(startsFreeTrial!==(!sandbox&&!account.trial_consumed))return Response.json({error:'Trial eligibility changed. Reopen billing and try again.'},{status:409,headers})
    const session=await stripe.checkout.sessions.create({
-    mode:'subscription',...(cyber?{discounts:[{coupon:cyber.couponId}],allow_promotion_codes:false}:{allow_promotion_codes:true}),customer:customerId,
+    mode:'subscription',...(cyber?{discounts:[{coupon:cyber.couponId}]}:{allow_promotion_codes:true}),customer:customerId,
     line_items:[{price:plan.price,quantity:1}],
     payment_method_collection:startsFreeTrial?noCardTrial.payment_method_collection:'always',
     client_reference_id:account.company_id,
