@@ -151,7 +151,7 @@ describe('live invoice and subscription webhook lifecycle',()=>{
  })
  it('projects a successfully paid invoice using verified invoice totals',async()=>{
   const i=invoice('paid',2900)
-  mocks.verify.mockResolvedValue({id:'evt_invoice_paid_fixture',type:'invoice.paid',created:1793577601,livemode:true,data:{object:i}})
+  mocks.verify.mockResolvedValue({id:'evt_invoicepaidfixture',type:'invoice.paid',created:1793577601,livemode:true,data:{object:i}})
   const response=await handler(request())
   expect(response.status).toBe(200)
   const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
@@ -160,7 +160,7 @@ describe('live invoice and subscription webhook lifecycle',()=>{
  })
  it('preserves a failed invoice amount without pretending payment was received',async()=>{
   const i=invoice('open',0)
-  mocks.verify.mockResolvedValue({id:'evt_invoice_failed_fixture',type:'invoice.payment_failed',created:1793577602,livemode:true,data:{object:i}})
+  mocks.verify.mockResolvedValue({id:'evt_invoicefailedfixture',type:'invoice.payment_failed',created:1793577602,livemode:true,data:{object:i}})
   const response=await handler(request())
   expect(response.status).toBe(200)
   const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
@@ -174,7 +174,7 @@ describe('live invoice and subscription webhook lifecycle',()=>{
    discounts:['di_cyber_monday'],cancel_at_period_end:false,cancellation_details:{reason:null}
   }))
   const i=invoice('paid',1450)
-  mocks.verify.mockResolvedValue({id:'evt_cyber_invoice_fixture',type:'invoice.paid',created:1793577603,livemode:true,data:{object:i}})
+  mocks.verify.mockResolvedValue({id:'evt_cyberinvoicefixture',type:'invoice.paid',created:1793577603,livemode:true,data:{object:i}})
   expect((await handler(request())).status).toBe(200)
   const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
   expect(projection?.subscription.status).toBe('unknown')
@@ -187,14 +187,14 @@ describe('live invoice and subscription webhook lifecycle',()=>{
    items:{data:[{quantity:1,price:{id:livePlans.starter.price,currency:'gbp',unit_amount:2900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
    discounts:[],cancel_at_period_end:false,cancellation_details:{reason:'cancellation_requested'}
   }))
-  mocks.verify.mockResolvedValue({id:'evt_subscription_deleted_fixture',type:'customer.subscription.deleted',created:1793577604,livemode:true,data:{object:{id:'sub_fixture'}}})
+  mocks.verify.mockResolvedValue({id:'evt_subscriptiondeletedfixture',type:'customer.subscription.deleted',created:1793577604,livemode:true,data:{object:{id:'sub_fixture'}}})
   expect((await handler(request())).status).toBe(200)
   const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
   expect(projection?.subscription.status).toBe('canceled')
  })
  it('requests a retry rather than linking an invoice to another subscription',async()=>{
   const i={...invoice('paid',2900),parent:{subscription_details:{subscription:'sub_other'}}}
-  mocks.verify.mockResolvedValue({id:'evt_cross_invoice_fixture',type:'invoice.paid',created:1793577605,livemode:true,data:{object:i}})
+  mocks.verify.mockResolvedValue({id:'evt_crossinvoicefixture',type:'invoice.paid',created:1793577605,livemode:true,data:{object:i}})
   expect((await handler(request())).status).toBe(503)
   expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)
  })
