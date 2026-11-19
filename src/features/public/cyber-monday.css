@@ -57,7 +57,7 @@
 .cyber-card a{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:28px;border-radius:8px;background:#2563eb;color:#fff!important;text-decoration:none!important;font-weight:700}
 .cyber-terms{max-width:850px;margin-top:55px;line-height:1.6}.cyber-terms h2{font-size:28px}.cyber-terms p{font-size:14px;color:#44566f}
 .cyber-warning{border:1px solid #eccf94;border-radius:8px;padding:12px;background:#fff8e9;color:#865b13!important}
-@media(max-width:767px){.cyber-cards{grid-template-columns:1fr}.cyber-page{padding:36px 16px 70px}.cyber-bar-inner{justify-content:flex-start;padding:8px 0}.cyber-bar strong{flex:1 1 62%}.cyber-bar-inner button{position:absolute;right:2px;top:4px}}
+@media(max-width:767px){.cyber-cards{grid-template-columns:1fr}.cyber-page{padding:36px 16px 70px}.cyber-bar-inner{justify-content:flex-start;padding:5px 0;flex-wrap:nowrap}.cyber-bar strong{flex:none}.cyber-bar-inner .cyber-bar-dismiss{position:static;top:auto;right:auto}}
 @media(prefers-reduced-motion:reduce){.cyber-bar *{animation:none!important;transition:none!important}}
 
 /* Keep the campaign strip and main navigation together while scrolling. */
@@ -71,3 +71,20 @@
 .rs-site .rs-header-shell .cyber-bar-link{background:#b8f448;color:#153327!important}
 .rs-site .rs-header-shell .cyber-bar-link:hover{background:#dcff9f}
 @media(max-width:680px){.rs-site .rs-header-shell .cyber-bar-inner{min-height:42px}.rs-site .rs-header-shell .cyber-ticker-set{font-size:11px}.rs-site .rs-header-shell .cyber-bar-tag{font-size:9px}}
+
+/* Keep campaign actions in a single dedicated flex group, never absolutely positioned over one another. */
+.rs-site .rs-header-shell .cyber-bar-inner{flex-wrap:nowrap}
+.rs-site .rs-header-shell .cyber-bar-actions{display:inline-flex;align-items:center;justify-content:flex-end;flex:0 0 auto;gap:8px;margin-left:auto;white-space:nowrap}
+.rs-site .rs-header-shell .cyber-bar-actions .cyber-bar-link{position:static;flex:0 0 auto;min-height:40px}
+.rs-site .rs-header-shell .cyber-bar-actions .cyber-bar-dismiss{position:static;inset:auto;flex:0 0 40px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;margin:0!important;padding:0;font-size:22px;line-height:1;border-radius:6px}
+@media(max-width:767px){
+ .rs-site .rs-header-shell .cyber-bar-inner{gap:7px;min-width:0}
+ .rs-site .rs-header-shell .cyber-bar-actions{gap:6px;margin-left:0}
+ .rs-site .rs-header-shell .cyber-bar-actions .cyber-bar-link{padding:7px 9px;min-height:40px}
+ .rs-site .rs-header-shell .cyber-bar-actions .cyber-bar-dismiss{flex-basis:40px;min-width:40px}
+ .rs-site .rs-header-shell .cyber-ticker{min-width:0;flex:1 1 0}
+}
+@media(max-width:460px){
+ .rs-site .rs-header-shell .cyber-bar-tag{display:none}
+ .rs-site .rs-header-shell .cyber-bar-inner{width:calc(100% - 16px)}
+}
