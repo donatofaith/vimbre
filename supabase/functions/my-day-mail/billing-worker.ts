@@ -64,10 +64,19 @@ export async function deliverBillingTrials(d:Deps){
  const jobs=await d.rpc('claim') as BillingTrialJob[]
  if(!Array.isArray(jobs))throw Error('Billing reminder queue unavailable')
  for(const job of jobs){
+  let mail:Mail
+  try{mail=trialMail(job)}catch{
+   // Invalid source data must never be sent or retried without review.
+   await d.rpc('finish',job.id,'rejected')
+   continue
+  }
   let state='uncertain'
-  try{const response=await d.send({...job,...trialMail(job)})
-   state=response.ok?'sent':response.status===429||response.status>=500?'failed':'rejected'
-  }catch{/* Ambiguous provider acceptance must not be automatically re-sent. */}
+  try{
+   const response=await d.send({...job,...mail})
+   // Brevo can accept a message before an upstream 5xx response or timeout.
+   // Retry only a clear rate-limit response; ambiguous outcomes need review.
+   state=response.ok?'sent':response.status===429?'failed':response.status>=500?'uncertain':'rejected'
+  }catch{/* Network failure: acceptance is unknown; do not send twice. */}
   await d.rpc('finish',job.id,state)
  }
 }
