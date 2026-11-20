@@ -7,7 +7,7 @@ type Mail={title:string;body:string;html:string}
 type Deps={rpc:(operation:string,id?:string,state?:string)=>Promise<unknown>;send:(job:BillingTrialJob&Mail)=>Promise<Response>}
 const BILLING='https://vimbre.com/app/billing'
 const CAMPAIGN='cyber-monday-2026'
-function safeName(value:string){const first=(value||'').trim().split(/\\s+/)[0];return first&&first.length<=60?first:'there'}
+function safeName(value:string){const first=(value||'').trim().split(/\s+/)[0];return first&&first.length<=60?first:'there'}
 function safePlan(value:string){return ['Starter','Growth','Business'].includes(value)?value:'your selected'}
 function htmlEscape(value:string){return value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]||ch))}
 const money=(value:number)=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:2,maximumFractionDigits:2}).format(value)
@@ -21,7 +21,7 @@ export function trialMail(job:BillingTrialJob):Mail {
  const startTitle=cyber?'Your Vimbre trial is active — Cyber Monday offer confirmed':'Your 14-day Vimbre trial has started'
  const endingTitle=cyber?'Your Vimbre trial ends tomorrow — your 50% offer is saved':'Your Vimbre trial ends tomorrow'
  const title=ending?endingTitle:startTitle
- const heading=cyber?'Your Cyber Monday offer is confirmed':ending?'Your Vimbre trial ends tomorrow':'Your Vimbre trial has started'
+ const heading=ending?'Your Vimbre trial ends tomorrow':cyber?'Your Cyber Monday offer is confirmed':'Your Vimbre trial has started'
  const intro=ending
   ?'Your '+plan+' trial ends on '+date+' at '+hour+' UK time.'
   :'Your 14-day '+plan+' trial is now active. It ends on '+date+' at '+hour+' UK time.'
@@ -42,7 +42,7 @@ export function trialMail(job:BillingTrialJob):Mail {
   'Manage your subscription: '+BILLING,
   'Need help? Email support@vimbre.com.'
  ]
- const body=paragraphs.join('\\n\\n')
+ const body=paragraphs.join('\n\n')
  const line=(value:string)=>'<p style="margin:0 0 17px;color:#3b4f68;font-size:15px;line-height:1.7">'+htmlEscape(value)+'</p>'
  const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+htmlEscape(title)+'</title></head>'+
  '<body style="margin:0;padding:0;background:#f4f7fb;font-family:Arial,Helvetica,sans-serif;">'+
