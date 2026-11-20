@@ -68,6 +68,35 @@ describe('trial confirmation and reminder emails',()=>{
   expect(sent[0].body).toContain('£14.50')
   expect(states).toEqual(['sent'])
  })
+ it('holds a provider 500 response for review rather than retrying blindly',async()=>{
+  const states:string[]=[]
+  await deliverBillingTrials({rpc:async(operation,_id,state)=>{
+   if(operation==='claim')return [base]
+   states.push(state!)
+   return {}
+  },send:async()=>new Response(null,{status:503})})
+  expect(states).toEqual(['uncertain'])
+ })
+ it('retries only an explicit rate-limit response',async()=>{
+  const states:string[]=[]
+  await deliverBillingTrials({rpc:async(operation,_id,state)=>{
+   if(operation==='claim')return [base]
+   states.push(state!)
+   return {}
+  },send:async()=>new Response(null,{status:429})})
+  expect(states).toEqual(['failed'])
+ })
+ it('rejects an invalid job without contacting the provider',async()=>{
+  const states:string[]=[]
+  let calls=0
+  await deliverBillingTrials({rpc:async(operation,_id,state)=>{
+   if(operation==='claim')return [{...base,amount:0}]
+   states.push(state!)
+   return {}
+  },send:async()=>{calls++;return new Response(null,{status:201})}})
+  expect(calls).toBe(0)
+  expect(states).toEqual(['rejected'])
+ })
  it('does not retry a provider response with uncertain delivery status',async()=>{
   const states:string[]=[]
   await deliverBillingTrials({rpc:async(op,_id,state)=>{
