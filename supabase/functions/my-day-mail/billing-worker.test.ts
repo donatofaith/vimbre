@@ -4,13 +4,13 @@ const base:BillingTrialJob={id:'mail-1',email:'customer@example.invalid',name:'A
 describe('trial confirmation and reminder emails',()=>{
  it('confirms the discounted first charge, regular renewal and no-code claim',()=>{
   const m=trialMail(base)
-  expect(m.title).toMatch(/Cyber Monday offer confirmed/)
+  expect(m.title).toMatch(/Cyber Monday subscription is confirmed/)
   expect(m.body).toContain('14-day Starter trial')
   expect(m.body).toContain('£14.50')
   expect(m.body).toContain('£29.00')
-  expect(m.body).toContain('no promo code is needed')
+  expect(m.body).toContain('No promotional code is required')
   expect(m.body).toContain('14 December 2026')
-  expect(m.body).toContain('Without one, the subscription is cancelled without a charge')
+  expect(m.body).toContain('Otherwise, your trial subscription ends without a charge')
   expect(m.html).toContain('Manage your subscription')
   expect(m.html).toContain('https://vimbre.com/app/billing')
  })
@@ -24,7 +24,7 @@ describe('trial confirmation and reminder emails',()=>{
   const m=trialMail({...base,kind:'ending'})
   expect(m.title).toContain('ends tomorrow')
   expect(m.body).toContain('£14.50')
-  expect(m.body).toContain('add a valid payment method')
+  expect(m.body).toContain('ensure a valid payment method')
  })
  it('does not advertise a Cyber Monday discount for an ordinary trial',()=>{
   const m=trialMail({...base,campaign:null})
@@ -52,7 +52,7 @@ describe('trial confirmation and reminder emails',()=>{
  })
  it('reports the exact first discounted month separately from monthly renewal',()=>{
   const email=trialMail(base)
-  expect(email.body).toContain('Subsequent months renew at £29.00')
+  expect(email.body).toContain('renew at £29.00 per month')
   expect(email.html).toContain('first paid month')
  })
  it('marks an accepted message as sent once',async()=>{
