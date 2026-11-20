@@ -253,3 +253,48 @@ describe('live invoice and subscription webhook lifecycle',()=>{
   expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)
  })
 })
+
+
+describe('authenticated Cyber Monday readiness',()=>{
+ async function readStatus(){
+  return handler(new Request('https://fixture.invalid/stripe-billing',{
+   method:'POST',headers:{authorization:'Bearer fixture'},
+   body:JSON.stringify({operation:'status'})
+  }))
+ }
+ it('reports a future offer as unavailable even when the campaign is enabled',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-29T23:59:59Z'));cyberEnabled=true
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  const data=await response.json()
+  expect(data.cyber_monday).toMatchObject({
+   starts_at:'2026-11-30T00:00:00.000Z',
+   ends_at:'2026-12-01T00:00:00.000Z',
+   configured:true,
+   available_now:false
+  })
+  expect(JSON.stringify(data)).not.toContain('cyber_monday_coupon')
+ })
+ it('reports availability only during the UK campaign window',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  expect((await response.json()).cyber_monday).toMatchObject({configured:true,available_now:true})
+ })
+ it('closes exactly at midnight UK time on 1 December',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  expect((await response.json()).cyber_monday.available_now).toBe(false)
+ })
+ it('reports an unconfigured campaign as unavailable',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=false
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  expect((await response.json()).cyber_monday).toMatchObject({configured:false,available_now:false})
+ })
+})
