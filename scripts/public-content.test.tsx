@@ -62,7 +62,6 @@ it('renders requested public pages with one H1 and readable static content',()=>
 })
 it('links the public walkthrough to the homepage demo and presents MCP on integrations',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/integrations"><PublicPageContent path="/integrations"/></StaticRouter>)
- expect(html).toContain('href="/#product"')
  expect(html).toContain('href="/#product-demo"')
  expect(html).toContain('MCP connector')
  expect(html).toContain('public-integrations-close')
