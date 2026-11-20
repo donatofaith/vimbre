@@ -56,6 +56,27 @@ describe('billing email sender activation gate',()=>{
   await Promise.all(mocks.pending)
   expect(mocks.rpc.mock.calls.some(([name,params])=>name==='billing_trial_delivery'&&params.p_action==='claim')).toBe(true)
  })
+ it('sends the transactional idempotency key using Brevo supported casing',async()=>{
+  const job={id:'55555555-5555-4555-8555-555555555555',email:'recipient@example.invalid',name:'Alex',kind:'started',plan:'Starter',amount:29,trial_ends_at:'2026-12-14T17:30:00.000Z',campaign:'cyber-monday-2026'}
+  mocks.rpc.mockImplementation(async(name:string,params?:{p_action?:string})=>{
+   if(name==='billing_trial_authorize')return {data:true,error:null}
+   if(name==='billing_trial_delivery'&&params?.p_action==='claim')return {data:[job],error:null}
+   if(name==='billing_trial_delivery'&&params?.p_action==='finish')return {data:{ok:true},error:null}
+   return {error:{message:'Unexpected RPC'}}
+  })
+  mocks.fetch.mockImplementation(async(url:string)=>{
+   if(url.includes('/v3/senders'))return Response.json(verified)
+   if(url.includes('/v3/smtp/email'))return new Response(null,{status:201})
+   return new Response(null,{status:404})
+  })
+  const response=await handler(request())
+  expect(response.status).toBe(202)
+  await Promise.all(mocks.pending)
+  const call=mocks.fetch.mock.calls.find(([url])=>url.includes('/v3/smtp/email'))
+  expect(call).toBeTruthy()
+  const payload=JSON.parse(call?.[1]?.body as string)
+  expect(payload.headers).toEqual({IdempotencyKey:job.id})
+ })
  it('returns an error without queue claims if the provider check fails',async()=>{
   mocks.fetch.mockResolvedValue(new Response(null,{status:429}))
   const response=await handler(request())
