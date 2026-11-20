@@ -39,7 +39,7 @@ describe('billing email sender activation gate',()=>{
  it('reports an unverified sender without sending any message',async()=>{
   const response=await handler(request({probe:true}))
   expect(response.status).toBe(503)
-  expect(await response.json()).toMatchObject({ready:false,sender_registered:false,sender_active:false,emails_sent:0})
+  expect(await response.json()).toMatchObject({ready:false,sender_registered:false,sender_active:false,sender_email:'billing@example.invalid',emails_sent:0})
   expect(mocks.rpc.mock.calls.some(([name])=>name==='billing_trial_delivery')).toBe(false)
  })
  it('leaves the due queue untouched while its configured sender is not registered',async()=>{
