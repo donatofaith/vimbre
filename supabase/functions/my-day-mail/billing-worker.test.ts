@@ -39,6 +39,22 @@ describe('trial confirmation and reminder emails',()=>{
   expect(m.html).toContain('&lt;img')
   expect(m.body).toContain('your selected trial')
  })
+ it('keeps regular trials free of campaign pricing when campaign metadata is unrecognized',()=>{
+  const email=trialMail({...base,campaign:'unrelated-promotion'})
+  expect(email.body).not.toContain('50%')
+  expect(email.html).not.toContain('CYBER MONDAY')
+ })
+ it('does not insert unescaped HTML or replace plan prices with user content',()=>{
+  const email=trialMail({...base,name:'<script>alert(1)</script>',plan:'Starter'})
+  expect(email.html).not.toContain('<script>')
+  expect(email.html).toContain('&lt;script&gt;')
+  expect(email.body).toContain('£14.50')
+ })
+ it('reports the exact first discounted month separately from monthly renewal',()=>{
+  const email=trialMail(base)
+  expect(email.body).toContain('Subsequent months renew at £29.00')
+  expect(email.html).toContain('first paid month')
+ })
  it('marks an accepted message as sent once',async()=>{
   const states:string[]=[]
   const sent:Array<{html:string;body:string}>=[]
