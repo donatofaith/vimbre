@@ -1,12 +1,64 @@
-import {it,expect} from 'vitest'
-import {deliverBillingTrials,trialMail} from './billing-worker'
-const job={id:'fixture',email:'billing@example.invalid',name:'Owner',kind:'ending' as const,plan:'Starter',amount:29,trial_ends_at:'2026-10-31T12:00:00Z'}
-it('explains the charge, date, frequency and how to cancel',()=>{const mail=trialMail(job);expect(mail.title).toBe('Your Starter trial ends tomorrow');expect(mail.body).toContain('£29.00 per month');expect(mail.body).toContain('31 October 2026');expect(mail.body).toContain('https://vimbre.com/app/billing');expect(mail.body).toContain('the trial ends without a charge');expect(mail.body).toContain('To keep your Starter plan, add a payment method in Billing before the trial ends.');expect(mail.body).toContain('unless you cancel before then')})
-it('does not blindly retry an uncertain email send',async()=>{const states:string[]=[];await deliverBillingTrials({rpc:async(op,_id,state)=>{if(op==='claim')return[job];states.push(state!);return{}},send:async()=>{throw Error('Timeout')}});expect(states).toEqual(['uncertain'])})
-it.each([['Starter',29],['Growth',99],['Business',249]] as const)('confirms the selected %s trial and price', (plan,amount)=>{
- const mail=trialMail({...job,kind:'started',plan,amount})
- expect(mail.title).toBe('Your 14-day Vimbre trial has started')
- expect(mail.body).toContain(`Your 14-day ${plan} trial is active.`)
- expect(mail.body).toContain(`£${amount.toFixed(2)} per month`)
- expect(mail.body).toContain('No payment is due during your trial.')
+import {describe,it,expect} from 'vitest'
+import {trialMail,deliverBillingTrials,type BillingTrialJob} from './billing-worker'
+const base:BillingTrialJob={id:'mail-1',email:'customer@example.invalid',name:'Amara Onuoha',kind:'started',plan:'Starter',amount:29,trial_ends_at:'2026-12-14T17:30:00Z',campaign:'cyber-monday-2026'}
+describe('trial confirmation and reminder emails',()=>{
+ it('confirms the discounted first charge, regular renewal and no-code claim',()=>{
+  const m=trialMail(base)
+  expect(m.title).toMatch(/Cyber Monday offer confirmed/)
+  expect(m.body).toContain('14-day Starter trial')
+  expect(m.body).toContain('£14.50')
+  expect(m.body).toContain('£29.00')
+  expect(m.body).toContain('no promo code is needed')
+  expect(m.body).toContain('14 December 2026')
+  expect(m.body).toContain('Without one, the subscription is cancelled without a charge')
+  expect(m.html).toContain('Manage your subscription')
+  expect(m.html).toContain('https://vimbre.com/app/billing')
+ })
+ it.each([['Growth',99,'£49.50'],['Business',249,'£124.50']] as const)(
+  'shows the %s first paid month at its discounted price',(plan,amount,offer)=>{
+   const mail=trialMail({...base,plan,amount})
+   expect(mail.body).toContain(offer)
+   expect(mail.html).toContain(offer)
+ })
+ it('renders a trial-ending reminder with date and payment instructions',()=>{
+  const m=trialMail({...base,kind:'ending'})
+  expect(m.title).toContain('ends tomorrow')
+  expect(m.body).toContain('£14.50')
+  expect(m.body).toContain('add a valid payment method')
+ })
+ it('does not advertise a Cyber Monday discount for an ordinary trial',()=>{
+  const m=trialMail({...base,campaign:null})
+  expect(m.body).not.toContain('50%')
+  expect(m.body).not.toContain('£14.50')
+  expect(m.body).toContain('£29.00')
+ })
+ it('escapes user supplied names and rejects unknown plan names in HTML',()=>{
+  const m=trialMail({...base,name:'<img src=x onerror=alert(1)>',plan:'<script>alert(1)</script>'})
+  expect(m.html).not.toContain('<img')
+  expect(m.html).not.toContain('<script>')
+  expect(m.html).toContain('&lt;img')
+  expect(m.body).toContain('your selected trial')
+ })
+ it('marks an accepted message as sent once',async()=>{
+  const states:string[]=[]
+  const sent:Array<{html:string;body:string}>=[]
+  await deliverBillingTrials({rpc:async(op,_id,state)=>{
+   if(op==='claim')return [base]
+   states.push(state!)
+   return {}
+  },send:async job=>{sent.push(job);return new Response(null,{status:201})}})
+  expect(sent).toHaveLength(1)
+  expect(sent[0].html).toContain('CYBER MONDAY')
+  expect(sent[0].body).toContain('£14.50')
+  expect(states).toEqual(['sent'])
+ })
+ it('does not retry a provider response with uncertain delivery status',async()=>{
+  const states:string[]=[]
+  await deliverBillingTrials({rpc:async(op,_id,state)=>{
+   if(op==='claim')return [base]
+   states.push(state!)
+   return {}
+  },send:async()=>{throw new Error('Timeout')}})
+  expect(states).toEqual(['uncertain'])
+ })
 })
