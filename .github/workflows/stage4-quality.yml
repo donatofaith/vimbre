@@ -49,7 +49,7 @@ jobs:
       - name: Verify entire website and billing test suite
         run: npm run check
       - name: Validate transactional email templates and verified SQL campaign mapping
-        run: npx vitest run supabase/functions/my-day-mail/billing-worker.test.ts scripts/cyber-mail-sql.test.ts
+        run: npx vitest run supabase/functions/my-day-mail/billing-worker.test.ts supabase/functions/billing-mail/index.test.ts scripts/cyber-mail-sql.test.ts
       - name: Render customer-safe HTML and text campaign previews
         run: node scripts/render-cyber-email-previews.mjs
       - name: Upload synthetic email previews for design approval
