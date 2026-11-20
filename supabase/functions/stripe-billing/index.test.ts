@@ -65,6 +65,31 @@ describe('verified Cyber Monday webhook attribution',()=>{
   const call=mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data
   expect(call.campaign).toBe('cyber-monday-2026')
  })
+ it('attributes an item-level Cyber Monday discount only with signed campaign metadata',async()=>{
+  const item=livePlans.starter
+  const discounted={
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'trialing',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111',campaign:'cyber-monday-2026'},
+   items:{data:[{quantity:1,discounts:['di_item_fixture'],price:{id:item.price,currency:'gbp',unit_amount:item.amount,
+    billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:[],cancel_at_period_end:false
+  }
+  mocks.retrieve.mockResolvedValueOnce(discounted)
+  expect((await handler(request())).status).toBe(200)
+  expect(mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data?.campaign).toBe('cyber-monday-2026')
+ })
+ it('does not attach a campaign to an unrelated discounted subscription',async()=>{
+  const item=livePlans.starter
+  mocks.retrieve.mockResolvedValueOnce({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'trialing',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},
+   items:{data:[{quantity:1,price:{id:item.price,currency:'gbp',unit_amount:item.amount,
+    billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:['di_unrelated'],cancel_at_period_end:false
+  })
+  expect((await handler(request())).status).toBe(200)
+  expect(mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data?.campaign).toBeNull()
+ })
  it('does not attribute a discount when the Stripe subscription has none',async()=>{
   const item=livePlans.starter
   mocks.retrieve.mockResolvedValue({
