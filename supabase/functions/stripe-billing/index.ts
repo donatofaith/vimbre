@@ -94,7 +94,11 @@ return async(req:Request)=>{
        const customer=await stripe.customers.retrieve(customerId)
        if(!customer.deleted)hasPaymentMethod=hasPaymentMethod||Boolean(customer.invoice_settings.default_payment_method||customer.default_source)
      }
-     return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
+     const liveCampaignEnabled=!sandbox&&Deno.env.get('CYBER_MONDAY_ENABLED')==='true'
+     const configuredCoupon=Deno.env.get('CYBER_MONDAY_COUPON_ID')??''
+     const liveCampaignEligible=cyberCheckoutEligibility({sandbox:false,sandboxPreview:false,enabled:liveCampaignEnabled,couponId:configuredCoupon,plan:'starter',now:Date.now()})
+     const campaignStatus=!sandbox?{cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{}
+     return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),...campaignStatus,has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
    }
    if(!sandbox&&!LIVE_CHECKOUT_ENABLED)return Response.json({error:'Subscriptions are not available yet.'},{status:503,headers})
    if(!Deno.env.get(secretName))return Response.json({error:'Billing is temporarily unavailable. Please try again.'},{status:503,headers})
