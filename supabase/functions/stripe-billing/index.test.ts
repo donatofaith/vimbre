@@ -257,6 +257,8 @@ describe('live invoice and subscription webhook lifecycle',()=>{
 
 describe('authenticated Cyber Monday readiness',()=>{
  async function readStatus(){
+  // The isolated readiness test has no Stripe customer; avoid unrelated customer fetches.
+  mocks.rpc.mockResolvedValue({data:{...workspace,customer_id:null},error:null})
   return handler(new Request('https://fixture.invalid/stripe-billing',{
    method:'POST',headers:{authorization:'Bearer fixture'},
    body:JSON.stringify({operation:'status'})
