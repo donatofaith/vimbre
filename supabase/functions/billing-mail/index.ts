@@ -24,7 +24,7 @@ Deno.serve(async req=>{
  try{readiness=await senderReadiness()}catch{
   return Response.json({ready:false,reason:'Email sender readiness check unavailable',emails_sent:0},{status:503})
  }
- if(input.probe===true)return Response.json({...readiness,emails_sent:0},{status:readiness.ready?200:503})
+ if(input.probe===true)return Response.json({...readiness,sender_email:sender,emails_sent:0},{status:readiness.ready?200:503})
  // Do not claim due emails until the sender is registered and active in Brevo.
  // Keeping jobs queued prevents permanent "rejected" states and missed reminders.
  if(!readiness.ready)return Response.json({ready:false,reason:'Billing email sender not verified',emails_sent:0},{status:503})
