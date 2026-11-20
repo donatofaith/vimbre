@@ -50,5 +50,14 @@ jobs:
         run: npm run check
       - name: Validate transactional email templates and verified SQL campaign mapping
         run: npx vitest run supabase/functions/my-day-mail/billing-worker.test.ts scripts/cyber-mail-sql.test.ts
+      - name: Render customer-safe HTML and text campaign previews
+        run: node scripts/render-cyber-email-previews.mjs
+      - name: Upload synthetic email previews for design approval
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyber-monday-email-previews
+          path: artifacts/cyber-monday-email-previews/
+          retention-days: 14
+          if-no-files-found: error
       - name: Confirm exact Cyber Monday invoice and webhook regressions
         run: npx vitest run supabase/functions/stripe-billing/index.test.ts supabase/functions/stripe-billing/cyber-monday.test.ts supabase/functions/stripe-billing/console-projection.test.ts
