@@ -30,13 +30,18 @@ export function retainCyberPreviewAcrossTabs(
  const key=CYBER_PREVIEW_SESSION_KEY
  const read=(store?:PreviewStorage|null)=>{try{return store?.getItem(key)??null}catch{return null}}
  const explicit=previewCampaign(search,hostname)
- const inTab=read(session)==='1'
- const expiry=Number(read(durable))
- const persisted=Number.isFinite(expiry)&&expiry>now&&expiry<=now+PREVIEW_TTL_MS
+ const stored=read(durable)
+ const expiry=stored===null?null:Number(stored)
+ const persisted=expiry!==null&&Number.isFinite(expiry)&&expiry>now&&expiry<=now+PREVIEW_TTL_MS
+ // The tab-only marker works if durable storage is blocked, but may not bypass an expired deadline.
+ const inTab=read(session)==='1'&&(expiry===null||persisted)
  const active=explicit||inTab||persisted
  if(active){
   try{session?.setItem(key,'1')}catch{/* Storage is optional. */}
-  try{durable?.setItem(key,String(now+PREVIEW_TTL_MS))}catch{/* Storage is optional. */}
+  // Start a six-hour preview on explicit opt-in, never renew the expiry during navigation.
+  if(explicit||inTab&&expiry===null){
+   try{durable?.setItem(key,String(now+PREVIEW_TTL_MS))}catch{/* Storage is optional. */}
+  }
  }
  return active
 }
