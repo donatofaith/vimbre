@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import type { ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import {browserCyberPreview} from '../public/cyber-campaign'
 import { supabase } from '../../lib/supabase'
 import type { Database } from '../../lib/database.types'
 import { Button } from '../../components/ui/Button'
@@ -78,7 +79,7 @@ export function RequireAuth() {
   const account = useAuth()
   const location = useLocation()
   if (account.loading) return <main className="standalone" role="status">Loading your workspace…</main>
-  if (!account.session) return <Navigate to="/login" replace state={{myDayTask:location.pathname==='/app'?location.search:undefined}} />
+  if (!account.session) return <Navigate to={browserCyberPreview(location.search)?'/login?cyber_preview=1':'/login'} replace state={{myDayTask:location.pathname==='/app'?location.search:undefined}} />
   if(!navigator.onLine&&location.pathname!=='/app')return <Navigate to="/app" replace/>
   if (account.invitation) return <Navigate to="/join" replace />
   if (account.recovery) return <Navigate to="/reset-password" replace />

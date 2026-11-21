@@ -21,11 +21,31 @@ export function retainCyberPreview(search:string,hostname:string,storage?:Previe
   return explicit||storage?.getItem(CYBER_PREVIEW_SESSION_KEY)==='1'
  }catch{return explicit}
 }
+/** Cross-tab QA handoff on the same Vercel preview host, expiring after six hours. */
+const PREVIEW_TTL_MS=6*60*60*1000
+export function retainCyberPreviewAcrossTabs(
+ search:string,hostname:string,session?:PreviewStorage|null,durable?:PreviewStorage|null,now=Date.now()
+){
+ if(!hostname.endsWith('.vercel.app'))return false
+ const key=CYBER_PREVIEW_SESSION_KEY
+ const read=(store?:PreviewStorage|null)=>{try{return store?.getItem(key)??null}catch{return null}}
+ const explicit=previewCampaign(search,hostname)
+ const inTab=read(session)==='1'
+ const expiry=Number(read(durable))
+ const persisted=Number.isFinite(expiry)&&expiry>now&&expiry<=now+PREVIEW_TTL_MS
+ const active=explicit||inTab||persisted
+ if(active){
+  try{session?.setItem(key,'1')}catch{/* Storage is optional. */}
+  try{durable?.setItem(key,String(now+PREVIEW_TTL_MS))}catch{/* Storage is optional. */}
+ }
+ return active
+}
 export function browserCyberPreview(search?:string){
  if(typeof window==='undefined')return false
- let storage:PreviewStorage|undefined
- try{storage=window.sessionStorage}catch{/* Browser storage may be disabled. */}
- return retainCyberPreview(search??window.location.search,window.location.hostname,storage)
+ let session:PreviewStorage|undefined,durable:PreviewStorage|undefined
+ try{session=window.sessionStorage}catch{/* Browser storage may be disabled. */}
+ try{durable=window.localStorage}catch{/* Browser storage may be disabled. */}
+ return retainCyberPreviewAcrossTabs(search??window.location.search,window.location.hostname,session,durable)
 }
 export function discountedPrice(amount:number){return amount/2}
 export function discountable(name:string){return (CYBER_MONDAY.eligiblePlans as readonly string[]).includes(name.toLowerCase())}

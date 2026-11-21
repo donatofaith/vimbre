@@ -25,6 +25,12 @@ describe('frontend credential boundary', () => {
       expect(() => assertPublicEnvironment({ [name]: 'private_fixture' })).toThrow('Unapproved VITE_')
     }
   })
+  it('allows only a boolean Cyber Monday visibility switch without exposing server secrets', () => {
+    expect(() => assertPublicEnvironment({ VITE_CYBER_MONDAY_ENABLED: 'true' })).not.toThrow()
+    expect(() => assertPublicEnvironment({ VITE_CYBER_MONDAY_ENABLED: 'false' })).not.toThrow()
+    expect(() => assertPublicEnvironment({ VITE_CYBER_MONDAY_ENABLED: 'private_fixture' })).toThrow('Invalid public Cyber Monday visibility switch')
+    expect(() => assertPublicEnvironment({ VITE_CYBER_MONDAY_COUPON_ID: 'should-remain-server-side' })).toThrow('Unapproved VITE_')
+  })
   it('only permits a boolean value for the recording switch', () => {
     expect(() => assertPublicEnvironment({ VITE_CAPTURE_RECORDING_ENABLED: 'true' })).not.toThrow()
     expect(() => assertPublicEnvironment({ VITE_CAPTURE_RECORDING_ENABLED: 'private_fixture' })).toThrow('Invalid public Capture recording switch')
