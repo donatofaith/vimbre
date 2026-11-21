@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest'
-import {CYBER_MONDAY,campaignActive,previewCampaign,discountedPrice,discountable} from './cyber-campaign'
+import {CYBER_MONDAY,campaignActive,previewCampaign,retainCyberPreview,discountedPrice,discountable} from './cyber-campaign'
 describe('one-day Cyber Monday',()=>{
  it('runs exactly 24 hours GMT',()=>{
   expect(campaignActive(Date.parse('2026-11-29T23:59:59Z'))).toBe(false)
@@ -15,6 +15,14 @@ describe('one-day Cyber Monday',()=>{
   expect(discountedPrice(29)).toBe(14.5)
   expect(discountedPrice(99)).toBe(49.5)
   expect(discountedPrice(249)).toBe(124.5)
+ })
+ it('retains a visual preview on Vercel after redirect without enabling production',()=>{
+  const saved=new Map<string,string>()
+  const store={getItem:(k:string)=>saved.get(k)??null,setItem:(k:string,v:string)=>{saved.set(k,v)}}
+  expect(retainCyberPreview('?cyber_preview=1','vimbre-test.vercel.app',store)).toBe(true)
+  expect(retainCyberPreview('','vimbre-test.vercel.app',store)).toBe(true)
+  expect(retainCyberPreview('?cyber_preview=1','vimbre.com',store)).toBe(false)
+  expect(retainCyberPreview('','vimbre.com',store)).toBe(false)
  })
  it('allows preview rendering only on Vercel hosts',()=>{
   expect(previewCampaign('?cyber_preview=1','vimbre.com')).toBe(false)
