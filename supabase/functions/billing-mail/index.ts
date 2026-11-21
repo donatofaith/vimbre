@@ -2,7 +2,9 @@ import {createClient} from '@supabase/supabase-js'
 import {deliverBillingTrials} from '../my-day-mail/billing-worker.ts'
 declare const EdgeRuntime:{waitUntil(work:Promise<void>):void}
 const service=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
-const key=Deno.env.get('BREVO_TRANSACTIONAL_KEY'),sender=Deno.env.get('VIMBRE_REMINDER_SENDER')
+const key=Deno.env.get('BREVO_TRANSACTIONAL_KEY')
+// Transactional mail uses the verified Vimbre sender, independently of inbound Gmail forwarding.
+const sender='hello@vimbre.com'
 Deno.serve(async req=>{
  if(req.method!=='POST')return new Response(null,{status:405})
  const token=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.get('authorization')??'')?.[1]
