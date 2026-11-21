@@ -11,7 +11,7 @@ function request(body:unknown={}):Request{
  })
 }
 const unverified={senders:[{email:'different@example.invalid',active:true}]}
-const verified={senders:[{email:'billing@example.invalid',active:true}]}
+const verified={senders:[{email:'hello@vimbre.com',active:true}]}
 
 beforeEach(async()=>{
  vi.resetModules()
@@ -28,7 +28,6 @@ beforeEach(async()=>{
   SUPABASE_URL:'https://fixture.supabase.invalid',
   SUPABASE_SERVICE_ROLE_KEY:'fixture-service',
   BREVO_TRANSACTIONAL_KEY:'fixture-brevo',
-  VIMBRE_REMINDER_SENDER:'billing@example.invalid',
  } as Record<string,string>)[name]??null},serve:(callback:typeof handler)=>{handler=callback}})
  vi.stubGlobal('EdgeRuntime',{waitUntil:(promise:Promise<unknown>)=>{mocks.pending.push(promise)}})
  await import('./index.ts')
@@ -39,7 +38,7 @@ describe('billing email sender activation gate',()=>{
  it('reports an unverified sender without sending any message',async()=>{
   const response=await handler(request({probe:true}))
   expect(response.status).toBe(503)
-  expect(await response.json()).toMatchObject({ready:false,sender_registered:false,sender_active:false,sender_email:'billing@example.invalid',emails_sent:0})
+  expect(await response.json()).toMatchObject({ready:false,sender_registered:false,sender_active:false,sender_email:'hello@vimbre.com',emails_sent:0})
   expect(mocks.rpc.mock.calls.some(([name])=>name==='billing_trial_delivery')).toBe(false)
  })
  it('leaves the due queue untouched while its configured sender is not registered',async()=>{
