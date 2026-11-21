@@ -33,7 +33,7 @@ async function syncSubscription(subscriptionId:string,event:{id:string;type:stri
  const sub=await stripe.subscriptions.retrieve(subscriptionId)
  if(sub.livemode===sandbox||sub.items.data.length!==1||!planForPrice(sub.items.data[0].price.id)||sub.items.data[0].quantity!==1)throw Error('subscription_mismatch')
  const item=sub.items.data[0]
- const result=await backend('event',{stripe_account:STRIPE_ACCOUNT,livemode:!sandbox,event_id:event.id,event_type:event.type,customer_id:typeof sub.customer==='string'?sub.customer:sub.customer.id,subscription_id:sub.id,price_id:item.price.id,status:sub.status,period_ends_at:item.current_period_end?new Date(item.current_period_end*1000).toISOString():null,cancel_at_period_end:sub.cancel_at_period_end,synced_at:syncedAt,...(!sandbox?{trial_started_at:sub.trial_start?new Date(sub.trial_start*1000).toISOString():null,trial_ends_at:sub.trial_end?new Date(sub.trial_end*1000).toISOString():null}:{})})
+ const result=await backend('event',{stripe_account:STRIPE_ACCOUNT,livemode:!sandbox,event_id:event.id,event_type:event.type,customer_id:typeof sub.customer==='string'?sub.customer:sub.customer.id,subscription_id:sub.id,price_id:item.price.id,status:sub.status,campaign:sub.metadata?.campaign==='cyber-monday-2026'&&((Array.isArray(sub.discounts)&&sub.discounts.length>0)||Boolean((sub as unknown as {discount?:unknown}).discount)||(Array.isArray((item as unknown as {discounts?:unknown[]}).discounts)&&((item as unknown as {discounts?:unknown[]}).discounts?.length??0)>0))?'cyber-monday-2026':null,period_ends_at:item.current_period_end?new Date(item.current_period_end*1000).toISOString():null,cancel_at_period_end:sub.cancel_at_period_end,synced_at:syncedAt,...(!sandbox?{trial_started_at:sub.trial_start?new Date(sub.trial_start*1000).toISOString():null,trial_ends_at:sub.trial_end?new Date(sub.trial_end*1000).toISOString():null}:{})})
  if(!sandbox&&event.created!==undefined){
   const {error}=await service.rpc('console_billing_sync',{p_payload:consoleProjection(sub,{id:event.id,created:event.created},invoice)})
   if(error)throw error // A retry repairs the staff copy; customer sync is idempotent.
@@ -94,7 +94,11 @@ return async(req:Request)=>{
        const customer=await stripe.customers.retrieve(customerId)
        if(!customer.deleted)hasPaymentMethod=hasPaymentMethod||Boolean(customer.invoice_settings.default_payment_method||customer.default_source)
      }
-     return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
+     const liveCampaignEnabled=!sandbox&&Deno.env.get('CYBER_MONDAY_ENABLED')==='true'
+     const configuredCoupon=Deno.env.get('CYBER_MONDAY_COUPON_ID')??''
+     const liveCampaignEligible=cyberCheckoutEligibility({sandbox:false,sandboxPreview:false,enabled:liveCampaignEnabled,couponId:configuredCoupon,plan:'starter',now:Date.now()})
+     const campaignStatus=!sandbox?{cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{}
+     return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),...campaignStatus,has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
    }
    if(!sandbox&&!LIVE_CHECKOUT_ENABLED)return Response.json({error:'Subscriptions are not available yet.'},{status:503,headers})
    if(!Deno.env.get(secretName))return Response.json({error:'Billing is temporarily unavailable. Please try again.'},{status:503,headers})

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - work/stage4-billing-verification-20261120
+      - work/stage5-cyber-email-20261120
   pull_request:
     paths:
       - '.github/workflows/stage4-quality.yml'
@@ -47,5 +48,16 @@ jobs:
         run: npm ci --ignore-scripts
       - name: Verify entire website and billing test suite
         run: npm run check
+      - name: Validate transactional email templates and verified SQL campaign mapping
+        run: npx vitest run supabase/functions/my-day-mail/billing-worker.test.ts supabase/functions/billing-mail/index.test.ts scripts/cyber-mail-sql.test.ts
+      - name: Render customer-safe HTML and text campaign previews
+        run: node scripts/render-cyber-email-previews.mjs
+      - name: Upload synthetic email previews for design approval
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyber-monday-email-previews
+          path: artifacts/cyber-monday-email-previews/
+          retention-days: 14
+          if-no-files-found: error
       - name: Confirm exact Cyber Monday invoice and webhook regressions
         run: npx vitest run supabase/functions/stripe-billing/index.test.ts supabase/functions/stripe-billing/cyber-monday.test.ts supabase/functions/stripe-billing/console-projection.test.ts
