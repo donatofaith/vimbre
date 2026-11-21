@@ -16,10 +16,10 @@
 - The server accepts campaign checkout only from 30 November 00:00 UTC up to 1 December 00:00 UTC, for Starter, Growth and Business. Preview display does not enable a discount.
 - `billing-mail` v18 and `stripe-billing` v26 are active; the trial reminder cron is active every minute. The mail queue has no jobs at this checkpoint. These facts do not establish Brevo sender readiness or inbox delivery.
 
-## Proposed change and release gate
+## Deployed fix and remaining release checks
 
 This branch adds only the exact Vercel build origin to the billing function allowlist, plus tests for that origin and rejection of unrelated Vercel hosts. No customer role or metadata grants billing access: the existing user JWT, confirmed email and owner checks remain.
 
-The live Edge deployment was rejected by automatic approval review because it would replace the production billing function before a reviewed preview and specific production approval. It was **not** deployed. The branch was created through GitHub; full `npm run check` and Vitest were not run because a local authenticated repository checkout is unavailable and GitHub Actions quota is exhausted. Do not mark the preview billing route verified while v26 remains live.
+After explicit owner approval, the exact reviewed bundle replaced `stripe-billing` v26 with v27. A signed-in preview browser retried Billing status successfully, showed the Free account summary and loaded Starter, Growth and Business plan choices. No Checkout session or real charge was initiated. Full `npm run check` and Vitest were not run because a local authenticated repository checkout is unavailable and GitHub Actions quota is exhausted.
 
-Before release, review the patch and run the documented checks in a repository checkout. Obtain explicit approval for replacing the live Edge function with this exact bundle, then verify the preview billing status on the approved host. Separately confirm Brevo sender registration and controlled inbox delivery, and complete a sandbox trial-to-invoice cycle. No real customer email or charge was triggered in this review.
+The preview Billing status is verified; a complete Checkout and subscription lifecycle is not. The Billing plan cards still show regular catalog prices, so a verified first-month offer price should be shown in the in-app review during the live window. Separately confirm Brevo sender registration and controlled inbox delivery, and complete a sandbox trial-to-invoice cycle. No real customer email or charge was triggered in this review.
