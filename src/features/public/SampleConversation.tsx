@@ -1,39 +1,40 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { supabase } from '../../lib/supabase'
 import { trackMarketing } from './marketing-analytics'
+import { EXAMPLE_TEXT, exampleResults, generateDemoHandover, readDemoResults, type DemoResults } from './demo-workflow'
 import './sample-conversation.css'
 
 type Phase = 'ready' | 'reading' | 'highlight' | 'done'
 const scanAt = 700
 const resultsAt = 1700
-const example = {
-  m1: 'Ben, please send the revised quote by Thursday 19 November.',
-  m2: 'I’ll send it. Let’s keep the current price because',
-  why: 'the supplier has already confirmed it.',
-  m3: 'I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.',
-  r1: 'Send the revised quote',
-  r2: 'Update the client notes',
-  dec: 'Keep the current price',
-  cv: 'Ada is away from Monday. Maya will follow up on the quote.',
-  wct: 'Follow up on the revised quote.',
-}
-
+const limit = 3000
+const limitMessage = "You've used today's free extraction. Create an account to continue with Vimbre."
 
 export function SampleConversation({ signup }: { signup: string }) {
   const [phase, setPhase] = useState<Phase>('ready')
+  const [input, setInput] = useState(EXAMPLE_TEXT)
+  const [example, setExample] = useState(true)
+  const [results, setResults] = useState<DemoResults | null>(null)
+  const [handover, setHandover] = useState('')
+  const [error, setError] = useState('')
+  const [copied, setCopied] = useState(false)
   const scanTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const resultTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const controller = useRef<AbortController | null>(null)
+  const pending = useRef(false)
   const extractButton = useRef<HTMLButtonElement>(null)
+  const inputField = useRef<HTMLTextAreaElement>(null)
   const output = useRef<HTMLHeadingElement>(null)
   const busy = phase === 'reading' || phase === 'highlight'
-  const reason = example.why[0].toUpperCase() + example.why.slice(1)
 
-  function clearTimers() {
+  function clearWork() {
     clearTimeout(scanTimer.current)
     clearTimeout(resultTimer.current)
+    controller.current?.abort()
+    controller.current = null
   }
-
-  useEffect(() => () => clearTimers(), [])
+  useEffect(() => () => clearWork(), [])
   useEffect(() => {
     const trigger = extractButton.current
     const heading = output.current
@@ -42,19 +43,38 @@ export function SampleConversation({ signup }: { signup: string }) {
     const headingRect = heading.getBoundingClientRect()
     heading.focus({ preventScroll: true })
     if (triggerRect.bottom > 0 && triggerRect.top < window.innerHeight && headingRect.top > window.innerHeight * .45) {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      heading.scrollIntoView({ block: 'start', behavior: reduce ? 'instant' : 'smooth' })
+      heading.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
     }
   }, [phase])
 
-  function extract() {
-    if (phase !== 'ready') return
-    extractButton.current?.focus({ preventScroll: true })
-    trackMarketing('hero_demo_run', {})
-    function complete() {
-      setPhase('done')
-      trackMarketing('tour_complete', {})
-    }
+  function resetOutput() {
+    clearWork()
+    pending.current = false
+    setPhase('ready')
+    setResults(null)
+    setHandover('')
+    setError('')
+    setCopied(false)
+  }
+  function loadExample() {
+    resetOutput()
+    setInput(EXAMPLE_TEXT)
+    setExample(true)
+    extractButton.current?.focus()
+  }
+  function writeOwn() {
+    resetOutput()
+    setInput('')
+    setExample(false)
+    requestAnimationFrame(() => inputField.current?.focus())
+  }
+  function changeInput(value: string) {
+    if (busy) return
+    setInput(value)
+    setExample(false)
+    if (results || handover || error) resetOutput()
+  }
+  function animate(complete: () => void) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       complete()
       return
@@ -64,59 +84,134 @@ export function SampleConversation({ signup }: { signup: string }) {
     resultTimer.current = setTimeout(complete, resultsAt)
   }
 
+  async function extract() {
+    if (busy || pending.current) return
+    setError('')
+    if (!input.trim()) { setError('Enter or paste a conversation to continue.'); return }
+    if (input.length > limit) { setError('Your conversation is too long. Please reduce it to 3,000 characters or fewer.'); return }
+    resetOutput()
+    pending.current = true
+    extractButton.current?.focus({ preventScroll: true })
+    trackMarketing('hero_demo_run', {})
+    if (example && input === EXAMPLE_TEXT) {
+      animate(() => {
+        setResults(exampleResults())
+        setPhase('done')
+        pending.current = false
+        trackMarketing('tour_complete', {})
+      })
+      return
+    }
+    setPhase('reading')
+    scanTimer.current = setTimeout(() => setPhase('highlight'), scanAt)
+    const request = new AbortController()
+    controller.current = request
+    const timeout = setTimeout(() => request.abort(), 35000)
+    try {
+      const { data, error: failure } = await supabase.functions.invoke('public-demo', { body: { text: input }, signal: request.signal })
+      let response = data
+      if (failure && 'context' in failure && failure.context instanceof Response) {
+        try { response = await failure.context.json() } catch { /* Keep the retry message. */ }
+      }
+      if (failure || response?.ok !== true) {
+        setError(response?.code === 'used' ? limitMessage : 'We could not extract that conversation. Please try again.')
+        setPhase('ready')
+        pending.current = false
+        return
+      }
+      const parsed = readDemoResults(response)
+      const show = () => { setResults(parsed); setPhase('done'); pending.current = false; trackMarketing('tour_complete', {}) }
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) show()
+      else resultTimer.current = setTimeout(show, Math.max(0, resultsAt - scanAt))
+    } catch {
+      setError('We could not extract that conversation. Please try again.')
+      setPhase('ready')
+      pending.current = false
+    } finally {
+      clearTimeout(timeout)
+      controller.current = null
+    }
+  }
+
+  function editTask(id: string, field: 'title' | 'details' | 'owner' | 'due_date' | 'notes', value: string) {
+    setResults(current => current && { ...current, tasks: current.tasks.map(task => task.id === id ? { ...task, [field]: value } : task) })
+  }
+  function editDecision(id: string, field: 'decision' | 'reason' | 'owner' | 'date' | 'notes', value: string) {
+    setResults(current => current && { ...current, decisions: current.decisions.map(decision => decision.id === id ? { ...decision, [field]: value } : decision) })
+  }
+  function remove(kind: 'tasks' | 'decisions', id: string) {
+    setResults(current => current && { ...current, [kind]: current[kind].filter(item => item.id !== id) })
+  }
+  function tryAgain() {
+    resetOutput()
+    if (!example) requestAnimationFrame(() => inputField.current?.focus())
+    else extractButton.current?.focus()
+  }
+
   return <section className="vh-section sample-demo" id="product-demo" aria-labelledby="sample-title" data-phase={phase}>
-    <noscript><style>{'.sample-demo .sample-results{visibility:visible}.sample-demo .sample-after a{visibility:visible}.sample-demo .sample-placeholder,.sample-demo #sample-extract,.sample-demo .sample-after button{visibility:hidden}'}</style></noscript>
     <div className="vh-wrap">
       <div className="sample-head">
         <p className="sample-eyebrow">Try the demo</p>
         <h2 id="sample-title" className="vh-section-title">Test Vimbre <span>at work</span></h2>
       </div>
       <div className="sample-grid">
-        <div className="sample-backdrop" aria-hidden="true">
-          <span className="vgs-blob" /><span className="vgs-blob" />
-        </div>
+        <div className="sample-backdrop" aria-hidden="true"><span className="vgs-blob" /><span className="vgs-blob" /></div>
         <div className="vgs-glass sample-panel sample-conversation">
           <h3 className="vgs-lab"><i aria-hidden="true" />Conversation</h3>
           <div className="sample-scan" aria-hidden="true" />
-          <ul className="sample-messages">
-            <li><span className="vgs-av vgs-ada" aria-hidden="true">A</span><div className="vgs-bub"><b>Ada</b>{example.m1}</div></li>
-            <li><span className="vgs-av vgs-ben" aria-hidden="true">B</span><div className="vgs-bub"><b>Ben</b>{example.m2}{' '}<span className="vgs-hl sample-reason">{example.why}</span></div></li>
-            <li><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>{example.m3}</div></li>
-          </ul>
+          {example ? <ul className="sample-messages">
+            <li><span className="vgs-av vgs-ada" aria-hidden="true">A</span><div className="vgs-bub"><b>Ada</b>Ben, please send the revised quote by Thursday 19 November.</div></li>
+            <li><span className="vgs-av vgs-ben" aria-hidden="true">B</span><div className="vgs-bub"><b>Ben</b>I’ll send it. Let’s keep the current price because <span className="vgs-hl sample-reason">the supplier has already confirmed it.</span></div></li>
+            <li><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.</div></li>
+          </ul> : <label className="sample-input-label">Your conversation
+            <textarea ref={inputField} className="sample-input" value={input} onChange={event => changeInput(event.target.value)} disabled={busy} rows={9} placeholder="Paste a conversation or meeting notes here." aria-invalid={Boolean(error)} aria-describedby={error ? 'sample-error' : undefined} />
+          </label>}
           <div className="sample-action">
-            <button id="sample-extract" ref={extractButton} type="button" className="vh-button" onClick={extract} aria-disabled={phase !== 'ready'}>
+            <div className="sample-source-actions">
+              {example && <button type="button" onClick={writeOwn} disabled={busy}>Write your own</button>}
+              <button type="button" onClick={loadExample} disabled={busy}>Load example</button>
+            </div>
+            <button id="sample-extract" ref={extractButton} type="button" className="vh-button" onClick={() => void extract()} disabled={busy}>
               {busy && <span className="sample-spinner" aria-hidden="true" />}
-              {busy ? 'Reading the conversation' : phase === 'done' ? 'Done ✓' : 'Extract this'}
+              {busy ? 'Reading the conversation' : 'Extract this'}
             </button>
-            <p>No credit card required, start free</p>
+            {error && <p id="sample-error" className="sample-error" role="alert">{error}{error === limitMessage && <> <Link to={signup}>Start free</Link></>}</p>}
+            {!error && <p>No credit card required, start free</p>}
           </div>
         </div>
         <div className="vgs-glass sample-panel sample-output" aria-live="polite" aria-busy={busy}>
-          <h3 className="vgs-lab" ref={output} tabIndex={-1}><i aria-hidden="true" />Result</h3>
+          <h3 className="vgs-lab" ref={output} tabIndex={-1}><i aria-hidden="true" />{handover ? 'Handover' : 'Result'}</h3>
           <div className="sample-output-body">
-            <p className="sample-placeholder">Tasks, a decision and a handover draft will appear here.</p>
-            <div className="sample-results">
-              <div className="vgs-row"><span className="vgs-tag">Task</span><div><div className="vgs-rt">{example.r1}</div><div className="vgs-rm">Ben · 19 November 2026</div></div></div>
-              <div className="vgs-row"><span className="vgs-tag">Task</span><div><div className="vgs-rt">{example.r2}</div><div className="vgs-rm">Maya · 20 November 2026</div></div></div>
-              <div className="vgs-row vgs-dec"><span className="vgs-tag">Decision</span><div><div className="vgs-rt">{example.dec}</div><div className="vgs-rm"><span className="vgs-hl">{reason}</span></div></div></div>
-              <div className="vgs-glass sample-handover">
-                <h4 className="vgs-lab"><i aria-hidden="true" />Handover draft</h4>
-                <div className="sample-small">Cover person</div>
-                <div className="sample-cover"><span className="vgs-av vgs-maya" aria-hidden="true">M</span><span>{example.cv}</span></div>
-                <div className="sample-small">What comes first</div>
-                <div className="vgs-rt">{example.wct}</div>
-              </div>
-            </div>
+            {!results && <p className="sample-placeholder">Tasks, a decision and a handover draft will appear here.</p>}
+            {results && <div className="sample-results">
+              {handover ? <div className="vgs-glass sample-handover"><pre>{handover}</pre><div className="sample-result-actions">
+                <button type="button" onClick={() => void navigator.clipboard.writeText(handover).then(() => setCopied(true), () => setError('Copy failed. Select the handover text to copy it.'))}>{copied ? 'Copied' : 'Copy handover'}</button>
+                <button type="button" onClick={() => { setHandover(''); setCopied(false) }}>Edit results</button>
+              </div></div> : <>
+                {results.tasks.map(task => <div className="vgs-row sample-edit-row" key={task.id}><span className="vgs-tag">Task</span><div className="sample-edit-fields">
+                  <label>Task<input value={task.title} maxLength={200} onChange={event => editTask(task.id, 'title', event.target.value)} /></label>
+                  <label>Details<textarea value={task.details} rows={2} onChange={event => editTask(task.id, 'details', event.target.value)} /></label>
+                  <div className="sample-edit-pair"><label>Assigned person<input value={task.owner} onChange={event => editTask(task.id, 'owner', event.target.value)} placeholder="Not specified" /></label><label>Deadline<input type="date" value={task.due_date} onChange={event => editTask(task.id, 'due_date', event.target.value)} /></label></div>
+                  <label>Notes<input value={task.notes} onChange={event => editTask(task.id, 'notes', event.target.value)} /></label>
+                  <button type="button" className="sample-remove" onClick={() => remove('tasks', task.id)}>Remove task</button>
+                </div></div>)}
+                {results.decisions.map(decision => <div className="vgs-row vgs-dec sample-edit-row" key={decision.id}><span className="vgs-tag">Decision</span><div className="sample-edit-fields">
+                  <label>Decision<input value={decision.decision} maxLength={200} onChange={event => editDecision(decision.id, 'decision', event.target.value)} /></label>
+                  <label>Reason<textarea value={decision.reason} rows={2} onChange={event => editDecision(decision.id, 'reason', event.target.value)} /></label>
+                  <div className="sample-edit-pair"><label>Decided by<input value={decision.owner} onChange={event => editDecision(decision.id, 'owner', event.target.value)} placeholder="Not specified" /></label><label>Date<input type="date" value={decision.date} onChange={event => editDecision(decision.id, 'date', event.target.value)} /></label></div>
+                  <label>Notes<input value={decision.notes} onChange={event => editDecision(decision.id, 'notes', event.target.value)} /></label>
+                  <button type="button" className="sample-remove" onClick={() => remove('decisions', decision.id)}>Remove decision</button>
+                </div></div>)}
+                {!results.tasks.length && !results.decisions.length && <p>No tasks or decisions found. Try adding more detail to the conversation.</p>}
+                <button type="button" className="vh-button sample-generate" onClick={() => setHandover(generateDemoHandover(results))}>Generate handover</button>
+              </>}
+            </div>}
           </div>
         </div>
       </div>
       <div className="sample-after">
         <Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>Start free <span aria-hidden="true">→</span></Link>
-        <button type="button" className="vh-button vh-ghost" onClick={() => {
-          clearTimers()
-          setPhase('ready')
-          extractButton.current?.focus()
-        }}>Try again</button>
+        <button type="button" className="vh-button vh-ghost" onClick={tryAgain}>Try again</button>
       </div>
     </div>
   </section>

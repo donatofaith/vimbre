@@ -58,3 +58,9 @@ entrypoint = "./functions/validated-upload/index.ts"
 verify_jwt = false
 entrypoint = "./functions/capture-transcribe/index.ts"
 import_map = "./functions/capture-transcribe/deno.json"
+
+[functions.public-demo]
+# The endpoint is anonymous and enforces exact allowed origins and server-side usage limits.
+verify_jwt = false
+entrypoint = "./functions/public-demo/index.ts"
+import_map = "./functions/public-demo/deno.json"
