@@ -59,3 +59,17 @@
 .cyber-warning{border:1px solid #eccf94;border-radius:8px;padding:12px;background:#fff8e9;color:#865b13!important}
 @media(max-width:767px){.cyber-cards{grid-template-columns:1fr}.cyber-page{padding:36px 16px 70px}.cyber-bar-inner{justify-content:flex-start;padding:8px 0}.cyber-bar strong{flex:1 1 62%}.cyber-bar-inner button{position:absolute;right:2px;top:4px}}
 @media(prefers-reduced-motion:reduce){.cyber-bar *{animation:none!important;transition:none!important}}
+
+/* Signed-in users can return to the one-day offer without losing their context. */
+.cyber-workspace-notice{display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:13px 16px;margin-bottom:18px;border:1px solid #bfd3ee;border-radius:12px;
+ color:#102a43;background:#ecf4ff;font-size:13px;line-height:1.5}
+.cyber-workspace-notice>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cyber-workspace-notice strong{font-size:13px;font-weight:800}
+.cyber-workspace-notice small{font-size:11px;color:#44566f}
+.cyber-workspace-notice a{flex:none;display:inline-flex;align-items:center;justify-content:center;
+ min-height:40px;padding:8px 13px;background:#2563eb;color:#fff!important;border-radius:8px;
+ text-decoration:none!important;font-weight:700;white-space:nowrap}
+.cyber-workspace-notice a:hover{background:#1745aa}
+@media(max-width:530px){.cyber-workspace-notice{flex-direction:column;align-items:stretch}
+ .cyber-workspace-notice a{align-self:flex-start}}
