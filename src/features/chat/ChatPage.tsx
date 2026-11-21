@@ -9,11 +9,12 @@ import {AskVimbreAI} from './AskVimbreAI'
 import { ChatMessageSearch } from './ChatMessageSearch'
 import { chatLinkFromPart, extractChatLinks, splitChatLinkParts } from './chat-links'
 import {useMessageSelection} from './useMessageSelection'
+import {placeChatMessageMenu} from './chat-menu-position'
 import { shouldFollowMessages } from './chat-scroll'
 import { createPortal } from 'react-dom'
 import {mentionAt,insertMention,bodyMentions,hasMention,mentionParts} from './chat-mentions'
-import { Fragment, useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties, FormEvent, ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { roleLabel } from '../team/team-utils'
@@ -26,6 +27,65 @@ import type {
   ChatDetail,
   Message,
 } from './chat-types'
+
+
+/** Portal contextual actions outside the scroll-clipped message list. */
+function ChatFloatingMessageMenu({anchor,id,onDismiss,children}:{
+ anchor:HTMLElement;id:string;onDismiss:()=>void;children:ReactNode
+}){
+ const popupRef=useRef<HTMLDivElement>(null)
+ const dismissRef=useRef(onDismiss)
+ const [position,setPosition]=useState<ReturnType<typeof placeChatMessageMenu>|null>(null)
+ dismissRef.current=onDismiss
+ useLayoutEffect(()=>{
+  const update=()=>{
+   const menu=popupRef.current
+   if(!menu)return
+   if(!anchor.isConnected){dismissRef.current();return}
+   const rect=anchor.getBoundingClientRect(),thread=anchor.closest('.chat-messages')?.getBoundingClientRect()
+   if(thread&&(rect.bottom<thread.top||rect.top>thread.bottom)){dismissRef.current();return}
+   const vp=window.visualViewport
+   setPosition(placeChatMessageMenu(rect,{width:menu.offsetWidth,height:menu.scrollHeight},{
+    width:vp?.width??window.innerWidth,height:vp?.height??window.innerHeight,
+    left:vp?.offsetLeft??0,top:vp?.offsetTop??0,
+   }))
+  }
+  const outside=(e:PointerEvent)=>{
+   const target=e.target
+   if(target instanceof Node&&!popupRef.current?.contains(target)&&!anchor.contains(target))dismissRef.current()
+  }
+  const escape=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.stopPropagation();dismissRef.current();anchor.focus()}}
+  update()
+  document.addEventListener('pointerdown',outside)
+  document.addEventListener('keydown',escape)
+  window.addEventListener('resize',update)
+  window.addEventListener('scroll',update,true)
+  window.visualViewport?.addEventListener('resize',update)
+  window.visualViewport?.addEventListener('scroll',update)
+  return()=>{
+   document.removeEventListener('pointerdown',outside)
+   document.removeEventListener('keydown',escape)
+   window.removeEventListener('resize',update)
+   window.removeEventListener('scroll',update,true)
+   window.visualViewport?.removeEventListener('resize',update)
+   window.visualViewport?.removeEventListener('scroll',update)
+  }
+ },[anchor])
+ const theme=getComputedStyle(anchor)
+ const palette={
+  '--chat-popup-surface':theme.getPropertyValue('--surface').trim()||'#fff',
+  '--chat-popup-text':theme.getPropertyValue('--text').trim()||'#0b1424',
+  '--chat-popup-border':theme.getPropertyValue('--border').trim()||'#dde5ee',
+  '--chat-popup-accent':theme.getPropertyValue('--blue').trim()||'#2563eb',
+  '--chat-popup-accent-soft':theme.getPropertyValue('--blue-soft').trim()||'#edf4ff',
+ } as CSSProperties
+ return createPortal(<div ref={popupRef} id={id} className="chat-floating-message-menu"
+  role="group" aria-label="Message actions"
+  style={{...palette,top:position?.top??0,left:position?.left??0,
+   maxHeight:position?.maxHeight??'calc(100dvh - 16px)',
+   visibility:position?'visible':'hidden'}}
+ >{children}</div>,document.body)
+}
 
 export function ChatPage() {
   useMessageSelection()
@@ -447,6 +507,7 @@ function ConversationPanel({
   const touchGesture = useRef<{ x: number; y: number; axis?: 'x' | 'y' } | null>(null)
   const [activeMessage, setActiveMessage] = useState<string | null>(null)
   const [menuMessage,setMenuMessage]=useState<string|null>(null)
+  const [menuAnchor,setMenuAnchor]=useState<HTMLElement|null>(null)
   const [pinnedMessages,setPinnedMessages]=useState<{message_id:string;preview:string;pinned_at:string;sender_name:string}[]>([])
   const [pinBusy,setPinBusy]=useState(false)
   const [actionError,setActionError]=useState('')
@@ -474,7 +535,6 @@ function ConversationPanel({
     }catch{if(live)setForwardError('Unable to load conversations.')}finally{if(live)setForwardLoading(false)}})();
     return()=>{live=false}
   },[forwardMessage?.id,forwardPage,id])
-  useEffect(()=>{if(!menuMessage)return;const dismiss=(event:PointerEvent)=>{if(!(event.target instanceof Element)||!event.target.closest('.chat-message-action-frame'))setMenuMessage(null)};document.addEventListener('pointerdown',dismiss);return()=>document.removeEventListener('pointerdown',dismiss)},[menuMessage])
   function openForward(message:Message){setMenuMessage(null);setForwardMessage(message);setForwardError('');setForwardPage(0);setForwardFilter('')}
   async function forwardTo(conversation:string){if(!forwardMessage||forwardBusy)return;setForwardBusy(true);setForwardError('');try{const {error}=await supabase.rpc('chat_forward_message',{p_conversation:id,p_message:forwardMessage.id,p_target:conversation,p_new_id:crypto.randomUUID()});if(error)throw error;setForwardMessage(null);setActionNotice('Message forwarded.');refresh()}catch{setForwardError('Could not forward this message. Check access to the destination chat.')}finally{setForwardBusy(false)}}
   async function copyMessageLink(message:Message){const urls=extractChatLinks(message.body);if(copyBusy||!urls.length)return;setCopyBusy(true);setActionError('');try{await navigator.clipboard.writeText(urls[0]);setMenuMessage(null);setActionNotice(urls.length>1?'First link copied.':'Link copied.')}catch{setActionError('Could not copy the link. Please try again.')}finally{setCopyBusy(false)}}
@@ -824,6 +884,7 @@ function ConversationPanel({
                 if (selectedText || touchGesture.current || window.matchMedia('(hover: none)').matches) return
                 event.preventDefault()
                 setActiveMessage(m.id)
+                setMenuAnchor(event.currentTarget)
                 setMenuMessage(m.id)
                 setReactionPicker(null)
               }}
@@ -841,7 +902,7 @@ function ConversationPanel({
                 touchGesture.current = event.touches.length === 1 && !(event.target as HTMLElement).closest('a, button, textarea, form')
                   ? { x: touch.clientX, y: touch.clientY }
                   : null
-                if(touchGesture.current)longPress.current=setTimeout(()=>{longPress.current=null;if(window.getSelection()?.toString().trim())return;ignoreTap.current=true;touchGesture.current=null;setActiveMessage(m.id);setMenuMessage(m.id);setReactionPicker(null)},650)
+                if(touchGesture.current){const anchor=event.currentTarget;longPress.current=setTimeout(()=>{longPress.current=null;if(window.getSelection()?.toString().trim())return;ignoreTap.current=true;touchGesture.current=null;setActiveMessage(m.id);setMenuAnchor(anchor);setMenuMessage(m.id);setReactionPicker(null)},650)}
               }}
               onTouchMove={event => {
                 const gesture = touchGesture.current
@@ -894,16 +955,16 @@ function ConversationPanel({
               <button type="button" className="chat-quick-emoji-more" aria-label="More reactions" title="More reactions" aria-expanded={reactionPicker===m.id} onClick={()=>{setReactionPicker(v=>v===m.id?null:m.id);setMenuMessage(null);setActiveMessage(m.id)}}><span aria-hidden="true">☺</span></button>
               <span className="chat-quick-separator" aria-hidden="true"/>
               <button type="button" className="chat-reply-action" aria-label={"Reply to "+m.sender_name} title="Reply" onClick={()=>replyTo(m)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 17-5-5 5-5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></svg></button>
-              <button type="button" className="chat-more-action" aria-label="More message actions" title="More" aria-expanded={menuMessage===m.id} aria-controls={"chat-actions-"+m.id} onClick={()=>{setReactionPicker(null);setActiveMessage(m.id);setMenuMessage(v=>v===m.id?null:m.id)}}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+              <button type="button" className="chat-more-action" aria-label="More message actions" title="More" aria-expanded={menuMessage===m.id} aria-controls={"chat-actions-"+m.id} onClick={event=>{setReactionPicker(null);setActiveMessage(m.id);if(menuMessage===m.id){setMenuMessage(null)}else{setMenuAnchor(event.currentTarget);setMenuMessage(m.id)}}}><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
             </div>
-            {menuMessage===m.id&&<div id={"chat-actions-"+m.id} className="chat-message-menu" role="group" aria-label="Message actions">
+            {menuMessage===m.id&&menuAnchor&&<ChatFloatingMessageMenu anchor={menuAnchor} id={"chat-actions-"+m.id} onDismiss={()=>setMenuMessage(null)}>
               <button type="button" onClick={()=>replyTo(m)}><span aria-hidden="true">↶</span> Reply</button>
               <button type="button" onClick={()=>openForward(m)}><span aria-hidden="true">➦</span> Forward</button>
               {extractChatLinks(m.body).length>0&&<button type="button" disabled={copyBusy} onClick={()=>void copyMessageLink(m)}><span aria-hidden="true">🔗</span> Copy link</button>}
               <button type="button" disabled={extracting} onClick={()=>{setMenuMessage(null);void extractChat(m.id)}}><span aria-hidden="true">▤</span> Extract</button>
               <button type="button" disabled={pinBusy} onClick={()=>void togglePin(m)}><span aria-hidden="true">♧</span> {pinnedMessages.some(x=>x.message_id===m.id)?"Unpin":"Pin for everyone"}</button>
               {own&&canEditMessage(m,profile?.id,now)&&<button type="button" onClick={()=>startEdit(m)}><span aria-hidden="true">✎</span> Edit</button>}
-            </div>}
+            </ChatFloatingMessageMenu>}
             </div>
             {!!reactions[m.id]?.length && <div className="chat-reactions" aria-label="Reactions">
               {reactions[m.id].map(reaction => <button key={reaction.emoji} type="button" aria-pressed={reaction.mine} aria-label={reaction.emoji + ' reaction, ' + reaction.count} disabled={reacting} onClick={() => void reactTo(m.id, reaction.mine ? null : reaction.emoji)}>{reaction.emoji}{reaction.count > 1 && <span>{reaction.count}</span>}</button>)}
