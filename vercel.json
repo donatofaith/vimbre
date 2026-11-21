@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/email/unsubscribe",
+      "destination": "https://ijyjrooarwoafkykvzjp.supabase.co/functions/v1/console-marketing-mail"
+    },
+    {
       "source": "/api/marketing-admin",
       "destination": "/api/marketing-admin"
     },
