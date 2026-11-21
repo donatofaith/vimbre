@@ -32,6 +32,28 @@ describe('billing webhook bridge',()=>{
  it('keeps the sandbox webhook separate',async()=>{mocks.verify.mockResolvedValue({id:'evt_fixture',type:'customer.subscription.updated',created:1793577600,livemode:false,data:{object:{id:'sub_fixture'}}});mocks.retrieve.mockResolvedValue({id:'sub_fixture',customer:'cus_fixture',livemode:false,status:'active',items:{data:[{quantity:1,price:{id:'unknown'}}]}});expect((await handler(request('webhook'))).status).toBe(503);expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)})
 })
 
+describe('scoped Cyber Monday preview origin',()=>{
+ const preview='https://vimbre-g8wcx0byd-donato-faiths-projects.vercel.app'
+ it('accepts the exact preview host for authenticated billing status',async()=>{
+  checkoutFixture()
+  mocks.rpc.mockResolvedValue({data:{...workspace,customer_id:null},error:null})
+  const response=await handler(new Request('https://fixture.invalid/stripe-billing',{
+   method:'POST',headers:{origin:preview,authorization:'Bearer fixture'},
+   body:JSON.stringify({operation:'status'}),
+  }))
+  expect(response.status).toBe(200)
+  expect(response.headers.get('access-control-allow-origin')).toBe(preview)
+ })
+ it('rejects a different Vercel deployment host',async()=>{
+  const response=await handler(new Request('https://fixture.invalid/stripe-billing',{
+   method:'POST',headers:{origin:'https://unreviewed-vimbre.vercel.app'},
+   body:JSON.stringify({operation:'status'}),
+  }))
+  expect(response.status).toBe(403)
+  expect(mocks.auth).not.toHaveBeenCalled()
+ })
+})
+
 const workspace = {company_id:'company_fixture',customer_id:'cus_fixture',members:3,checkout_token:'11111111-1111-4111-8111-111111111111',trial_consumed:false}
 function checkoutFixture(trialConsumed = false) {
  mocks.auth.mockResolvedValue({data:{user:{id:'owner',email_confirmed_at:'2026-11-16'}},error:null})

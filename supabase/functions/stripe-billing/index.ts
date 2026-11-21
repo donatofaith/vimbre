@@ -12,7 +12,9 @@ const noCardTrial = {
   trial_settings: {end_behavior: {missing_payment_method: 'cancel' as const}},
  },
 }
-const origins=new Set(['https://vimbre.com','https://www.vimbre.com','https://vimbre.co.uk','https://www.vimbre.co.uk','http://localhost:5173'])
+const origins=new Set(['https://vimbre.com','https://www.vimbre.com','https://vimbre.co.uk','https://www.vimbre.co.uk','http://localhost:5173',
+ // Exact build host used for the display-only Cyber Monday acceptance preview.
+ 'https://vimbre-g8wcx0byd-donato-faiths-projects.vercel.app'])
 const service=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
 function makeHandler(sandbox:boolean){
 const plans=sandbox?sandboxPlans:livePlans
