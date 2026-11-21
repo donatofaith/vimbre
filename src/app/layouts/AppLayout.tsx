@@ -4,6 +4,7 @@ import {MemberAvatar} from '../../features/people/MemberAvatar'
 import {WorkspaceThemeToggle} from '../../features/appearance/WorkspaceTheme'
 import {useCompanyLogo} from '../../features/team/CompanyLogo'
 import {BillingAccessProvider} from '../../features/billing/BillingAccess'
+import {CyberWorkspaceOffer} from '../../features/public/CyberWorkspaceOffer'
 import {offlineQueue} from '../../features/my-day/offline'
 import {useMyDaySummary,MyDaySummaryProvider} from '../../features/workspace/useMyDaySummary'
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -276,6 +277,7 @@ function WorkspaceLayout() {
               {logoutError}
             </p>
           )}
+          <CyberWorkspaceOffer />
           <AIAllowanceNotice />
           <Outlet />
         </main>
