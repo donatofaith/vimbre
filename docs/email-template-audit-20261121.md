@@ -1,0 +1,5 @@
+# Email template audit, 21 November 2026
+
+The My Day worker previously sent some messages as plain text only: trial mail through the combined dispatcher, role reviews, daily briefings and My Day digests. The trial formatter already produced HTML; the dispatcher now passes that HTML to Brevo. Role reviews, briefings and digests now use escaped, responsive HTML with a Vimbre action and keep the original plain-text alternative. The independent billing-mail worker and task reminder formatter already sent HTML. No recipient, schedule, entitlement or billing decision changes were made.
+
+The Console message unsubscribe link is handled in the separate Console repository and proxied by the website at /email/unsubscribe. Gmail's top Unsubscribe control is a Brevo-generated header and still needs a controlled recipient test. Supabase Auth signup, invitation and reset templates are managed outside repository code; their live HTML cannot be certified from this audit. Previously delivered emails cannot be changed. Do not claim real inbox rendering for unsent templates.
