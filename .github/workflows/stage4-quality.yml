@@ -1,0 +1,63 @@
+name: Stage 4 - Complete website quality gate
+
+on:
+  push:
+    branches:
+      - work/stage4-billing-verification-20261120
+      - work/stage5-cyber-email-20261120
+  pull_request:
+    paths:
+      - '.github/workflows/stage4-quality.yml'
+      - 'src/**'
+      - 'supabase/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vimbre-stage4-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, unit tests, types, billing, and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Retrieve exact commit source without broken git submodule checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header 'Accept: application/vnd.github+json' \
+            --output source.tar.gz \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}"
+          tar -xzf source.tar.gz --strip-components=1
+          rm source.tar.gz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts
+      - name: Verify entire website and billing test suite
+        run: npm run check
+      - name: Validate transactional email templates and verified SQL campaign mapping
+        run: npx vitest run supabase/functions/my-day-mail/billing-worker.test.ts supabase/functions/billing-mail/index.test.ts scripts/cyber-mail-sql.test.ts
+      - name: Render customer-safe HTML and text campaign previews
+        run: node scripts/render-cyber-email-previews.mjs
+      - name: Upload synthetic email previews for design approval
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyber-monday-email-previews
+          path: artifacts/cyber-monday-email-previews/
+          retention-days: 14
+          if-no-files-found: error
+      - name: Confirm exact Cyber Monday invoice and webhook regressions
+        run: npx vitest run supabase/functions/stripe-billing/index.test.ts supabase/functions/stripe-billing/cyber-monday.test.ts supabase/functions/stripe-billing/console-projection.test.ts

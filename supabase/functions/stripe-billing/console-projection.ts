@@ -12,7 +12,11 @@ export function consoleProjection(sub:Stripe.Subscription,event:{id:string;creat
  if(sub.metadata.application!=='vimbre'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sub.metadata.company_id??''))throw Error('Company mapping required')
  if(!plan||sub.items.data.length!==1||item.quantity!==1||item.price.currency!=='gbp'||item.price.unit_amount!==plan.amount||item.price.recurring?.interval!=='month'||item.price.recurring.interval_count!==1||item.price.recurring.usage_type!=='licensed'||item.price.billing_scheme!=='per_unit')throw Error('Unsupported plan')
  // Do not report list price as revenue for a discounted contract.
- const needsReview=sub.discounts.length>0
+ const legacyDiscount=(sub as unknown as {discount?:unknown}).discount
+ const itemDiscounts=(item as unknown as {discounts?:unknown}).discounts
+ // Do not mistake a subscription or item-level promotion for list-price MRR.
+ const hasDiscount=(value:unknown)=>value!=null&&(!Array.isArray(value)||value.length>0)
+ const needsReview=hasDiscount(legacyDiscount)||hasDiscount(sub.discounts)||hasDiscount(itemDiscounts)
  if(invoice){
   const subscription=invoice.parent?.subscription_details?.subscription
   const invoiceSubscription=typeof subscription==='string'?subscription:subscription?.id

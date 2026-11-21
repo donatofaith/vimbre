@@ -51,6 +51,60 @@ function checkout(plan: string) {
   body:JSON.stringify({operation:'checkout',plan}),
  }))
 }
+describe('verified Cyber Monday webhook attribution',()=>{
+ it('attributes a campaign only when the Stripe subscription carries a discount',async()=>{
+  const item=livePlans.starter
+  mocks.retrieve.mockResolvedValue({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'trialing',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111',campaign:'cyber-monday-2026'},
+   items:{data:[{quantity:1,price:{id:item.price,currency:'gbp',unit_amount:item.amount,
+     billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:['di_fixture'],cancel_at_period_end:false
+  })
+  expect((await handler(request())).status).toBe(200)
+  const call=mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data
+  expect(call.campaign).toBe('cyber-monday-2026')
+ })
+ it('attributes an item-level Cyber Monday discount only with signed campaign metadata',async()=>{
+  const item=livePlans.starter
+  const discounted={
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'trialing',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111',campaign:'cyber-monday-2026'},
+   items:{data:[{quantity:1,discounts:['di_item_fixture'],price:{id:item.price,currency:'gbp',unit_amount:item.amount,
+    billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:[],cancel_at_period_end:false
+  }
+  mocks.retrieve.mockResolvedValueOnce(discounted)
+  expect((await handler(request())).status).toBe(200)
+  expect(mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data?.campaign).toBe('cyber-monday-2026')
+ })
+ it('does not attach a campaign to an unrelated discounted subscription',async()=>{
+  const item=livePlans.starter
+  mocks.retrieve.mockResolvedValueOnce({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'trialing',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},
+   items:{data:[{quantity:1,price:{id:item.price,currency:'gbp',unit_amount:item.amount,
+    billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:['di_unrelated'],cancel_at_period_end:false
+  })
+  expect((await handler(request())).status).toBe(200)
+  expect(mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data?.campaign).toBeNull()
+ })
+ it('does not attribute a discount when the Stripe subscription has none',async()=>{
+  const item=livePlans.starter
+  mocks.retrieve.mockResolvedValue({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'trialing',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111',campaign:'cyber-monday-2026'},
+   items:{data:[{quantity:1,price:{id:item.price,currency:'gbp',unit_amount:item.amount,
+     billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:[],cancel_at_period_end:false
+  })
+  expect((await handler(request())).status).toBe(200)
+  const call=mocks.rpc.mock.calls.find(c=>c[0]==='billing_live_backend')?.[1]?.p_data
+  expect(call.campaign).toBeNull()
+ })
+})
+
 describe('14-day paid-plan trial policy',()=>{
  it.each(['starter','growth','business'])('starts %s without a card and cancels if none is added',async(plan)=>{
   checkoutFixture()
@@ -136,5 +190,113 @@ describe('Cyber Monday trial-safe checkout',()=>{
   expect(p.payment_method_collection).toBe('always')
   expect(p.subscription_data).not.toHaveProperty('trial_period_days')
   expect(p.discounts).toEqual([{coupon:'cyber_monday_coupon'}])
+ })
+})
+
+
+describe('live invoice and subscription webhook lifecycle',()=>{
+ const invoice=(status:'paid'|'open',paid:number)=>({
+  id:'in_test_fixture',livemode:true,customer:'cus_fixture',
+  parent:{subscription_details:{subscription:'sub_fixture'}},
+  currency:'gbp',amount_due:status==='paid'?paid:2900,amount_paid:paid,
+  status,attempt_count:status==='paid'?1:2,due_date:null,
+  status_transitions:{paid_at:status==='paid'?1793577650:null},
+  hosted_invoice_url:'https://invoice.stripe.com/i/fixture'
+ })
+ it('projects a successfully paid invoice using verified invoice totals',async()=>{
+  const i=invoice('paid',2900)
+  mocks.verify.mockResolvedValue({id:'evt_invoicepaidfixture',type:'invoice.paid',created:1793577601,livemode:true,data:{object:i}})
+  const response=await handler(request())
+  expect(response.status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.invoice).toMatchObject({id:'in_test_fixture',amount_due_minor:2900,amount_paid_minor:2900,status:'paid'})
+  expect(projection?.subscription.status).toBe('active')
+ })
+ it('preserves a failed invoice amount without pretending payment was received',async()=>{
+  const i=invoice('open',0)
+  mocks.verify.mockResolvedValue({id:'evt_invoicefailedfixture',type:'invoice.payment_failed',created:1793577602,livemode:true,data:{object:i}})
+  const response=await handler(request())
+  expect(response.status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.invoice).toMatchObject({amount_due_minor:2900,amount_paid_minor:0,status:'open',attempt_count:2})
+ })
+ it('reports the true discounted invoice amount without counting list-price revenue',async()=>{
+  mocks.retrieve.mockImplementation(async()=>({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'active',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},
+   items:{data:[{quantity:1,price:{id:livePlans.starter.price,currency:'gbp',unit_amount:2900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:['di_cyber_monday'],cancel_at_period_end:false,cancellation_details:{reason:null}
+  }))
+  const i=invoice('paid',1450)
+  mocks.verify.mockResolvedValue({id:'evt_cyberinvoicefixture',type:'invoice.paid',created:1793577603,livemode:true,data:{object:i}})
+  expect((await handler(request())).status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.subscription.status).toBe('unknown')
+  expect(projection?.invoice).toMatchObject({amount_due_minor:1450,amount_paid_minor:1450,status:'paid'})
+ })
+ it('projects cancelled subscriptions as cancelled, not live MRR',async()=>{
+  mocks.retrieve.mockImplementation(async()=>({
+   id:'sub_fixture',customer:'cus_fixture',livemode:true,status:'canceled',
+   metadata:{application:'vimbre',company_id:'11111111-1111-4111-8111-111111111111'},
+   items:{data:[{quantity:1,price:{id:livePlans.starter.price,currency:'gbp',unit_amount:2900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}}}]},
+   discounts:[],cancel_at_period_end:false,cancellation_details:{reason:'cancellation_requested'}
+  }))
+  mocks.verify.mockResolvedValue({id:'evt_subscriptiondeletedfixture',type:'customer.subscription.deleted',created:1793577604,livemode:true,data:{object:{id:'sub_fixture'}}})
+  expect((await handler(request())).status).toBe(200)
+  const projection=mocks.rpc.mock.calls.find(call=>call[0]==='console_billing_sync')?.[1]?.p_payload
+  expect(projection?.subscription.status).toBe('canceled')
+ })
+ it('requests a retry rather than linking an invoice to another subscription',async()=>{
+  const i={...invoice('paid',2900),parent:{subscription_details:{subscription:'sub_other'}}}
+  mocks.verify.mockResolvedValue({id:'evt_crossinvoicefixture',type:'invoice.paid',created:1793577605,livemode:true,data:{object:i}})
+  expect((await handler(request())).status).toBe(503)
+  expect(mocks.rpc.mock.calls.some(call=>call[0]==='console_billing_sync')).toBe(false)
+ })
+})
+
+
+describe('authenticated Cyber Monday readiness',()=>{
+ async function readStatus(){
+  // The isolated readiness test has no Stripe customer; avoid unrelated customer fetches.
+  mocks.rpc.mockResolvedValue({data:{...workspace,customer_id:null},error:null})
+  return handler(new Request('https://fixture.invalid/stripe-billing',{
+   method:'POST',headers:{authorization:'Bearer fixture'},
+   body:JSON.stringify({operation:'status'})
+  }))
+ }
+ it('reports a future offer as unavailable even when the campaign is enabled',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-29T23:59:59Z'));cyberEnabled=true
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  const data=await response.json()
+  expect(data.cyber_monday).toMatchObject({
+   starts_at:'2026-11-30T00:00:00.000Z',
+   ends_at:'2026-12-01T00:00:00.000Z',
+   configured:true,
+   available_now:false
+  })
+  expect(JSON.stringify(data)).not.toContain('cyber_monday_coupon')
+ })
+ it('reports availability only during the UK campaign window',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  expect((await response.json()).cyber_monday).toMatchObject({configured:true,available_now:true})
+ })
+ it('closes exactly at midnight UK time on 1 December',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-12-01T00:00:00Z'));cyberEnabled=true
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  expect((await response.json()).cyber_monday.available_now).toBe(false)
+ })
+ it('reports an unconfigured campaign as unavailable',async()=>{
+  vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=false
+  checkoutFixture()
+  const response=await readStatus()
+  expect(response.status).toBe(200)
+  expect((await response.json()).cyber_monday).toMatchObject({configured:false,available_now:false})
  })
 })

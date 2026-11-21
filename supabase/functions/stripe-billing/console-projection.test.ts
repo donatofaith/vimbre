@@ -13,6 +13,25 @@ describe('verified live billing projection',()=>{
  it('copies actual invoice totals without card or customer content',()=>{const p=consoleProjection(subscription(),event,invoice());expect(p.invoice).toMatchObject({amount_due_minor:2900,amount_paid_minor:2900,status:'paid'});expect(JSON.stringify(p)).not.toMatch(/payment_method|card|email|description/)})
  it.each(['livemode','price','quantity','company'] as const)('refuses an unreportable %s',change=>{const s=subscription();if(change==='livemode')s.livemode=false;if(change==='price')s.items.data[0].price.unit_amount=1;if(change==='quantity')s.items.data[0].quantity=2;if(change==='company')s.metadata.company_id='invalid';expect(()=>consoleProjection(s,event)).toThrow()})
  it('excludes discounted contracts from reported revenue until reviewed',()=>{const s=subscription();s.discounts=['di_fixture'];expect(consoleProjection(s,event).subscription.status).toBe('unknown')})
+ it('excludes item-level promotional discounts from full-price MRR',()=>{
+  const s=subscription()
+  ;(s.items.data[0] as unknown as {discounts:unknown[]}).discounts=['di_item']
+  expect(consoleProjection(s,event).subscription.status).toBe('unknown')
+ })
+ it('excludes legacy subscription discount objects',()=>{
+  const s=subscription()
+  ;(s as unknown as {discount:unknown}).discount={id:'di_legacy'}
+  expect(consoleProjection(s,event).subscription.status).toBe('unknown')
+ })
+ it('keeps verified invoice totals after a discounted checkout',()=>{
+  const s=subscription()
+  s.discounts=['di_fixture']
+  const i=invoice();i.amount_due=1450;i.amount_paid=1450
+  const p=consoleProjection(s,event,i)
+  expect(p.subscription.status).toBe('unknown')
+  expect(p.invoice?.amount_due_minor).toBe(1450)
+  expect(p.invoice?.amount_paid_minor).toBe(1450)
+ })
  it('rejects a cross subscription invoice',()=>{const i=invoice();i.parent!.subscription_details!.subscription='sub_other';expect(()=>consoleProjection(subscription(),event,i)).toThrow('Invoice mismatch')})
  it('removes an untrusted hosted invoice link',()=>{const i=invoice();i.hosted_invoice_url='https://example.invalid';expect(consoleProjection(subscription(),event,i).invoice?.hosted_invoice_url).toBeNull()})
  it('does not accept reconciliation IDs as provider events',()=>{expect(()=>consoleProjection(subscription(),{...event,id:'reconcile_fixture'})).toThrow()})
