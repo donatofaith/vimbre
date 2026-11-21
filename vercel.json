@@ -5,6 +5,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/email/unsubscribe",
+      "destination": "https://ijyjrooarwoafkykvzjp.supabase.co/functions/v1/console-marketing-mail"
+    },
+    {
       "source": "/api/marketing-admin",
       "destination": "/api/marketing-admin"
     },
@@ -154,6 +158,23 @@
     }
   ],
   "headers": [
+    {
+      "source": "/email/unsubscribe",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/html; charset=utf-8"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
