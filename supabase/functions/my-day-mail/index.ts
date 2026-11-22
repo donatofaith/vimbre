@@ -5,6 +5,7 @@ import {createGateway} from '../ai-run/gateway.ts'
 import {gatewayDependencies} from '../ai-run/runtime.ts'
 import { createClient } from '@supabase/supabase-js'
 import { mailHandler } from './handler.ts'
+import {generalMailHtml} from './general-email.ts'
 declare const EdgeRuntime:{waitUntil(work:Promise<void>):void}
 const key=Deno.env.get('BREVO_TRANSACTIONAL_KEY'),sender=Deno.env.get('VIMBRE_REMINDER_SENDER')
 const service=createClient(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'',{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(i,o)=>fetch(i,{...o,signal:AbortSignal.timeout(10000)})}})
