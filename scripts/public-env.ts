@@ -1,12 +1,15 @@
 import { relative, resolve } from 'node:path'
 import { validatePublicConfig } from '../src/lib/env.ts'
 
-const publicNames = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_TURNSTILE_SITE_KEY', 'VITE_CAPTURE_RECORDING_ENABLED', 'VITE_CYBER_MONDAY_ENABLED'])
+const publicNames = new Set(['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_TURNSTILE_SITE_KEY', 'VITE_CAPTURE_RECORDING_ENABLED', 'VITE_CYBER_MONDAY_ENABLED', 'VITE_BLACK_FRIDAY_ENABLED'])
 
 /** Fail before Vite transforms client modules. Never echo supplied values. */
 export function assertPublicEnvironment(env: Record<string, string | undefined>) {
   if (Object.keys(env).some(name => name.startsWith('VITE_') && !publicNames.has(name))) {
     throw new Error('Unapproved VITE_ variable. Keep credentials in server environment variables.')
+  }
+  if (env.VITE_BLACK_FRIDAY_ENABLED && !['true', 'false'].includes(env.VITE_BLACK_FRIDAY_ENABLED)) {
+    throw new Error('Invalid public Black Friday visibility switch.')
   }
   if (env.VITE_CYBER_MONDAY_ENABLED && !['true', 'false'].includes(env.VITE_CYBER_MONDAY_ENABLED)) {
     throw new Error('Invalid public Cyber Monday visibility switch.')
