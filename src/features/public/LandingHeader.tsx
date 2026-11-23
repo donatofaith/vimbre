@@ -9,8 +9,8 @@ import {useCmsNavigation} from './use-cms-navigation'
 
 export function LandingHeader({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const {pathname}=useLocation()
-  const {selected,cyber}=useCampaignDisplay()
-  const preview=selected==='black'?'?black_friday_preview=1':cyber.preview?'?cyber_preview=1':''
+  const {selected,blackPreview,cyber}=useCampaignDisplay()
+  const preview=selected==='black'&&blackPreview?'?black_friday_preview=1':cyber.preview?'?cyber_preview=1':''
   const cmsNavigation=useCmsNavigation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
