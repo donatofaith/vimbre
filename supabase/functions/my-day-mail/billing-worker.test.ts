@@ -30,6 +30,20 @@ describe('trial confirmation and reminder emails',()=>{
   expect(reminder.body).toContain('ensure a valid payment method')
   expect(trialMail(base).html).toContain('CYBER MONDAY')
  })
+ it('sends the Black Friday confirmation to the claimed address once',async()=>{
+  const states:string[]=[]
+  const sent:Array<{email:string;title:string;html:string}>=[]
+  await deliverBillingTrials({rpc:async(operation,_id,state)=>{
+   if(operation==='claim')return [{...base,campaign:'black-friday-2026'}]
+   states.push(state!)
+   return {}
+  },send:async job=>{sent.push(job);return new Response(null,{status:201})}})
+  expect(sent).toHaveLength(1)
+  expect(sent[0].email).toBe('customer@example.invalid')
+  expect(sent[0].title).toContain('Black Friday')
+  expect(sent[0].html).toContain('£14.50')
+  expect(states).toEqual(['sent'])
+ })
  it('renders a trial-ending reminder with date and payment instructions',()=>{
   const m=trialMail({...base,kind:'ending'})
   expect(m.title).toContain('ends tomorrow')
