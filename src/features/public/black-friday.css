@@ -18,8 +18,8 @@
 .black-friday-workspace{border-color:#bfd3ee}
 .black-friday-offer-intro{display:flex;align-items:center;justify-content:space-between;gap:32px;margin:0 0 36px;padding:32px clamp(24px,5vw,56px);border-radius:18px;background:#102a43;color:#fff;box-shadow:0 15px 35px rgba(16,42,67,.12)}
 .black-friday-offer-kicker{display:inline-block;margin-bottom:12px;color:#b6fb49;font-size:11px;font-weight:800;letter-spacing:.1em}
-.black-friday-offer-intro h2{margin:0 0 10px;color:#fff;font-size:clamp(26px,3vw,42px);line-height:1.12;letter-spacing:-.035em}
-.black-friday-offer-intro p{max-width:610px;margin:0;color:#dce8f5;font-size:15px;line-height:1.6}
+.vh-section .black-friday-offer-intro h2{margin:0 0 10px;color:#fff!important;font-size:clamp(26px,3vw,42px);line-height:1.12;letter-spacing:-.035em}
+.vh-section .black-friday-offer-intro p{max-width:610px;margin:0;color:#dce8f5!important;font-size:15px;line-height:1.6}
 .black-friday-offer-intro>strong{display:flex;align-items:baseline;flex:none;color:#b6fb49;font:800 clamp(72px,9vw,128px)/.9 var(--heading-font,inherit);letter-spacing:-.09em}
 .black-friday-offer-intro>strong span{font-size:.45em;letter-spacing:-.04em}
 .black-friday-offer-intro>strong small{align-self:flex-end;margin:0 0 5px 8px;font-size:14px;letter-spacing:.04em}
