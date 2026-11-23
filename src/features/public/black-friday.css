@@ -1,5 +1,5 @@
 /* Black Friday uses the established Vimbre campaign palette and a restrained ticker. */
-.black-friday-bar{position:relative;z-index:31;background:#0c1833;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(10,26,55,.12)}
+.black-friday-bar{position:sticky;top:0;z-index:31;background:#0c1833;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(10,26,55,.12)}
 .black-friday-bar-inner{width:min(1200px,calc(100% - 32px));margin:auto;display:flex;align-items:center;gap:12px;min-height:46px}
 .black-friday-bar-tag{flex:none;background:#b6fb49;color:#112817;padding:7px 9px;border-radius:5px;font-size:10px;font-weight:850;letter-spacing:.08em;white-space:nowrap}
 .black-friday-preview{flex:none;border:1px solid #7e91b1;border-radius:4px;padding:4px 5px;color:#e8efff;font-size:9px;font-weight:700;letter-spacing:.05em}
@@ -16,13 +16,11 @@
 .black-friday-bar-dismiss{flex:none;background:transparent;color:#fff;border:0;border-radius:4px;min-width:35px;min-height:40px;font-size:22px;cursor:pointer}
 .black-friday-bar-dismiss:hover{background:#284268}
 .black-friday-workspace{border-color:#bfd3ee}
-.black-friday-offer-intro{display:flex;align-items:center;justify-content:space-between;gap:32px;margin:0 0 36px;padding:32px clamp(24px,5vw,56px);border-radius:18px;background:#102a43;color:#fff;box-shadow:0 15px 35px rgba(16,42,67,.12)}
-.black-friday-offer-kicker{display:inline-block;margin-bottom:12px;color:#b6fb49;font-size:11px;font-weight:800;letter-spacing:.1em}
-.vh-section .black-friday-offer-intro h2{margin:0 0 10px;color:#fff!important;font-size:clamp(26px,3vw,42px);line-height:1.12;letter-spacing:-.035em}
-.vh-section .black-friday-offer-intro p{max-width:610px;margin:0;color:#dce8f5!important;font-size:15px;line-height:1.6}
-.black-friday-offer-intro>strong{display:flex;align-items:baseline;flex:none;color:#b6fb49;font:800 clamp(72px,9vw,128px)/.9 var(--heading-font,inherit);letter-spacing:-.09em}
-.black-friday-offer-intro>strong span{font-size:.45em;letter-spacing:-.04em}
-.black-friday-offer-intro>strong small{align-self:flex-end;margin:0 0 5px 8px;font-size:14px;letter-spacing:.04em}
 @media(max-width:680px){.black-friday-bar-inner{gap:7px;min-height:50px;width:calc(100% - 16px)}.black-friday-bar-tag{font-size:9px;padding:6px}.black-friday-ticker-set{gap:12px;padding-right:12px}.black-friday-ticker-track{animation-duration:23s}.black-friday-preview,.black-friday-bar-time{display:none}.black-friday-bar-link{padding:6px 8px;min-height:35px;font-size:11px}.black-friday-bar-dismiss{min-width:28px;padding:3px;font-size:20px}}
-@media(max-width:680px){.black-friday-offer-intro{align-items:flex-start;gap:16px;padding:26px 22px}.black-friday-offer-intro>strong{font-size:48px}.black-friday-offer-intro>strong small{font-size:10px;margin-left:4px}.black-friday-offer-intro p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.black-friday-ticker-track{animation:none!important}.black-friday-ticker-set:not(:first-child){display:none}.black-friday-bar *{transition:none!important}}
+
+/* Keep the action visible above the navigation while the ticker continues to move. */
+.black-friday-bar + .rs-header{top:46px}
+.rs-site:has(> .black-friday-bar) [id]{scroll-margin-top:146px}
+html:has(.black-friday-bar){scroll-padding-top:146px}
+@media(max-width:680px){.black-friday-bar + .rs-header{top:50px}.rs-site:has(> .black-friday-bar) [id]{scroll-margin-top:138px}html:has(.black-friday-bar){scroll-padding-top:138px}}
