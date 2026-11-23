@@ -1,9 +1,20 @@
-/* Quiet campaign treatment using the existing navy, blue and lime palette. */
-.black-friday-bar{position:relative;z-index:31;background:#0c1833;color:#fff;font-size:12px}
-.black-friday-bar-inner{width:min(1200px,calc(100% - 32px));margin:auto;display:flex;align-items:center;gap:14px;min-height:48px}
-.black-friday-bar-inner strong{background:#b6fb49;color:#112817;padding:7px 9px;border-radius:5px;font-size:10px;letter-spacing:.08em;white-space:nowrap}
-.black-friday-bar-inner>span:not(.black-friday-preview){flex:1;line-height:1.4}
-.black-friday-preview{font-size:10px;font-weight:700;letter-spacing:.06em}
-.black-friday-bar-inner a{background:#fff;color:#10254a!important;padding:8px 12px;border-radius:6px;font-weight:800;text-decoration:none!important;white-space:nowrap}
+/* Black Friday uses the established Vimbre campaign palette and a restrained ticker. */
+.black-friday-bar{position:relative;z-index:31;background:#0c1833;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(10,26,55,.12)}
+.black-friday-bar-inner{width:min(1200px,calc(100% - 32px));margin:auto;display:flex;align-items:center;gap:12px;min-height:46px}
+.black-friday-bar-tag{flex:none;background:#b6fb49;color:#112817;padding:7px 9px;border-radius:5px;font-size:10px;font-weight:850;letter-spacing:.08em;white-space:nowrap}
+.black-friday-preview{flex:none;border:1px solid #7e91b1;border-radius:4px;padding:4px 5px;color:#e8efff;font-size:9px;font-weight:700;letter-spacing:.05em}
+.black-friday-ticker{overflow:hidden;flex:1 1 0;min-width:0;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+.black-friday-ticker-track{display:flex;width:max-content;align-items:center;animation:black-friday-marquee 30s linear infinite}
+.black-friday-ticker-set{display:flex;flex:none;align-items:center;gap:18px;padding-right:18px;white-space:nowrap;color:#e4ecfa;font-size:12px;letter-spacing:.015em}
+.black-friday-ticker-set strong{font-weight:850;color:#b6fb49;font-size:13px}
+.black-friday-ticker-dot{color:#67a5ff;font-size:16px}
+@keyframes black-friday-marquee{to{transform:translateX(-50%)}}
+.black-friday-bar:hover .black-friday-ticker-track,.black-friday-bar:focus-within .black-friday-ticker-track{animation-play-state:paused}
+.black-friday-bar-time{flex:none;color:#e9f2ff;font-size:11px;white-space:nowrap}
+.black-friday-bar-link{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#fff;color:#10254a!important;text-decoration:none!important;white-space:nowrap;border-radius:6px;min-height:34px;padding:7px 12px;font-weight:800;font-size:12px}
+.black-friday-bar-link:hover{background:#b6fb49;color:#10254a!important}
+.black-friday-bar-dismiss{flex:none;background:transparent;color:#fff;border:0;border-radius:4px;min-width:35px;min-height:40px;font-size:22px;cursor:pointer}
+.black-friday-bar-dismiss:hover{background:#284268}
 .black-friday-workspace{border-color:#bfd3ee}
-@media(max-width:680px){.black-friday-bar-inner{width:calc(100% - 24px);gap:8px;padding:8px 0;flex-wrap:wrap}.black-friday-bar-inner>span:not(.black-friday-preview){flex-basis:60%}.black-friday-preview{order:3}}
+@media(max-width:680px){.black-friday-bar-inner{gap:7px;min-height:50px;width:calc(100% - 16px)}.black-friday-bar-tag{font-size:9px;padding:6px}.black-friday-ticker-set{gap:12px;padding-right:12px}.black-friday-ticker-track{animation-duration:23s}.black-friday-preview,.black-friday-bar-time{display:none}.black-friday-bar-link{padding:6px 8px;min-height:35px;font-size:11px}.black-friday-bar-dismiss{min-width:28px;padding:3px;font-size:20px}}
+@media(prefers-reduced-motion:reduce){.black-friday-ticker-track{animation:none!important}.black-friday-ticker-set:not(:first-child){display:none}.black-friday-bar *{transition:none!important}}
