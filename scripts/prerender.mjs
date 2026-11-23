@@ -1,5 +1,5 @@
 import { sitemapXml } from '../server/public-sitemap.mjs'
-import { structuredData, publicPageData, organizationId } from '../src/lib/public-structured-data.mjs'
+import { structuredData, publicPageData, organizationId, blogStructuredDataScript } from '../src/lib/public-structured-data.mjs'
 import { createServer } from 'vite'
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom' })
@@ -97,6 +97,7 @@ try {
     let page = template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderBlog(post?.slug)+'</div>')
     page=page.replace(/<title>.*?<\/title>/, ()=>'<title>'+escape(title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />')
     page=page.replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g, (_,prefix)=>prefix+escape(description)).replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,(_,prefix)=>prefix+escape(title)).replace(/(<meta property="og:url" content=")[^"]*/,'$1'+canonical).replace(/(<meta property="og:type" content=")[^"]*/,'$1'+(post?'article':'website'))
+    page=page.replace('</head>',()=>blogStructuredDataScript(post)+'</head>')
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
   await mkdir('dist/careers',{recursive:true})

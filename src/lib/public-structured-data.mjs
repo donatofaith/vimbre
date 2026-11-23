@@ -81,3 +81,8 @@ export function articleData(post) {
     ...(post.faq?.length ? [faqData(post.faq.map(({ question, answer }) => [question, answer]))] : []),
   ] }
 }
+
+/** Exactly one managed JSON-LD graph for each blog document. */
+export function blogStructuredDataScript(post) {
+  return '<script id="vimbre-blog-schema" type="application/ld+json">' + serializeStructuredData(post ? articleData(post) : blogIndexData()) + '</script>'
+}
