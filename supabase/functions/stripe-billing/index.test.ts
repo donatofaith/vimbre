@@ -55,6 +55,21 @@ describe('scoped Cyber Monday preview origin',()=>{
  })
 })
 
+describe('scoped Black Friday sandbox acceptance origin',()=>{
+ const preview='https://vimbre-git-preview-black-friday-c-e0957b-donato-faiths-projects.vercel.app'
+ it('permits the exact authenticated branch preview without activating a live offer',async()=>{
+  checkoutFixture()
+  mocks.rpc.mockResolvedValue({data:{...workspace,customer_id:null},error:null})
+  const response=await handler(new Request('https://fixture.invalid/stripe-billing',{
+   method:'POST',headers:{origin:preview,authorization:'Bearer fixture'},
+   body:JSON.stringify({operation:'status'}),
+  }))
+  expect(response.status).toBe(200)
+  expect(response.headers.get('access-control-allow-origin')).toBe(preview)
+  expect((await response.json()).black_friday.available_now).toBe(false)
+ })
+})
+
 const workspace = {company_id:'company_fixture',customer_id:'cus_fixture',members:3,checkout_token:'11111111-1111-4111-8111-111111111111',trial_consumed:false}
 function checkoutFixture(trialConsumed = false) {
  mocks.auth.mockResolvedValue({data:{user:{id:'owner',email_confirmed_at:'2026-11-16'}},error:null})
