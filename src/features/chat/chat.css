@@ -1074,7 +1074,7 @@ dialog.chat-new-dialog form{margin:0;display:block;height:auto;min-height:0}
 .chat-message-viewport .chat-message[data-own=true] .chat-message-action-frame{align-items:flex-end}
 .chat-message-viewport .chat-message-action-frame .chat-bubble{max-width:100%}
 .chat-message-viewport .chat-message-action-frame .chat-quick-actions{
-  position:absolute;z-index:8;top:-32px;right:0;left:auto;bottom:auto;
+  position:absolute;z-index:8;top:-32px;left:0;right:auto;bottom:auto;
   display:flex;align-items:center;justify-content:center;align-self:auto;
   width:max-content;max-width:min(86vw,390px);box-sizing:border-box;
   gap:1px;padding:3px 5px;margin:0;border:1px solid var(--border);
