@@ -5,6 +5,8 @@ import {WorkspaceThemeToggle} from '../../features/appearance/WorkspaceTheme'
 import {useCompanyLogo} from '../../features/team/CompanyLogo'
 import {BillingAccessProvider} from '../../features/billing/BillingAccess'
 import {CyberWorkspaceOffer} from '../../features/public/CyberWorkspaceOffer'
+import {BlackFridayWorkspaceOffer} from '../../features/public/BlackFridayOffer'
+import {useCampaignDisplay} from '../../features/public/use-black-friday'
 import {offlineQueue} from '../../features/my-day/offline'
 import {useMyDaySummary,MyDaySummaryProvider} from '../../features/workspace/useMyDaySummary'
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -277,7 +279,7 @@ function WorkspaceLayout() {
               {logoutError}
             </p>
           )}
-          <CyberWorkspaceOffer />
+          <CampaignWorkspaceOffer />
           <AIAllowanceNotice />
           <Outlet />
         </main>
@@ -289,3 +291,5 @@ function WorkspaceLayout() {
 }
 
 
+
+function CampaignWorkspaceOffer(){const {selected}=useCampaignDisplay();return selected==='black'?<BlackFridayWorkspaceOffer/>:<CyberWorkspaceOffer/>}

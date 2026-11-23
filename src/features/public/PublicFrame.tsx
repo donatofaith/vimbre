@@ -6,6 +6,8 @@ import {Link,useLocation} from 'react-router-dom'
 import {LandingHeader} from './LandingHeader'
 import {useCmsNavigation} from './use-cms-navigation'
 import {CyberBanner} from './CyberBanner'
+import {BlackFridayBanner} from './BlackFridayOffer'
+import {useCampaignDisplay} from './use-black-friday'
 import './cyber-monday.css'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
 import './landing.css'
@@ -13,6 +15,7 @@ import './public-pages.css'
 export function PublicFrame({children,authenticated=false,loading=false,homepage=false}:{children:ReactNode;authenticated?:boolean;loading?:boolean;homepage?:boolean}){
   const main = useRef<HTMLElement>(null)
   const {pathname} = useLocation()
+  const {selected}=useCampaignDisplay()
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
     if (!main.current || !('IntersectionObserver' in window) || media.matches) return
@@ -35,7 +38,7 @@ export function PublicFrame({children,authenticated=false,loading=false,homepage
     main.current.querySelectorAll(cards).forEach(card => observer.observe(card))
     return () => { observer.disconnect(); stop(); media.removeEventListener('change', stop) }
   }, [pathname])
-  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a><CyberBanner/><LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
+  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a>{selected==='black'?<BlackFridayBanner/>:<CyberBanner/>}<LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
 }
 
 const footerGroups = [

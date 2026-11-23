@@ -1,0 +1,9 @@
+/* Quiet campaign treatment using the existing navy, blue and lime palette. */
+.black-friday-bar{position:relative;z-index:31;background:#0c1833;color:#fff;font-size:12px}
+.black-friday-bar-inner{width:min(1200px,calc(100% - 32px));margin:auto;display:flex;align-items:center;gap:14px;min-height:48px}
+.black-friday-bar-inner strong{background:#b6fb49;color:#112817;padding:7px 9px;border-radius:5px;font-size:10px;letter-spacing:.08em;white-space:nowrap}
+.black-friday-bar-inner>span:not(.black-friday-preview){flex:1;line-height:1.4}
+.black-friday-preview{font-size:10px;font-weight:700;letter-spacing:.06em}
+.black-friday-bar-inner a{background:#fff;color:#10254a!important;padding:8px 12px;border-radius:6px;font-weight:800;text-decoration:none!important;white-space:nowrap}
+.black-friday-workspace{border-color:#bfd3ee}
+@media(max-width:680px){.black-friday-bar-inner{width:calc(100% - 24px);gap:8px;padding:8px 0;flex-wrap:wrap}.black-friday-bar-inner>span:not(.black-friday-preview){flex-basis:60%}.black-friday-preview{order:3}}
