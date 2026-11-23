@@ -173,10 +173,6 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       </div></section>
 
       <section id="pricing" className="vh-section vh-panel" aria-labelledby="pricing-title"><div className="vh-wrap">
-        {black&&<div className="black-friday-offer-intro" aria-label="Black Friday offer details">
-          <div><span className="black-friday-offer-kicker">BLACK FRIDAY · 23–27 NOVEMBER</span><h2>Half price when your trial ends.</h2><p>Start a paid plan with 14 days free. Your first paid month is 50% off; after that, the usual monthly price applies.</p></div>
-          <strong>50<span>%</span><small>OFF</small></strong>
-        </div>}
         <h2 id="pricing-title">One monthly price per workspace.</h2>
         <p>{workspaceAllowanceNote}</p>
         <div className="vh-four vh-pricing">
