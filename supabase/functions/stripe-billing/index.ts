@@ -4,6 +4,7 @@ import {plans as sandboxPlans,PORTAL_CONFIGURATION as sandboxPortal,STRIPE_ACCOU
 import {livePlans,LIVE_ACCOUNT,LIVE_PORTAL,LIVE_CHECKOUT_ENABLED} from './live-catalog.ts'
 import {consoleProjection} from './console-projection.ts'
 import {cyberCheckoutEligibility,isValidCyberCoupon} from './cyber-monday.ts'
+import {blackCheckoutEligibility,isValidBlackCoupon,BLACK_FRI_2026} from './black-friday.ts'
 const TRIAL_OFFER_VERSION = 'fourteen-day-no-card-v1'
 const noCardTrial = {
  payment_method_collection: 'if_required' as const,
@@ -14,7 +15,9 @@ const noCardTrial = {
 }
 const origins=new Set(['https://vimbre.com','https://www.vimbre.com','https://vimbre.co.uk','https://www.vimbre.co.uk','http://localhost:5173',
  // Exact build host used for the display-only Cyber Monday acceptance preview.
- 'https://vimbre-g8wcx0byd-donato-faiths-projects.vercel.app'])
+ 'https://vimbre-g8wcx0byd-donato-faiths-projects.vercel.app',
+ // Exact, authenticated branch preview for isolated Black Friday sandbox acceptance.
+ 'https://vimbre-git-preview-black-friday-c-e0957b-donato-faiths-projects.vercel.app'])
 const service=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,{auth:{persistSession:false,autoRefreshToken:false}})
 function makeHandler(sandbox:boolean){
 const plans=sandbox?sandboxPlans:livePlans
@@ -35,7 +38,7 @@ async function syncSubscription(subscriptionId:string,event:{id:string;type:stri
  const sub=await stripe.subscriptions.retrieve(subscriptionId)
  if(sub.livemode===sandbox||sub.items.data.length!==1||!planForPrice(sub.items.data[0].price.id)||sub.items.data[0].quantity!==1)throw Error('subscription_mismatch')
  const item=sub.items.data[0]
- const result=await backend('event',{stripe_account:STRIPE_ACCOUNT,livemode:!sandbox,event_id:event.id,event_type:event.type,customer_id:typeof sub.customer==='string'?sub.customer:sub.customer.id,subscription_id:sub.id,price_id:item.price.id,status:sub.status,campaign:sub.metadata?.campaign==='cyber-monday-2026'&&((Array.isArray(sub.discounts)&&sub.discounts.length>0)||Boolean((sub as unknown as {discount?:unknown}).discount)||(Array.isArray((item as unknown as {discounts?:unknown[]}).discounts)&&((item as unknown as {discounts?:unknown[]}).discounts?.length??0)>0))?'cyber-monday-2026':null,period_ends_at:item.current_period_end?new Date(item.current_period_end*1000).toISOString():null,cancel_at_period_end:sub.cancel_at_period_end,synced_at:syncedAt,...(!sandbox?{trial_started_at:sub.trial_start?new Date(sub.trial_start*1000).toISOString():null,trial_ends_at:sub.trial_end?new Date(sub.trial_end*1000).toISOString():null}:{})})
+ const result=await backend('event',{stripe_account:STRIPE_ACCOUNT,livemode:!sandbox,event_id:event.id,event_type:event.type,customer_id:typeof sub.customer==='string'?sub.customer:sub.customer.id,subscription_id:sub.id,price_id:item.price.id,status:sub.status,campaign:['cyber-monday-2026','black-friday-2026'].includes(sub.metadata?.campaign??'')&&((Array.isArray(sub.discounts)&&sub.discounts.length>0)||Boolean((sub as unknown as {discount?:unknown}).discount)||(Array.isArray((item as unknown as {discounts?:unknown[]}).discounts)&&((item as unknown as {discounts?:unknown[]}).discounts?.length??0)>0))?sub.metadata?.campaign:null,period_ends_at:item.current_period_end?new Date(item.current_period_end*1000).toISOString():null,cancel_at_period_end:sub.cancel_at_period_end,synced_at:syncedAt,...(!sandbox?{trial_started_at:sub.trial_start?new Date(sub.trial_start*1000).toISOString():null,trial_ends_at:sub.trial_end?new Date(sub.trial_end*1000).toISOString():null}:{})})
  if(!sandbox&&event.created!==undefined){
   const {error}=await service.rpc('console_billing_sync',{p_payload:consoleProjection(sub,{id:event.id,created:event.created},invoice)})
   if(error)throw error // A retry repairs the staff copy; customer sync is idempotent.
@@ -99,7 +102,11 @@ return async(req:Request)=>{
      const liveCampaignEnabled=!sandbox&&Deno.env.get('CYBER_MONDAY_ENABLED')==='true'
      const configuredCoupon=Deno.env.get('CYBER_MONDAY_COUPON_ID')??''
      const liveCampaignEligible=cyberCheckoutEligibility({sandbox:false,sandboxPreview:false,enabled:liveCampaignEnabled,couponId:configuredCoupon,plan:'starter',now:Date.now()})
-     const campaignStatus=!sandbox?{cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{}
+     const blackCampaignEnabled=!sandbox&&Deno.env.get('BLACK_FRIDAY_ENABLED')==='true'
+     const blackCoupon=Deno.env.get('BLACK_FRIDAY_COUPON_ID')??''
+     const blackEligible=blackCheckoutEligibility({sandbox:false,sandboxPreview:false,enabled:blackCampaignEnabled,couponId:blackCoupon,plan:'starter',now:Date.now()})
+     const blackAvailable=Boolean(blackEligible&&LIVE_CHECKOUT_ENABLED)
+     const campaignStatus=!sandbox?{black_friday:{starts_at:new Date(BLACK_FRI_2026.startsAt).toISOString(),ends_at:new Date(BLACK_FRI_2026.endsAt).toISOString(),configured:blackCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(blackCoupon),available_now:blackAvailable},cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{}
      return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),...campaignStatus,has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
    }
    if(!sandbox&&!LIVE_CHECKOUT_ENABLED)return Response.json({error:'Subscriptions are not available yet.'},{status:503,headers})
@@ -130,7 +137,10 @@ return async(req:Request)=>{
    // Sandbox simulation can run before campaign day; live eligibility remains date-gated.
    const sandboxPreview=sandbox&&Deno.env.get('CYBER_MONDAY_SANDBOX_ENABLED')==='true'
    const cyber=cyberCheckoutEligibility({sandbox,sandboxPreview,enabled:sandbox?sandboxPreview:Deno.env.get('CYBER_MONDAY_ENABLED')==='true',couponId:Deno.env.get(sandbox?'CYBER_MONDAY_SANDBOX_COUPON_ID':'CYBER_MONDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()})
-   const offer=cyber?cyber.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
+   const blackSandboxPreview=sandbox&&Deno.env.get('BLACK_FRIDAY_SANDBOX_ENABLED')==='true'
+   const black=blackCheckoutEligibility({sandbox,enabled:sandbox?blackSandboxPreview&&input.sandbox_campaign==='black-friday-2026':Deno.env.get('BLACK_FRIDAY_ENABLED')==='true',sandboxPreview:blackSandboxPreview,couponId:Deno.env.get(sandbox?'BLACK_FRIDAY_SANDBOX_COUPON_ID':'BLACK_FRIDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()})
+   const campaign=sandbox&&input.sandbox_campaign==='black-friday-2026'?black:!sandbox?black??cyber:cyber
+   const offer=campaign?campaign.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1'
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
    const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&session.url)
@@ -138,10 +148,8 @@ return async(req:Request)=>{
    for(const session of owned)await stripe.checkout.sessions.expire(session.id)
    const providerPrice=await stripe.prices.retrieve(plan.price)
    if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==plan.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!=='month')throw Error('price_mismatch')
-   if(cyber){
-     const coupon=await stripe.coupons.retrieve(cyber.couponId)
-     if('deleted' in coupon || !isValidCyberCoupon(coupon,!sandbox))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
-   }
+   // Stripe validates the coupon when creating Checkout. The restricted billing key has no coupon_read scope.
+
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
    const trialEnd=sandbox?remainingTrial(account.trial_ends_at):undefined
    // Stripe requires at least 48 hours for a trial Checkout. Shorter remaining trials stay local;
@@ -150,20 +158,20 @@ return async(req:Request)=>{
    const suffix=account.checkout_token.replaceAll('-','').slice(0,8).split('').map((c:string)=>String.fromCharCode(97+parseInt(c,16))).join('')
    if(startsFreeTrial!==(!sandbox&&!account.trial_consumed))return Response.json({error:'Trial eligibility changed. Reopen billing and try again.'},{status:409,headers})
    const session=await stripe.checkout.sessions.create({
-    mode:'subscription',...(cyber?{discounts:[{coupon:cyber.couponId}]}:{allow_promotion_codes:true}),customer:customerId,
+    mode:'subscription',...(campaign?{discounts:[{coupon:campaign.couponId}]}:{allow_promotion_codes:true}),customer:customerId,
     line_items:[{price:plan.price,quantity:1}],
     payment_method_collection:startsFreeTrial?noCardTrial.payment_method_collection:'always',
     client_reference_id:account.company_id,
     metadata:{application:'vimbre',company_id:account.company_id,offer,plan:input.plan},
     subscription_data:{
-     metadata:{application:'vimbre',company_id:account.company_id,...(cyber?{campaign:cyber.id}:{})},billing_mode:{type:'flexible'},
+     metadata:{application:'vimbre',company_id:account.company_id,...(campaign?{campaign:campaign.id}:{})},billing_mode:{type:'flexible'},
      ...(startsFreeTrial?noCardTrial.subscription_data:trialEnd?{trial_end:trialEnd,trial_settings:noCardTrial.subscription_data.trial_settings}:{}),
     },
     success_url:returnUrl+(sandbox?'&':'?')+'checkout=returned',cancel_url:returnUrl,
     integration_identifier:'vimbre_'+(sandbox?'sandbox':'live')+'_'+suffix,
    },{idempotencyKey:'vimbre-'+(sandbox?'test':'live')+'-checkout-'+account.checkout_token+'-'+offer+'-'+input.plan})
    return Response.json({url:session.url},{headers})
- }catch{return Response.json({error:'Billing could not be updated. Your workspace has not changed.'},{status:503,headers})}
+ }catch(e){console.error('billing_checkout_error',e instanceof Error?e.message:String(e));return Response.json({error:'Billing could not be updated. Your workspace has not changed.'},{status:503,headers})}
 }
 }
 const testHandler=makeHandler(true),liveHandler=makeHandler(false)

@@ -7,9 +7,9 @@ import {supabase} from '../../lib/supabase'
 import {useAuth} from '../auth/AuthProvider'
 import {Button} from '../../components/ui/Button'
 import './billing.css'
-type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:string|null;subscription_id:string|null;customer_id:string|null;members:number;price_id:string|null;cancel_at_period_end:boolean;has_payment_method:boolean;checked_at?:string;trial_consumed?:boolean;trial_days?:number;trial_requires_card?:boolean}
+type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:string|null;subscription_id:string|null;customer_id:string|null;members:number;price_id:string|null;cancel_at_period_end:boolean;has_payment_method:boolean;checked_at?:string;trial_consumed?:boolean;trial_days?:number;trial_requires_card?:boolean;black_friday?:{available_now:boolean;configured:boolean}}
 const choices=[{key:'starter',name:'Starter',price:'price_1UZdwT37hPqNQsXzKXwxDQvr',amount:29,seats:10},{key:'growth',name:'Growth',price:'price_1UZdwU37hPqNQsXzzeLVv51e',amount:99,seats:50},{key:'business',name:'Business',price:'price_1UZdwY37hPqNQsXzPihmSZKI',amount:249,seats:250}]
-async function call(operation:string,plan?:string){const r=await supabase.functions.invoke('stripe-billing'+(new URLSearchParams(window.location.search).get('billing')==='sandbox'?'/sandbox':''),{body:{operation,plan}});if(r.error){let text='Billing could not be loaded. Please try again.';try{const body=await r.error.context?.json();if(typeof body?.error==='string')text=body.error}catch{}throw Error(text)}return r.data as Billing&{url?:string}}
+async function call(operation:string,plan?:string){const params=new URLSearchParams(window.location.search);const sandbox=params.get('billing')==='sandbox';const sandboxCampaign=sandbox&&params.get('campaign')==='black-friday-2026'?'black-friday-2026':undefined;const r=await supabase.functions.invoke('stripe-billing'+(sandbox?'/sandbox':''),{body:{operation,plan,...(sandboxCampaign?{sandbox_campaign:sandboxCampaign}:{})}});if(r.error){let text='Billing could not be loaded. Please try again.';try{const body=await r.error.context?.json();if(typeof body?.error==='string')text=body.error}catch{}throw Error(text)}return r.data as Billing&{url?:string}}
 export function BillingSettings(){
  const access=useBillingAccess()
  const [params,setParams]=useSearchParams()
@@ -40,6 +40,7 @@ export function BillingSettings(){
  const review=choices.find(plan=>plan.key===pending?.plan)
  const trialOffer=sandbox?trialEnd-now>=48*60*60*1000:trialAvailable
  const trialReady=sandbox||!trialOffer||(data?.trial_days===14&&data.trial_requires_card===false)
+ const blackOffer=!sandbox&&pending?.operation==='checkout'&&data?.black_friday?.available_now===true
  return <div className="billing-page">
   {(!comparing||!signup)&&<Link className="button button-secondary return-button" to={comparing?backToBilling:'/app/settings'} onClick={()=>setPending(null)}><span aria-hidden="true">←</span>{comparing?'Back to billing':'Back to settings'}</Link>}
   <header className="page-heading"><h1>{comparing?'Choose a plan':'Billing'}</h1></header>
@@ -70,10 +71,11 @@ export function BillingSettings(){
     </section>}
     {review&&pending?<section className="card billing-summary" aria-label="Review plan">
      <div><h2>{review.name} · £{review.amount}/month</h2>
+      {blackOffer&&<p>Black Friday: £{(review.amount/2).toFixed(2)} for the first paid month, then £{review.amount}/month. Confirm the discount in Stripe before subscribing.</p>}
       <p>{pending.operation==='portal'?'Review the effective date and any charges in Stripe before confirming.'
        :trialOffer?sandbox?'Add a card to continue. You’ll pay £'+review.amount+'/month after your trial ends on '+date(data!.trial_ends_at)+', unless you cancel.'
-       :'Start a 14-day free trial. No card is required. If you don’t add a payment method, the trial ends without a charge. The paid plan costs £'+review.amount+'/month.'
-       :'You’ll pay £'+review.amount+'/month starting at checkout. A card is required.'}</p>
+       :'Start a 14-day free trial. No card is required. If you don’t add a payment method, the trial ends without a charge. The paid plan costs £'+(blackOffer?(review.amount/2).toFixed(2)+' for the first paid month, then £'+review.amount:review.amount)+'/month.'
+       :'You’ll pay £'+(blackOffer?(review.amount/2).toFixed(2)+' for the first paid month, then £'+review.amount:review.amount)+'/month starting at checkout. A card is required.'}</p>
      </div>
      {pending.operation==='checkout'&&!trialReady&&<p>The 14-day trial is temporarily unavailable. You can keep using the Free plan.</p>}
      <div className="form-actions">

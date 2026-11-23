@@ -4,7 +4,8 @@ import { PublicFrame } from './PublicFrame'
 import { ContactSection } from './ContactSection'
 import { FAQ } from './PublicSections'
 import { plans, workspaceAllowanceNote } from './landing-content'
-import {useCyberPreview} from './use-cyber-preview'
+import {useCampaignDisplay} from './use-black-friday'
+import {blackDiscountable} from './black-friday-campaign'
 import {discountable,discountedPrice,pounds} from './cyber-campaign'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
@@ -87,7 +88,10 @@ function useHomepageEffects() {
 
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
-  const cyber=useCyberPreview()
+  const {selected:campaign}=useCampaignDisplay()
+  const cyber=campaign==='cyber'
+  const black=campaign==='black'
+  const offer=cyber||black
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -169,18 +173,22 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       </div></section>
 
       <section id="pricing" className="vh-section vh-panel" aria-labelledby="pricing-title"><div className="vh-wrap">
+        {black&&<div className="black-friday-offer-intro" aria-label="Black Friday offer details">
+          <div><span className="black-friday-offer-kicker">BLACK FRIDAY · 23–27 NOVEMBER</span><h2>Half price when your trial ends.</h2><p>Start a paid plan with 14 days free. Your first paid month is 50% off; after that, the usual monthly price applies.</p></div>
+          <strong>50<span>%</span><small>OFF</small></strong>
+        </div>}
         <h2 id="pricing-title">One monthly price per workspace.</h2>
         <p>{workspaceAllowanceNote}</p>
         <div className="vh-four vh-pricing">
           {plans.filter(plan => plan.amount !== null).map((plan, i) => <article className="vh-card" data-reveal={i % 3} data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
             {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
             <h3>{plan.name}</h3>
-            {cyber&&plan.amount!==null&&discountable(plan.name)&&<span className="cyber-deal-badge">Cyber Monday offer · 50% OFF</span>}
-            <div className={cyber&&plan.amount!==null&&discountable(plan.name)?'cyber-price-stack':''}>
-              {cyber&&plan.amount!==null&&discountable(plan.name)&&<del className="cyber-price-old">{plan.price}/month</del>}
-              <p className="vh-price"><strong>{cyber&&plan.amount!==null&&discountable(plan.name)?pounds(discountedPrice(plan.amount)):plan.price}</strong><span>{cyber&&plan.amount!==null&&discountable(plan.name)?' first paid month':' / month'}</span></p>
+            {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<span className="cyber-deal-badge">{black?'Black Friday':'Cyber Monday'} offer · 50% OFF</span>}
+            <div className={offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?'cyber-price-stack':''}>
+              {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<del className="cyber-price-old">{plan.price}/month</del>}
+              <p className="vh-price"><strong>{offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?pounds(discountedPrice(plan.amount)):plan.price}</strong><span>{offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?' first paid month':' / month'}</span></p>
             </div>
-            {cyber&&plan.amount!==null&&discountable(plan.name)&&<p className="cyber-price-after">Then {plan.price}/month</p>}
+            {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<p className="cyber-price-after">Then {plan.price}/month</p>}
             <p>{plan.size}</p>
             {plan.amount!==null&&plan.amount>0&&<p className="vh-note">14 days free · No card required</p>}
             <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
