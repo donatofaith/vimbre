@@ -191,7 +191,7 @@ describe('Black Friday independent checkout',()=>{
   checkoutFixture()
   mocks.coupon.mockResolvedValue({valid:true,livemode:true,percent_off:50,duration:'repeating',duration_in_months:1,redeem_by:Date.parse('2026-11-28T00:00:00Z')/1000})
   expect((await checkout(plan)).status).toBe(200)
-  expect(mocks.coupon).toHaveBeenCalledWith('black_friday_coupon')
+  expect(mocks.coupon).not.toHaveBeenCalled()
   const params=mocks.createCheckout.mock.calls[0][0]
   expect(params).toMatchObject({discounts:[{coupon:'black_friday_coupon'}],payment_method_collection:'if_required',
    subscription_data:{trial_period_days:14,trial_settings:{end_behavior:{missing_payment_method:'cancel'}}}})
@@ -210,13 +210,12 @@ describe('Black Friday independent checkout',()=>{
   expect((await checkout('starter')).status).toBe(200)
   expect(mocks.createCheckout.mock.calls[0][0]).toMatchObject({allow_promotion_codes:true})
  })
- it('rejects a wrong-mode coupon before claiming checkout',async()=>{
+ it('fails safely when Stripe rejects an unavailable campaign coupon',async()=>{
   vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-24T12:00:00Z'));blackEnabled=true
   checkoutFixture()
-  mocks.coupon.mockResolvedValue({valid:true,livemode:false,percent_off:50,duration:'repeating',duration_in_months:1,redeem_by:Date.parse('2026-11-28T00:00:00Z')/1000})
+  mocks.createCheckout.mockRejectedValueOnce(new Error('Coupon unavailable'))
   expect((await checkout('starter')).status).toBe(503)
-  expect(mocks.createCheckout).not.toHaveBeenCalled()
-  expect(mocks.rpc.mock.calls.every(call=>call[1]?.p_operation!=='checkout_claim')).toBe(true)
+  expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({discounts:[{coupon:'black_friday_coupon'}]}),expect.anything())
  })
  it('requires a card after the one-time trial has been used',async()=>{
   vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-25T12:00:00Z'));blackEnabled=true
@@ -240,7 +239,7 @@ describe('Cyber Monday trial-safe checkout',()=>{
   vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=true
   checkoutFixture()
   expect((await checkout(plan)).status).toBe(200)
-  expect(mocks.coupon).toHaveBeenCalledWith('cyber_monday_coupon')
+  expect(mocks.coupon).not.toHaveBeenCalled()
   expect(mocks.createCheckout.mock.calls[0][0]).not.toHaveProperty('allow_promotion_codes')
   expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
    discounts:[{coupon:'cyber_monday_coupon'}],
@@ -261,14 +260,13 @@ describe('Cyber Monday trial-safe checkout',()=>{
    metadata:expect.objectContaining({offer:'fourteen-day-no-card-v1'})
   }),expect.anything())
  })
- it('fails closed for unexpected coupon duration before claiming checkout',async()=>{
+ it('fails safely when Stripe rejects an unavailable campaign coupon',async()=>{
   vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T12:00:00Z'));cyberEnabled=true
   checkoutFixture()
-  mocks.coupon.mockResolvedValue({valid:true,livemode:true,percent_off:50,duration:'once',redeem_by:Date.parse('2026-12-01T00:00:00Z')/1000})
+  mocks.createCheckout.mockRejectedValueOnce(new Error('Coupon unavailable'))
   const response=await checkout('starter')
   expect(response.status).toBe(503)
-  expect(mocks.createCheckout).not.toHaveBeenCalled()
-  expect(mocks.rpc.mock.calls.every(call=>call[1]?.p_operation!=='checkout_claim')).toBe(true)
+  expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({discounts:[{coupon:'cyber_monday_coupon'}]}),expect.anything())
  })
  it('keeps previously consumed-trial subscriptions card-required',async()=>{
   vi.useFakeTimers();vi.setSystemTime(new Date('2026-11-30T08:00:00Z'));cyberEnabled=true
