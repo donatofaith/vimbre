@@ -105,8 +105,7 @@ return async(req:Request)=>{
      const blackCampaignEnabled=!sandbox&&Deno.env.get('BLACK_FRIDAY_ENABLED')==='true'
      const blackCoupon=Deno.env.get('BLACK_FRIDAY_COUPON_ID')??''
      const blackEligible=blackCheckoutEligibility({sandbox:false,sandboxPreview:false,enabled:blackCampaignEnabled,couponId:blackCoupon,plan:'starter',now:Date.now()})
-     let blackAvailable=false
-     if(blackEligible&&LIVE_CHECKOUT_ENABLED){try{const coupon=await stripe.coupons.retrieve(blackEligible.couponId);blackAvailable=!('deleted' in coupon)&&isValidBlackCoupon(coupon,true)}catch{/* A missing or unavailable coupon is never advertised as active. */}}
+     const blackAvailable=Boolean(blackEligible&&LIVE_CHECKOUT_ENABLED)
      const campaignStatus=!sandbox?{black_friday:{starts_at:new Date(BLACK_FRI_2026.startsAt).toISOString(),ends_at:new Date(BLACK_FRI_2026.endsAt).toISOString(),configured:blackCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(blackCoupon),available_now:blackAvailable},cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{}
      return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),...campaignStatus,has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
    }
@@ -149,10 +148,8 @@ return async(req:Request)=>{
    for(const session of owned)await stripe.checkout.sessions.expire(session.id)
    const providerPrice=await stripe.prices.retrieve(plan.price)
    if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==plan.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!=='month')throw Error('price_mismatch')
-   if(campaign){
-     const coupon=await stripe.coupons.retrieve(campaign.couponId)
-     if('deleted' in coupon || !(black?isValidBlackCoupon(coupon,!sandbox):isValidCyberCoupon(coupon,!sandbox)))return Response.json({error:'Campaign coupon unavailable. Please try again later.'},{status:503,headers})
-   }
+   // Stripe validates the coupon when creating Checkout. The restricted billing key has no coupon_read scope.
+
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
    const trialEnd=sandbox?remainingTrial(account.trial_ends_at):undefined
    // Stripe requires at least 48 hours for a trial Checkout. Shorter remaining trials stay local;
@@ -174,7 +171,7 @@ return async(req:Request)=>{
     integration_identifier:'vimbre_'+(sandbox?'sandbox':'live')+'_'+suffix,
    },{idempotencyKey:'vimbre-'+(sandbox?'test':'live')+'-checkout-'+account.checkout_token+'-'+offer+'-'+input.plan})
    return Response.json({url:session.url},{headers})
- }catch{return Response.json({error:'Billing could not be updated. Your workspace has not changed.'},{status:503,headers})}
+ }catch(e){console.error('billing_checkout_error',e instanceof Error?e.message:String(e));return Response.json({error:'Billing could not be updated. Your workspace has not changed.'},{status:503,headers})}
 }
 }
 const testHandler=makeHandler(true),liveHandler=makeHandler(false)
