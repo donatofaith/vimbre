@@ -44,6 +44,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
   const stage = useRef<HTMLDivElement>(null)
   const tabList = useRef<HTMLDivElement>(null)
   const swap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const userSelected = useRef(false)
   const touchStart = useRef<{ id: number; x: number; y: number } | null>(null)
   const pack = industries[selection.index]
 
@@ -113,9 +114,6 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     if (!row) return
     function alignEdges() {
       if (!row || !window.matchMedia(phoneQuery).matches) return
-      const tabs = row.querySelectorAll('button')
-      row.style.setProperty('--tabs-start', `${Math.max(0, (row.clientWidth - tabs[0].offsetWidth) / 2 - 8)}px`)
-      row.style.setProperty('--tabs-end', `${Math.max(0, (row.clientWidth - tabs[tabs.length - 1].offsetWidth) / 2 - 8)}px`)
       centerIndustryTab(row, 'instant')
     }
     alignEdges()
@@ -133,7 +131,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
 
   const storyInView = inView || tabsInView
   useEffect(() => {
-    if (!motion || !storyInView || !tabVisible || focused || leaving) return
+    if (!motion || !storyInView || !tabVisible || focused || leaving || userSelected.current) return
     const auto = setTimeout(() => {
       setLeaving(true)
       swap.current = setTimeout(() => {
@@ -145,6 +143,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
   }, [motion, storyInView, tabVisible, focused, leaving, selection])
 
   function select(index: number) {
+    userSelected.current = true
     clearTimeout(swap.current)
     if (index === selection.index) {
       setLeaving(false)

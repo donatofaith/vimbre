@@ -469,12 +469,8 @@
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
-    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
     padding: 5px 0;
   }
-  .vgs-tabs::before, .vgs-tabs::after { content: ''; flex: none; }
-  .vgs-tabs::before { width: var(--tabs-start, max(0px, calc(50% - 50px))); }
-  .vgs-tabs::after { width: var(--tabs-end, max(0px, calc(50% - 54px))); }
   .rs-site .vgs .vgs-tab { flex: none; scroll-snap-align: center; }
   .vgs-object-stage { min-height: clamp(415px, 112vw, 495px); }
   .vgs-scene-circle { height: 79%; }
@@ -548,3 +544,8 @@
   13%, 85% { opacity: 1; transform: none; }
   to { opacity: 0; transform: translateY(-5px); }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vh-hero-accent { display: inline-block; animation: vh-word-appear .35s ease-out both; }
+}
+@keyframes vh-word-appear { from { opacity: .4; transform: translateY(5px); } to { opacity: 1; transform: none; } }

@@ -327,17 +327,6 @@
   }
 }
 
-/* Stage 3: make the public blog findable without adding controls to narrow headers. */
-.rs-site[data-theme] .rs-header .rs-blog-shortcut{display:none}
-@media(min-width:421px) and (max-width:767px){
-  .rs-site[data-theme] .rs-header .rs-blog-shortcut{
-    display:inline-flex;align-items:center;justify-content:center;
-    min-height:44px;flex:0 0 auto;color:#2455a4;font-size:13px;font-weight:700;
-    padding:4px 2px;text-decoration:none;white-space:nowrap;
-  }
-  .rs-site[data-theme] .rs-header .rs-blog-shortcut[aria-current="page"]{text-decoration:underline;text-underline-offset:4px}
-}
-
 /* Informational page openings should not inherit the generous full-section spacing. */
 .rs-site[data-theme] main > .public-page-intro.rs-section,
 .rs-site[data-theme] main > .cms-page.rs-section {
