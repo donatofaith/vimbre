@@ -15,6 +15,18 @@ import { HeroGlassLayout } from './HeroGlassStage'
 import { HowItWorks } from './HowItWorks'
 import './homepage.css'
 
+const heroWords = ['conversations', 'chats', 'meetings', 'mails'] as const
+
+function useHeroWord() {
+  const [word, setWord] = useState(0)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setWord(current => (current + 1) % heroWords.length), 5000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return heroWords[word]
+}
+
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
 
 // Public built-in integrations. Notion, Yahoo Mail, Gmail and legacy Drive are not marketed as ready.
@@ -88,6 +100,7 @@ function useHomepageEffects() {
 
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
+  const heroWord = useHeroWord()
   const {selected:campaign}=useCampaignDisplay()
   const cyber=campaign==='cyber'
   const black=campaign==='black'
@@ -106,10 +119,17 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
           </div>
           {!authenticated && <p className="vh-note">No credit card required, start free</p>}
         </>}>
-          <p className="vh-eyebrow">Work continuity software</p>
-          <h1 id="hero-title">Your tools track the what. Vimbre keeps the <span className="vh-hero-accent">why</span>.</h1>
-          <p className="vh-hero-copy">Vimbre AI turns your meetings, chats and emails into tasks, decisions and ready made handovers. When someone’s away or leaves, the work keeps moving.</p>
+          <p className="vh-eyebrow">AI WORK MANAGEMENT</p>
+          <h1 id="hero-title">Turn <span className="vh-hero-accent" key={heroWord}>{heroWord}</span> into tasks, decisions and Handovers.</h1>
+          <p className="vh-hero-copy">Vimbre turns meetings, chats, emails into action items, tasks and decisions, so everyone knows what needs doing, why and who owns it.</p>
         </HeroGlassLayout>
+      </section>
+
+      <section className="vh-backed" aria-label="Backed by ElevenLabs">
+        <div className="vh-wrap vh-backed-inner">
+          <p>Backed by</p>
+          <img src="https://11labs-nonprd-15f22c1d.s3.eu-west-3.amazonaws.com/0b9cd3e1-9fad-4a5b-b3a0-c96b0a1f1d2b/elevenlabs-logo-black.svg" alt="ElevenLabs" width="176" height="34" loading="lazy" />
+        </div>
       </section>
 
       <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use">
@@ -181,10 +201,10 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <h3>{plan.name}</h3>
             {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<span className="cyber-deal-badge">{black?'Black Friday':'Cyber Monday'} offer · 50% OFF</span>}
             <div className={offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?'cyber-price-stack':''}>
-              {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<del className="cyber-price-old">{plan.price}/month</del>}
-              <p className="vh-price"><strong>{offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?pounds(discountedPrice(plan.amount)):plan.price}</strong><span>{offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?' first paid month':' / month'}</span></p>
+              {cyber&&plan.amount!==null&&discountable(plan.name)&&<del className="cyber-price-old">{plan.price}/month</del>}
+              <p className="vh-price"><strong>{offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?pounds(discountedPrice(plan.amount)):plan.price}</strong><span>{cyber&&plan.amount!==null&&discountable(plan.name)?' first paid month':' / month'}</span></p>
             </div>
-            {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<p className="cyber-price-after">Then {plan.price}/month</p>}
+            {cyber&&plan.amount!==null&&discountable(plan.name)&&<p className="cyber-price-after">Then {plan.price}/month</p>}
             <p>{plan.size}</p>
             {plan.amount!==null&&plan.amount>0&&<p className="vh-note">14 days free · No card required</p>}
             <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
