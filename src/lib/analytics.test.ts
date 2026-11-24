@@ -116,3 +116,16 @@ it('sends full public URLs for the first visit and query or hash changes', () =>
   analytics.trackPageView('/auth/callback')
   expect(gtag).toHaveBeenCalledTimes(2)
 })
+
+it('sends consented blog clicks to GA4 without destinations or private fields',()=>{
+ const gtag=vi.fn();Object.assign(browser,{gtag});
+ analytics.trackBlogClick('blog_cta_click','/blog/project-handover')
+ expect(gtag).toHaveBeenCalledWith('event','blog_cta_click',{send_to:analytics.GA4_ID,page_path:'/blog/project-handover',page_location:'https://vimbre.com/blog/project-handover',page_title:'Vimbre Blog',page_referrer:''})
+ analytics.trackBlogClick('blog_link_click','/blog?token=secret')
+ analytics.trackBlogClick('blog_link_click','/app/private')
+ browser.localStorage.setItem('vimbre:analytics-consent:v1','declined')
+ analytics.trackBlogClick('blog_link_click','/blog')
+ browser.localStorage.removeItem('vimbre:analytics-consent:v1')
+ analytics.trackBlogClick('blog_link_click','/blog')
+ expect(gtag).toHaveBeenCalledTimes(1)
+})

@@ -146,3 +146,11 @@ export function trackPageView(pathname: string) {
     lastPage = url
   } catch { /* Analytics must not interrupt navigation. */ }
 }
+
+// Public blog interactions only; never send destination URLs, query parameters or link text.
+export function trackBlogClick(event:'blog_link_click'|'blog_cta_click',pathname:string){
+ if(typeof window==='undefined'||analyticsConsent()!=='accepted'||!window.gtag||!['blog_link_click','blog_cta_click'].includes(event))return
+ const path=pathname.replace(/\/$/,'')
+ if(!/^\/blog(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path))return
+ try{window.gtag('event',event,{send_to:GA4_ID,page_path:path,page_location:'https://vimbre.com'+path,page_title:'Vimbre Blog',page_referrer:''})}catch{/* Never interrupt navigation. */}
+}
