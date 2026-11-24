@@ -5,6 +5,7 @@ import {useCampaignDisplay} from './use-black-friday'
 import './black-friday.css'
 
 const message='Black Friday: 50% off Starter, Growth and Business for the first paid month after a 14-day trial. No card required to start. Ends Friday 27 November at 11:59 p.m. UK time.'
+const workspaceDismissKey='vimbre-black-friday-workspace-dismissed'
 
 /** Continuous ticker, fixed action and the same reduced-motion behavior as Cyber Monday. */
 export function BlackFridayBanner(){
@@ -40,12 +41,17 @@ export function BlackFridayBanner(){
 }
 export function BlackFridayWorkspaceOffer(){
  const {selected,blackPreview}=useCampaignDisplay()
- if(selected!=='black')return null
+ const [dismissed,setDismissed]=useState(()=>{if(typeof window==='undefined')return false;try{return window.sessionStorage.getItem(workspaceDismissKey)==='yes'}catch{return false}})
+ if(selected!=='black'||dismissed)return null
+ function dismiss(){try{window.sessionStorage.setItem(workspaceDismissKey,'yes')}catch{/* Storage unavailable. */}setDismissed(true)}
  return <aside className="cyber-workspace-notice black-friday-workspace" role="region" aria-label="Black Friday offer">
   <div><strong>Black Friday{blackPreview?' · Preview':''}</strong>
    <span>50% off Starter, Growth and Business for the first paid month after a 14-day trial.</span>
    {blackPreview&&<small>Preview only — no discount is applied at checkout.</small>}
   </div>
-  <Link to={blackPreview?'/?black_friday_preview=1#pricing':'/app/billing?view=plans'}>See offer <span aria-hidden="true">→</span></Link>
+  <div className="campaign-workspace-actions">
+   <Link to={blackPreview?'/?black_friday_preview=1#pricing':'/app/billing?view=plans'}>See offer <span aria-hidden="true">→</span></Link>
+   <button className="campaign-workspace-dismiss" type="button" aria-label="Dismiss Black Friday offer" onClick={dismiss}>×</button>
+  </div>
  </aside>
 }
