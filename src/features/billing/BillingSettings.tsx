@@ -82,7 +82,7 @@ export function BillingSettings(){
       <Button disabled={Boolean(busy)||!data?.ready||(pending.operation==='checkout'&&!trialReady)} onClick={()=>void open(pending.operation,pending.plan)}>Continue to Stripe</Button>
       <Button variant="secondary" disabled={Boolean(busy)} onClick={()=>setPending(null)}>Back to plans</Button>
      </div>
-    </section>:<BillingPlanCards currentPlan={currentPlan??(data&&!existing?'free':undefined)} members={data?.members??0} busy={busy} ready={Boolean(data?.ready)} existing={existing} onOpen={(operation,plan)=>plan?setPending({operation,plan}):void open(operation)}/>}
+    </section>:<BillingPlanCards currentPlan={currentPlan??(data&&!existing?'free':undefined)} members={data?.members??0} busy={busy} ready={Boolean(data?.ready)} existing={existing} blackFriday={!sandbox&&data?.black_friday?.available_now===true} onOpen={(operation,plan)=>plan?setPending({operation,plan}):void open(operation)}/>}
    </>}
    {!review&&<FreeWorkspacePlan section="code"/>}
   </>}

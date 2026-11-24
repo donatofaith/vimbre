@@ -73,3 +73,5 @@
 .cyber-workspace-notice a:hover{background:#1745aa}
 @media(max-width:530px){.cyber-workspace-notice{flex-direction:column;align-items:stretch}
  .cyber-workspace-notice a{align-self:flex-start}}
+
+.campaign-workspace-actions{display:flex;align-items:center;gap:8px;flex:none}.campaign-workspace-dismiss{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #bfd3ee;border-radius:8px;background:#fff;color:#102a43;font-size:22px;line-height:1;cursor:pointer}.campaign-workspace-dismiss:hover{background:#dceaff}.campaign-workspace-dismiss:focus-visible{outline:2px solid #2563eb;outline-offset:2px}@media(max-width:530px){.campaign-workspace-actions{align-self:flex-start}.cyber-workspace-notice .campaign-workspace-actions a{align-self:auto}}
