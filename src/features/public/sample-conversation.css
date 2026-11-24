@@ -65,11 +65,17 @@
 .sample-demo .sample-action .vh-button { width: 100%; }
 .sample-demo .sample-action .vh-button[aria-disabled="true"] { transform: none; cursor: default; }
 .sample-demo .sample-action p { margin: 12px 0 0; font-size: 14px; text-align: center; color: var(--muted); }
-.sample-source-actions { display: flex; justify-content: flex-end; gap: 16px; margin: 2px 0 14px; }
-.sample-source-actions button,
+.sample-source-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+.sample-source-actions button {
+  min-width: 0; min-height: 44px; padding: 8px 12px;
+  border: 1px solid #a9bfdd; border-radius: 10px; background: #fff;
+  color: #1747a3; font-family: inherit; font-size: 14px; font-weight: 650; line-height: 1.3; cursor: pointer; text-align: center;
+}
+.sample-source-actions button[aria-pressed="true"] { border-color: #215cbb; background: #eaf2ff; box-shadow: inset 0 0 0 1px #215cbb; }
+.sample-source-actions button:hover:not(:disabled) { background: #eaf2ff; }
+.sample-source-actions button:disabled { opacity: .55; cursor: default; }
 .sample-result-actions button,
 .sample-remove { border: 0; background: none; color: #1747a3; text-decoration: underline; font: inherit; cursor: pointer; padding: 8px 2px; }
-.sample-source-actions button:disabled { opacity: .55; cursor: default; }
 .sample-input-label { display: grid; gap: 10px; margin: 16px 0 20px; color: #3b5266; font-size: 13px; font-weight: 650; }
 .sample-demo .sample-input { width: 100%; min-height: 226px; resize: vertical; border: 1px solid #d7e5f6; border-radius: 16px; padding: 14px; background: #fff; color: var(--ink); font-family: inherit; font-size: 15.5px; line-height: 1.5; }
 .sample-demo .sample-action .sample-error { text-align: left; color: #b42318; }
@@ -85,7 +91,7 @@
 .sample-generate { width: 100%; margin-top: 5px; }
 .sample-handover pre { white-space: pre-wrap; overflow-wrap: anywhere; font-family: inherit; font-size: 14px; line-height: 1.7; color: var(--ink); margin: 0; }
 .sample-result-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
-@media (max-width: 440px) { .sample-edit-pair { grid-template-columns: minmax(0, 1fr); } .sample-source-actions { justify-content: flex-start; } }
+@media (max-width: 440px) { .sample-edit-pair { grid-template-columns: minmax(0, 1fr); }  }
 .sample-scan {
   position: absolute;
   inset: 60px 10px auto;
