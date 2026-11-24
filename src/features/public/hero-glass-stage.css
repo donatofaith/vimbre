@@ -134,7 +134,16 @@
   background: var(--vh-hero-paper);
 }
 .rs-homepage .vh-hero h1 { color: var(--vh-hero-navy); }
-.vh-hero-accent { color: var(--vh-hero-accent); }
+.vh-hero-accent {
+  color: #915600;
+  background: linear-gradient(105deg, #7c4800 0%, #b37300 43%, #d49312 70%, #855006 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (forced-colors: active) {
+  .vh-hero-accent { background: none; -webkit-text-fill-color: CanvasText; }
+}
 .rs-homepage .vh-hero .vh-actions .vh-button { border-color: var(--vh-hero-action); }
 .rs-homepage .vh-hero .vh-actions .vh-button:not(.vh-ghost) { background: var(--vh-hero-action); }
 .rs-homepage .vh-hero .vh-actions .vh-button:not(.vh-ghost):hover { background: #1b4c99; }
