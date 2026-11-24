@@ -31,7 +31,14 @@ export function CmsPage(){
  const [page,setPage]=useState<CmsData|null>(window.__VIMBRE_CMS_PAGE__?.slug===slug?window.__VIMBRE_CMS_PAGE__:null)
  const [fetching,setFetching]=useState(!page)
  useEffect(()=>{
+  const injected=window.__VIMBRE_CMS_PAGE__
+  if(injected?.slug===slug){
+   setPage(injected)
+   setFetching(false)
+   return
+  }
   let active=true;const controller=new AbortController()
+  setPage(null)
   setFetching(true)
   void fetch('/api/cms-pages?slug='+encodeURIComponent(slug),{signal:controller.signal})
    .then(async r=>{if(!r.ok)throw Error();return r.json()})
