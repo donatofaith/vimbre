@@ -7,7 +7,7 @@ try {
   const { renderLanding, renderBlog, renderLegal,renderCareers, blogPosts,renderPublic,renderAccount,publicPages,metaFor,continuityDefinition,homepageFaq,homepageTitle,faq,plans,socialProfiles } = await server.ssrLoadModule('/src/features/public/prerender.tsx')
   let html = await readFile('dist/index.html', 'utf8')
   const rendered = renderLanding()
-  if (!rendered.includes('Your tools track the what.') || !rendered.includes('Extract this')) throw new Error('Landing prerender is incomplete')
+  if ((!rendered.includes('conversations') || !rendered.includes('Handovers.')) || !rendered.includes('Extract this')) throw new Error('Landing prerender is incomplete')
   const sharedHead = structuredData({
     '@type': 'Organization', '@id': organizationId, name: 'Vimbre',
     legalName: 'Genade Global Services Ltd', url: 'https://vimbre.com',
