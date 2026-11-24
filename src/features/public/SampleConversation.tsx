@@ -168,8 +168,8 @@ export function SampleConversation({ signup }: { signup: string }) {
           </label>}
           <div className="sample-action">
             <div className="sample-source-actions">
-              {example && <button type="button" onClick={writeOwn} disabled={busy}>Write your own</button>}
-              <button type="button" onClick={loadExample} disabled={busy}>Load example</button>
+              <button type="button" onClick={() => { if (example) writeOwn(); else inputField.current?.focus() }} disabled={busy} aria-pressed={!example}>Write your own</button>
+              <button type="button" onClick={loadExample} disabled={busy} aria-pressed={example}>Try example</button>
             </div>
             <button id="sample-extract" ref={extractButton} type="button" className="vh-button" onClick={() => void extract()} disabled={busy}>
               {busy && <span className="sample-spinner" aria-hidden="true" />}
