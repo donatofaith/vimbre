@@ -1,4 +1,6 @@
 import {blogRichHtml,blogRichEscape as escape} from '../src/lib/blog-rich.mjs'
+import {cmsFaq} from '../src/lib/cms-faq.mjs'
+import {faqData,serializeStructuredData} from '../src/lib/public-structured-data.mjs'
 import {blogImage} from '../src/lib/blog-image.mjs'
 const safeSlug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/
 export const cmsPath=path=>typeof path==='string'&&/^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)
@@ -22,13 +24,14 @@ export const cmsNavigation=(pages,location)=>pages
 const imageHtml=value=>{const pic=blogImage(value);return pic?'<img class="cms-page-image" src="'+escape(pic.url)+'" alt="'+escape(pic.alt)+'" loading="lazy" decoding="async">':''}
 export function cmsContent(page){
  if(!page||!safeSlug.test(page.slug))return '<h1>Page not found</h1>'
+ const faq=cmsFaq(page.faq)
  const sections=Array.isArray(page.sections)?page.sections.slice(0,30):[]
  return '<section class="rs-section cms-page" aria-labelledby="cms-title"><div class="rs-container cms-page-inner">'+
  '<header class="cms-page-heading"><p class="rs-eyebrow">Vimbre</p><h1 id="cms-title">'+escape(page.title)+'</h1><p class="cms-page-description">'+escape(page.description)+'</p></header>'+
  imageHtml(page.featuredImage)+
  sections.map(section=>'<section class="cms-page-section"><h2>'+escape(section.heading)+'</h2>'+
  (Array.isArray(section.paragraphs)?section.paragraphs.slice(0,30).map(paragraph=>{const rich=blogRichHtml(paragraph);return rich===null?'<p>'+escape(paragraph)+'</p>':'<div class="blog-rich-content">'+rich+'</div>'}).join(''):'')+
- imageHtml(section.image)+'</section>').join('')+'</div></section>'
+ imageHtml(section.image)+'</section>').join('')+(faq.length?'<section class="cms-page-section" aria-labelledby="cms-faq-heading"><h2 id="cms-faq-heading">Frequently asked questions</h2>'+faq.map(item=>'<div><h3>'+escape(item.question)+'</h3><p>'+escape(item.answer)+'</p></div>').join('')+'</section>':'')+'</div></section>'
 }
 function putMeta(html,selectorRegex,value){
  return html.replace(selectorRegex,(_,before)=>before+escape(value))
@@ -65,6 +68,8 @@ export function cmsHtml(shell,page,navigation={header:[],footer:[]}){
  html=putMeta(html,/(<meta property="og:url" content=")[^"]*/g,canonical)
  if(page.featuredImage){const image=blogImage(page.featuredImage);if(image){html=putMeta(html,/(<meta property="og:image" content=")[^"]*/g,image.url)}}
  html=html.replace('</head>','<meta name="robots" content="'+escape(robots)+'"><style>.cms-page-inner{max-width:900px}.cms-page-heading h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.035em}.cms-page-description{font-size:19px;line-height:1.65;color:#526579}.cms-page-section{margin:42px 0}.cms-page-section p{line-height:1.7}.cms-page-image{width:100%;height:auto;max-height:550px;object-fit:contain;margin:20px 0;border-radius:14px}.cms-page-section table{border-collapse:collapse;width:100%}.cms-page-section td,.cms-page-section th{border:1px solid #ccd6e3;padding:10px}.cms-page-section a{color:#2563eb}</style></head>')
+ const faq=cmsFaq(page.faq)
+ if(faq.length)html=html.replace('</head>',()=>'<script id="cms-faq-schema" type="application/ld+json">'+serializeStructuredData(faqData(faq.map(item=>[item.question,item.answer])))+'</script></head>')
  const nav=entries=>entries.map(item=>'<a href="'+escape(item.path)+'">'+escape(item.label)+'</a>').join('')
  html=html.replace('<!--VIMBRE_CMS_HEADER-->',()=>nav(navigation.header||[]))
  html=html.replace('<!--VIMBRE_CMS_FOOTER-->',()=>nav(navigation.footer||[]))

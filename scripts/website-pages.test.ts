@@ -22,3 +22,13 @@ describe('published page renderer',()=>{
   expect(cmsPath('/app/chat')).toBe(false)
  })
 })
+
+it('renders visible FAQ and escaped matching structured data, omitting invalid rows',()=>{
+ const shell='<html><head><title>Default</title></head><body><!--VIMBRE_CMS_CONTENT--></body></html>'
+ const result=cmsHtml(shell,{...page,faq:[{question:'What is Vimbre?',answer:'Keep decisions </script> safely.'},{question:'',answer:'Invalid'}]})
+ expect(result).toContain('Frequently asked questions')
+ expect(result).toContain('Keep decisions &lt;/script&gt; safely.')
+ const schema=result.match(/<script id="cms-faq-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]
+ expect(JSON.parse(schema!)).toMatchObject({'@type':'FAQPage',mainEntity:[{name:'What is Vimbre?',acceptedAnswer:{text:'Keep decisions </script> safely.'}}]})
+ expect(cmsHtml(shell,page)).not.toContain('cms-faq-schema')
+})
