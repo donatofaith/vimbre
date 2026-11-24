@@ -1,4 +1,4 @@
-export const homepageTitle = 'Vimbre | AI Task, Decision and Handover Software'
+export const homepageTitle = 'Vimbre | AI Work Management Software'
 export const homepageDescription = "Turn meetings, chats and emails into tasks, decisions and handovers. Vimbre keeps the why, plans your day and covers you when you're away. Start free."
 export const continuityDefinition = 'Vimbre is work continuity software that captures tasks and decisions from meetings, chats and emails and writes the handover when someone is away or leaves.'
 
