@@ -15,7 +15,7 @@ import { HeroGlassLayout } from './HeroGlassStage'
 import { HowItWorks } from './HowItWorks'
 import './homepage.css'
 
-const heroWords = ['conversations', 'chats', 'meetings', 'mails'] as const
+const heroWords = ['meetings', 'chats', 'emails', 'conversations'] as const
 
 function useHeroWord() {
   const [word, setWord] = useState(0)
@@ -117,11 +117,11 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'hero' })}>{startLabel}</Link>
             <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it below</a>
           </div>
-          {!authenticated && <p className="vh-note">No credit card required, start free</p>}
+          {!authenticated && <p className="vh-note">No credit card needed. Free for teams up to 3.</p>}
         </>}>
-          <p className="vh-eyebrow">AI WORK MANAGEMENT</p>
-          <h1 id="hero-title">Turn <span className="vh-hero-accent" key={heroWord}>{heroWord}</span> into tasks, decisions and Handovers.</h1>
-          <p className="vh-hero-copy">Vimbre turns meetings, chats, emails into action items, tasks and decisions, so everyone knows what needs doing, why and who owns it.</p>
+          <p className="vh-eyebrow">AI WORK MANAGEMENT SOFTWARE</p>
+          <h1 id="hero-title">Turn <span className="vh-hero-accent" key={heroWord}>{heroWord}</span> into tasks, decisions and handovers.</h1>
+          <p className="vh-hero-copy">Keep decisions, owners and next steps clear, so work continues when someone is away or leaves.</p>
         </HeroGlassLayout>
       </section>
 
