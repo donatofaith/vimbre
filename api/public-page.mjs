@@ -1,3 +1,4 @@
+import { publishedLlms } from "../server/public-llms.mjs";
 import { sitemapXml } from "../server/public-sitemap.mjs";
 import {publishedCmsPages,cmsPath,cmsHtml,cmsNavigation,injectCmsNav} from "../server/website-pages.mjs";
 import { readFileSync } from "node:fs";
@@ -38,7 +39,11 @@ export default async function handler(req, res) {
     }
     if (path === "/llms.txt") {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
-      return res.end(req.method === "HEAD" ? "" : (c?.llms || readFileSync(new URL("./generated/llms-base.txt", import.meta.url), "utf8")));
+      const base = c?.llms || readFileSync(new URL("./generated/llms-base.txt", import.meta.url), "utf8");
+      const {publishedPosts}=await import("../server/website-blog.mjs");
+      const [cms,posts]=await Promise.all([publishedCmsPages(),publishedPosts()]);
+      const body=publishedLlms(base,cms,posts,c);
+      return res.end(req.method === "HEAD" ? "" : body);
     }
     if (path === "/robots.txt") {
       res.setHeader("Content-Type", "text/plain; charset=utf-8");
