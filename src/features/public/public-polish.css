@@ -363,3 +363,75 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Reading layout for audience, use-case and integration explanations only. */
+.rs-site[data-theme] .public-editorial-sections {
+  display: block;
+  width: 100%;
+  max-width: 920px;
+  margin: clamp(32px, 5vw, 64px) auto 0;
+}
+.rs-site[data-theme] .public-editorial-sections > section {
+  margin: 0;
+  padding: clamp(24px, 3.4vw, 40px) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.rs-site[data-theme] .public-editorial-sections > section + section {
+  border-top: 1px solid var(--public-card-border);
+}
+.rs-site[data-theme] .public-editorial-sections > section h2 {
+  font-size: clamp(23px, 2.5vw, 30px);
+  line-height: 1.3;
+  margin: 0 0 14px;
+  max-width: none;
+  text-wrap: pretty;
+}
+.rs-site[data-theme] .public-editorial-sections > section p {
+  max-width: none;
+  font-size: var(--public-body);
+  line-height: 1.8;
+  margin: 0;
+}
+.rs-site[data-theme] .public-editorial-sections > section p + p {
+  margin-block-start: 16px;
+}
+.rs-site[data-theme] .public-editorial-sections a {
+  color: var(--blue-hover);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rs-site[data-theme] .audience-extra .public-editorial-sections {
+  margin-block-start: 0;
+}
+.rs-site[data-theme] .audience-uses .audience-use-grid > article {
+  padding: 16px 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.rs-site[data-theme] .audience-uses .audience-use-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 48px);
+}
+.rs-site[data-theme] .audience-uses .audience-use-grid > article:first-child {
+  grid-row: auto;
+}
+@media (min-width: 768px) {
+  .rs-site[data-theme] .public-editorial-sections > section p {
+    text-align: justify;
+    hyphens: auto;
+  }
+}
+@media (max-width: 767px) {
+  .rs-site[data-theme] .audience-uses .audience-use-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .rs-site[data-theme] .public-editorial-sections > section {
+    padding-block: 24px;
+  }
+}
