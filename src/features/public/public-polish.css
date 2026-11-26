@@ -190,7 +190,7 @@
 }
 .rs-site[data-theme] .marketing-footer .rs-footer-top {
   display: grid;
-  grid-template-columns: minmax(150px, 1fr) minmax(0, 3fr);
+  grid-template-columns: minmax(132px, .8fr) minmax(0, 4fr);
   align-items: start;
   justify-items: start;
   gap: 32px;
@@ -208,9 +208,9 @@
 .rs-site[data-theme] .marketing-footer .public-footer-socials a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rs-site[data-theme] .marketing-footer .public-footer-links {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: 100%;
-  gap: 16px;
+  gap: clamp(12px, 2vw, 24px);
 }
 .rs-site[data-theme] .marketing-footer ul { list-style: none; padding: 0; }
 .rs-site[data-theme] .marketing-footer nav a,
@@ -335,4 +335,31 @@
 @media(max-width:767px) {
   .rs-site[data-theme] main > .public-page-intro.rs-section,
   .rs-site[data-theme] main > .cms-page.rs-section { padding-top: 24px; }
+}
+
+/* Keep the brand separate from the four navigation columns. */
+.rs-site[data-theme] .marketing-footer .public-footer-identity {
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+.rs-site[data-theme] .marketing-footer .rs-footer-brand img {
+  width: 115px;
+  height: auto;
+}
+.rs-site[data-theme] .marketing-footer .public-footer-tagline {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a7b7ca;
+}
+.rs-site[data-theme] .marketing-footer .public-footer-group {
+  min-width: 0;
+}
+.rs-site[data-theme] .marketing-footer .public-footer-links a {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1023px) {
+  .rs-site[data-theme] .marketing-footer .public-footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
