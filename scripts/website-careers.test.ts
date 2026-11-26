@@ -40,3 +40,6 @@ it('sends separate branded emails and retries only the job that failed', async (
   expect(sent[1].headers.idempotencyKey).toBe('applicant-job')
   expect(finished.map(job => [job.p_id,job.p_data.accepted])).toEqual([['staff-job',true],['applicant-job',false]])
 })
+
+it('forwards vacancy applications with a PDF and uses the configured staff recipient',async()=>{const calls:any[]=[],work:Promise<unknown>[]=[];const fetcher:typeof fetch=async(input,init)=>{const b=JSON.parse(String(init?.body));calls.push(b);return Response.json(b.p_action==='claim'?{ok:true,jobs:[{id:'n',lease:'l',kind:'staff',recipient:'recruitment@example.invalid',opening_title:'Developer'}]}:{ok:true})};const r=await handler(request({...body,opening_id:'22222222-2222-4222-8222-222222222222',resume:btoa('%PDF-1.4\nexample')}),env,fetcher,p=>work.push(p));expect(r.status).toBe(200);await Promise.all(work);expect(calls[0].p_action).toBe('create_job');expect(calls[0].p_data.application.interest).toBe('Other');expect(calls[2].to).toEqual([{email:'recruitment@example.invalid'}])})
+it('rejects an invalid vacancy CV before accessing the database',async()=>{let calls=0;const r=await handler(request({...body,opening_id:'22222222-2222-4222-8222-222222222222',resume:'not-a-pdf'}),env,async()=>{calls++;throw Error()});expect(r.status).toBe(400);expect(calls).toBe(0)})
