@@ -8,7 +8,7 @@ export const publicLastModified = {
   '/faq': '2026-11-15',
   '/how-it-works': '2026-11-15',
   '/integrations': '2026-11-15',
-  '/use-cases/handover': '2026-11-15',
+  '/use-cases/handover': '2026-11-26',
   '/use-cases/decisions': '2026-11-15',
   '/use-cases/workday-planner': '2026-11-15',
   '/for-individuals': '2026-11-15',

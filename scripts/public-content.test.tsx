@@ -5,6 +5,7 @@ import {LandingPage} from '../src/features/public/LandingPage'
 import {PublicPageContent} from '../src/features/public/PublicPage'
 import {BlogPage} from '../src/features/public/BlogPage'
 import {publicPages} from '../src/features/public/public-content'
+import {handoverEditorial} from '../src/features/public/handover-editorial'
 import {schema,plans} from '../src/features/public/landing-content'
 import {walkthrough} from '../src/features/public/walkthrough.config'
 import {homepageFaq,homepageTitle} from '../src/features/public/homepage-content'
@@ -113,4 +114,14 @@ it('shares the compact footer identity and navigation across public pages and th
   expect(html).toContain('public-footer-links')
   expect(html).toContain('width="115"')
  }
+})
+
+it('renders substantial handover guidance and contextual links in server HTML',()=>{
+ const words=handoverEditorial.flatMap(([heading,paragraphs])=>[heading,...paragraphs]).join(' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim().split(/\s+/).length
+ expect(words).toBeGreaterThanOrEqual(1500)
+ const html=renderToStaticMarkup(<StaticRouter location="/use-cases/handover"><PublicPageContent path="/use-cases/handover"/></StaticRouter>)
+ expect(html).toContain('data-editorial="handover"')
+ expect(html).toContain('href="/blog/employee-handover-template"')
+ expect(html).toContain('href="https://www.canada.ca/')
+ expect(html.match(/<h1\b/g)).toHaveLength(1)
 })
