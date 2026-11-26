@@ -103,3 +103,14 @@ it('keeps the founder portrait and original quote above the calls to action',()=
  expect(html).not.toContain('data-trust-title')
  expect(html).toContain('Keep the work moving.')
 })
+
+it('shares the compact footer identity and navigation across public pages and the blog',()=>{
+ const publicHtml=renderToStaticMarkup(<StaticRouter location="/integrations"><PublicPageContent path="/integrations"/></StaticRouter>)
+ const blogHtml=renderToStaticMarkup(<StaticRouter location="/blog"><BlogPage/></StaticRouter>)
+ for(const html of [publicHtml,blogHtml]){
+  expect(html).toContain('public-footer-tagline')
+  expect(html).toContain('Conversations become work')
+  expect(html).toContain('public-footer-links')
+  expect(html).toContain('width="115"')
+ }
+})

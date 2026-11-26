@@ -47,15 +47,16 @@ const footerGroups = [
   { label: 'Company', links: [['Blog', '/blog'], ['Careers', '/careers'], ['Contact', '/#contact']] },
 ]
 
-function PublicFooter() {
+export function PublicFooter() {
   const cmsNavigation=useCmsNavigation()
   return <footer className="rs-footer marketing-footer">
     <div className="rs-container">
       <div className="rs-footer-top">
         <div className="public-footer-identity">
         <Link className="rs-footer-brand" to="/" aria-label="Vimbre home">
-          <img src="/vimbre-lockup-compact-light.svg" width={153} height={48} alt="Vimbre logo" decoding="async"/>
+          <img src="/vimbre-lockup-compact-light.svg" width={115} height={36} alt="Vimbre logo" decoding="async"/>
         </Link>
+        <p className="public-footer-tagline">Conversations become work</p>
         </div>
         <nav className="public-footer-links" aria-label="Footer">
           {footerGroups.map(group => <div className="public-footer-group" key={group.label}>
@@ -64,7 +65,7 @@ function PublicFooter() {
             {group.links.map(([label, to]) => <li key={to}><Link to={to}>{label}</Link></li>)}
             </ul>
           </div>)}
-          {cmsNavigation.footer.length>0&&<div className="public-footer-group"><h2>More pages</h2><ul>{cmsNavigation.footer.map(item=><li key={item.path}><Link to={item.path}>{item.label}</Link></li>)}</ul></div>}
+          {cmsNavigation.footer.length>0&&<div className="public-footer-group"><h2>Pages</h2><ul>{cmsNavigation.footer.map(item=><li key={item.path}><Link to={item.path}>{item.label}</Link></li>)}</ul></div>}
         </nav>
       </div>
       <div className="public-footer-bottom">

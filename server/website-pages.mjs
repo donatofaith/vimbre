@@ -46,7 +46,7 @@ export function injectCmsNav(html,pages){
  }
  if(footer.length){
   const links=footer.map(item=>'<li><a href="'+escape(item.path)+'">'+escape(item.label)+'</a></li>').join('')
-  const group='<div class="public-footer-group"><h2>More pages</h2><ul>'+links+'</ul></div>'
+  const group='<div class="public-footer-group"><h2>Pages</h2><ul>'+links+'</ul></div>'
   if(html.includes('class="public-footer-links"')){
    html=html.replace(/(<\/nav>)(?=[\s\S]*?<\/footer>)/i,match=>match) // preserve existing nested navigation
    html=html.replace(/(<nav class="public-footer-links"[^>]*>[\s\S]*?)(<\/nav>)/i,(_,start,end)=>start+group+end)
