@@ -1,3 +1,4 @@
+import {formatSeoTitle} from '../../lib/seo-title.mjs'
 import { articleData, blogIndexData, serializeStructuredData } from '../../lib/public-structured-data.mjs'
 import { blogAuthor } from '../../lib/blog-author.mjs'
 import {blogImage} from '../../lib/blog-image.mjs'
@@ -65,7 +66,7 @@ export function BlogPage({slug,page=1,authenticated=false,loading=false,posts=bl
   const totalPages=Math.max(1,Math.ceil(sortedPosts.length/BLOG_PAGE_SIZE))
   const currentPage=Math.min(Math.max(Math.trunc(page)||1,1),totalPages)
   const visiblePosts=sortedPosts.slice((currentPage-1)*BLOG_PAGE_SIZE,currentPage*BLOG_PAGE_SIZE)
-  const title = missing ? 'Article not found | Vimbre' : post ? post.title+' | Vimbre' : 'Blog | Vimbre'
+  const title = missing ? 'Article not found | Vimbre' : post ? formatSeoTitle(post.title,'{title} | Vimbre') : 'Blog | Vimbre'
   const description = post?.description ?? 'Articles on decisions, work context and handovers from Vimbre.'
   const canonical = 'https://vimbre.com/blog'+(post?'/'+post.slug:currentPage>1?'?page='+currentPage:'')
   useEffect(()=>{

@@ -1,3 +1,4 @@
+import {formatSeoTitle} from '../src/lib/seo-title.mjs'
 import { sitemapXml } from '../server/public-sitemap.mjs'
 import { structuredData, publicPageData, organizationId } from '../src/lib/public-structured-data.mjs'
 import { createServer } from 'vite'
@@ -92,7 +93,7 @@ try {
   for (const post of [null,...blogPosts]) {
     const path = '/blog'+(post?'/'+post.slug:'')
     const canonical = 'https://vimbre.com'+path
-    const title = post?post.title+' | Vimbre':'Blog | Vimbre'
+    const title = post?formatSeoTitle(post.title,'{title} | Vimbre'):'Blog | Vimbre'
     const description = post?.description ?? 'Articles on decisions, work context and handovers from Vimbre.'
     let page = template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderBlog(post?.slug)+'</div>')
     page=page.replace(/<title>.*?<\/title>/, ()=>'<title>'+escape(title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />')
@@ -100,8 +101,8 @@ try {
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
   await mkdir('dist/careers',{recursive:true})
-  const careerPage=template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderCareers()+'</div>').replace(/<title>.*?<\/title>/,'<title>Work with Vimbre | Careers and Future Opportunities</title>').replace(/(<link rel="canonical" href=")[^"]*/,'$1https://vimbre.com/careers').replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g,'$1Explore job openings and future career opportunities at Vimbre.').replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,'$1Careers at Vimbre').replace(/(<meta property="og:url" content=")[^"]*/,'$1https://vimbre.com/careers')
-  await writeFile('dist/careers/index.html', careerPage.replace('</head>', () => publicPageData('/careers', { title: 'Work with Vimbre | Careers and Future Opportunities', heading: 'Careers at Vimbre', description: 'Careers and future opportunities at Vimbre.' }) + '</head>'))
+  const careerPage=template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+renderCareers()+'</div>').replace(/<title>.*?<\/title>/,'<title>Careers and Future Opportunities | Vimbre</title>').replace(/(<link rel="canonical" href=")[^"]*/,'$1https://vimbre.com/careers').replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g,'$1Explore job openings and future career opportunities at Vimbre.').replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,'$1Careers and Future Opportunities | Vimbre').replace(/(<meta property="og:url" content=")[^"]*/,'$1https://vimbre.com/careers')
+  await writeFile('dist/careers/index.html', careerPage.replace('</head>', () => publicPageData('/careers', { title: 'Careers and Future Opportunities | Vimbre', heading: 'Careers at Vimbre', description: 'Careers and future opportunities at Vimbre.' }) + '</head>'))
   await mkdir('api/generated',{recursive:true})
   const shell=(await readFile('dist/blog/index.html','utf8')).replace(/<main class="rs-section">[\s\S]*?<\/main>/,'<main class="rs-section"><div class="rs-container rf-blog"><!--VIMBRE_BLOG_CONTENT--></div></main>')
   if(!shell.includes('<!--VIMBRE_BLOG_CONTENT-->'))throw Error('Blog shell marker missing')

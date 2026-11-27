@@ -1,3 +1,5 @@
+import {formatSeoTitle} from '../src/lib/seo-title.mjs'
+import {effectiveSeoPage} from './editorial-seo.mjs'
 const escape = value => value.replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[char])
@@ -15,9 +17,7 @@ function httpsUrl(value, origin) {
 // Existing HTML remains the fallback when a setting has no published override.
 export function renderSeoHead(html, pathname, configuration, origin = 'https://vimbre.com') {
   const defaults = configuration?.defaults ?? {}
-  const page = Object.hasOwn(configuration?.pages ?? {}, pathname)
-    ? configuration.pages[pathname]
-    : undefined
+  const page = effectiveSeoPage(pathname,configuration)
   const head = html.match(/<head(?:\s[^>]*)?>([\s\S]*?)<\/head\s*>/i)
   if (!head) return html
   let contents = head[1]
@@ -41,18 +41,17 @@ export function renderSeoHead(html, pathname, configuration, origin = 'https://v
       '<link rel="' + rel + '" href="' + escape(url) + '">')
   }
 
-  const existingTitle = contents.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? ''
-  const title = typeof page?.title === 'string' ? escape(page.title) : existingTitle
-  if (page?.title || typeof defaults.titleTemplate === 'string') {
-    const formatted = typeof defaults.titleTemplate === 'string' && defaults.titleTemplate.includes('{title}')
-      ? escape(defaults.titleTemplate).replaceAll('{title}', () => title)
-      : title
-    replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '<title>' + formatted + '</title>')
+  const decode = value => value.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, entity => ({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'",'&#x27;':"'"}[entity]))
+  const existingTitle = decode(contents.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '')
+  const title = typeof page?.title === 'string' && page.title.trim() ? page.title : existingTitle
+  const formatted = formatSeoTitle(title,defaults.titleTemplate)
+  if (formatted) {
+    replace(/<title\b[^>]*>[\s\S]*?<\/title>/gi, '<title>' + escape(formatted) + '</title>')
   }
 
   meta('name', 'description', page?.description || defaults.description)
-  meta('property', 'og:title', page?.ogTitle || page?.title)
-  meta('name', 'twitter:title', page?.ogTitle || page?.title)
+  meta('property', 'og:title', page?.ogTitle ? formatSeoTitle(page.ogTitle) : formatted)
+  meta('name', 'twitter:title', page?.ogTitle ? formatSeoTitle(page.ogTitle) : formatted)
   meta('property', 'og:description', page?.ogDescription || page?.description || defaults.description)
   meta('name', 'twitter:description', page?.ogDescription || page?.description || defaults.description)
   meta('property', 'og:image', httpsUrl(page?.ogImage || defaults.socialImage, origin))

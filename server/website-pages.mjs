@@ -1,3 +1,4 @@
+import {formatSeoTitle} from '../src/lib/seo-title.mjs'
 import {blogRichHtml,blogRichEscape as escape} from '../src/lib/blog-rich.mjs'
 import {cmsFaq} from '../src/lib/cms-faq.mjs'
 import {faqData,serializeStructuredData} from '../src/lib/public-structured-data.mjs'
@@ -55,7 +56,7 @@ export function injectCmsNav(html,pages){
  return html
 }
 export function cmsHtml(shell,page,navigation={header:[],footer:[]}){
- const canonical='https://vimbre.com/'+page.slug,title=(page.seoTitle||page.title+' | Vimbre'),
+ const canonical='https://vimbre.com/'+page.slug,title=(page.seoTitle?formatSeoTitle(page.seoTitle):formatSeoTitle(page.title,'{title} | Vimbre')),
  description=page.metaDescription||page.description,robots=page.robots||'index,follow'
  let html=shell.replace('<!--VIMBRE_CMS_CONTENT-->',()=>cmsContent(page))
  html=html.replace(/<title>[\s\S]*?<\/title>/,'<title>'+escape(title)+'</title>')
