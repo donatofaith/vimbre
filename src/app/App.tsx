@@ -1,3 +1,4 @@
+import {formatSeoTitle} from '../lib/seo-title.mjs'
 import {CareersPage}from '../features/public/CareersPage'
 import {publicPages,metaFor} from '../features/public/public-content'
 import {WorkspaceThemeRoute} from '../features/appearance/WorkspaceTheme'
@@ -85,7 +86,7 @@ function PageFocus() {
       }
 
       document.title =
-        pathname==='/'||publicPages[pathname]||['/tour','/login','/signup'].includes(pathname)?metaFor(pathname).title:`${heading.textContent} | Vimbre`
+        pathname==='/'||publicPages[pathname]||['/tour','/login','/signup'].includes(pathname)?metaFor(pathname).title:formatSeoTitle(heading.textContent,'{title} | Vimbre')
 
       if(pathname==='/'||publicPages[pathname]||['/tour','/login','/signup'].includes(pathname)){const meta=metaFor(pathname);for(const selector of ['meta[name=description]','meta[property="og:description"]','meta[name="twitter:description"]'])document.querySelector(selector)?.setAttribute('content',meta.description);document.querySelector('link[rel=canonical]')?.setAttribute('href','https://vimbre.com'+(pathname==='/'?'/':pathname));for(const selector of ['meta[property="og:title"]','meta[name="twitter:title"]'])document.querySelector(selector)?.setAttribute('content',meta.title);document.querySelector('meta[property="og:url"]')?.setAttribute('content','https://vimbre.com'+pathname)}
       window.dispatchEvent(new Event('vimbre:ready'))

@@ -1,3 +1,4 @@
+import {formatSeoTitle} from '../../lib/seo-title.mjs'
 import {useEffect,useState} from 'react'
 import {useLocation} from 'react-router-dom'
 import {useAuth} from '../auth/AuthProvider'
@@ -49,7 +50,7 @@ export function CmsPage(){
    .finally(()=>{if(active)setFetching(false)})
   return()=>{active=false;controller.abort()}
  },[slug])
- useEffect(()=>{if(!page)return;document.title=page.seoTitle||page.title+' | Vimbre';document.querySelector('link[rel=canonical]')?.setAttribute('href','https://vimbre.com/'+page.slug)},[page])
+ useEffect(()=>{if(!page)return;document.title=page.seoTitle?formatSeoTitle(page.seoTitle):formatSeoTitle(page.title,'{title} | Vimbre');document.querySelector('link[rel=canonical]')?.setAttribute('href','https://vimbre.com/'+page.slug)},[page])
  useEffect(()=>{
   const existing=document.getElementById('cms-faq-schema');existing?.remove()
   const faq=cmsFaq(page?.faq)

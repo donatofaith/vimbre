@@ -1,3 +1,5 @@
+import {formatSeoTitle} from '../src/lib/seo-title.mjs'
+import {effectiveSeoPage} from './editorial-seo.mjs'
 import {matches,selected} from './marketing-snippets.mjs'
 
 function decode(value){return String(value??'').replace(/&(?:amp|lt|gt|quot|#39);/g,entity=>({'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"})[entity])}
@@ -58,9 +60,9 @@ export async function verifyMarketingSection({section,path='/',configuration={},
        add('Verification '+v.name,v.content,actual,actual===v.content)
      }
    } else {
-     const defaults=configuration.defaults??{},page=configuration.pages?.[path]??{}
+     const defaults=configuration.defaults??{},page=effectiveSeoPage(path,configuration)??{}
      if(page.title){
-       const expected=defaults.titleTemplate?.includes('{title}')?defaults.titleTemplate.replaceAll('{title}',page.title):page.title
+       const expected=formatSeoTitle(page.title,defaults.titleTemplate)
        const actual=titleFrom(html.body);add('Page title',expected,actual,actual===expected)
      }
      if(page.description||defaults.description){
@@ -78,7 +80,7 @@ export async function verifyMarketingSection({section,path='/',configuration={},
      }
      if(page.ogTitle){
        const actual=headValue(html.body,'meta','property','og:title')
-       add('Social title',page.ogTitle,actual,actual===page.ogTitle)
+       add('Social title',formatSeoTitle(page.ogTitle),actual,actual===formatSeoTitle(page.ogTitle))
      }
      if(page.ogDescription){
        const actual=headValue(html.body,'meta','property','og:description')

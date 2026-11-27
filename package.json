@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/build-workspace-theme.mjs && tsc -b && vite build && vite build --config vite.demo.config.ts && node scripts/prerender.mjs && node scripts/build-offline-assets.mjs && node scripts/verify-blog-pipeline.mjs && node scripts/verify-marketing-stage4.mjs && npx vitest run src/features/public/cyber-campaign.test.ts supabase/functions/stripe-billing/cyber-monday.test.ts supabase/functions/stripe-billing/index.test.ts && npm run typecheck:billing && npx vitest run scripts/website-pages.test.ts scripts/public-llms.test.ts src/lib/analytics.test.ts && npx vitest run src/features/public/public-navigation.test.ts scripts/editorial-guides.test.tsx",
+    "build": "node scripts/build-workspace-theme.mjs && tsc -b && vite build && vite build --config vite.demo.config.ts && node scripts/prerender.mjs && node scripts/build-offline-assets.mjs && node scripts/verify-blog-pipeline.mjs && node scripts/verify-marketing-stage4.mjs && npx vitest run src/features/public/cyber-campaign.test.ts supabase/functions/stripe-billing/cyber-monday.test.ts supabase/functions/stripe-billing/index.test.ts && npm run typecheck:billing && npx vitest run scripts/website-pages.test.ts scripts/public-llms.test.ts src/lib/analytics.test.ts && npx vitest run src/features/public/public-navigation.test.ts scripts/editorial-guides.test.tsx scripts/public-seo-titles.test.ts scripts/marketing-live-check.test.ts",
     "lint": "oxlint",
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty false",
