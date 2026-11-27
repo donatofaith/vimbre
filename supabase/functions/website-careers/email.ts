@@ -1,12 +1,14 @@
 const consoleUrl = 'https://admin.vimbre.com/careers'
 
-export function careersEmail(kind: 'staff' | 'applicant', applicantEmail?: string) {
+export function careersEmail(kind: 'staff' | 'applicant', recipient?: string, openingTitle?: string) {
   const applicant = kind === 'applicant'
-  if (applicant && !applicantEmail) throw new Error('Missing applicant recipient')
+  if (applicant && !recipient) throw new Error('Missing applicant recipient')
 
   const subject = applicant ? 'We received your application | Vimbre' : 'New application | Vimbre Careers'
   const heading = applicant ? 'Application received' : 'New careers application'
-  const message = applicant
+  const message = applicant && openingTitle
+    ? 'Thank you for applying to Vimbre. We’ve received your application for the advertised role and will contact you if you progress to the next stage.'
+    : applicant
     ? 'Thank you for applying to Vimbre. We’ve received your application and will be in touch if a suitable opportunity comes up.'
     : 'A new application is ready for you to review in the Console.'
   const action = applicant ? '' : `<p style="margin:24px 0 0"><a href="${consoleUrl}" style="display:inline-block;background:#2058be;color:#ffffff;text-decoration:none;border-radius:8px;padding:13px 20px;font-weight:bold">Review application</a></p>`
@@ -22,7 +24,7 @@ export function careersEmail(kind: 'staff' | 'applicant', applicantEmail?: strin
     ? `${message}\n\nThe Vimbre team`
     : `${message}\n\nReview application: ${consoleUrl}`
   return {
-    to: [{email: applicant ? applicantEmail! : 'hellovimbre@gmail.com'}],
+    to: [{email: recipient || 'hellovimbre@gmail.com'}],
     subject,
     textContent,
     htmlContent,
