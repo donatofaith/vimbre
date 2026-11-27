@@ -4,8 +4,24 @@ import {PublicFrame} from './PublicFrame'
 import {FAQ,IntegrationList,Pricing} from './PublicSections'
 import {publicPages} from './public-content'
 import {handoverEditorial} from './handover-editorial'
+import {individualsEditorial} from './individuals-editorial'
+import {foundersEditorial} from './founders-editorial'
+import {companiesEditorial} from './companies-editorial'
+import {decisionsEditorial} from './decisions-editorial'
+import {workdayEditorial} from './workday-editorial'
+import {integrationsEditorial} from './integrations-editorial'
 import {signupUrl} from './marketing-analytics'
 import {homeSections} from './public-navigation'
+export const editorialGuides: Record<string,{id:string;sections:[string,string[]][]}> = {
+  '/for-individuals': {id:'individuals',sections:individualsEditorial},
+  '/for-founders': {id:'founders',sections:foundersEditorial},
+  '/for-companies': {id:'companies',sections:companiesEditorial},
+  '/use-cases/decisions': {id:'decisions',sections:decisionsEditorial},
+  '/use-cases/workday-planner': {id:'workday',sections:workdayEditorial},
+  '/integrations': {id:'integrations',sections:integrationsEditorial},
+  '/use-cases/handover': {id:'handover',sections:handoverEditorial},
+}
+
 export function PublicPage(){
   const {session,loading}=useAuth()
   return <PublicPageContent authenticated={Boolean(session)} loading={loading}/>
@@ -14,8 +30,8 @@ export function PublicPageContent({path:given,authenticated=false,loading=false}
  const {pathname}=useLocation(),path=given??pathname,page=publicPages[path]
  if(!page)return null
  const audience=audiences[path]
- if(audience)return <PublicFrame authenticated={authenticated} loading={loading}><AudiencePage audience={audience} authenticated={authenticated}/></PublicFrame>
- return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p>{path==='/pricing'?<Pricing/>:path==='/faq'?<FAQ/>:path==='/integrations'?<><IntegrationList authenticated={authenticated}/><div className="public-page-sections public-integration-explainer public-editorial-sections">{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></>:path==='/use-cases/handover'?<HandoverEditorial/>:<div className={"public-page-sections"+(path.startsWith("/use-cases/")?" public-editorial-sections":"")}>{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>}{path==='/use-cases/handover'&&<div className="rs-actions public-handover-cta"><Link className="rs-button" to={authenticated?'/app':signupUrl()}>Start free</Link></div>}</div></section>{path==='/integrations'&&<section className="public-integrations-close" aria-labelledby="integrations-close-title"><div className="rs-container"><h2 id="integrations-close-title">See how Vimbre keeps work moving</h2><p>Try the interactive demo, then connect the tools your workspace uses.</p><div className="rs-actions"><Link className="rs-button" to={homeSections.product}>Try the demo</Link><Link className="rs-button rs-button-outline" to={authenticated?'/app/capture':signupUrl()}>{authenticated?'Open Capture':'Start free'}</Link></div></div></section>}</PublicFrame>
+ if(audience)return <PublicFrame authenticated={authenticated} loading={loading}><AudiencePage audience={audience} authenticated={authenticated} path={path}/></PublicFrame>
+ return <PublicFrame authenticated={authenticated} loading={loading}><section className="rs-section public-page-intro"><div className="rs-container"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.heading}</h1><p className="public-lead">{page.intro}</p>{path==='/pricing'?<Pricing/>:path==='/faq'?<FAQ/>:path==='/integrations'?<><IntegrationList authenticated={authenticated}/><EditorialGuide path={path}/></>:editorialGuides[path]?<EditorialGuide path={path}/>:<div className={"public-page-sections"+(path.startsWith("/use-cases/")?" public-editorial-sections":"")}>{page.sections.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div>}{path==='/use-cases/handover'&&<div className="rs-actions public-handover-cta"><Link className="rs-button" to={authenticated?'/app':signupUrl()}>Start free</Link></div>}</div></section>{path==='/integrations'&&<section className="public-integrations-close" aria-labelledby="integrations-close-title"><div className="rs-container"><h2 id="integrations-close-title">See how Vimbre keeps work moving</h2><p>Try the interactive demo, then connect the tools your workspace uses.</p><div className="rs-actions"><Link className="rs-button" to={homeSections.product}>Try the demo</Link><Link className="rs-button rs-button-outline" to={authenticated?'/app/capture':signupUrl()}>{authenticated?'Open Capture':'Start free'}</Link></div></div></section>}</PublicFrame>
 }
 
 function EditorialParagraph({value}:{value:string}){
@@ -28,8 +44,10 @@ function EditorialParagraph({value}:{value:string}){
   return label
  })}</p>
 }
-function HandoverEditorial(){
- return <div className="public-page-sections public-editorial-sections" data-editorial="handover">{handoverEditorial.map(([title,paragraphs])=><section key={title}><h2>{title}</h2>{paragraphs.map((paragraph,i)=><EditorialParagraph key={i} value={paragraph}/>)}</section>)}</div>
+function EditorialGuide({path}:{path:string}){
+ const guide=editorialGuides[path]
+ if(!guide)return null
+ return <div className={'public-page-sections public-editorial-sections'+(path==='/integrations'?' public-integration-explainer':'')} data-editorial={guide.id}>{guide.sections.map(([title,paragraphs])=><section key={title}><h2>{title}</h2>{paragraphs.map((paragraph,i)=><EditorialParagraph key={i} value={paragraph}/>)}</section>)}</div>
 }
 
 type Audience = {
@@ -117,7 +135,7 @@ const audiences: Record<string, Audience> = {
   },
 }
 
-function AudiencePage({audience, authenticated}: {audience: Audience; authenticated: boolean}) {
+function AudiencePage({audience, authenticated,path}: {audience: Audience; authenticated: boolean;path:string}) {
   const destination = authenticated ? '/app' : signupUrl(undefined,audience.account)
   const action = authenticated ? 'Go to workspace' : 'Start free'
   return <>
@@ -143,7 +161,7 @@ function AudiencePage({audience, authenticated}: {audience: Audience; authentica
         <ol>{audience.steps.map(([title, body], i) => <li key={title}><span aria-hidden="true">{i + 1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol>
       </div>
     </section>
-    <section className="rs-section audience-extra"><div className="rs-container"><div className="public-page-sections public-editorial-sections">{audience.additional.map(([title, body]) => <section key={title}><h2>{title}</h2><p>{body}</p></section>)}</div></div></section>
+    <section className="rs-section audience-extra"><div className="rs-container"><EditorialGuide path={path}/></div></section>
     <section className="rs-section audience-close">
       <div className="rs-container"><h2>{audience.closeHeading}</h2><Link className="rs-button" to={destination}>{action}</Link></div>
     </section>
