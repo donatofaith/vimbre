@@ -672,3 +672,5 @@
 }
 
 .rf-blog-author { margin-block: 32px; padding-block: 16px; border-block: 1px solid #dce5ef; }
+
+.rs-site .public-about{max-width:850px}.public-about-founder{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:start;gap:28px}.public-about-founder figure{margin:0}.public-about-founder img{display:block;width:100%;height:auto;border-radius:14px}.public-about-founder figcaption{font-size:13px;line-height:1.5;margin-top:10px;color:#56677b}.public-about-founder p:first-child{margin-top:0}@media(max-width:600px){.public-about-founder{grid-template-columns:1fr;gap:18px}.public-about-founder figure{max-width:220px}}

@@ -36,7 +36,8 @@ export function publicPageData(path, page, faq = []) {
   return structuredData({
     '@graph': [
       {
-        '@type': 'WebPage',
+        '@type': path === '/about' ? 'AboutPage' : 'WebPage',
+        ...(path === '/about' ? { about: { '@id': organizationId } } : {}),
         url,
         name: page.heading,
         description: page.description,

@@ -86,7 +86,7 @@ try {
     ...paidAndFree.map(plan => '- ' + plan.name + ': ' + plan.price + ' per workspace per month, up to ' + plan.seats + ' people.'),
     '', '## Learn more', '',
     '- [Homepage](https://vimbre.com/)', '- [Pricing](https://vimbre.com/pricing)',
-    '- [FAQ](https://vimbre.com/faq)', '- [Blog](https://vimbre.com/blog)', '',
+    '- [About Vimbre](https://vimbre.com/about)', '- [FAQ](https://vimbre.com/faq)', '- [Blog](https://vimbre.com/blog)', '',
   ].join('\n'))
 
   for (const post of [null,...blogPosts]) {
