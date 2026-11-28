@@ -15,6 +15,7 @@ export const publicLastModified = {
   '/for-founders': '2026-11-27',
   '/for-companies': '2026-11-27',
   '/blog': '2026-11-15',
+  '/about': '2026-11-28',
   '/careers': '2026-11-15',
   '/privacy': '2026-11-15',
   '/terms': '2026-11-15',

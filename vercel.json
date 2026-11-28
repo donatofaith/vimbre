@@ -25,6 +25,10 @@
       "destination": "/api/blog-page?slug=:slug"
     },
     {
+      "source": "/about",
+      "destination": "/api/public-page?__public_path=/about"
+    },
+    {
       "source": "/careers",
       "destination": "/api/public-page?__public_path=/careers"
     },
@@ -246,7 +250,7 @@
       "statusCode": 301
     },
     {
-      "source": "/:path((?:pricing|faq|how-it-works|integrations|for-individuals|for-founders|for-companies|careers|privacy|terms|competition-terms|tour|use-cases/(?:handover|decisions|workday-planner)|blog(?:/[a-z0-9-]+)?))/",
+      "source": "/:path((?:pricing|faq|how-it-works|integrations|for-individuals|for-founders|for-companies|about|careers|privacy|terms|competition-terms|tour|use-cases/(?:handover|decisions|workday-planner)|blog(?:/[a-z0-9-]+)?))/",
       "destination": "/:path",
       "statusCode": 301
     },
