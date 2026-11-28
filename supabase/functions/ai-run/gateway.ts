@@ -11,6 +11,7 @@ export type GatewayDependencies = {
   handoverComplete?: (user:string,request:string,output:string|null,cancel:boolean)=>Promise<void>
   captureCancel?: (user:string,request:string) => Promise<void>
   captureSource?: (user: string, capture: string) => Promise<string>
+  captureDate?: (user: string, capture: string) => Promise<string>
   captureClaim?: (user: string, capture: string, request: string, task: string, fingerprint: string, sourceHash: string, redraft: boolean) => Promise<{cached?:string|null;blocked?:string}>
   captureComplete?: (user:string, request:string, output:string|null, items:unknown[]|null) => Promise<void>
   identify: (token: string) => Promise<Identity | null>
@@ -99,18 +100,20 @@ export function createGateway(deps: GatewayDependencies, timeoutMs = 30000) {
         body.text=supplied
       }
       let claimed = false
+      let captureDate = ''
       if(body.capture_id) {
         if(!deps.captureSource||!deps.captureClaim||!deps.captureComplete)return fail(503)
         const raw=await deps.captureSource(identity.userId,body.capture_id)
         body.text=prepareCaptureText(raw)
+        if(body.task==='capture_extract'&&deps.captureDate)captureDate=await deps.captureDate(identity.userId,body.capture_id)
         if(!body.text)return fail(400,'No text remains after removing email history. Edit the source or add a draft by hand.')
         const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(raw))
         const sourceHash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
-        const claim=await deps.captureClaim(identity.userId,body.capture_id,requestId,body.task,await fingerprint(body.task,body.text),sourceHash,body.redraft===true)
+        const claim=await deps.captureClaim(identity.userId,body.capture_id,requestId,body.task,await fingerprint(body.task,captureDate?JSON.stringify(['capture-date-v1',captureDate,body.text]):body.text),sourceHash,body.redraft===true)
         if(claim.blocked)return fail(409,claim.blocked)
         claimed=true
         if(typeof claim.cached==='string') {
-          await deps.captureComplete(identity.userId,requestId,claim.cached,body.task==='capture_extract'?parseCaptureOutput(claim.cached,body.text):null)
+          await deps.captureComplete(identity.userId,requestId,claim.cached,body.task==='capture_extract'?parseCaptureOutput(claim.cached,body.text,captureDate):null)
           return new Response(JSON.stringify({ok:true,text:claim.cached,request_id:requestId,cached:true}),{status:200,headers})
         }
       }
@@ -149,7 +152,7 @@ export function createGateway(deps: GatewayDependencies, timeoutMs = 30000) {
       try {await deps.finish(reservation.usage_id,attempts)} catch {await deps.finish(reservation.usage_id,attempts)}
       if(!answer){await markFailed();return fail(502)}
       if(claimed) {
-        try { await deps.captureComplete!(identity.userId,requestId,answer,body.task==='capture_extract'?parseCaptureOutput(answer,body.text):null) }
+        try { await deps.captureComplete!(identity.userId,requestId,answer,body.task==='capture_extract'?parseCaptureOutput(answer,body.text,captureDate):null) }
         catch {await markFailed();return fail(502,'The draft could not be read. Your text is still here. You can add a task by hand.')}
       }
       if(handoverClaimed)await deps.handoverComplete!(identity.userId,requestId,answer,false)

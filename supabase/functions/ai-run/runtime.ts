@@ -14,6 +14,7 @@ export function gatewayDependencies():GatewayDependencies{return {
   async handoverComplete(user,request,output,cancel){const {error}=await service().rpc('handover_ai_complete',{p_user:user,p_request:request,p_output:output,p_cancel:cancel});if(error)throw error},
   async captureCancel(user,request) { const {error}=await service().rpc('capture_ai_cancel',{p_user:user,p_request:request});if(error)throw error },
   async captureSource(user,capture) { const {data,error}=await service().rpc('capture_ai_source',{p_user:user,p_capture:capture});if(error)throw error;return data as string },
+  async captureDate(user,capture) { const {data,error}=await service().from('captures').select('source_date').eq('id',capture).eq('owner_id',user).is('deleted_at',null).single();if(error||!data)throw Error('Capture date unavailable');return typeof data.source_date==='string'?data.source_date:'' },
   async captureClaim(user,capture,request,task,fingerprint,sourceHash,redraft) { const {data,error}=await service().rpc('capture_ai_claim',{p_user:user,p_capture:capture,p_request:request,p_task:task,p_fingerprint:fingerprint,p_source_hash:sourceHash,p_redraft:redraft});if(error)throw error;return data },
   async captureComplete(user,request,output,items) { const {error}=await service().rpc('capture_ai_complete',{p_user:user,p_request:request,p_output:output,p_items:items});if(error)throw error },
   async identify(token) {
