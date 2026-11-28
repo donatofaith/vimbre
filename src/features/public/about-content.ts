@@ -1,51 +1,53 @@
 export const aboutSections: [string,string[]][] = [
   [
-    "Why we built Vimbre",
+    "The reason behind the work",
     [
-      "Work rarely begins as a task on a board. It begins with a conversation: a client asks for a change, a colleague explains why a deadline has moved, or a manager agrees who will take responsibility for the next step. The conversation may be recorded somewhere, but the useful information often remains scattered across several tools. Later, someone has to reconstruct what was agreed and why.",
-      "Vimbre was built to close that gap. A clear task is useful, but the context behind it matters just as much. When responsibility changes or a decision is questioned, people should be able to return to a reliable record rather than depend on someone else's memory. Our focus is making that continuity part of everyday work, not an administrative exercise reserved for the end of a project."
+      "A deadline changes during a call. A client approves a revised proposal in an email. A colleague agrees to take over a follow-up in a chat. The work moves on, but the explanation often stays exactly where it was discussed. Weeks later, a different person may be responsible for delivering the same work without knowing what was agreed.",
+      "That is the problem Vimbre is built to solve. We believe the reasoning behind work deserves the same attention as the work itself. Our purpose is to make it easier for people to retain the decisions and commitments that matter, find them when needed, and continue working without reconstructing the history of a project."
     ]
   ],
   [
-    "What Vimbre is",
+    "From conversations to work that can continue",
     [
-      "Vimbre is AI-powered work management and work continuity software. It helps people turn selected conversations from meetings, chats and emails into tasks and decision records they can review. Those records can support daily planning, workspace questions, summaries and handovers. The aim is to keep the commitment, its context and the next action connected.",
-      "With Capture, you can bring in relevant notes or select information from available connections. Vimbre suggests tasks and decisions, including the details it can extract from the source. You can inspect, edit or dismiss those suggestions before saving them. Decision records preserve the reason for an agreement, while the workday planner helps you organise the tasks that need your attention.",
-      "When someone is away or changes roles, a handover can bring selected open work, responsibilities and decisions together. The information remains subject to workspace permissions and review. Learn more about [how Vimbre works](/how-it-works) and [work handovers](/use-cases/handover)."
+      "Vimbre is AI work management software built around work continuity. It turns selected meetings, chats and emails into draft tasks and decision records. Unlike a meeting transcript, a reviewed record can identify the next action, its owner, the deadline when known, and the context that explains why it matters.",
+      "Capture is the starting point. Bring in the relevant conversation, check what VimbreAI extracts, and edit or dismiss suggestions before confirming them. Use the daily work planner to organise the work that follows. Return to the decision record when a colleague needs to understand an earlier agreement. When responsibility changes, prepare a handover from selected tasks and role records.",
+      "The original evidence and the confirmed work serve different purposes. A draft is not an approval, and a proposed owner is not automatically a confirmed assignment. Workspace permissions and human review determine what can be saved and shared. See [how Vimbre works](/how-it-works) or explore our [integrations](/integrations)."
     ]
   ],
   [
-    "Who Vimbre is for",
+    "Built for the way people actually work",
     [
-      "Vimbre is designed for people whose work depends on conversations and commitments. [Individuals](/for-individuals) can keep track of their own actions, priorities and decisions. [Founders](/for-founders) can preserve client agreements and business context while preparing to delegate work. [Companies](/for-companies) can keep responsibility visible and make it easier for authorised colleagues to continue work when someone is unavailable.",
-      "Agencies, consultancies, technology teams, recruitment businesses, real estate teams and non-profit organisations all face versions of the same problem. Their tools may differ, but a change in scope, an agreed deadline or a promised follow-up still needs to be understood by the person doing the work. Vimbre is particularly relevant to teams that communicate frequently across tools and want a practical way to retain the important parts of those conversations.",
-      "You do not need to move every conversation or replace every specialist tool to use Vimbre. Begin with one real piece of work, review the resulting records and decide which information is worth keeping. Explore our [integrations](/integrations) to see which connections may fit your workflow."
+      "An [individual](/for-individuals) might want to keep personal commitments and decisions together without setting up a team. A [founder](/for-founders) may need to follow up with clients, manage several projects and prepare to delegate responsibilities. A [company](/for-companies) needs colleagues to understand what is in progress, who owns it and which decisions affect delivery.",
+      "For an agency or consultancy, that could mean keeping the reason behind a change in client scope. In recruitment or real estate, it might mean retaining a promised follow-up. Technology teams can preserve decisions behind delivery priorities; non-profits can keep continuity when volunteers or colleagues rotate. The common need is a clear record of what people have agreed, not another place to repeat the conversation.",
+      "Vimbre is designed to work alongside the communication and project management tools a team already uses. Start with the information worth retaining rather than trying to transfer every message or document into another system."
     ]
   ],
   [
-    "Our founder",
+    "Meet the founder",
     [
-      "Vimbre was founded by Favour Dimola-Joshua, founder and CEO. The product grew from a practical frustration with finding the reason behind past work: the answer might be hidden in old messages or emails, even when the task itself was easy to find. That experience shaped the idea of treating decisions, commitments and handovers as connected parts of work.",
-      "The founder's approach is to build around the daily situations people actually encounter: a colleague accepting a new responsibility, a team following up on a decision, or someone preparing to cover an absence. The goal is not to automate away human judgement, but to make the information needed for that judgement easier to find."
+      "Favour Dimola-Joshua is the founder and CEO of Vimbre. The idea grew from a practical experience: a client asked when a decision had been made and who had agreed to it, and finding the answer meant searching through old emails and chats. The task itself was not the problem; the reasoning behind it had become difficult to recover.",
+      "That experience informs how Vimbre is being built. A task should not lose its meaning when a colleague leaves a conversation, takes time off or changes roles. The product brings together the information people need to act, while leaving room for their own judgement and review. The ambition is to make work continuity part of ordinary working life rather than something organisations only consider when a handover becomes urgent."
     ]
   ],
   [
-    "Where we are and when we launched",
+    "Built in Glasgow. Headquartered in London.",
     [
-      "Vimbre is built from Glasgow, Scotland, in the United Kingdom. Our company headquarters are in London, England. The product launched in November 2026, with a public introduction on Product Hunt. We are building Vimbre for people and organisations that need to preserve work context, regardless of where their teams are based."
+      "Vimbre is built from Glasgow, Scotland, with company headquarters in London, England. The product launched in November 2026 under Genade Global Services Ltd. We are developing it for individuals, founders and teams whose work depends on decisions, commitments and the ability to pass responsibility on clearly.",
+      "Our location is part of our story, not a limit on who the product is for. Whether a team works together in an office or across different places, its members still need to understand what was agreed and what happens next."
     ]
   ],
   [
     "What is work continuity software?",
     [
-      "Work continuity software is a category of software that helps people preserve the information needed to continue work when circumstances or responsibilities change. It connects what needs doing with who is responsible, what was agreed, why a decision was made and what the next person needs to know.",
-      "A project management tool primarily helps organise work and track delivery. A communication tool helps people exchange information. Work continuity software addresses the gap between those activities by preserving selected, reviewed context that remains useful beyond the original conversation. Vimbre brings that approach into the daily workflow through Capture, task planning, [decision records](/use-cases/decisions) and reviewed handovers. It is intended to complement the tools people already use, not replace every system they rely on."
+      "Work continuity software preserves the tasks, decisions, reasons and responsibilities that people need to continue work when circumstances change. It connects everyday work management with knowledge transfer and employee handovers.",
+      "A task manager records what needs to be done. A communication platform carries the discussion. Work continuity software connects the useful outcomes of those discussions to the work they inform. That means a reviewed decision can explain why a task exists, an action can have a clear owner and deadline, and a handover can bring relevant information together for an authorised colleague.",
+      "Vimbre approaches continuity as a daily practice. [Decision records](/use-cases/decisions), [workday planning](/use-cases/workday-planner) and [handover software](/use-cases/handover) are connected parts of the same workflow, rather than isolated documents produced only when someone leaves."
     ]
   ],
   [
     "Find Vimbre online",
     [
-      "Visit the [Vimbre product website](https://vimbre.com/) to explore the platform, read our [blog](/blog) or compare our [plans](/pricing). You can also find Vimbre on [Product Hunt](https://www.producthunt.com/products/vimbre), [Crunchbase](https://www.crunchbase.com/organization/vimbre) and [LinkedIn](https://www.linkedin.com/company/vimbrehq/). For product questions or feedback, contact support@vimbre.com or use the [contact section](/#contact)."
+      "Explore the [Vimbre product website](https://vimbre.com/), read our [blog](/blog) or compare our [plans](/pricing). Find our company on [Product Hunt](https://www.producthunt.com/products/vimbre), [Crunchbase](https://www.crunchbase.com/organization/vimbre) and [LinkedIn](https://www.linkedin.com/company/vimbrehq/). For product feedback or questions, contact support@vimbre.com."
     ]
   ]
 ]
