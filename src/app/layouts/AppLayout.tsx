@@ -292,4 +292,11 @@ function WorkspaceLayout() {
 
 
 
-function CampaignWorkspaceOffer(){const {selected}=useCampaignDisplay();return selected==='black'?<BlackFridayWorkspaceOffer/>:<CyberWorkspaceOffer/>}
+function CampaignWorkspaceOffer(){
+ const {selected}=useCampaignDisplay()
+ const {company,profile}=useAuth()
+ const mayManageBilling=Boolean(profile&&(profile.role==='hr_admin'||company?.created_by===profile.id))
+ if(!mayManageBilling)return null
+ return selected==='black'?<BlackFridayWorkspaceOffer/>:<CyberWorkspaceOffer/>
+}
+

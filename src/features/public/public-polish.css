@@ -425,6 +425,10 @@
     text-align: justify;
     hyphens: auto;
   }
+  .rs-site[data-theme] .vabout-prose > p {
+    text-align: justify;
+    hyphens: auto;
+  }
 }
 @media (max-width: 767px) {
   .rs-site[data-theme] .audience-uses .audience-use-grid {
@@ -435,3 +439,4 @@
     padding-block: 24px;
   }
 }
+

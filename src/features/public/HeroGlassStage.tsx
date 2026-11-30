@@ -5,7 +5,7 @@ import type { IndustryPack } from './industry-examples'
 import './hero-glass-stage.css'
 
 const assetSizes = '(min-width: 1024px) min(660px, 53vw), (min-width: 768px) 620px, 90vw'
-const phoneQuery = '(max-width: 767px)'
+const scrollableTabsQuery = '(max-width: 1023px)'
 const advanceAfter = 8000
 const swapDelay = 180
 
@@ -55,7 +55,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     const frame = requestAnimationFrame(() => { updateMotion(); updateVisibility() })
     const stageNode = stage.current
     const tabsNode = tabList.current
-    const phone = window.matchMedia(phoneQuery)
+    const phone = window.matchMedia(scrollableTabsQuery)
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         const visible = entry.intersectionRatio >= .15
@@ -113,7 +113,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     const row = tabList.current
     if (!row) return
     function alignEdges() {
-      if (!row || !window.matchMedia(phoneQuery).matches) return
+      if (!row || !window.matchMedia(scrollableTabsQuery).matches) return
       centerIndustryTab(row, 'instant')
     }
     alignEdges()
@@ -124,7 +124,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
 
   useEffect(() => {
     const row = tabList.current
-    if (row && window.matchMedia(phoneQuery).matches) {
+    if (row && window.matchMedia(scrollableTabsQuery).matches) {
       centerIndustryTab(row, motion && selection.revision > 0 ? 'smooth' : 'instant')
     }
   }, [selection.revision, motion])
@@ -194,7 +194,7 @@ export function HeroGlassLayout({ children, actions }: { children: ReactNode; ac
     '--body-scale': pack.assets?.scale ?? 1,
   } as CSSProperties
 
-  return <div className="vh-wrap vh-hero-grid vgs" onFocus={event => setFocused(!window.matchMedia(phoneQuery).matches || event.target.matches(':focus-visible'))} onBlur={handleBlur} style={style}>
+  return <div className="vh-wrap vh-hero-grid vgs" onFocus={event => setFocused(!window.matchMedia(scrollableTabsQuery).matches || event.target.matches(':focus-visible'))} onBlur={handleBlur} style={style}>
     <div className="vh-hero-copy-block">{children}</div>
     <div className="vgs-tabs" role="tablist" aria-label="Choose your industry" ref={tabList}>
       {industries.map(({ id: key, n }, index) => (
@@ -275,3 +275,4 @@ function SceneObject({ pack, priority }: { pack: IndustryPack; priority: boolean
     </div>
   </div>
 }
+
