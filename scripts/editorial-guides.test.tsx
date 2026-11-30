@@ -12,6 +12,7 @@ it('renders every expanded guide with substantial unique editorial copy and vali
   const body=guide.sections.flatMap(([title,paragraphs])=>[title,...paragraphs]).join(' ')
   expect(body.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').trim().split(/\s+/).length).toBeGreaterThanOrEqual(1500)
   expect(html).toContain('data-editorial="'+guide.id+'"')
+  if(!path.startsWith('/for-'))expect(html).toContain('public-page-opening public-page-opening--editorial')
   expect(html.match(/<h1\b/g)).toHaveLength(1)
   for(const [heading,paragraphs] of guide.sections){
    expect(html).toContain(heading.replace(/&/g,'&amp;').replace(/'/g,'&#x27;').replace(/"/g,'&quot;'))
@@ -26,3 +27,12 @@ it('renders every expanded guide with substantial unique editorial copy and vali
   }
  }
 })
+
+it('renders the About product views as readable figures with captions',()=>{
+ const html=renderToStaticMarkup(<StaticRouter location="/about"><PublicPageContent path="/about"/></StaticRouter>)
+ expect(html).toContain('aria-label="Vimbre product views"')
+ expect(html.match(/<figure>/g)).toHaveLength(3)
+ expect(html).toContain('<strong>Capture</strong>')
+ expect(html).toContain('<strong>Handover</strong>')
+})
+

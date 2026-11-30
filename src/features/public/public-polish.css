@@ -371,6 +371,15 @@
   max-width: 920px;
   margin: clamp(32px, 5vw, 64px) auto 0;
 }
+.rs-site[data-theme] .public-page-opening--editorial {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+}
+.rs-site[data-theme] .public-page-opening--editorial h1,
+.rs-site[data-theme] .public-page-opening--editorial .public-lead {
+  max-width: 100%;
+}
 .rs-site[data-theme] .public-editorial-sections > section {
   margin: 0;
   padding: clamp(24px, 3.4vw, 40px) 0;
@@ -420,15 +429,10 @@
 .rs-site[data-theme] .audience-uses .audience-use-grid > article:first-child {
   grid-row: auto;
 }
-@media (min-width: 768px) {
-  .rs-site[data-theme] .public-editorial-sections > section p {
-    text-align: justify;
-    hyphens: auto;
-  }
-  .rs-site[data-theme] .vabout-prose > p {
-    text-align: justify;
-    hyphens: auto;
-  }
+.rs-site[data-theme] .public-editorial-sections > section p,
+.rs-site[data-theme] .vabout-prose > p {
+  text-align: left;
+  hyphens: none;
 }
 @media (max-width: 767px) {
   .rs-site[data-theme] .audience-uses .audience-use-grid {
@@ -439,4 +443,5 @@
     padding-block: 24px;
   }
 }
+
 
