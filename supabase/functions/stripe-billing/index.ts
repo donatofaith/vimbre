@@ -151,7 +151,7 @@ return async(req:Request)=>{
    if(reusable?.url)return Response.json({url:reusable.url},{headers})
    for(const session of owned)await stripe.checkout.sessions.expire(session.id)
    const providerPrice=await stripe.prices.retrieve(selectedPrice.price)
-   if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==selectedPrice.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!==interval||providerPrice.recurring.interval_count!==1)throw Error('price_mismatch')
+   if(providerPrice.livemode===sandbox||providerPrice.unit_amount!==selectedPrice.amount||providerPrice.currency!=='gbp'||providerPrice.recurring?.interval!==interval||(providerPrice.recurring.interval_count??1)!==1)throw Error('price_mismatch')
    // Stripe validates the coupon when creating Checkout. The restricted billing key has no coupon_read scope.
 
    account=await backend('checkout_claim',{user_id:userId,plan:input.plan})
