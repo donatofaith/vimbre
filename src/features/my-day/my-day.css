@@ -1609,13 +1609,13 @@
 @media(pointer:coarse){.md-toolbar-actions .md-tools-menu>summary{width:44px}}
 @media(max-width:640px){.md-toolbar-approved>.segmented-control button{padding-inline:10px}}
 
-/* Approved correction: generous greeting header, shared centred forms. */
-.vw-shell.app-shell .md-page .md-page-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:96px;padding:18px 22px;border-radius:16px;box-sizing:border-box;background:linear-gradient(115deg,#112d43,#193f69);border:0;color:#fff;box-shadow:none}
+/* Compact greeting header with the primary action kept immediately visible. */
+.vw-shell.app-shell .md-page .md-page-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:80px;padding:14px 18px;border-radius:14px;box-sizing:border-box;background:linear-gradient(115deg,#112d43,#193f69);border:0;color:#fff;box-shadow:none}
 .vw-shell.app-shell .md-page .md-page-heading>div{display:block;flex:1;min-width:0}
-.vw-shell.app-shell .md-page .md-page-heading h1{color:#fff;font-size:24px;line-height:1.2;margin:0 0 4px;white-space:normal;text-wrap:wrap;overflow-wrap:anywhere}
-.vw-shell.app-shell .md-page .md-page-heading .md-live-line{color:#d9e7f4;display:flex;flex-wrap:wrap;gap:0 4px;font-size:13px;line-height:20px;margin:0;white-space:normal}
-.vw-shell.app-shell .md-page .md-page-heading>.button{flex:none;align-self:center;width:auto;margin:0;min-height:38px;padding:0 16px;font-size:13px}
-@media(max-width:640px){.vw-shell.app-shell .md-page .md-page-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0;padding:16px;border-radius:14px;gap:12px}.vw-shell.app-shell .md-page .md-page-heading h1{font-size:21px}.vw-shell.app-shell .md-page .md-page-heading>.button{justify-self:end;padding-inline:12px}}
+.vw-shell.app-shell .md-page .md-page-heading h1{color:#fff;font-size:20px;line-height:1.2;margin:0 0 3px;white-space:normal;text-wrap:wrap;overflow-wrap:anywhere}
+.vw-shell.app-shell .md-page .md-page-heading .md-live-line{color:#d9e7f4;display:flex;flex-wrap:wrap;gap:0 4px;font-size:12px;line-height:18px;margin:0;white-space:normal}
+.vw-shell.app-shell .md-page .md-page-heading>.button{flex:none;align-self:center;width:auto;margin:0;min-height:36px;padding:0 14px;font-size:12px}
+@media(max-width:640px){.vw-shell.app-shell .md-page .md-page-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:72px;padding:12px 14px;border-radius:13px;gap:10px}.vw-shell.app-shell .md-page .md-page-heading h1{font-size:18px}.vw-shell.app-shell .md-page .md-page-heading>.button{justify-self:end;padding-inline:11px}}
 
 /* Reviewed plan and completion states share the existing workspace controls. */
 .md-accepted-plan{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
