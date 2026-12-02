@@ -1,0 +1,36 @@
+-- Add annual Stripe prices without changing plan allowances or ownership rules.
+do $$
+declare source text;
+begin
+ source:=pg_get_functiondef('private.billing_live_backend(text,jsonb)'::regprocedure);
+ if position('price_1UVUXm4AwSci2kG6lxKPqCNa' in source)=0 then raise exception 'Live billing function does not match the reviewed version';end if;
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'',''price_1UVUXg4AwSci2kG6AX2jfzEK'',''price_1UVUXm4AwSci2kG6lxKPqCNa''','''price_1UVUXb4AwSci2kG6vvor5nsm'',''price_1UVUXg4AwSci2kG6AX2jfzEK'',''price_1UVUXm4AwSci2kG6lxKPqCNa'',''price_1Ui3Rv4AwSci2kG6edz7DyMU'',''price_1Ui3S44AwSci2kG6pvtzH6YK'',''price_1Ui3Rh4AwSci2kG6lSfPdcdG''');
+ execute source;
+
+ source:=pg_get_functiondef('private.billing_vimbre_sandbox_backend(text,jsonb)'::regprocedure);
+ if position('price_1UZdwY37hPqNQsXzPihmSZKI' in source)=0 then raise exception 'Sandbox billing function does not match the reviewed version';end if;
+ source:=replace(source,'''price_1UZdwT37hPqNQsXzKXwxDQvr'',''price_1UZdwU37hPqNQsXzzeLVv51e'',''price_1UZdwY37hPqNQsXzPihmSZKI''','''price_1UZdwT37hPqNQsXzKXwxDQvr'',''price_1UZdwU37hPqNQsXzzeLVv51e'',''price_1UZdwY37hPqNQsXzPihmSZKI'',''price_1Ui3Jl37hPqNQsXzcJZ8krXc'',''price_1Ui3Jy37hPqNQsXzwnNa6mqO'',''price_1Ui3K337hPqNQsXz6UULPYTL''');
+ execute source;
+
+ source:=pg_get_functiondef('private.billing_apply_live_plan()'::regprocedure);
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' then ''starter''','''price_1UVUXb4AwSci2kG6vvor5nsm'' then ''starter'' when ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' then ''starter''');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' then ''growth''','''price_1UVUXg4AwSci2kG6AX2jfzEK'' then ''growth'' when ''price_1Ui3S44AwSci2kG6pvtzH6YK'' then ''growth''');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' then ''business''','''price_1UVUXm4AwSci2kG6lxKPqCNa'' then ''business'' when ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' then ''business''');
+ execute source;
+
+ source:=pg_get_functiondef('private.billing_live_member_cap()'::regprocedure);
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 10','''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 10 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' THEN 10');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 50','''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 50 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' THEN 50');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 250','''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 250 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' THEN 250');
+ execute source;
+
+ source:=pg_get_functiondef('private.billing_trial_delivery(text,uuid,text)'::regprocedure);
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN ''Starter''','''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN ''Starter'' WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' THEN ''Starter''');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN ''Growth''','''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN ''Growth'' WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' THEN ''Growth''');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN ''Business''','''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN ''Business'' WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' THEN ''Business''');
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 29','''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 29 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' THEN 348');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 99','''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 99 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' THEN 1188');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 249','''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 249 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' THEN 2988');
+ source:=replace(source,'''trial_ends_at'',m.trial_ends_at','''interval'',case when a.price_id in(''price_1Ui3Rv4AwSci2kG6edz7DyMU'',''price_1Ui3S44AwSci2kG6pvtzH6YK'',''price_1Ui3Rh4AwSci2kG6lSfPdcdG'') then ''year'' else ''month'' end,''trial_ends_at'',m.trial_ends_at');
+ execute source;
+end$$;

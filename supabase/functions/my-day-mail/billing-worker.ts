@@ -1,6 +1,6 @@
 export type BillingTrialJob={
  id:string;email:string;name:string;kind:'started'|'ending';
- plan:string;amount:number;trial_ends_at:string;
+ plan:string;amount:number;trial_ends_at:string;interval?:'month'|'year';
  campaign?:string|null
 }
 type Mail={title:string;body:string;html:string}
@@ -14,11 +14,12 @@ const money=(value:number)=>new Intl.NumberFormat('en-GB',{style:'currency',curr
 export function trialMail(job:BillingTrialJob):Mail {
  if(!Number.isFinite(job.amount)||job.amount<=0||Number.isNaN(Date.parse(job.trial_ends_at)))throw Error('Invalid billing reminder data')
  const plan=safePlan(job.plan),name=safeName(job.name),ending=job.kind==='ending'
- const cyber=job.campaign===CAMPAIGN
- const black=job.campaign==='black-friday-2026'
+ const interval=job.interval==='year'?'year':'month'
+ const cyber=interval==='month'&&job.campaign===CAMPAIGN
+ const black=interval==='month'&&job.campaign==='black-friday-2026'
  const campaign=cyber||black
  const label=black?'Black Friday':'Cyber Monday'
- const regular=money(job.amount),discounted=money(Math.round(job.amount*50)/100)
+ const regular=money(job.amount),discounted=money(Math.round(job.amount*50)/100),billingUnit=interval==='year'?'year':'month'
  const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/London'}).format(new Date(job.trial_ends_at))
  const hour=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London',hour12:false}).format(new Date(job.trial_ends_at))
  const startTitle=campaign?'Your Vimbre '+label+' subscription is confirmed':'Your Vimbre trial is confirmed'
@@ -30,7 +31,7 @@ export function trialMail(job:BillingTrialJob):Mail {
   :'Your 14-day '+plan+' trial is now active. It ends on '+date+' at '+hour+' UK time.'
  const charge=campaign
   ?'At the end of your trial, your first monthly payment will be '+discounted+' (50% off '+regular+'). Your plan will then renew at '+regular+' per month. Applicable taxes may be added.'
-  :'Following your trial, your plan renews at '+regular+' per month, plus any applicable tax.'
+  :'Following your trial, your plan renews at '+regular+' per '+billingUnit+', plus any applicable tax.'
  const next=ending
   ?'Please ensure a valid payment method is on file before your trial ends. You can review or update your billing details using the button below.'
   :'Your trial is complimentary for 14 days, and no payment details are required to begin. You can add a payment method at any point during the trial.'
