@@ -717,7 +717,8 @@
 .vabout-product-live .hiw-duo{display:grid;gap:12px}
 .vabout-product-live .hiw-day,.vabout-product-live .hiw-handover{position:static;width:100%}
 .vabout-live-handover .hiw-day{display:none}
-.vabout-product-live.hiw .vabout-live-handover .hiw-duo{display:block;height:auto;padding:0}\n.vabout-product-live.hiw .vabout-live-handover .hiw-handover{position:relative;inset:auto;width:100%}
+.vabout-product-live.hiw .vabout-live-handover .hiw-duo{display:block;height:auto;padding:0}
+.vabout-product-live.hiw .vabout-live-handover .hiw-handover{position:relative;inset:auto;width:100%}
 .vabout-live-example{overflow:hidden}
 .vabout-principles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
 .vabout-principles article{padding:28px;border-top:3px solid var(--about-blue);background:#f3f6fb;border-radius:0 0 16px 16px}
