@@ -83,10 +83,10 @@ function checkoutFixture(trialConsumed = false) {
   return {livemode:true,unit_amount:plan.amount,currency:'gbp',recurring:{interval:'month'}}
  })
 }
-function checkout(plan: string) {
+function checkout(plan: string,interval: 'month'|'year'='month') {
  return handler(new Request('https://fixture.invalid/stripe-billing',{
   method:'POST',headers:{authorization:'Bearer fixture'},
-  body:JSON.stringify({operation:'checkout',plan}),
+  body:JSON.stringify({operation:'checkout',plan,interval}),
  }))
 }
 describe('verified Cyber Monday webhook attribution',()=>{
