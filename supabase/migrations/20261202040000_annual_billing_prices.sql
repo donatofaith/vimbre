@@ -19,18 +19,20 @@ begin
  execute source;
 
  source:=pg_get_functiondef('private.billing_live_member_cap()'::regprocedure);
- source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 10','''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 10 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' THEN 10');
- source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 50','''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 50 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' THEN 50');
- source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 250','''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 250 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' THEN 250');
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' then 10','''price_1UVUXb4AwSci2kG6vvor5nsm'' then 10 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' then 10');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' then 50','''price_1UVUXg4AwSci2kG6AX2jfzEK'' then 50 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' then 50');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' then 250','''price_1UVUXm4AwSci2kG6lxKPqCNa'' then 250 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' then 250');
+ if position('price_1Ui3Rh4AwSci2kG6lSfPdcdG' in source)=0 then raise exception 'Annual member caps were not added';end if;
  execute source;
 
  source:=pg_get_functiondef('private.billing_trial_delivery(text,uuid,text)'::regprocedure);
- source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN ''Starter''','''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN ''Starter'' WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' THEN ''Starter''');
- source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN ''Growth''','''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN ''Growth'' WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' THEN ''Growth''');
- source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN ''Business''','''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN ''Business'' WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' THEN ''Business''');
- source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 29','''price_1UVUXb4AwSci2kG6vvor5nsm'' THEN 29 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' THEN 348');
- source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 99','''price_1UVUXg4AwSci2kG6AX2jfzEK'' THEN 99 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' THEN 1188');
- source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 249','''price_1UVUXm4AwSci2kG6lxKPqCNa'' THEN 249 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' THEN 2988');
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' then ''Starter''','''price_1UVUXb4AwSci2kG6vvor5nsm'' then ''Starter'' WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' then ''Starter''');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' then ''Growth''','''price_1UVUXg4AwSci2kG6AX2jfzEK'' then ''Growth'' WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' then ''Growth''');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' then ''Business''','''price_1UVUXm4AwSci2kG6lxKPqCNa'' then ''Business'' WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' then ''Business''');
+ source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' then 29','''price_1UVUXb4AwSci2kG6vvor5nsm'' then 29 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' then 348');
+ source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' then 99','''price_1UVUXg4AwSci2kG6AX2jfzEK'' then 99 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' then 1188');
+ source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' then 249','''price_1UVUXm4AwSci2kG6lxKPqCNa'' then 249 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' then 2988');
  source:=replace(source,'''trial_ends_at'',m.trial_ends_at','''interval'',case when a.price_id in(''price_1Ui3Rv4AwSci2kG6edz7DyMU'',''price_1Ui3S44AwSci2kG6pvtzH6YK'',''price_1Ui3Rh4AwSci2kG6lSfPdcdG'') then ''year'' else ''month'' end,''trial_ends_at'',m.trial_ends_at');
+ if position('''interval'',case when a.price_id' in source)=0 then raise exception 'Annual reminder interval was not added';end if;
  execute source;
-end$$;
+end$;
