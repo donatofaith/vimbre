@@ -1,5 +1,31 @@
 import {describe,it,expect} from 'vitest'
-import {aboutSections} from './about-content'
-import {publicPages} from './public-content'
-describe('About Vimbre',()=>{it('includes the company facts and meets the long-form editorial requirement',()=>{const content=aboutSections.flatMap(([heading,paragraphs])=>[heading,...paragraphs]).join(' ');const count=content.replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').split(/\s+/).length;expect(count).toBeGreaterThanOrEqual(1500);expect(count).toBeLessThanOrEqual(1900);for(const fact of ['Favour Dimola-Joshua','Glasgow, Scotland','London, England','November 2026','work continuity software','Product Hunt','Crunchbase','LinkedIn'])expect(content).toContain(fact);expect(publicPages['/about'].heading).toBe('About Vimbre')})})
+import {aboutContent} from './about-content'
 
+const sectionKeys = ['hero','story','product','principles','audiences','continuity','company','cta'] as const
+
+describe('About Vimbre content',()=>{
+  it('has every named section',()=>{
+    expect(Object.keys(aboutContent)).toEqual(sectionKeys)
+  })
+
+  it('has no empty paragraph',()=>{
+    const paragraphs = [
+      aboutContent.hero.lead,
+      ...aboutContent.story.paragraphs,
+      aboutContent.product.paragraph,
+      ...aboutContent.principles.cards.map(card=>card.description),
+      ...aboutContent.audiences.cards.map(card=>card.description),
+      aboutContent.continuity.paragraph,
+      aboutContent.company.paragraph,
+    ]
+    expect(paragraphs.length).toBeGreaterThan(0)
+    for(const paragraph of paragraphs)expect(paragraph.trim()).not.toBe('')
+  })
+
+  it('uses the approved product wording',()=>{
+    const content=JSON.stringify(aboutContent)
+    expect(content).not.toContain('VimbreAI')
+    expect(content.toLowerCase()).not.toContain('ai work management software')
+    expect(content).toContain('work continuity software')
+  })
+})

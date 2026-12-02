@@ -17,7 +17,8 @@
     "typecheck:billing": "tsc -p scripts/tsconfig.billing.json",
     "test:daily-sql": "node scripts/check-daily-release-sql.mjs",
     "walkthrough:capture": "node scripts/walkthrough-capture.mjs",
-    "test:public": "node scripts/check-public-preview.mjs"
+    "test:public": "node scripts/check-public-preview.mjs",
+    "test:about": "node scripts/check-about-browser.cjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.0",

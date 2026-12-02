@@ -154,8 +154,8 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
           </div>
           <h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2>
           <div className="vh-comparison">
-            <div className="vh-card" data-reveal={0}><h3>Without Vimbre</h3><ul><li>Where was that decision made?</li><li>Who agreed the new deadline?</li><li>What should Sarah finish first?</li></ul><p>Searching for answers.</p></div>
-            <div className="vh-card" data-reveal={1}><h3>With Vimbre</h3><ul><li>Decision recorded with its reason</li><li>Owner and deadline set</li><li>Handover ready with priorities</li></ul><p>Context kept.</p></div>
+            <div className="vh-card vh-comparison-card" data-state="without" data-reveal={0}><h3>Without Vimbre</h3><ul><li>The decision is buried across chat, email and meeting notes.</li><li>The task has a deadline, but no record of why it changed.</li><li>When someone is away, the next person has to reconstruct the work.</li></ul><p>Time is lost rebuilding context.</p></div>
+            <div className="vh-card vh-comparison-card" data-state="with" data-reveal={1}><h3>With Vimbre</h3><ul><li>The confirmed decision stays with its reason.</li><li>The owner, deadline and next step remain connected.</li><li>A reviewed handover shows what comes first and what needs approval.</li></ul><p>Work continues from a trusted record.</p></div>
           </div>
         </div>
       </section>

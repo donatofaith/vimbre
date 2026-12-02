@@ -220,13 +220,20 @@
  border-left: 3px solid #96b4ec; background: rgb(255 255 255 / .92);
 }
 .rs-homepage #product .vh-three > .vh-card p { margin: 0; color: #263e5c; font-weight: 550; }
-.rs-homepage #product .vh-beat { max-width: 27ch; margin-block: 42px 24px; line-height: 1.27; }
-.rs-homepage #product .vh-comparison { gap: 18px; }
-.rs-homepage #product .vh-comparison .vh-card { padding: 28px; }
+.rs-homepage #product .vh-beat { max-width: 27ch; margin-block: 48px 32px; line-height: 1.27; }
+.rs-homepage #product .vh-comparison { gap: 24px; align-items: stretch; }
+.rs-homepage #product .vh-comparison .vh-card { display:flex;flex-direction:column;padding:32px; }
 .rs-homepage #product .vh-comparison .vh-card:first-child { background: #f0f3f9; }
 .rs-homepage #product .vh-comparison .vh-card:last-child { background: #e9f1ff; border-color: #cadbf9; }
 .rs-homepage #product .vh-comparison .vh-card:last-child h3 { color: #1d4ed8; }
-.rs-homepage #product .vh-comparison li { line-height: 1.6; }
+.rs-homepage #product .vh-comparison h3 { margin:0 0 24px;font-size:22px; }
+.rs-homepage #product .vh-comparison ul { display:grid;gap:16px;margin:0;padding:0;list-style:none; }
+.rs-homepage #product .vh-comparison li { position:relative;padding-left:28px;line-height:1.6; }
+.rs-homepage #product .vh-comparison li::before { position:absolute;left:0;top:.1em;font-weight:800; }
+.rs-homepage #product .vh-comparison [data-state="without"] li::before { content:'–';color:#697b90; }
+.rs-homepage #product .vh-comparison [data-state="with"] li::before { content:'✓';color:#2563d9; }
+.rs-homepage #product .vh-comparison .vh-comparison-card>p { margin:28px 0 0;padding-top:20px;border-top:1px solid #d5dfeb;color:#40566e;font-weight:700; }
+.rs-homepage #product .vh-comparison [data-state="with"]>p { border-color:#c7d8f5;color:#174e9c; }
 .rs-homepage section[aria-label="From the founder"] { padding-top: 32px; }
 .rs-homepage .vh-trust { gap: 20px; }
 .rs-homepage .vh-founder { padding: 24px; }

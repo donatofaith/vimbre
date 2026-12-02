@@ -28,11 +28,14 @@ it('renders every expanded guide with substantial unique editorial copy and vali
  }
 })
 
-it('renders the About product views as readable figures with captions',()=>{
+it('renders the About product views as live Capture and Handover components',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/about"><PublicPageContent path="/about"/></StaticRouter>)
- expect(html).toContain('aria-label="Vimbre product views"')
- expect(html.match(/<figure>/g)).toHaveLength(3)
- expect(html).toContain('<strong>Capture</strong>')
- expect(html).toContain('<strong>Handover</strong>')
+ expect(html).toContain('aria-label="Live Capture example"')
+ expect(html).toContain('aria-label="Live Handover example"')
+ expect(html).toContain('>Capture<')
+ expect(html).toContain('>Handover<')
+ expect(html.match(/<figure>/g)).toHaveLength(1)
+ expect(html).not.toContain('home-capture.webp')
+ expect(html).not.toContain('home-handover.webp')
 })
 

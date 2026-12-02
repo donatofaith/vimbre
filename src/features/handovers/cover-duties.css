@@ -7,7 +7,7 @@
 .cd-eyebrow{display:inline-block;margin-bottom:8px;color:#d9e7f4;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
 .cd-page .cd-heading h1{margin:0 0 8px;color:#fff;font-size:clamp(28px,3vw,38px);line-height:1.15;letter-spacing:-.6px}
 .cd-page .cd-heading p{margin:0;color:#d9e7f4;font-size:16px;line-height:1.5}
-.cd-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.cd-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:4px;border-bottom:1px solid #e7edf4}
 .cd-scope,.cd-filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cd-scope button,.cd-filter button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:9px 15px;border:1px solid #d5dfeb;border-radius:12px;background:#fff;color:#294158;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
 .cd-scope button[aria-pressed=true],.cd-filter button[aria-pressed=true]{border-color:#102a43;background:#102a43;color:#fff}

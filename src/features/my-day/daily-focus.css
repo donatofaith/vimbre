@@ -37,3 +37,6 @@
 
 .daily-review-completed>li{display:block;padding:12px 0}
 .daily-review-completed .daily-task-link{display:block;width:100%;overflow-wrap:anywhere;white-space:normal}
+
+/* Keep My Day compact and task-focused. */
+.daily-focus{gap:16px;margin:16px 0}

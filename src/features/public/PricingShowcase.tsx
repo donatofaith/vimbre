@@ -3,12 +3,16 @@ import {Link} from 'react-router-dom'
 import {plans} from './landing-content'
 import {useCampaignDisplay} from './use-black-friday'
 import {blackDiscountable} from './black-friday-campaign'
-import {discountable,discountedPrice,pounds} from './cyber-campaign'
+import {discountable,discountedPrice} from './cyber-campaign'
 import {signupUrl,trackMarketing} from './marketing-analytics'
 import './pricing-showcase.css'
 
 // The selected interval is carried through signup into the secured Stripe checkout.
 export type BillingInterval='month'|'year'
+
+const wholePounds=(amount:number)=>new Intl.NumberFormat('en-GB',{
+ style:'currency',currency:'GBP',maximumFractionDigits:0
+}).format(amount)
 
 function PlanIcon({plan}:{plan:string}){
  const common={viewBox:'0 0 72 72',fill:'none','aria-hidden':true} as const
@@ -48,8 +52,8 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
      <h3>{plan.name}</h3>
      <p className="vp-size">{plan.size}</p>
      <div className="vp-price">
-      {eligible&&<del>{plan.price}</del>}
-      <strong>{shown===null?'Custom':pounds(shown)}</strong>
+      {eligible&&plan.amount!==null&&<del>{wholePounds(plan.amount)}</del>}
+      <strong>{shown===null?'Custom':wholePounds(shown)}</strong>
       <span>{interval==='year'?'/ year':'/ month'}</span>
      </div>
      <p className="vp-price-detail">{interval==='year'&&plan.amount!==0?'£'+plan.amount+' a month, billed yearly':eligible?'First paid month':''}</p>

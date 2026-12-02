@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { useDemoPlayback } from './use-demo-playback'
+import './hero-glass-stage.css'
 import './how-it-works.css'
 
 const steps = [
@@ -20,7 +21,7 @@ function Panel({ title, tone, className = '', ai, children }: {
   </div>
 }
 
-function Scene({ step, pressed, saving, advance }: {
+export function HowItWorksScene({ step, pressed, saving, advance }: {
   step: number; pressed: boolean; saving: boolean; advance: (step: number, time: number) => void
 }) {
   if (step === 0) return <Panel title="Capture">
@@ -148,7 +149,7 @@ export function HowItWorks() {
               <button type="button" className="hiw-step-button" aria-label={title} aria-current={active === i ? 'step' : undefined}
                 aria-controls={`hiw-scene-${i}`} onClick={event => select(i, event.timeStamp)} />
             </div>
-            <div className="hiw-mobile-scene"><div className="hiw-backdrop" aria-hidden="true" /><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div>
+            <div className="hiw-mobile-scene"><div className="hiw-backdrop" aria-hidden="true" /><HowItWorksScene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div>
           </li>)}
         </ol>
         <div className="hiw-stage" onPointerMove={tilt} onPointerLeave={event => {
@@ -157,7 +158,7 @@ export function HowItWorks() {
         }}>
           <div className="hiw-backdrop" aria-hidden="true" />
           {steps.map(([title], i) => <div key={title} id={`hiw-scene-${i}`} className="hiw-scene" data-active={active === i}
-            aria-hidden={active !== i}><div className="hiw-tilt"><Scene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div></div>)}
+            aria-hidden={active !== i}><div className="hiw-tilt"><HowItWorksScene step={i} pressed={action === 1} saving={action === 2} advance={advance} /></div></div>)}
         </div>
     </div>
   </section>
