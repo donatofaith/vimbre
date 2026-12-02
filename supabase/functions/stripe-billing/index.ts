@@ -147,7 +147,7 @@ return async(req:Request)=>{
    const offer=(campaign?campaign.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1')+(interval==='year'?'-year':'')
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
-   const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&session.metadata?.billing_interval===interval&&session.url)
+   const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&(session.metadata?.billing_interval??'month')===interval&&session.url)
    if(reusable?.url)return Response.json({url:reusable.url},{headers})
    for(const session of owned)await stripe.checkout.sessions.expire(session.id)
    const providerPrice=await stripe.prices.retrieve(selectedPrice.price)
