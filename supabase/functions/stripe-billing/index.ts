@@ -144,7 +144,7 @@ return async(req:Request)=>{
    const blackSandboxPreview=sandbox&&Deno.env.get('BLACK_FRIDAY_SANDBOX_ENABLED')==='true'
    const black=interval==='month'?blackCheckoutEligibility({sandbox,enabled:sandbox?blackSandboxPreview&&input.sandbox_campaign==='black-friday-2026':Deno.env.get('BLACK_FRIDAY_ENABLED')==='true',sandboxPreview:blackSandboxPreview,couponId:Deno.env.get(sandbox?'BLACK_FRIDAY_SANDBOX_COUPON_ID':'BLACK_FRIDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()}):null
    const campaign=sandbox&&input.sandbox_campaign==='black-friday-2026'?black:!sandbox?black??cyber:cyber
-   const offer=(campaign?campaign.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1')+'-'+interval
+   const offer=(campaign?campaign.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1')+(interval==='year'?'-year':'')
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})
    const reusable=owned.find(session=>session.metadata?.offer===offer&&session.metadata?.plan===input.plan&&session.metadata?.billing_interval===interval&&session.url)
@@ -173,7 +173,7 @@ return async(req:Request)=>{
     },
     success_url:returnUrl+(sandbox?'&':'?')+'checkout=returned',cancel_url:returnUrl,
     integration_identifier:'vimbre_'+(sandbox?'sandbox':'live')+'_'+suffix,
-   },{idempotencyKey:'vimbre-'+(sandbox?'test':'live')+'-checkout-'+account.checkout_token+'-'+offer+'-'+input.plan+'-'+interval})
+   },{idempotencyKey:'vimbre-'+(sandbox?'test':'live')+'-checkout-'+account.checkout_token+'-'+offer+'-'+input.plan+(interval==='year'?'-year':'')})
    return Response.json({url:session.url},{headers})
  }catch(e){console.error('billing_checkout_error',e instanceof Error?e.message:String(e));return Response.json({error:'Billing could not be updated. Your workspace has not changed.'},{status:503,headers})}
 }
