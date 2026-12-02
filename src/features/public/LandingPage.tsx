@@ -3,10 +3,7 @@ import { Link } from 'react-router-dom'
 import { PublicFrame } from './PublicFrame'
 import { ContactSection } from './ContactSection'
 import { FAQ } from './PublicSections'
-import { plans, workspaceAllowanceNote } from './landing-content'
-import {useCampaignDisplay} from './use-black-friday'
-import {blackDiscountable} from './black-friday-campaign'
-import {discountable,discountedPrice,pounds} from './cyber-campaign'
+import {PricingShowcase} from './PricingShowcase'
 import { signupUrl, trackMarketing } from './marketing-analytics'
 import { SampleConversation } from './SampleConversation'
 import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
@@ -101,10 +98,6 @@ function useHomepageEffects() {
 export function LandingPage({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const { page, showSticky, supportReady } = useHomepageEffects()
   const heroWord = useHeroWord()
-  const {selected:campaign}=useCampaignDisplay()
-  const cyber=campaign==='cyber'
-  const black=campaign==='black'
-  const offer=cyber||black
   const signup = signupUrl()
   const start = authenticated ? '/app' : signup
   const startLabel = authenticated ? 'Go to workspace' : 'Start free'
@@ -195,32 +188,10 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         </div>
       </div></section>
 
-      <section id="pricing" className="vh-section vh-panel" aria-labelledby="pricing-title"><div className="vh-wrap">
-        <h2 id="pricing-title">One monthly price per workspace.</h2>
-        <p>{workspaceAllowanceNote}</p>
-        <div className="vh-four vh-pricing">
-          {plans.filter(plan => plan.amount !== null).map((plan, i) => <article className="vh-card" data-reveal={i % 3} data-popular={plan.name === 'Starter'} id={'plan-' + plan.name.toLowerCase()} key={plan.name}>
-            {plan.name === 'Starter' && <span className="vh-chip">Most popular</span>}
-            <h3>{plan.name}</h3>
-            {offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))&&<span className="cyber-deal-badge">{black?'Black Friday':'Cyber Monday'} offer · 50% OFF</span>}
-            <div className={offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?'cyber-price-stack':''}>
-              {cyber&&plan.amount!==null&&discountable(plan.name)&&<del className="cyber-price-old">{plan.price}/month</del>}
-              <p className="vh-price"><strong>{offer&&plan.amount!==null&&(black?blackDiscountable(plan.name):discountable(plan.name))?pounds(discountedPrice(plan.amount)):plan.price}</strong><span>{cyber&&plan.amount!==null&&discountable(plan.name)?' first paid month':' / month'}</span></p>
-            </div>
-            {cyber&&plan.amount!==null&&discountable(plan.name)&&<p className="cyber-price-after">Then {plan.price}/month</p>}
-            <p>{plan.size}</p>
-            {plan.amount!==null&&plan.amount>0&&<p className="vh-note">14 days free · No card required</p>}
-            <ul>{plan.items.map(item => <li key={item}>{item}</li>)}</ul>
-            <Link className={'vh-button' + (plan.name === 'Starter' ? '' : ' vh-ghost')} to={authenticated ? '/app/billing?plan=' + plan.name.toLowerCase() : signupUrl('?plan=' + plan.name.toLowerCase())} onClick={() => trackMarketing('cta_click', { location: 'pricing' })}>{authenticated ? 'View plan' : plan.name === 'Free' ? 'Start free' : 'Start 14-day trial'}</Link>
-          </article>)}
-        </div>
-        <div className="vh-enterprise" aria-label="Enterprise plans">
-          <div>
-            <h3>More than 250 people?</h3>
-            <p>Let's find the right setup for your team.</p>
-          </div>
-          <a className="vh-button vh-ghost" href="mailto:hello@vimbre.com?subject=Vimbre%20Enterprise">Talk to our team <span aria-hidden="true">↗</span></a>
-        </div>
+      <section id="pricing" className="vh-section vp-section" aria-labelledby="pricing-title"><div className="vh-wrap">
+        <h2 id="pricing-title">One price per workspace.</h2>
+        <p>Transcription minutes and connected tool limits are shared across each workspace.</p>
+        <PricingShowcase authenticated={authenticated} />
       </div></section>
 
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
