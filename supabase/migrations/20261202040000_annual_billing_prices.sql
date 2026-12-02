@@ -36,4 +36,4 @@ begin
  source:=replace(source,'''trial_ends_at'',m.trial_ends_at','''interval'',case when a.price_id in(''price_1Ui3Rv4AwSci2kG6edz7DyMU'',''price_1Ui3S44AwSci2kG6pvtzH6YK'',''price_1Ui3Rh4AwSci2kG6lSfPdcdG'') then ''year'' else ''month'' end,''trial_ends_at'',m.trial_ends_at');
  if position('''interval'',case when a.price_id' in source)=0 then raise exception 'Annual reminder interval was not added';end if;
  execute source;
-end$;
+end$$;
