@@ -155,6 +155,17 @@ describe('14-day paid-plan trial policy',()=>{
    }),
   }),expect.objectContaining({idempotencyKey:expect.stringContaining('fourteen-day-no-card-v1')}))
  })
+ it.each(['starter','growth','business'] as const)('creates a secured yearly %s checkout with the annual Stripe price',async plan=>{
+  checkoutFixture()
+  const annual=livePlans[plan].yearly
+  mocks.price.mockResolvedValue({livemode:true,unit_amount:annual.amount,currency:'gbp',recurring:{interval:'year',interval_count:1}})
+  expect((await checkout(plan,'year')).status).toBe(200)
+  expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
+   line_items:[{price:annual.price,quantity:1}],
+   metadata:expect.objectContaining({plan,billing_interval:'year',offer:'fourteen-day-no-card-v1-year'}),
+   subscription_data:expect.objectContaining({metadata:expect.objectContaining({billing_interval:'year'})}),
+  }),expect.objectContaining({idempotencyKey:expect.stringContaining('-year')}))
+ })
  it('reports the no-card policy before the billing page starts checkout',async()=>{
   checkoutFixture()
   mocks.rpc.mockResolvedValue({data:{...workspace,customer_id:null},error:null})
