@@ -7,6 +7,7 @@ import {discountable,discountedPrice,pounds} from './cyber-campaign'
 import {signupUrl,trackMarketing} from './marketing-analytics'
 import './pricing-showcase.css'
 
+// The selected interval is carried through signup into the secured Stripe checkout.
 export type BillingInterval='month'|'year'
 
 function PlanIcon({plan}:{plan:string}){
