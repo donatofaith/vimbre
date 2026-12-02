@@ -16,13 +16,14 @@ begin
  source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' then ''starter''','''price_1UVUXb4AwSci2kG6vvor5nsm'' then ''starter'' when ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' then ''starter''');
  source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' then ''growth''','''price_1UVUXg4AwSci2kG6AX2jfzEK'' then ''growth'' when ''price_1Ui3S44AwSci2kG6pvtzH6YK'' then ''growth''');
  source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' then ''business''','''price_1UVUXm4AwSci2kG6lxKPqCNa'' then ''business'' when ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' then ''business''');
+ if position('price_1Ui3Rv4AwSci2kG6edz7DyMU' in source)=0 or position('price_1Ui3S44AwSci2kG6pvtzH6YK' in source)=0 or position('price_1Ui3Rh4AwSci2kG6lSfPdcdG' in source)=0 then raise exception 'Annual live plan mappings were not added';end if;
  execute source;
 
  source:=pg_get_functiondef('private.billing_live_member_cap()'::regprocedure);
  source:=replace(source,'''price_1UVUXb4AwSci2kG6vvor5nsm'' then 10','''price_1UVUXb4AwSci2kG6vvor5nsm'' then 10 WHEN ''price_1Ui3Rv4AwSci2kG6edz7DyMU'' then 10');
  source:=replace(source,'''price_1UVUXg4AwSci2kG6AX2jfzEK'' then 50','''price_1UVUXg4AwSci2kG6AX2jfzEK'' then 50 WHEN ''price_1Ui3S44AwSci2kG6pvtzH6YK'' then 50');
- source:=replace(source,'''price_1UVUXm4AwSci2kG6lxKPqCNa'' then 250','''price_1UVUXm4AwSci2kG6lxKPqCNa'' then 250 WHEN ''price_1Ui3Rh4AwSci2kG6lSfPdcdG'' then 250');
- if position('price_1Ui3Rh4AwSci2kG6lSfPdcdG' in source)=0 then raise exception 'Annual member caps were not added';end if;
+ -- Business already uses the reviewed 250-person ELSE branch; add explicit annual mappings where the fallback would otherwise be wrong.
+ if position('price_1Ui3Rv4AwSci2kG6edz7DyMU' in source)=0 or position('price_1Ui3S44AwSci2kG6pvtzH6YK' in source)=0 or position('else 250' in source)=0 then raise exception 'Annual member caps were not added';end if;
  execute source;
 
  source:=pg_get_functiondef('private.billing_trial_delivery(text,uuid,text)'::regprocedure);
