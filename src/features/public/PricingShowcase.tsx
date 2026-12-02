@@ -56,7 +56,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
      {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 days free · No card required</span>}
      <div className="vp-divider"/>
      <ul>{plan.items.map(item=><li key={item}>{item}</li>)}</ul>
-     <Link className="vp-cta" to={destination(plan.name,plan.amount)} onClick={()=>trackMarketing('cta_click',{location:'pricing',interval})}>{authenticated?'View plan':plan.amount===0?'Start free':'Start 14-day trial'}</Link>
+     <Link className="vp-cta" to={destination(plan.name,plan.amount)} onClick={()=>trackMarketing('cta_click',{location:'pricing'})}>{authenticated?'View plan':plan.amount===0?'Start free':'Start 14-day trial'}</Link>
     </article>
    })}
   </div>
