@@ -159,7 +159,8 @@ describe('14-day paid-plan trial policy',()=>{
   checkoutFixture()
   const annual=livePlans[plan].yearly
   mocks.price.mockResolvedValue({livemode:true,unit_amount:annual.amount,currency:'gbp',recurring:{interval:'year',interval_count:1}})
-  expect((await checkout(plan,'year')).status).toBe(200)
+  const response=await checkout(plan,'year')
+  expect(response.status,JSON.stringify({priceCalls:mocks.price.mock.calls,rpcCalls:mocks.rpc.mock.calls,checkoutCalls:mocks.createCheckout.mock.calls})).toBe(200)
   expect(mocks.createCheckout).toHaveBeenCalledWith(expect.objectContaining({
    line_items:[{price:annual.price,quantity:1}],
    metadata:expect.objectContaining({plan,billing_interval:'year',offer:'fourteen-day-no-card-v1-year'}),
