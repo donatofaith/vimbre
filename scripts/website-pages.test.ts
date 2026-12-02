@@ -32,3 +32,9 @@ it('renders visible FAQ and escaped matching structured data, omitting invalid r
  expect(JSON.parse(schema!)).toMatchObject({'@type':'FAQPage',mainEntity:[{name:'What is Vimbre?',acceptedAnswer:{text:'Keep decisions </script> safely.'}}]})
  expect(cmsHtml(shell,page)).not.toContain('cms-faq-schema')
 })
+
+
+it('preserves page menu hierarchy in published navigation',()=>{
+ const child={...page,slug:'meeting-notes',menuPlacement:'child',parentMenu:'templates'}
+ expect(cmsNavigation([child],'header')).toEqual([{path:'/meeting-notes',label:'Client stories',menuPlacement:'child',parentMenu:'templates'}])
+})

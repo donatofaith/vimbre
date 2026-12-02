@@ -145,7 +145,7 @@ export const aboutContent = {
     ],
   },
   company: {
-    heading: 'Company and find us',
+    heading: 'Company details',
     paragraph: 'Vimbre is built by Genade Global Services Ltd, from Glasgow, with headquarters in London.',
     platforms: [
       { label: 'Product Hunt', href: 'https://www.producthunt.com/products/vimbre', external: true },

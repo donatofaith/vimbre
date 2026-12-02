@@ -19,7 +19,8 @@ export async function publishedCmsPages(slug=null){
 }
 export const cmsNavigation=(pages,location)=>pages
  .filter(page=>page&&(location==='header'?page.showHeader===true:page.showFooter===true))
- .map(page=>({path:'/'+page.slug,label:String(page.navigationLabel||page.title).slice(0,45)}))
+ .map(page=>({path:'/'+page.slug,label:String(page.navigationLabel||page.title).slice(0,45),
+  ...(page.menuPlacement?{menuPlacement:page.menuPlacement}:{}),...(page.parentMenu?{parentMenu:page.parentMenu}:{})}))
  .slice(0,16)
 const imageHtml=value=>{const pic=blogImage(value);return pic?'<img class="cms-page-image" src="'+escape(pic.url)+'" alt="'+escape(pic.alt)+'" loading="lazy" decoding="async">':''}
 export function cmsContent(page){

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-export interface CmsLink{path:string;label:string}
+export interface CmsLink{path:string;label:string;menuPlacement?:'standalone'|'parent'|'child';parentMenu?:string}
 interface Nav{header:CmsLink[];footer:CmsLink[]}
 let shared:Nav|null=null
 export function useCmsNavigation(){

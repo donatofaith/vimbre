@@ -56,7 +56,16 @@ function AboutContent({authenticated}:{authenticated:boolean}){
 
 function AboutProductVisuals(){
  const [captureStep,setCaptureStep]=useState(0)
- return <div className="vabout-product-live hiw"><div aria-label={aboutContent.product.captureLabel}><HowItWorksScene step={captureStep} pressed={false} saving={false} advance={step=>setCaptureStep(step)}/></div><div aria-label={aboutContent.product.handoverLabel}><HowItWorksScene step={2} pressed={false} saving={false} advance={()=>undefined}/></div></div>
+ return <div className="vabout-product-live hiw">
+  <div className="vabout-live-example vabout-live-capture" aria-label={aboutContent.product.captureLabel}>
+   <p className="vabout-live-label">Capture</p>
+   <HowItWorksScene step={captureStep} pressed={false} saving={false} advance={step=>setCaptureStep(step)}/>
+  </div>
+  <div className="vabout-live-example vabout-live-handover" aria-label={aboutContent.product.handoverLabel}>
+   <p className="vabout-live-label">Handover</p>
+   <HowItWorksScene step={2} pressed={false} saving={false} advance={()=>undefined}/>
+  </div>
+ </div>
 }
 
 function EditorialParagraph({value}:{value:string}){
