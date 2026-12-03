@@ -13,14 +13,8 @@ User-agent: CCBot
 Disallow: /app/
 Disallow: /app$
 Disallow: /api/
+Allow: /api/blog
 Disallow: /auth/
-Disallow: /login$
-Disallow: /signup$
-Disallow: /forgot$
-Disallow: /reset-password$
-Disallow: /join$
-Disallow: /role-guide$
-Disallow: /handover-share$
 Allow: /
 
 Sitemap: https://vimbre.com/sitemap.xml

@@ -22,6 +22,14 @@ export const publicLastModified = {
   '/competition-terms': '2026-11-15',
 }
 
+export const publicTemplatePaths = [
+  '/annual-leave-handover-template',
+  '/handover-form-template',
+  '/meeting-minutes-template',
+  '/project-handover-template',
+  '/work-handover-template',
+]
+
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) ? value.slice(0, 10) : undefined
 
 export function sitemapXml(paths, posts = []) {

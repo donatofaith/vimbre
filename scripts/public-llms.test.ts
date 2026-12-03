@@ -15,4 +15,9 @@ describe('automatic published llms index',()=>{
   const result=publishedLlms('# Vimbre',[{...row('hidden'),robots:'noindex,follow'},row('redirected'),row('app/private'),row('override')],[row('post')],{redirects:[{from:'/redirected'}],pages:{'/override':{robots:'noindex,follow'},'/blog/post':{robots:'noindex,follow'}}})
   for(const path of ['hidden','redirected','app/private','override','blog/post'])expect(result).not.toContain('vimbre.com/'+path)
  })
+ it('publishes verified prices, trial, MCP and templates while removing unfinished Google integrations',()=>{
+  const result=publishedLlms('# Vimbre\n\n- Gmail integration\n- Google Drive integration',[],[])
+  expect(result).not.toMatch(/gmail|google drive/i)
+  for(const text of ['£29 per month','£348 billed yearly','14-day free trial','MCP connector','meeting-minutes-template'])expect(result).toContain(text)
+ })
 })

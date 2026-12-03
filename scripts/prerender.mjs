@@ -1,4 +1,4 @@
-import { sitemapXml } from '../server/public-sitemap.mjs'
+import { publicTemplatePaths, sitemapXml } from '../server/public-sitemap.mjs'
 import { structuredData, publicPageData, organizationId } from '../src/lib/public-structured-data.mjs'
 import { createServer } from 'vite'
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises'
@@ -78,12 +78,27 @@ try {
     let page=template.replace('<div id="root">'+rendered+'</div>','<div id="root">'+(['/login','/signup','/forgot','/reset-password'].includes(path)?renderAccount(path):renderPublic(path))+'</div>')
     page=page.replace(/<title>.*?<\/title>/,()=>'<title>'+escape(meta.title)+'</title>').replace(/<link rel="canonical"[^>]*>/,'<link rel="canonical" href="'+canonical+'" />').replace(/(<meta (?:name|property)="(?:description|og:description|twitter:description)" content=")[^"]*/g,(_,prefix)=>prefix+escape(meta.description)).replace(/(<meta (?:name|property)="(?:og:title|twitter:title)" content=")[^"]*/g,(_,prefix)=>prefix+escape(meta.title)).replace(/(<meta property="og:url" content=")[^"]*/,'$1'+canonical)
     if (publicPages[path]) page = page.replace('</head>', () => publicPageData(path, meta, path === '/faq' ? faq : []) + '</head>')
+    else page = page.replace('</head>', '<meta name="robots" content="noindex, nofollow" /></head>')
     if((page.match(/<h1(?:\s|>)/g)??[]).length!==1)throw Error('Expected one H1: '+path)
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
   await writeFile('dist/llms.txt', [
     '# Vimbre', '', continuityDefinition, '', '## Pricing', '',
-    ...paidAndFree.map(plan => '- ' + plan.name + ': ' + plan.price + ' per workspace per month, up to ' + plan.seats + ' people.'),
+    '- Free: £0 per workspace per month, for up to 3 people.',
+    '- Starter: £29 per month or £348 billed yearly, for up to 10 people.',
+    '- Growth: £99 per month or £1,188 billed yearly, for up to 50 people.',
+    '- Business: £249 per month or £2,988 billed yearly, for up to 250 people.',
+    '- Enterprise: custom pricing for teams with more than 250 people.',
+    '- Starter, Growth and Business include a 14-day free trial. No card is required to start.',
+    '', '## Connections', '',
+    '- [Integrations](https://vimbre.com/integrations): See the tools currently supported by Vimbre.',
+    '- MCP connector: Add a custom MCP server URL, choose a resource and review it in Capture.',
+    '', '## Templates', '',
+    '- [Annual leave handover template](https://vimbre.com/annual-leave-handover-template)',
+    '- [Handover form template](https://vimbre.com/handover-form-template)',
+    '- [Meeting minutes template](https://vimbre.com/meeting-minutes-template)',
+    '- [Project handover template](https://vimbre.com/project-handover-template)',
+    '- [Work handover template](https://vimbre.com/work-handover-template)',
     '', '## Learn more', '',
     '- [Homepage](https://vimbre.com/)', '- [Pricing](https://vimbre.com/pricing)',
     '- [About Vimbre](https://vimbre.com/about)', '- [FAQ](https://vimbre.com/faq)', '- [Blog](https://vimbre.com/blog)', '',
@@ -110,7 +125,7 @@ try {
   if(!cmsShell.includes('<!--VIMBRE_CMS_CONTENT-->'))throw Error('CMS shell marker missing')
   await writeFile('api/generated/cms-shell.html',cmsShell)
   await writeFile('api/generated/blog-preview-posts.json', JSON.stringify(blogPosts))
-  await writeFile('api/generated/sitemap-base.json',JSON.stringify(['/',...Object.keys(publicPages),'/blog','/careers','/privacy','/terms','/competition-terms']))
+  await writeFile('api/generated/sitemap-base.json',JSON.stringify(['/',...Object.keys(publicPages),'/blog',...publicTemplatePaths,'/careers','/privacy','/terms','/competition-terms']))
   const legalStyles=Object.entries(manifest).filter(([key])=>key.includes('LegalPage')).flatMap(([,item])=>item.css??[]).map(file=>'<link rel="stylesheet" href="/'+file+'">').join('')
   for (const [name,title] of [['privacy','Vimbre Privacy Policy'],['terms','Vimbre Terms and Conditions'],['competition','Stars and competition terms']]) {
     const path = name==='competition'?'/competition-terms':'/'+name
@@ -121,7 +136,7 @@ try {
     await mkdir('dist'+path,{recursive:true});await writeFile('dist'+path+'/index.html',page)
   }
   const urls=['/',...Object.keys(publicPages),'/blog','/careers','/privacy','/terms','/competition-terms']
-  await writeFile('dist/sitemap.xml', sitemapXml(urls, blogPosts))
+  await writeFile('dist/sitemap.xml', sitemapXml([...urls,...publicTemplatePaths], blogPosts))
   // Keep a normal stylesheet link in the pre-rendered HTML for browsers and replay tools.
   const home = await readFile('dist/index.html', 'utf8')
   const publicHtml = {};
