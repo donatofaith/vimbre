@@ -25,7 +25,10 @@ export const publicLastModified = {
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) ? value.slice(0, 10) : undefined
 
 export function sitemapXml(paths, posts = []) {
-  const dates = new Map(paths.map(path => [path, publicLastModified[path]]))
+  const dates = new Map(paths.map(entry => {
+    const path=typeof entry==='string'?entry:entry?.path
+    return [path,date(typeof entry==='string'?publicLastModified[path]:entry?.modified)??publicLastModified[path]]
+  }).filter(([path])=>typeof path==='string'))
   for (const post of posts) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(post.slug)) continue
     const modified = date(post.modified) ?? date(post.published)

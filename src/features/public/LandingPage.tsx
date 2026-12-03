@@ -189,8 +189,10 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       </div></section>
 
       <section id="pricing" className="vh-section vp-section" aria-labelledby="pricing-title"><div className="vh-wrap">
-        <h2 id="pricing-title">One price per workspace.</h2>
-        <p>Transcription minutes and connected tool limits are shared across each workspace.</p>
+        <div className="vp-intro">
+          <h2 id="pricing-title">One price per workspace.</h2>
+          <p>Transcription minutes and connected tool limits are shared across each workspace.</p>
+        </div>
         <PricingShowcase authenticated={authenticated} />
       </div></section>
 

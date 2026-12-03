@@ -71,8 +71,8 @@ export default async function handler(req, res) {
         !(c?.sitemapExcludes ?? []).some((pattern) => matches(path, pattern)) &&
         !c?.pages?.[path]?.robots?.startsWith("noindex") &&
         !c?.redirects?.some((redirect) => redirect.from === path);
-      const cmsPaths=cmsPages.filter(page=>page.includeInSitemap!==false&&!String(page.robots||"").startsWith("noindex")).map(page=>"/"+page.slug);
-      const paths = [...Object.keys(pages), "/blog",...cmsPaths].filter(indexable);
+      const cmsPaths=cmsPages.filter(page=>page.includeInSitemap!==false&&!String(page.robots||"").startsWith("noindex")).map(page=>({path:"/"+page.slug,modified:page.modified}));
+      const paths = [...Object.keys(pages), "/blog",...cmsPaths].filter(entry=>indexable(typeof entry==='string'?entry:entry.path));
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       return res.end(req.method === "HEAD" ? "" : sitemapXml(paths, posts.filter((post) => indexable("/blog/" + post.slug))));
     }
