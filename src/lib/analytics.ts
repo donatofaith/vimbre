@@ -121,7 +121,7 @@ export function trackConnectedIntegration(state: string) {
     if (remembered?.state === state && provider) trackEvent('integration_connected', {source_type: provider}, state)
   } catch { /* Connection success must never depend on telemetry. */ }
 }
-const routes = new Set(['/pricing','/faq','/how-it-works','/integrations','/tour','/use-cases/handover','/use-cases/decisions','/use-cases/workday-planner','/for-individuals','/for-founders','/for-companies','/', '/login','/signup','/signup/success','/forgot','/reset-password','/auth/callback','/join','/privacy','/terms','/competition-terms','/blog','/app','/app/capture','/app/chat','/app/role-record','/app/team-activity','/app/team','/app/departments','/app/settings','/app/billing','/app/help','/app/weekly-summary','/role-guide','/handover-share'])
+const routes = new Set(['/about','/careers','/cyber-monday','/pricing','/faq','/how-it-works','/integrations','/tour','/use-cases/handover','/use-cases/decisions','/use-cases/workday-planner','/for-individuals','/for-founders','/for-companies','/', '/login','/signup','/signup/success','/forgot','/reset-password','/auth/callback','/join','/privacy','/terms','/competition-terms','/blog','/app','/app/capture','/app/chat','/app/role-record','/app/team-activity','/app/team','/app/departments','/app/settings','/app/billing','/app/help','/app/weekly-summary','/role-guide','/handover-share'])
 export function analyticsPath(pathname: string): string {
   const path = pathname.split(/[?#]/, 1)[0].replace(/\/$/, '') || '/'
   if (routes.has(path)) return path
@@ -130,11 +130,25 @@ export function analyticsPath(pathname: string): string {
   if (path.startsWith('/blog/')) return '/blog/article'
   return '/other'
 }
+// Only the confirmed CMS/article components may supply dynamic public routes.
+const staticPublic = new Set(['/','/about','/careers','/cyber-monday','/pricing','/faq','/how-it-works','/integrations','/tour','/use-cases/handover','/use-cases/decisions','/use-cases/workday-planner','/for-individuals','/for-founders','/for-companies','/privacy','/terms','/competition-terms','/blog'])
+const reservedPublic = new Set(['app','api','auth','login','signup','join','forgot','reset-password','verify-email','role-guide','handover-share','other','admin','assets','robots','sitemap','llms','favicon','index'])
+export function verifiedPublicPath(pathname:string,kind:'cms'|'blog'):string|null{
+ const path=pathname.replace(/\/$/,'')||'/'
+ if(kind==='blog')return /^\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)&&path.length<=106?path:null
+ return /^\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path)&&path.length<=101&&!reservedPublic.has(path.slice(1))?path:null
+}
 let lastPage = ''
-export function resetAnalyticsPage() { lastPage = '' }
-export function trackPageView(pathname: string) {
-  const path = analyticsPath(pathname)
+let lastPublicVisit = ''
+export function resetAnalyticsPage() { lastPage = '';lastPublicVisit='' }
+export function trackPageView(pathname: string, verified?:'cms'|'blog') {
+  const confirmed=verified?verifiedPublicPath(pathname,verified):null
+  if(verified&&!confirmed)return
+  const path = confirmed??analyticsPath(pathname)
   if (typeof window === 'undefined' || ['/auth/callback', '/reset-password', '/join', '/role-guide', '/handover-share'].includes(path)) return
+  // Dynamic public content must first be confirmed by its loaded page component.
+  if(!verified&&path==='/blog/article')return
+  if(!verified&&path==='/other'&&/^\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(pathname))return
   const privateRoute = path === '/other' || path.startsWith('/app')
   const url = privateRoute ? `https://vimbre.com${path}` : window.location.href
   if (/[?&#](?:access_token|refresh_token|token_hash|code|token|invite|email)=/i.test(url)) return
@@ -144,6 +158,10 @@ export function trackPageView(pathname: string) {
     if (window.gtag) window.gtag('event', 'page_view', fields)
     else if (!push({event: 'page_view', ...fields})) return
     lastPage = url
+    if((confirmed||staticPublic.has(path))&&lastPublicVisit!==url&&window.gtag){
+      window.gtag('event','vimbre_public_visit',{send_to:GA4_ID,page_path:confirmed??path,page_location:'https://vimbre.com'+(confirmed??path),page_title:'Vimbre public page',page_referrer:''})
+      lastPublicVisit=url
+    }
   } catch { /* Analytics must not interrupt navigation. */ }
 }
 
@@ -153,4 +171,13 @@ export function trackBlogClick(event:'blog_link_click'|'blog_cta_click',pathname
  const path=pathname.replace(/\/$/,'')
  if(!/^\/blog(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(path))return
  try{window.gtag('event',event,{send_to:GA4_ID,page_path:path,page_location:'https://vimbre.com'+path,page_title:'Vimbre Blog',page_referrer:''})}catch{/* Never interrupt navigation. */}
+}
+
+// The mounted content component owns the consent listener for verified public pages.
+// This also supports users who accept analytics after an article has loaded.
+export function watchVerifiedPublicPage(path:string,kind:'cms'|'blog'){
+ if(typeof window==='undefined')return ()=>{}
+ const track=()=>{if(window.location.pathname.replace(/\/$/,'')===path.replace(/\/$/,''))trackPageView(path,kind)}
+ track();window.addEventListener('vimbre:analytics-consent',track)
+ return ()=>window.removeEventListener('vimbre:analytics-consent',track)
 }

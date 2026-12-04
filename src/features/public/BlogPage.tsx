@@ -4,7 +4,7 @@ import {blogImage} from '../../lib/blog-image.mjs'
 import {blogInline} from '../../lib/blog-inline.mjs'
 import {blogRichDocument,blogRichLink,blogRichTags} from '../../lib/blog-rich.mjs'
 import type {BlogRichNode} from '../../lib/blog-rich.mjs'
-import {trackBlogClick} from '../../lib/analytics'
+import {trackBlogClick,watchVerifiedPublicPage} from '../../lib/analytics'
 import {PublicFooter} from './PublicFrame'
 import { createElement,useEffect,useState } from 'react'
 import type {ReactNode} from 'react'
@@ -61,6 +61,7 @@ export function BlogRoute() {
 export function BlogPage({slug,page=1,authenticated=false,loading=false,posts=blogPosts,fetching=false,error=''}:{slug?:string;page?:number;authenticated?:boolean;loading?:boolean;posts?:BlogPost[];fetching?:boolean;error?:string}) {
   const post = posts.find(p=>p.slug===slug)
   const missing = Boolean(slug && !post)
+  useEffect(()=>{if(!post||fetching||error)return;return watchVerifiedPublicPage('/blog/'+post.slug,'blog')},[post?.slug,fetching,error])
   const sortedPosts=[...posts].sort((a,b)=>b.published.localeCompare(a.published))
   const totalPages=Math.max(1,Math.ceil(sortedPosts.length/BLOG_PAGE_SIZE))
   const currentPage=Math.min(Math.max(Math.trunc(page)||1,1),totalPages)

@@ -106,15 +106,15 @@ it('sends full public URLs for the first visit and query or hash changes', () =>
   Object.assign(browser, {gtag, location})
   analytics.trackPageView('/')
   analytics.trackPageView('/')
-  expect(gtag).toHaveBeenCalledTimes(1)
-  expect(gtag).toHaveBeenLastCalledWith('event', 'page_view', expect.objectContaining({page_location: location.href}))
+  expect(gtag.mock.calls.filter(c=>c[1]==='page_view')).toHaveLength(1)
+  expect(gtag).toHaveBeenCalledWith('event', 'page_view', expect.objectContaining({page_location: location.href}))
   location.href = 'https://vimbre.com/?utm_source=test&utm_medium=cpc&utm_campaign=test#pricing'
   analytics.trackPageView('/')
-  expect(gtag).toHaveBeenCalledTimes(2)
+  expect(gtag.mock.calls.filter(c=>c[1]==='page_view')).toHaveLength(2)
   expect(gtag).toHaveBeenLastCalledWith('event', 'page_view', expect.objectContaining({page_location: location.href}))
   location.href = 'https://vimbre.com/auth/callback?code=private'
   analytics.trackPageView('/auth/callback')
-  expect(gtag).toHaveBeenCalledTimes(2)
+  expect(gtag.mock.calls.filter(c=>c[1]==='page_view')).toHaveLength(2)
 })
 
 it('sends consented blog clicks to GA4 without destinations or private fields',()=>{
@@ -128,4 +128,26 @@ it('sends consented blog clicks to GA4 without destinations or private fields',(
  browser.localStorage.removeItem('vimbre:analytics-consent:v1')
  analytics.trackBlogClick('blog_link_click','/blog')
  expect(gtag).toHaveBeenCalledTimes(1)
+})
+
+it('records verified CMS paths only after successful content loading',()=>{
+ const gtag=vi.fn();Object.assign(browser,{gtag,location:{href:'https://vimbre.com/new-public-guide',pathname:'/new-public-guide'}})
+ analytics.trackPageView('/new-public-guide')
+ expect(gtag).not.toHaveBeenCalled()
+ analytics.trackPageView('/new-public-guide','cms')
+ analytics.trackPageView('/new-public-guide','cms')
+ expect(gtag.mock.calls.filter(c=>c[1]==='page_view')).toHaveLength(1)
+ expect(gtag).toHaveBeenCalledWith('event','vimbre_public_visit',expect.objectContaining({page_path:'/new-public-guide',page_location:'https://vimbre.com/new-public-guide'}))
+ expect(analytics.verifiedPublicPath('/app','cms')).toBeNull()
+ expect(analytics.verifiedPublicPath('/other','cms')).toBeNull()
+ expect(analytics.verifiedPublicPath('/blog/private?token=secret','blog')).toBeNull()
+})
+it('records article identity and does not send a public visit event for workspace routes',()=>{
+ const gtag=vi.fn();Object.assign(browser,{gtag,location:{href:'https://vimbre.com/blog/new-post',pathname:'/blog/new-post'}})
+ analytics.trackPageView('/blog/new-post')
+ expect(gtag).not.toHaveBeenCalled()
+ analytics.trackPageView('/blog/new-post','blog')
+ expect(gtag).toHaveBeenCalledWith('event','page_view',expect.objectContaining({page_path:'/blog/new-post'}))
+ analytics.trackPageView('/app/chat')
+ expect(gtag.mock.calls.filter(c=>c[1]==='vimbre_public_visit')).toHaveLength(1)
 })
