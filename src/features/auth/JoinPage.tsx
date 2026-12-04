@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from './AuthProvider'
 import { passwordProblem } from './validation'
+import { checkPasswordExposure } from './password-exposure'
 import { supabase } from '../../lib/supabase'
 import { Input } from '../../components/ui/Input'
 import { Button } from '../../components/ui/Button'
@@ -24,6 +25,10 @@ export function JoinPage() {
     if (!account.invitation) return
     setBusy(true)
     try {
+      if (await checkPasswordExposure(password) === 'compromised') {
+        setError('This password was found in a data breach. Choose a different password.')
+        return
+      }
       const { error: passwordError } = await supabase.auth.updateUser({ password })
       if (passwordError) throw passwordError
       const { error: acceptanceError } = await supabase.rpc('accept_invitation', { p_id: account.invitation.invitation_id })
