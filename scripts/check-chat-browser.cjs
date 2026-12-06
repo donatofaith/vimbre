@@ -203,7 +203,7 @@ const assert = require('node:assert/strict')
             kind: c.kind,
           }
         }
-      } else if (path.endsWith('/chat_send')) {
+      } else if ((path.endsWith('/chat_send') || path.endsWith('/chat_send_files'))) {
         const messages = messageMap.get(a.p_conversation)
         if (!messages.some((m) => m.id === a.p_id)) {
           const parent = messages.find((m) => m.id === a.p_reply)

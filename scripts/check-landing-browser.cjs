@@ -86,8 +86,8 @@ const {chromium}=require('playwright');
 
   assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product-demo');
   await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'How it works',exact:true}).click();
-  await page.waitForURL('**/#product-demo');
-  await page.locator('#product-demo').getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
+  await page.waitForURL('**/#how-it-works');
+  await page.locator('#how-it-works').getByRole('heading',{name:'How it works',exact:true}).waitFor();
   await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).click();
   await page.waitForURL('**/#product-demo');
 
