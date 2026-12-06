@@ -294,7 +294,7 @@ const assert = require('node:assert/strict')
     await page
       .getByLabel('Record link', { exact: true })
       .fill('https://vimbre.com/app/role-record?section=decision')
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await page.locator('.chat-messages')
       .getByText('Please review the handover @Bob Example please check this', { exact: true })
       .waitFor()
@@ -326,12 +326,12 @@ const assert = require('node:assert/strict')
       .getByRole('button', { name: 'Reply to Bob Example', exact: true })
       .click()
     await page.getByLabel('Message', { exact: true }).fill('Thank you')
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await page.locator('.chat-messages').getByText('Thank you', { exact: true }).waitFor()
     assert.equal(messageMap.get(cid).at(-1).reply_to, incoming.id)
     failAfterSave = true
     await page.getByLabel('Message', { exact: true }).fill('Safe retry')
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await page
       .getByRole('alert')
       .filter({ hasText: 'not confirmed as sent' })
@@ -340,7 +340,7 @@ const assert = require('node:assert/strict')
       await page.getByLabel('Message', { exact: true }).inputValue(),
       'Safe retry',
     )
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await page.locator('.chat-messages').getByText('Safe retry', { exact: true }).waitFor()
     assert.equal(
       messageMap.get(cid).filter((m) => m.body === 'Safe retry').length,
@@ -349,7 +349,7 @@ const assert = require('node:assert/strict')
     await page
       .getByLabel('Message', { exact: true })
       .fill('<img src=x onerror="window.chatXss=true">')
-    await page.getByRole('button', { name: 'Send', exact: true }).click()
+    await page.getByRole('button', { name: 'Send message', exact: true }).click()
     await page.locator('.chat-messages')
       .getByText('<img src=x onerror="window.chatXss=true">', { exact: true })
       .waitFor()
