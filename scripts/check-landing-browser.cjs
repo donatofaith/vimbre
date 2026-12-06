@@ -84,12 +84,12 @@ const {chromium}=require('playwright');
   await stage.locator('.hiw-scene[data-active="true"]').getByText('Ada is away from Monday').waitFor();
   assert.equal(await page.locator('#pricing .vp-plans article[data-popular="true"]').count(),1,'One recommended plan remains');
 
-  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product');
+  assert.equal(await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).getAttribute('href'),'/#product-demo');
   await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'How it works',exact:true}).click();
   await page.waitForURL('**/#product-demo');
   await page.locator('#product-demo').getByRole('heading',{name:'Test Vimbre at work',exact:true}).waitFor();
   await page.getByRole('navigation',{name:'Public'}).getByRole('link',{name:'Product',exact:true}).click();
-  await page.waitForURL('**/#product');
+  await page.waitForURL('**/#product-demo');
 
   const demo=page.locator('#product-demo');
   await page.getByRole('link',{name:'Try it below'}).click();
