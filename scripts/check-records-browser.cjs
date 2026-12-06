@@ -67,7 +67,7 @@ const assert = require('node:assert/strict');
     const faviconBytes = await favicon.body(); assert.equal(faviconBytes.readUInt32BE(16), 192); assert.equal(faviconBytes.readUInt32BE(20), 192);
     await page.goto('http://127.0.0.1:5173/'); await page.locator('#hero-title').waitFor();
     await page.locator('.rs-brand .vimbre-logo-full').waitFor();
-    assert.equal(await page.locator('link[rel="icon"]').getAttribute('href'), '/favicon-192.png');
+    assert.equal(await page.locator('link[rel="icon"][sizes="192x192"]').getAttribute('href'), '/icon-192.png');
     await page.waitForFunction(() => [...document.querySelectorAll('.rs-site img.vimbre-logo')].every(img => img.complete && img.naturalWidth > 0));
     for (const width of [320,360,390,430,640,768,820,834,1024,1180,1280,1366,1440,1920]) {
       await page.setViewportSize({width, height: 900});
