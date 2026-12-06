@@ -289,6 +289,7 @@ const assert = require('node:assert/strict')
     await page.getByLabel('Message',{exact:true}).pressSequentially('please check this')
     assert.equal(await page.getByRole('group',{name:'Mention a participant'}).count(),0)
     assert.equal(await page.locator('.chat-selected').count(),0)
+    await page.getByRole('button', { name: 'Message tools', exact: true }).click()
     await page.getByRole('button', { name: 'Link record', exact: true }).click()
     await page
       .getByLabel('Record link', { exact: true })

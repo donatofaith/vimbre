@@ -63,7 +63,7 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('#data-trust-title').count(),0,'The data block is removed');
   assert.equal(await page.locator('.vh-founder-editorial + .vh-trust-links .vh-button').count(),2,'Both calls to action follow the founder story');
   assert.equal(await page.locator('footer a[href="/privacy"]').count(),1,'The privacy policy remains linked in the footer');
-  assert.equal(await page.locator('.vh-enterprise').getByRole('link',{name:'Talk to our team'}).getAttribute('href'),'mailto:hello@vimbre.com?subject=Vimbre%20Enterprise');
+  assert.equal(await page.locator('.vp-enterprise').getByRole('link',{name:'Talk to our team'}).getAttribute('href'),'mailto:hello@vimbre.com?subject=Vimbre%20Enterprise');
   assert.equal(await page.locator('#pricing .vh-note').count(),3,'The pricing section only shows brief trial notes inside paid cards');
   assert.equal(await page.locator('#integrations + #product .vh-three .vh-card').count(),3,'All three scenario cards follow the tools strip');
   assert.equal(await page.locator('#product .vh-three .vh-card').first().getByText('Monday, 9am.',{exact:false}).count(),1);
