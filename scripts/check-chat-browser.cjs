@@ -300,13 +300,13 @@ const assert = require('node:assert/strict')
     const sent=page.getByRole('article',{name:'Message from Alice Test'}).first()
     assert.equal(await sent.locator('.chat-mention-inline').innerText(),'@Bob Example')
     assert.equal(await sent.locator('.chat-mentions').count(),0)
-    await sent.getByLabel('Message status',{exact:true}).filter({hasText:'Sent · Unread'}).waitFor()
+    await sent.locator('.chat-receipt').filter({hasText:'Sent'}).waitFor()
     conversations[0].members.find(p=>p.id===bob).last_read_seq=seq
     await page.reload()
-    await page.getByRole('article',{name:'Message from Alice Test'}).first().getByLabel('Message status',{exact:true}).filter({hasText:'Read by 1 of 2'}).waitFor()
+    await page.getByRole('article',{name:'Message from Alice Test'}).first().locator('.chat-receipt').filter({hasText:'Seen by 1 of 2'}).waitFor()
     conversations[0].members.find(p=>p.id===cara).last_read_seq=seq
     await page.reload()
-    await page.getByRole('article',{name:'Message from Alice Test'}).first().getByLabel('Message status',{exact:true}).filter({hasText:/^Read$/}).waitFor()
+    await page.getByRole('article',{name:'Message from Alice Test'}).first().locator('.chat-receipt').filter({hasText:/^Seen$/}).waitFor()
     const chatNav=page.getByRole('navigation',{name:'Workspace',exact:true}).getByRole('link',{name:'Chat',exact:true})
     assert.equal(await chatNav.evaluate(el=>el.nextElementSibling?.textContent.trim()),'Help and support')
     assert.equal(

@@ -15,7 +15,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
  else if(url.pathname.endsWith('/role_workspace')){try{body=roleFixture.handle(args)}catch(e){status=500;body={message:e.message}}}
       else if(url.pathname.endsWith('/token'))body={access_token:'myday-fixture-token',refresh_token:'refresh',token_type:'bearer',expires_in:3600,user};else if(url.pathname.endsWith('/user'))body=user;else if(url.pathname.endsWith('/profiles'))body=req.headers().accept?.includes('vnd.pgrst.object')?profile:[profile];else if(url.pathname.endsWith('/companies'))body=company;else if(url.pathname.endsWith('/company_active_member_count'))body=2;
  else if(url.pathname.endsWith('/myday_valid_recurrence'))body=true;
- else if(url.pathname.endsWith('/myday_daily'))body={day:args.p_day||'2026-10-22',today:'2026-10-22',timezone:'Africa/Lagos',show_review:Boolean(args.p_day),wrapup_enabled:true,recorded_at:null,priorities:[],decisions:[],done:[],waiting:[]};
+ else if(url.pathname.endsWith('/myday_daily'))body={day:args.p_day||'2026-10-22',today:'2026-10-22',timezone:'Africa/Lagos',show_review:Boolean(args.p_day),wrapup_enabled:true,recorded_at:null,priorities:[],decisions:[],done:args.p_day?[{id:base.id,title:'Share supplier notes',status:'done'}]:[],waiting:[]};
       else if(url.pathname.endsWith('/my_day_summary'))body={pending_drafts:2,completed_sections:['responsibility'],forwarding_address:'capture-fixture@example.invalid'};
  else if(url.pathname.endsWith('/myday_preferences')){if(args.p_save)pref={...pref,...args.p_save};body=pref}
  else if(url.pathname.endsWith('/myday_notes'))body={rows:notes,count:notes.length};

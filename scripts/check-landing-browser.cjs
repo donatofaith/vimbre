@@ -101,8 +101,10 @@ const {chromium}=require('playwright');
   assert.match(await demo.locator('.sample-messages').textContent(),/supplier has already confirmed it/);
   assert.equal(await demo.locator('.sample-after').isVisible(),false);
   await demo.getByRole('button',{name:'Extract this'}).click();
-  await demo.getByRole('heading',{name:'Handover draft'}).waitFor();
+  await demo.getByRole('heading',{name:'Result',exact:true}).waitFor();
   assert.equal(await demo.locator('[aria-live="polite"] .vgs-row').count(),3);
+  await demo.getByRole('button',{name:'Generate handover',exact:true}).click();
+  await demo.locator('.sample-handover pre').waitFor();
   assert.equal(await demo.getByRole('link',{name:'Start free'}).getAttribute('href'),'/signup');
   assert.equal(await demo.locator('.sample-grid + .sample-after').count(),1,'The actions sit below both demo panels');
   assert(await demo.locator('.sample-after').evaluate(actions=>{
