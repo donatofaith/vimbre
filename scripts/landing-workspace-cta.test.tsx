@@ -21,7 +21,7 @@ it('keeps login and free signup visible for unauthenticated visitors',()=>{
  expect(header.match(/>Log in</g)).toHaveLength(1)
  expect(header.match(/>Start free</g)).toHaveLength(1)
  expect(header).toContain('href="/login"')
- expect(html).toContain('href="/signup?plan=free"')
+ expect(html).toContain('href="/signup"')
  expect(html).toContain('Start 14-day trial')
  expect(html).toContain('14 days free · No card required')
  expect(html).toContain('Free plan, forever.')

@@ -112,7 +112,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
           </div>
           {!authenticated && <p className="vh-note">No credit card needed. Free for teams up to 3.</p>}
         </>}>
-          <p className="vh-eyebrow">AI WORK MANAGEMENT SOFTWARE</p>
+          <p className="vh-eyebrow">WORK CONTINUITY SOFTWARE</p>
           <h1 id="hero-title">Turn <span className="vh-hero-accent" key={heroWord}>{heroWord}</span> into tasks, decisions and handovers.</h1>
           <p className="vh-hero-copy">Keep decisions, owners and next steps clear, so work continues when someone is away or leaves.</p>
         </HeroGlassLayout>

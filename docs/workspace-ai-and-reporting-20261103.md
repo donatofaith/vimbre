@@ -6,7 +6,7 @@ Summaries: Week/month selectors use the saved timezone, exact completion dates a
 
 Stars: Monthly points, previous-period comparison, completed tasks and opted-in team rankings use month boundaries. Badge progress remains lifetime. Company mode, personal consent and team scope are preserved.
 
-Chat: Ask VimbreAI answers privately from server-selected accessible role records, own tasks and notes, assignments, approvals, handovers and own Stars. Source links come from the server allowlist. Another person's private tasks and notes are never included. Covers cannot search draft handover content. This is read-only and uses the existing allowance/billing gateway.
+Chat: Ask Vimbre AI answers privately from server-selected accessible role records, own tasks and notes, assignments, approvals, handovers and own Stars. Source links come from the server allowlist. Another person's private tasks and notes are never included. Covers cannot search draft handover content. This is read-only and uses the existing allowance/billing gateway.
 
 Signup: Individual, sole founder and company modes create isolated workspaces using the existing owner role. Individuals need no company name. A single-use random receipt issued by Auth lets a successful creation claim analytics without waiting for confirmation; only its hash is stored in the private claim table. The receipt grants no account or record access. Confirmed signup provides a fallback claim. Both share one atomic claim, so login, refresh and another device cannot duplicate the event. Existing accounts are not backfilled. With analytics consent the exact dataLayer object is `{event:'sign_up',method:'email'}`. No button/page-load event or account identifier is sent to analytics.
 

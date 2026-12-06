@@ -157,7 +157,7 @@ export function TaskPanel({
         )}
         <form className="auth-form md-task-edit-form" onSubmit={save} onInput={schedule} onChange={schedule}>
           <div className="md-task-fields">
-          <div className="md-task-ai-tools"><Button variant="secondary" disabled={busy||aiBusy} onClick={()=>void improve()}>{aiBusy?'Improving task…':'Use VimbreAI'}</Button></div>
+          <div className="md-task-ai-tools"><Button variant="secondary" disabled={busy||aiBusy} onClick={()=>void improve()}>{aiBusy?'Improving task…':'Use Vimbre AI'}</Button></div>
           {aiDraft&&<section className="md-task-ai-review"><h3>Suggested task</h3><strong>{aiDraft.title}</strong><p>{aiDraft.details}</p><p>{aiDraft.due_date?`Due ${aiDraft.due_date}`:'No due date'} · {aiDraft.priority} priority{aiDraft.time_needed_minutes?` · ${aiDraft.time_needed_minutes} minutes`:''} · {aiDraft.repeat==='none'?'Does not repeat':aiDraft.repeat}</p>{aiDraft.steps.length>0&&<ul>{aiDraft.steps.map((v,i)=><li key={i}>{v}</li>)}</ul>}<div className="form-actions"><Button onClick={applyDraft}>Use this draft</Button><Button variant="secondary" onClick={()=>setAiDraft(null)}>Discard</Button></div></section>}
           <Input
             autoFocus

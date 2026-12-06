@@ -2,6 +2,8 @@
 
 Authority: fresh build from the PRD dated 15 October 2026 and subsequent written decisions. No Bolt implementation is reused.
 
+Current billing decision (6 December 2026): paid plans have a 14-day free trial with no card required to start. A trial without a payment method ends without a charge. This supersedes the historical 3-day and card-required notes retained later in this file.
+
 ## Implemented
 
 Responsive foundation, approved glass/blur/brief motion, reduced motion, shared UI, protected routes and typed Supabase integration. Signup creates a company/HR Admin. Login/logout, confirmation/resend countdown, password visibility, recovery and company settings are connected. The live development URL is https://vimbre.vercel.app; vercel.json supports direct SPA routes.

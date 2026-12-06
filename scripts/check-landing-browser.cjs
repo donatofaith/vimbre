@@ -22,7 +22,7 @@ const {chromium}=require('playwright');
   const heading=page.getByRole('heading',{name:'Turn conversations into tasks, decisions and Handovers.'});
   await heading.waitFor();
   assert.equal(await page.locator('h1').count(),1);
-  assert.equal(await page.title(),'Vimbre | AI Work Management Software');
+  assert.equal(await page.title(),'Vimbre | Work Continuity Software');
   assert.equal(await page.getByRole('link',{name:'Log in',exact:true}).first().getAttribute('href'),'/login');
   assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Start free',exact:true}).getAttribute('href'),'/signup');
   assert.equal(await page.locator('.story-scene').count(),0,'Unapproved illustrated story is absent');

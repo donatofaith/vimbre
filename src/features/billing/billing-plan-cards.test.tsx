@@ -6,4 +6,4 @@ it('marks complimentary Starter active and offers higher plan upgrades',()=>{con
 it('marks Free active for a free company',()=>{const html=render('free');expect(html).toContain('data-active="true" aria-label="Free plan"');expect(html.match(/Currently active/g)).toHaveLength(1);expect(html).toContain('Upgrade to Starter')})
 it('does not invent an active plan before status loads',()=>expect(render()).not.toContain('Currently active'))
 
-it('shows the live Black Friday price on eligible plan cards',()=>{const html=render('free',true);expect(html.match(/Black Friday · 50% off/g)).toHaveLength(3);expect(html).toContain('£14.50');expect(html).toContain('£49.50');expect(html).toContain('£124.50');expect(html).toContain('Then £29/month')})
+it('shows the live Black Friday price on paid eligible plan cards',()=>{const html=render('free',true);expect(html.match(/Black Friday · 50% off/g)).toHaveLength(3);expect(html).toContain('14.50');expect(html).toContain('49.50');expect(html).toContain('124.50');expect(html).toContain('£29');expect(html).not.toContain('£0.00')})

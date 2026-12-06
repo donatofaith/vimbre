@@ -107,7 +107,7 @@ function WorkspaceLayout() {
   const active = navigation.find(item => pathname === item.path || item.path === '/app/handovers' && pathname.startsWith(item.path+'/'))
 
   const pageName =
-    askingVimbre ? 'Ask VimbreAI' : active?.label === 'Handovers'
+    askingVimbre ? 'Ask Vimbre AI' : active?.label === 'Handovers'
       ? 'Handovers'
       : pathname === '/app/chat' ? 'Chat' : active?.label ?? 'Workspace'
 
@@ -198,7 +198,7 @@ function WorkspaceLayout() {
             {item.path === '/app/capture' && (
               <Link to="/app/chat?ask=vimbre" className={askingVimbre ? 'active' : undefined} aria-current={askingVimbre ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" /></svg>
-                <span>Ask VimbreAI</span>
+                <span>Ask Vimbre AI</span>
               </Link>
             )}
             </Fragment>

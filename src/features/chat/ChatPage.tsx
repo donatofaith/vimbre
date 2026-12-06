@@ -135,7 +135,7 @@ export function ChatPage() {
       <h1 className="sr-only" tabIndex={-1}>Messages</h1>
       <div className="chat-workspace" data-conversation={Boolean(selected)||asking}>
         <aside className="chat-list" aria-label="Conversations"><div className="chat-list-toolbar"><h2>Conversations</h2>{<button className="button button-secondary chat-new" aria-label="New chat" title="New chat" onClick={()=>setCreating(true)}><span aria-hidden="true">+</span></button>}</div>
-          <button className="chat-ask-entry"onClick={()=>{setParams({ask:'vimbre'});setCreating(false)}}aria-current={asking?'page':undefined}><svg viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></svg>Ask VimbreAI</button>
+          <button className="chat-ask-entry"onClick={()=>{setParams({ask:'vimbre'});setCreating(false)}}aria-current={asking?'page':undefined}><svg viewBox="0 0 24 24"fill="none"stroke="currentColor"strokeWidth="1.7"aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></svg>Ask Vimbre AI</button>
           <label className="chat-search">
             Find a conversation
             <input

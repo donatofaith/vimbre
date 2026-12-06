@@ -4,7 +4,7 @@ Owner approved the sandbox release. Migration `20261028103031_stripe_billing_san
 
 # Stripe billing setup — 28 October 2026
 
-The client approved a **3-day free trial**, with **no card required at signup**. Do not replace this with a 7/14/30-day default or restart it when Checkout is retried.
+Current owner decision (6 December 2026): Starter, Growth and Business have a **14-day free trial**, with **no card required to start**. A trial without a payment method ends without a charge. Do not restart it when Checkout is retried. This supersedes the historical 3-day implementation notes below.
 
 ## Current environment
 - Live merchant: Vimbre Ltd, `acct_1UUpbY4AwSci2kG6`. Live prices, subscriptions and entitlements remain unchanged.
