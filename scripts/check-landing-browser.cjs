@@ -43,7 +43,7 @@ const {chromium}=require('playwright');
    stage.getBoundingClientRect().left-document.querySelector('.vh-hero-copy-block').getBoundingClientRect().right>=64),
    'The desktop stage has a visible gutter from the hero copy');
   assert.match(await page.locator('.vgs-why-text').textContent(),/client signed off the deliverables/);
-  assert.equal(await page.locator('.vh-hero .vh-note').textContent(),'No credit card required, start free');
+  assert.equal(await page.locator('.vh-hero .vh-note').textContent(),'No credit card needed. Free for teams up to 3.');
   assert.equal((html.match(/Keep the agreed retainer/g)||[]).length,1,'The Agencies decision appears once in prerendered HTML');
   assert.match(html,/rel="preload" as="image"[^>]*hero-agencies/);
   assert.equal(await page.locator('.vh-integration-set:first-child .vc-source-logo').count(),6,'Six supported built-in providers have coloured logos');

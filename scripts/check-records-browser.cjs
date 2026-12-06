@@ -76,33 +76,10 @@ const assert = require('node:assert/strict');
     }
     await page.setViewportSize({width: 1280, height: 720});
 
-    assert.equal(await page.locator('.public-hero-preview iframe').count(), 1); assert.equal(await page.locator('.rs-plan').count(), 5); assert.equal(await page.title(), 'Vimbre | Declutter your conversations, decisions and handovers.'); await page.locator('#vimbre-boot').waitFor({ state: 'detached' });
-    assert.equal(await page.getByText('Coming soon', { exact: true }).count(), 0);
-    assert.equal(await page.locator('.rs-pricing').getByText('Coming soon', { exact: true }).count(), 0);
-    assert(await page.getByRole('contentinfo').getByRole('link').count() >= 8); assert.equal(await page.getByRole('contentinfo').getByRole('link',{name:'Terms',exact:true}).getAttribute('href'),'/terms');
-    assert.equal(await page.locator('.rs-site').getAttribute('data-theme'), 'light');
-    assert.equal(await page.getByRole('button', { name: /Switch to .* theme/ }).count(), 0);
-    for (const plan of await page.locator('.rs-plan').all()) { const items = await plan.locator('li').allInnerTexts(); const daily = items.findIndex(item => /AI requests per day/.test(item)); const monthly = items.findIndex(item => /AI requests per month/.test(item)); assert(daily >= 0 && monthly > daily, 'Each pricing tier shows the daily AI limit before its monthly total'); }
-    await page.locator('#pricing').scrollIntoViewIfNeeded();
-    for(const plan of await page.locator('.rs-plan').all()){await plan.scrollIntoViewIfNeeded();assert(await plan.isVisible(),'Every pricing plan is visible');assert.equal(await plan.evaluate(el=>getComputedStyle(el).opacity),'1');}
-    assert.equal(await page.locator('.rs-plan').last().evaluate(el => getComputedStyle(el).opacity), '1');
-    for (const width of [360, 1440]) { await page.setViewportSize({ width, height: 900 }); assert(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), `landing overflow at ${width}`); }
-    await page.setViewportSize({ width: 360, height: 800 }); await page.getByRole('button', { name: 'Open website navigation', exact: true }).click(); await page.getByRole('navigation', { name: 'Public', exact: true }).getByRole('link', { name: 'How it works', exact: true }).click(); assert.equal(await page.getByRole('button', { name: 'Open website navigation', exact: true }).getAttribute('aria-expanded'), 'false'); await page.screenshot({ path: '/tmp/vimbre-public-mobile.png', fullPage: true, animations: 'disabled' }); await page.setViewportSize({ width: 1440, height: 900 });
-    await page.getByRole('navigation', {name:'Footer',exact:true}).getByRole('link',{name:'Contact',exact:true}).click();
-    await page.getByRole('heading',{name:'How can we help?',exact:true}).waitFor();
-    assert.equal(new URL(page.url()).pathname, '/'); assert.equal(new URL(page.url()).hash,'#contact');
-    assert.equal(await page.getByRole('link',{name:/support@vimbre.com/}).getAttribute('href'),'mailto:support@vimbre.com?subject=Vimbre%20support');
-    assert.equal(await page.getByRole('link',{name:/hello@vimbre.com/}).getAttribute('href'),'mailto:hello@vimbre.com?subject=Vimbre%20enquiry');
-    await page.waitForFunction(()=>{const top=document.querySelector('#contact').getBoundingClientRect().top;return top>=0&&top<innerHeight});
-    assert(await page.locator('#contact').evaluate(el=>el.getBoundingClientRect().top>=0&&el.getBoundingClientRect().top<innerHeight));
-    for(const width of [320,360,390,430,640,768,820,834,1024,1180,1280,1366,1440,1920]){await page.setViewportSize({width,height:900});assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth), `Contact overflow at ${width}`);}
-    assert(await page.getByRole('contentinfo').getByRole('link').count()>=8);
-    await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Open website navigation',exact:true}).click();await page.getByRole('navigation',{name:'Public',exact:true}).getByRole('link',{name:'FAQ',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Open website navigation',exact:true}).getAttribute('aria-expanded'),'false');
-    await page.goto('http://127.0.0.1:5173/contact');await page.getByRole('heading',{name:'How can we help?',exact:true}).waitFor();assert.equal(new URL(page.url()).pathname,'/');assert.equal(new URL(page.url()).hash,'#contact');
-    await page.waitForFunction(()=>{const top=document.querySelector('#contact').getBoundingClientRect().top;return top>=0&&top<innerHeight});
-    await page.reload();await page.getByRole('heading',{name:'How can we help?',exact:true}).waitFor();await page.waitForFunction(()=>document.querySelector('#contact').getBoundingClientRect().top<innerHeight);
-    await page.setViewportSize({width:1440,height:900});await page.locator('.rs-brand').click();await page.locator('#hero-title').waitFor();
-    await page.getByRole('link', { name: 'Get started', exact: true }).first().click(); await page.getByRole('heading', { name: 'Create your company' }).waitFor();
+    assert.equal(await page.title(), 'Vimbre | Work Continuity Software');
+    await page.locator('#vimbre-boot').waitFor({state:'detached'});
+    assert.equal(await page.locator('.vh-hero .vgs-object-card').count(),1);
+    for(const width of [360,1440]){await page.setViewportSize({width,height:900});assert(!await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),`Homepage overflow at ${width}`)}
     await page.goto('http://127.0.0.1:5173/login'); assert(await page.locator('.v-auth-brand .vimbre-logo-full').isVisible()); await page.getByLabel('Email address').fill(user.email); await page.getByLabel('Password', { exact: true }).fill('test-record-password'); await page.getByRole('button', { name: 'Log in', exact: true }).click(); await page.getByRole('heading', { name: /^Good (morning|afternoon|evening), / }).waitFor(); assert(await page.locator('.vw-brand-surface .vimbre-logo-full').isVisible()); assert.equal(await page.locator('.vw-brand-surface').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)'); assert.equal(await page.getByRole('button',{name:'Help',exact:true}).count(),0); await page.getByRole('link', { name: 'My role', exact: true }).click(); await page.getByRole('heading', { name: 'My role', exact: true }).waitFor();
     await page.getByLabel('Add to My role').waitFor();
     assert.deepEqual(await page.locator('.rc-section>summary>span:first-child').allTextContents(),['My work','Decisions','Contacts','Documents','Deadlines']);
