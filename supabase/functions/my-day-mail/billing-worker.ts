@@ -15,9 +15,9 @@ export function trialMail(job:BillingTrialJob):Mail {
  if(!Number.isFinite(job.amount)||job.amount<=0||Number.isNaN(Date.parse(job.trial_ends_at)))throw Error('Invalid billing reminder data')
  const plan=safePlan(job.plan),name=safeName(job.name),ending=job.kind==='ending'
  const interval=job.interval==='year'?'year':'month'
- const cyber=interval==='month'&&job.campaign===CAMPAIGN
- const black=interval==='month'&&job.campaign==='black-friday-2026'
- const december=interval==='month'&&job.campaign==='late-december-2026'
+ const cyber=job.campaign===CAMPAIGN
+ const black=job.campaign==='black-friday-2026'
+ const december=job.campaign==='late-december-2026'
  const campaign=cyber||black||december
  const label=december?'Christmas offer':black?'Black Friday':'Cyber Monday'
  const regular=money(job.amount),discounted=money(Math.round(job.amount*50)/100),billingUnit=interval==='year'?'year':'month'
@@ -31,7 +31,7 @@ export function trialMail(job:BillingTrialJob):Mail {
   ?'Your '+plan+' trial ends on '+date+' at '+hour+' UK time.'
   :'Your 14-day '+plan+' trial is now active. It ends on '+date+' at '+hour+' UK time.'
  const charge=campaign
-  ?'At the end of your trial, your first monthly payment will be '+discounted+' (50% off '+regular+'). Your plan will then renew at '+regular+' per month. Applicable taxes may be added.'
+  ?'At the end of your trial, your first '+billingUnit+' payment will be '+discounted+' (50% off '+regular+'). Your plan will then renew at '+regular+' per '+billingUnit+'. Applicable taxes may be added.'
   :'Following your trial, your plan renews at '+regular+' per '+billingUnit+', plus any applicable tax.'
  const next=ending
   ?'Please ensure a valid payment method is on file before your trial ends. You can review or update your billing details using the button below.'
@@ -58,7 +58,7 @@ export function trialMail(job:BillingTrialJob):Mail {
  '<div style="margin-top:32px;font-size:12px;font-weight:bold;letter-spacing:1.4px;color:#2563eb;text-transform:uppercase">YOUR SUBSCRIPTION</div>'+
  '<h1 style="font-size:26px;line-height:1.24;letter-spacing:-.6px;color:#0b1424;margin:14px 0 24px">'+htmlEscape(heading)+'</h1>'+
  line('Hello '+name+',')+line(intro)+
- (campaign?'<div style="border-radius:10px;background:#eff6ff;border:1px solid #cfe0ff;padding:18px;margin:12px 0 24px"><div style="font-size:13px;font-weight:bold;color:#1d4ed8">'+label.toUpperCase()+' · 50% OFF</div><div style="font-size:25px;font-weight:bold;color:#0b1424;margin-top:8px">'+htmlEscape(discounted)+' <span style="font-size:14px;font-weight:normal;color:#64748b">first paid month</span></div><div style="font-size:13px;color:#44566f;margin-top:8px">Usual price '+htmlEscape(regular)+' / month · automatic discount</div></div>':'')+
+ (campaign?'<div style="border-radius:10px;background:#eff6ff;border:1px solid #cfe0ff;padding:18px;margin:12px 0 24px"><div style="font-size:13px;font-weight:bold;color:#1d4ed8">'+label.toUpperCase()+' · 50% OFF</div><div style="font-size:25px;font-weight:bold;color:#0b1424;margin-top:8px">'+htmlEscape(discounted)+' <span style="font-size:14px;font-weight:normal;color:#64748b">first paid '+billingUnit+'</span></div><div style="font-size:13px;color:#44566f;margin-top:8px">Usual price '+htmlEscape(regular)+' / '+billingUnit+' · automatic discount</div></div>':'')+
  line(charge)+line(next)+line(cancellation)+
  '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:25px 0"><tr><td bgcolor="#2563eb" style="border-radius:9px"><a href="'+BILLING+'" style="display:inline-block;padding:15px 22px;color:#fff;text-decoration:none;font-size:15px;font-weight:bold">Manage your subscription</a></td></tr></table>'+
  '<p style="color:#53657d;font-size:13px;line-height:1.7;margin:0 0 25px">Questions about billing? <a href="mailto:support@vimbre.com" style="color:#2563eb;text-decoration:underline">Contact Vimbre Support</a>.</p>'+
