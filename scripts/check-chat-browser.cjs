@@ -319,6 +319,7 @@ const assert = require('node:assert/strict')
     messageMap.get(cid).push(incoming)
     await page.evaluate(() => window.dispatchEvent(new Event('focus')))
     await page.locator('.chat-messages').getByText('I will review it today', { exact: true }).waitFor()
+    await page.getByRole('article', { name: 'Message from Bob Example' }).locator('.chat-bubble').click()
     await page
       .getByRole('article', { name: 'Message from Bob Example' })
       .getByRole('button', { name: 'Reply to Bob Example', exact: true })
