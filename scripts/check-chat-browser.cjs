@@ -413,7 +413,7 @@ const assert = require('node:assert/strict')
     }
     await page.setViewportSize({ width: 390, height: 844 })
     await page.getByRole('button', { name: 'Back to conversations', exact: true }).click()
-    await page.getByRole('button', { name: /Team chat/ }).click()
+    await page.getByRole('button', { name: /Team chat Can you check the/ }).click()
     await page.getByLabel('Message', { exact: true }).waitFor()
     denied = true
     await page.evaluate(() => window.dispatchEvent(new Event('focus')))
