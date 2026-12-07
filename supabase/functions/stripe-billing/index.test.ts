@@ -165,7 +165,7 @@ describe('December offer checkout',()=>{
   vi.setSystemTime(new Date('2026-12-07T12:00:00Z'));checkoutFixture()
   mocks.price.mockResolvedValue({livemode:true,unit_amount:34800,currency:'gbp',recurring:{interval:'year',interval_count:1}})
   expect((await checkout('starter','year')).status).toBe(200)
-  expect(mocks.createCheckout.mock.calls[0][0]).toMatchObject({discounts:[{coupon:'vimbre_late_december_2026_live'}],metadata:{billing_interval:'year',offer:'late-december-2026-year'},subscription_data:{metadata:{campaign:'late-december-2026'}}})
+  expect(mocks.createCheckout.mock.calls[0][0]).toMatchObject({discounts:[{coupon:'vimbre_late_december_2026_live'}],metadata:{billing_interval:'year',offer:'late-december-2026-trial-year'},subscription_data:{metadata:{campaign:'late-december-2026'}}})
  })
  it('stops offering the coupon at midnight on 1 January',async()=>{
   vi.setSystemTime(new Date('2027-01-01T00:00:00Z'));checkoutFixture()
