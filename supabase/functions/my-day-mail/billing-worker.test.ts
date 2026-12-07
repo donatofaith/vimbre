@@ -30,7 +30,7 @@ describe('trial confirmation and reminder emails',()=>{
   expect(reminder.body).toContain('ensure a valid payment method')
   expect(trialMail(base).html).toContain('CYBER MONDAY')
  })
- it('names the Christmas offer in confirmation and reminder, with the first paid month discounted',()=>{
+ it('names the Christmas offer in confirmation and reminder, with the first billing period discounted',()=>{
   const started=trialMail({...base,campaign:'late-december-2026'})
   const ending=trialMail({...base,campaign:'late-december-2026',kind:'ending'})
   expect(started.title).toContain('Christmas offer')
@@ -38,7 +38,8 @@ describe('trial confirmation and reminder emails',()=>{
   expect(started.body).toContain('£14.50')
   expect(started.body).toContain('renew at £29.00 per month')
   expect(ending.body).toContain('Christmas offer discount')
-  expect(trialMail({...base,campaign:'late-december-2026',interval:'year',amount:348}).body).not.toContain('50%')
+  expect(trialMail({...base,campaign:'late-december-2026',interval:'year',amount:348}).body).toContain('50% off £348.00')
+  expect(trialMail({...base,campaign:'late-december-2026',interval:'year',amount:348}).body).toContain('renew at £348.00 per year')
  })
  it('sends the Black Friday confirmation to the claimed address once',async()=>{
   const states:string[]=[]
