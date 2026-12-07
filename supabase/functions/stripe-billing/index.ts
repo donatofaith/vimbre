@@ -127,7 +127,7 @@ return async(req:Request)=>{
    if(subscriptions.has_more||subscriptions.data.some(s=>!['canceled','incomplete_expired'].includes(s.status)))return Response.json({error:'A subscription already exists. Use Manage billing.'},{status:409,headers})
    const existing=await stripe.checkout.sessions.list({customer:customerId,status:'open',limit:100})
    const startsFreeTrial=!sandbox&&!account.trial_consumed
-   const december=interval==='month'?decemberCheckoutEligibility({sandbox,plan:input.plan,now:Date.now()}):null
+   const december=decemberCheckoutEligibility({sandbox,plan:input.plan,interval,now:Date.now()})
    const campaign=december
    const offer=(campaign?campaign.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1')+(interval==='year'?'-year':'')
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
