@@ -606,7 +606,12 @@ function ConversationPanel({
           !Array.isArray(data.messages)
         ) {
           setError('This conversation could not be opened.')
-          // Preserve loaded messages during a transient refresh failure.
+          if (error && (/not available|forbidden|not authorized|permission denied/i.test(error.message) || error.code === '42501')) {
+            // Access can be revoked while a conversation is open. Do not leave
+            // its previous messages or composer visible after a denial.
+            setResult(null)
+          }
+          // Preserve loaded messages only during a transient refresh failure.
           return
         }
         const detail = data as unknown as ChatDetail
