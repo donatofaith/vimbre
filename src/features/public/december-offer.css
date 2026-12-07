@@ -1,0 +1,24 @@
+.christmas-bar{position:sticky;top:0;z-index:31;overflow:hidden;color:#fff;background:linear-gradient(110deg,#071f1a 0%,#0b3328 52%,#112b3f 100%);box-shadow:0 2px 14px rgba(4,24,20,.2)}
+.christmas-bar::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 8% 20%,rgba(255,216,117,.22) 0 1px,transparent 2px),radial-gradient(circle at 28% 75%,rgba(255,255,255,.18) 0 1px,transparent 2px),radial-gradient(circle at 72% 26%,rgba(255,216,117,.18) 0 1px,transparent 2px),radial-gradient(circle at 92% 72%,rgba(255,255,255,.2) 0 1px,transparent 2px);background-size:150px 46px}
+.christmas-bar-inner{position:relative;width:min(1200px,calc(100% - 32px));min-height:48px;margin:auto;display:flex;align-items:center;gap:12px}
+.christmas-tag{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(255,225,148,.48);border-radius:999px;background:rgba(255,255,255,.09);color:#ffe49b;font-size:10px;font-weight:850;letter-spacing:.08em;white-space:nowrap}
+.christmas-tag::before{content:"✦";font-size:12px;animation:christmas-glow 2.6s ease-in-out infinite}
+.christmas-ticker{overflow:hidden;flex:1 1 0;min-width:0;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent)}
+.christmas-ticker-track{display:flex;width:max-content;align-items:center;animation:christmas-marquee 32s linear infinite}
+.christmas-ticker-set{display:flex;flex:none;align-items:center;gap:18px;padding-right:18px;white-space:nowrap;color:#edf8f4;font-size:12px;letter-spacing:.015em}
+.christmas-ticker-set strong{color:#ffe49b;font-size:13px;font-weight:850}
+.christmas-ticker-dot{color:#e5534b;font-size:13px}
+.christmas-link{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:7px 12px;border-radius:7px;background:#fff;color:#12382d!important;text-decoration:none!important;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.christmas-link:hover{background:#ffe49b;color:#12382d!important}
+.christmas-dismiss{flex:none;min-width:36px;min-height:40px;border:0;border-radius:6px;background:transparent;color:#fff;font-size:22px;cursor:pointer}
+.christmas-dismiss:hover{background:rgba(255,255,255,.12)}
+.christmas-workspace{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;padding:14px 16px;border:1px solid #b8d8cb;border-radius:12px;color:#10372d;background:linear-gradient(120deg,#f0faf6,#fffaf0);font-size:13px;line-height:1.5;box-shadow:0 6px 20px rgba(18,70,55,.06)}
+.christmas-workspace>div:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.christmas-workspace strong{font-size:14px;font-weight:800}.christmas-workspace strong::before{content:"✦";margin-right:7px;color:#c89a31}.christmas-actions{display:flex;align-items:center;gap:8px;flex:none}
+.christmas-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border-radius:8px;background:#17624e;color:#fff!important;text-decoration:none!important;font-weight:750;white-space:nowrap}.christmas-actions a:hover{background:#104b3c}
+.christmas-actions button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid #b8d8cb;border-radius:8px;background:#fff;color:#10372d;font-size:22px;cursor:pointer}
+@keyframes christmas-marquee{to{transform:translateX(-50%)}}@keyframes christmas-glow{50%{opacity:.55;transform:scale(.78)}}
+.christmas-bar:hover .christmas-ticker-track,.christmas-bar:focus-within .christmas-ticker-track{animation-play-state:paused}.christmas-bar + .rs-header{top:48px}.rs-site:has(> .christmas-bar) [id]{scroll-margin-top:148px}html:has(.christmas-bar){scroll-padding-top:148px}
+@media(max-width:680px){.christmas-bar-inner{width:calc(100% - 16px);min-height:52px;gap:7px}.christmas-tag{padding:6px 8px;font-size:9px}.christmas-ticker-track{animation-duration:25s}.christmas-ticker-set{gap:12px;padding-right:12px}.christmas-link{min-height:36px;padding:6px 8px;font-size:11px}.christmas-dismiss{min-width:28px;padding:3px}.christmas-bar + .rs-header{top:52px}.rs-site:has(> .christmas-bar) [id]{scroll-margin-top:140px}html:has(.christmas-bar){scroll-padding-top:140px}}
+@media(max-width:530px){.christmas-workspace{flex-direction:column;align-items:stretch}.christmas-actions{align-self:flex-start}}
+@media(prefers-reduced-motion:reduce){.christmas-ticker-track,.christmas-tag::before{animation:none!important}.christmas-ticker-set:not(:first-child){display:none}.christmas-bar *{transition:none!important}}

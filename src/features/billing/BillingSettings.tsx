@@ -7,9 +7,9 @@ import {supabase} from '../../lib/supabase'
 import {useAuth} from '../auth/AuthProvider'
 import {Button} from '../../components/ui/Button'
 import './billing.css'
-type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:string|null;subscription_id:string|null;customer_id:string|null;members:number;price_id:string|null;cancel_at_period_end:boolean;has_payment_method:boolean;checked_at?:string;trial_consumed?:boolean;trial_days?:number;trial_requires_card?:boolean;black_friday?:{available_now:boolean;configured:boolean};december_offer?:{available_now:boolean;configured:boolean}}
+type Billing={ready:boolean;status:string;trial_ends_at:string;period_ends_at:string|null;subscription_id:string|null;customer_id:string|null;members:number;price_id:string|null;cancel_at_period_end:boolean;has_payment_method:boolean;checked_at?:string;trial_consumed?:boolean;trial_days?:number;trial_requires_card?:boolean;december_offer?:{available_now:boolean;configured:boolean}}
 const choices=[{key:'starter',name:'Starter',sandbox:{month:'price_1UZdwT37hPqNQsXzKXwxDQvr',year:'price_1Ui3Jl37hPqNQsXzcJZ8krXc'},live:{month:'price_1UVUXb4AwSci2kG6vvor5nsm',year:'price_1Ui3Rv4AwSci2kG6edz7DyMU'},amount:29,seats:10},{key:'growth',name:'Growth',sandbox:{month:'price_1UZdwU37hPqNQsXzzeLVv51e',year:'price_1Ui3Jy37hPqNQsXzwnNa6mqO'},live:{month:'price_1UVUXg4AwSci2kG6AX2jfzEK',year:'price_1Ui3S44AwSci2kG6pvtzH6YK'},amount:99,seats:50},{key:'business',name:'Business',sandbox:{month:'price_1UZdwY37hPqNQsXzPihmSZKI',year:'price_1Ui3K337hPqNQsXz6UULPYTL'},live:{month:'price_1UVUXm4AwSci2kG6lxKPqCNa',year:'price_1Ui3Rh4AwSci2kG6lSfPdcdG'},amount:249,seats:250}]
-async function call(operation:string,plan?:string,interval?:BillingInterval){const params=new URLSearchParams(window.location.search);const sandbox=params.get('billing')==='sandbox';const sandboxCampaign=sandbox&&params.get('campaign')==='black-friday-2026'?'black-friday-2026':undefined;const r=await supabase.functions.invoke('stripe-billing'+(sandbox?'/sandbox':''),{body:{operation,plan,interval,...(sandboxCampaign?{sandbox_campaign:sandboxCampaign}:{})}});if(r.error){let text='Billing could not be loaded. Please try again.';try{const body=await r.error.context?.json();if(typeof body?.error==='string')text=body.error}catch{}throw Error(text)}return r.data as Billing&{url?:string}}
+async function call(operation:string,plan?:string,interval?:BillingInterval){const sandbox=new URLSearchParams(window.location.search).get('billing')==='sandbox';const r=await supabase.functions.invoke('stripe-billing'+(sandbox?'/sandbox':''),{body:{operation,plan,interval}});if(r.error){let text='Billing could not be loaded. Please try again.';try{const body=await r.error.context?.json();if(typeof body?.error==='string')text=body.error}catch{}throw Error(text)}return r.data as Billing&{url?:string}}
 export function BillingSettings(){
  const access=useBillingAccess()
  const [params,setParams]=useSearchParams()
@@ -40,7 +40,7 @@ export function BillingSettings(){
  const review=choices.find(plan=>plan.key===pending?.plan);const reviewAmount=review?(pending?.interval==='year'?review.amount*12:review.amount):0;const reviewUnit=pending?.interval==='year'?'year':'month'
  const trialOffer=sandbox?trialEnd-now>=48*60*60*1000:trialAvailable
  const trialReady=sandbox||!trialOffer||(data?.trial_days===14&&data.trial_requires_card===false)
- const offerLabel=data?.december_offer?.available_now?'December offer':!sandbox&&data?.black_friday?.available_now?'Black Friday':undefined
+ const offerLabel=data?.december_offer?.available_now?'Christmas offer':undefined
  const blackOffer=Boolean(offerLabel&&pending?.operation==='checkout'&&pending.interval==='month')
  return <div className="billing-page">
   {(!comparing||!signup)&&<Link className="button button-secondary return-button" to={comparing?backToBilling:'/app/settings'} onClick={()=>setPending(null)}><span aria-hidden="true">←</span>{comparing?'Back to billing':'Back to settings'}</Link>}

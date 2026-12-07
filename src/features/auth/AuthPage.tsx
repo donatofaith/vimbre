@@ -4,7 +4,6 @@ import {trackLogin} from '../../lib/analytics'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
 import {billingReturnPath,billingSignupCallback,appendCampaignParams,signupSuccessPath} from '../billing/return-path'
 import { myDayReturnPath } from './return-path'
-import {browserCyberPreview} from '../public/cyber-campaign'
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
@@ -608,10 +607,10 @@ export function AuthPage({ mode }: { mode: Mode }) {
         {mode === 'login' ? (
           <>
             <span>New to Vimbre?</span>
-            <Link to={browserCyberPreview(location.search)?"/signup?cyber_preview=1":"/signup"}>Create an account</Link>
+            <Link to="/signup">Create an account</Link>
           </>
         ) : (
-          <Link to={browserCyberPreview(location.search)?"/login?cyber_preview=1":"/login"}>Back to login</Link>
+          <Link to="/login">Back to login</Link>
         )}
       </nav>
     </AccountLayout>

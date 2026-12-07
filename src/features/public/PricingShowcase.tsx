@@ -1,9 +1,6 @@
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
 import {plans} from './landing-content'
-import {useCampaignDisplay} from './use-black-friday'
-import {blackDiscountable} from './black-friday-campaign'
-import {discountable,discountedPrice} from './cyber-campaign'
 import {decemberOfferActive} from './december-offer'
 import {signupUrl,trackMarketing} from './marketing-analytics'
 import './pricing-showcase.css'
@@ -25,7 +22,6 @@ function PlanIcon({plan}:{plan:string}){
 
 export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
  const [interval,setInterval]=useState<BillingInterval>('month')
- const {selected:campaign}=useCampaignDisplay()
  const paidPlans=plans.filter(plan=>plan.name!=='Enterprise')
  const destination=(plan:string,amount:number|null)=>{
   const key=plan.toLowerCase()
@@ -45,8 +41,8 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
     const key=plan.name.toLowerCase()
     const yearly=(plan.amount??0)*12
     const amount=interval==='year'?yearly:plan.amount
-    const eligible=interval==='month'&&plan.amount!==null&&(decemberOfferActive()&&discountable(plan.name)||campaign!==null&&(campaign==='black'?blackDiscountable(plan.name):discountable(plan.name)))
-    const shown=eligible&&plan.amount!==null?discountedPrice(plan.amount):amount
+    const eligible=interval==='month'&&plan.amount!==null&&decemberOfferActive()&&['Starter','Growth','Business'].includes(plan.name)
+    const shown=eligible&&plan.amount!==null?plan.amount/2:amount
     return <article className="vp-plan" data-popular={plan.name==='Starter'} id={'plan-'+key} key={plan.name}>
      {plan.name==='Starter'&&<span className="vp-popular">Most popular</span>}
      <span className="vp-icon"><PlanIcon plan={key}/></span>
