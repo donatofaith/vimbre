@@ -395,7 +395,7 @@ const assert = require('node:assert/strict')
     for (const width of [320,360,390,430,640,768,820,834,1024,1180,1280,1366,1440,1920]) {
       await page.setViewportSize({ width, height: 950 })
       await page.getByLabel('Message', { exact: true }).waitFor()
-      assert(await page.locator('.vw-topbar .chat-launcher').isVisible())
+      assert(await page.locator('.vw-topbar a.chat-launcher[href="/app/chat"]').isVisible())
       assert(
         !(await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth,
