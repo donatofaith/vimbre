@@ -45,8 +45,8 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
     const shown=eligible&&plan.amount!==null?amount!/2:amount
     return <article className="vp-plan" data-popular={plan.name==='Starter'} id={'plan-'+key} key={plan.name}>
      {plan.name==='Starter'&&<span className="vp-popular">Most popular</span>}
-     {eligible&&<span className="vp-seasonal-badge" aria-label="Christmas offer"><span aria-hidden="true">🎁</span><span>Christmas<br/>Offer</span></span>}
      <span className="vp-icon"><PlanIcon plan={key}/></span>
+     {eligible&&<span className="vp-seasonal-badge" aria-label="Christmas offer"><span aria-hidden="true">🎁</span><span>Christmas Offer</span></span>}
      <h3>{plan.name}</h3>
      <p className="vp-size">{plan.size}</p>
      <div className="vp-price">
