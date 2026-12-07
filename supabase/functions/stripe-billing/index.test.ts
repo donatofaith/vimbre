@@ -16,6 +16,7 @@ let cyberEnabled=false
 let blackEnabled=false
 beforeEach(async()=>{
  vi.resetModules();vi.clearAllMocks();cyberEnabled=false;blackEnabled=false
+ vi.useFakeTimers();vi.setSystemTime(new Date('2026-12-02T12:00:00Z'))
  vi.stubGlobal('Deno',{env:{get:(name:string)=>name==='STRIPE_LIVE_SECRET_KEY'?'rk_live_fixture':name==='CYBER_MONDAY_ENABLED'?(cyberEnabled?'true':'false'):name==='BLACK_FRIDAY_ENABLED'?(blackEnabled?'true':'false'):name==='BLACK_FRIDAY_COUPON_ID'?'black_friday_coupon':name==='CYBER_MONDAY_COUPON_ID'?'cyber_monday_coupon':name==='STRIPE_SECRET_KEY'?'rk_test_fixture':'fixture'},serve:(callback:typeof handler)=>{handler=callback}})
  mocks.rpc.mockResolvedValue({data:{ok:true},error:null})
  const p=livePlans.starter
@@ -193,6 +194,26 @@ describe('14-day paid-plan trial policy',()=>{
   const response=await checkout('starter')
   expect(await response.json()).toEqual({url:matching.url})
   expect(mocks.createCheckout).toHaveBeenCalledTimes(1)
+ })
+})
+
+describe('December offer checkout',()=>{
+ it.each(['starter','growth','business'])('applies the tested coupon to %s monthly after a 14-day trial',async plan=>{
+  vi.setSystemTime(new Date('2026-12-07T12:00:00Z'));checkoutFixture()
+  expect((await checkout(plan)).status).toBe(200)
+  expect(mocks.createCheckout.mock.calls[0][0]).toMatchObject({discounts:[{coupon:'vimbre_late_december_2026_live'}],payment_method_collection:'if_required',subscription_data:{trial_period_days:14,metadata:{campaign:'late-december-2026'}}})
+ })
+ it('keeps yearly billing at its listed price',async()=>{
+  vi.setSystemTime(new Date('2026-12-07T12:00:00Z'));checkoutFixture()
+  mocks.price.mockResolvedValue({livemode:true,unit_amount:34800,currency:'gbp',recurring:{interval:'year',interval_count:1}})
+  expect((await checkout('starter','year')).status).toBe(200)
+  expect(mocks.createCheckout.mock.calls[0][0]).toHaveProperty('allow_promotion_codes',true)
+  expect(mocks.createCheckout.mock.calls[0][0]).not.toHaveProperty('discounts')
+ })
+ it('stops offering the coupon at midnight on 1 January',async()=>{
+  vi.setSystemTime(new Date('2027-01-01T00:00:00Z'));checkoutFixture()
+  expect((await checkout('starter')).status).toBe(200)
+  expect(mocks.createCheckout.mock.calls[0][0]).not.toHaveProperty('discounts')
  })
 })
 

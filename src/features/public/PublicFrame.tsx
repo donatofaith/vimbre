@@ -7,6 +7,8 @@ import {LandingHeader} from './LandingHeader'
 import {useCmsNavigation} from './use-cms-navigation'
 import {CyberBanner} from './CyberBanner'
 import {BlackFridayBanner} from './BlackFridayOffer'
+import {DecemberBanner} from './DecemberOffer'
+import {decemberOfferActive} from './december-offer'
 import {useCampaignDisplay} from './use-black-friday'
 import './cyber-monday.css'
 import {CookieSettingsLink} from '../analytics/AnalyticsConsent'
@@ -38,7 +40,7 @@ export function PublicFrame({children,authenticated=false,loading=false,homepage
     main.current.querySelectorAll(cards).forEach(card => observer.observe(card))
     return () => { observer.disconnect(); stop(); media.removeEventListener('change', stop) }
   }, [pathname])
-  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a>{selected==='black'?<BlackFridayBanner/>:<CyberBanner/>}<LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
+  return <div className={homepage ? "rs-site rs-homepage" : "rs-site"} data-theme="light"><a className="skip-link" href="#rs-main">Skip to content</a>{decemberOfferActive()?<DecemberBanner/>:selected==='black'?<BlackFridayBanner/>:<CyberBanner/>}<LandingHeader authenticated={authenticated} loading={loading}/><main id="rs-main" ref={main}>{children}</main><PublicFooter/></div>
 }
 
 const footerGroups = [

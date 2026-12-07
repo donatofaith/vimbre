@@ -89,7 +89,7 @@ it('shows only the signup action after the handover steps',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/use-cases/handover"><PublicPageContent path="/use-cases/handover"/></StaticRouter>)
  expect(html).toContain('public-handover-cta')
  expect(html).toContain('Start free')
- expect(html).not.toContain('No card required</span>')
+ expect(html.split('<main id="rs-main">')[1].split('</main>')[0]).not.toContain('No card required</span>')
  expect(html).not.toContain('Drafts are private until you confirm them.')
 })
 it('keeps the founder portrait and original quote above the calls to action',()=>{

@@ -4,6 +4,7 @@ import {plans} from './landing-content'
 import {useCampaignDisplay} from './use-black-friday'
 import {blackDiscountable} from './black-friday-campaign'
 import {discountable,discountedPrice} from './cyber-campaign'
+import {decemberOfferActive} from './december-offer'
 import {signupUrl,trackMarketing} from './marketing-analytics'
 import './pricing-showcase.css'
 
@@ -44,7 +45,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
     const key=plan.name.toLowerCase()
     const yearly=(plan.amount??0)*12
     const amount=interval==='year'?yearly:plan.amount
-    const eligible=interval==='month'&&plan.amount!==null&&campaign!==null&&(campaign==='black'?blackDiscountable(plan.name):discountable(plan.name))
+    const eligible=interval==='month'&&plan.amount!==null&&(decemberOfferActive()&&discountable(plan.name)||campaign!==null&&(campaign==='black'?blackDiscountable(plan.name):discountable(plan.name)))
     const shown=eligible&&plan.amount!==null?discountedPrice(plan.amount):amount
     return <article className="vp-plan" data-popular={plan.name==='Starter'} id={'plan-'+key} key={plan.name}>
      {plan.name==='Starter'&&<span className="vp-popular">Most popular</span>}
@@ -53,7 +54,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
      <p className="vp-size">{plan.size}</p>
      <div className="vp-price">
       {eligible&&plan.amount!==null&&<del>{wholePounds(plan.amount)}</del>}
-      <strong>{shown===null?'Custom':wholePounds(shown)}</strong>
+      <strong>{shown===null?'Custom':eligible&&shown%1!==0?'£'+shown.toFixed(2):wholePounds(shown)}</strong>
       <span>{interval==='year'?'/ year':'/ month'}</span>
      </div>
      <p className="vp-price-detail">{interval==='year'&&plan.amount!==0?'£'+plan.amount+' a month, billed yearly':eligible?'First paid month':''}</p>

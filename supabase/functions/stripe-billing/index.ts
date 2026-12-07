@@ -5,6 +5,7 @@ import {livePlans,LIVE_ACCOUNT,LIVE_PORTAL,LIVE_CHECKOUT_ENABLED} from './live-c
 import {consoleProjection} from './console-projection.ts'
 import {cyberCheckoutEligibility,isValidCyberCoupon} from './cyber-monday.ts'
 import {blackCheckoutEligibility,isValidBlackCoupon,BLACK_FRI_2026} from './black-friday.ts'
+import {decemberCheckoutEligibility,DECEMBER_2026} from './december-offer.ts'
 const TRIAL_OFFER_VERSION = 'fourteen-day-no-card-v1'
 const noCardTrial = {
  payment_method_collection: 'if_required' as const,
@@ -39,7 +40,7 @@ async function syncSubscription(subscriptionId:string,event:{id:string;type:stri
  const sub=await stripe.subscriptions.retrieve(subscriptionId)
  if(sub.livemode===sandbox||sub.items.data.length!==1||!planForPrice(sub.items.data[0].price.id)||sub.items.data[0].quantity!==1)throw Error('subscription_mismatch')
  const item=sub.items.data[0]
- const result=await backend('event',{stripe_account:STRIPE_ACCOUNT,livemode:!sandbox,event_id:event.id,event_type:event.type,customer_id:typeof sub.customer==='string'?sub.customer:sub.customer.id,subscription_id:sub.id,price_id:item.price.id,status:sub.status,campaign:['cyber-monday-2026','black-friday-2026'].includes(sub.metadata?.campaign??'')&&((Array.isArray(sub.discounts)&&sub.discounts.length>0)||Boolean((sub as unknown as {discount?:unknown}).discount)||(Array.isArray((item as unknown as {discounts?:unknown[]}).discounts)&&((item as unknown as {discounts?:unknown[]}).discounts?.length??0)>0))?sub.metadata?.campaign:null,period_ends_at:item.current_period_end?new Date(item.current_period_end*1000).toISOString():null,cancel_at_period_end:sub.cancel_at_period_end,synced_at:syncedAt,...(!sandbox?{trial_started_at:sub.trial_start?new Date(sub.trial_start*1000).toISOString():null,trial_ends_at:sub.trial_end?new Date(sub.trial_end*1000).toISOString():null}:{})})
+ const result=await backend('event',{stripe_account:STRIPE_ACCOUNT,livemode:!sandbox,event_id:event.id,event_type:event.type,customer_id:typeof sub.customer==='string'?sub.customer:sub.customer.id,subscription_id:sub.id,price_id:item.price.id,status:sub.status,campaign:['cyber-monday-2026','black-friday-2026','late-december-2026'].includes(sub.metadata?.campaign??'')&&((Array.isArray(sub.discounts)&&sub.discounts.length>0)||Boolean((sub as unknown as {discount?:unknown}).discount)||(Array.isArray((item as unknown as {discounts?:unknown[]}).discounts)&&((item as unknown as {discounts?:unknown[]}).discounts?.length??0)>0))?sub.metadata?.campaign:null,period_ends_at:item.current_period_end?new Date(item.current_period_end*1000).toISOString():null,cancel_at_period_end:sub.cancel_at_period_end,synced_at:syncedAt,...(!sandbox?{trial_started_at:sub.trial_start?new Date(sub.trial_start*1000).toISOString():null,trial_ends_at:sub.trial_end?new Date(sub.trial_end*1000).toISOString():null}:{})})
  if(!sandbox&&event.created!==undefined){
   const {error}=await service.rpc('console_billing_sync',{p_payload:consoleProjection(sub,{id:event.id,created:event.created},invoice)})
   if(error)throw error // A retry repairs the staff copy; customer sync is idempotent.
@@ -108,7 +109,8 @@ return async(req:Request)=>{
      const blackCoupon=Deno.env.get('BLACK_FRIDAY_COUPON_ID')??''
      const blackEligible=blackCheckoutEligibility({sandbox:false,sandboxPreview:false,enabled:blackCampaignEnabled,couponId:blackCoupon,plan:'starter',now:Date.now()})
      const blackAvailable=Boolean(blackEligible&&LIVE_CHECKOUT_ENABLED)
-     const campaignStatus=!sandbox?{black_friday:{starts_at:new Date(BLACK_FRI_2026.startsAt).toISOString(),ends_at:new Date(BLACK_FRI_2026.endsAt).toISOString(),configured:blackCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(blackCoupon),available_now:blackAvailable},cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{}
+     const decemberAvailable=Boolean(decemberCheckoutEligibility({sandbox:false,plan:'starter'}))&&LIVE_CHECKOUT_ENABLED
+     const campaignStatus={december_offer:{starts_at:new Date(DECEMBER_2026.startsAt).toISOString(),ends_at:new Date(DECEMBER_2026.endsAt).toISOString(),configured:true,available_now:sandbox?Boolean(decemberCheckoutEligibility({sandbox:true,plan:'starter'})):decemberAvailable},...(!sandbox?{black_friday:{starts_at:new Date(BLACK_FRI_2026.startsAt).toISOString(),ends_at:new Date(BLACK_FRI_2026.endsAt).toISOString(),configured:blackCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(blackCoupon),available_now:blackAvailable},cyber_monday:{starts_at:'2026-11-30T00:00:00.000Z',ends_at:'2026-12-01T00:00:00.000Z',configured:liveCampaignEnabled&&/^[a-zA-Z0-9_-]{6,100}$/.test(configuredCoupon),available_now:Boolean(liveCampaignEligible)&&LIVE_CHECKOUT_ENABLED}}:{})}
      return Response.json({...account,...(!sandbox?{trial_days:LIVE_TRIAL_DAYS,trial_requires_card:false}:{}),...campaignStatus,has_payment_method:hasPaymentMethod,checked_at:new Date().toISOString(),ready:Boolean(Deno.env.get(secretName))&&(sandbox||LIVE_CHECKOUT_ENABLED)},{headers})
    }
    if(!sandbox&&!LIVE_CHECKOUT_ENABLED)return Response.json({error:'Subscriptions are not available yet.'},{status:503,headers})
@@ -143,7 +145,8 @@ return async(req:Request)=>{
    const cyber=interval==='month'?cyberCheckoutEligibility({sandbox,sandboxPreview,enabled:sandbox?sandboxPreview:Deno.env.get('CYBER_MONDAY_ENABLED')==='true',couponId:Deno.env.get(sandbox?'CYBER_MONDAY_SANDBOX_COUPON_ID':'CYBER_MONDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()}):null
    const blackSandboxPreview=sandbox&&Deno.env.get('BLACK_FRIDAY_SANDBOX_ENABLED')==='true'
    const black=interval==='month'?blackCheckoutEligibility({sandbox,enabled:sandbox?blackSandboxPreview&&input.sandbox_campaign==='black-friday-2026':Deno.env.get('BLACK_FRIDAY_ENABLED')==='true',sandboxPreview:blackSandboxPreview,couponId:Deno.env.get(sandbox?'BLACK_FRIDAY_SANDBOX_COUPON_ID':'BLACK_FRIDAY_COUPON_ID')??'',plan:input.plan,now:Date.now()}):null
-   const campaign=sandbox&&input.sandbox_campaign==='black-friday-2026'?black:!sandbox?black??cyber:cyber
+   const december=interval==='month'?decemberCheckoutEligibility({sandbox,plan:input.plan,now:Date.now()}):null
+   const campaign=sandbox&&input.sandbox_campaign==='black-friday-2026'?black:december??(!sandbox?black??cyber:cyber)
    const offer=(campaign?campaign.id+(sandbox?'-sandbox':startsFreeTrial?'-trial':'-paid'):sandbox?'sandbox':startsFreeTrial?TRIAL_OFFER_VERSION:'paid-v1')+(interval==='year'?'-year':'')
    const owned=existing.data.filter(session=>session.mode==='subscription'&&session.metadata?.application==='vimbre'&&session.metadata?.company_id===account.company_id)
    if(existing.has_more||owned.length!==existing.data.length)return Response.json({error:'A checkout is already in progress.'},{status:409,headers})

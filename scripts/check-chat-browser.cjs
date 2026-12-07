@@ -98,6 +98,13 @@ const assert = require('node:assert/strict')
       let body = {},
         status = 200
       if(path.endsWith('/console_customer_notices')){if(a.p_action==='read'){serviceReads.push(a.p_id);serviceRows=serviceRows.map(n=>n.id===a.p_id?{...n,read_at:new Date().toISOString()}:n)}body={ok:true,data:{unread:serviceRows.filter(n=>!n.read_at).length,items:serviceRows}}}
+      else if(path.endsWith('/customer_support')) {
+        const ticketId='11111111-1111-4111-8111-111111111111'
+        const ticket={id:ticketId,ticket_number:42,subject:'Support request',category:'how_to',status:'waiting_customer',created_at:new Date().toISOString(),updated_at:new Date().toISOString(),first_reply_at:new Date().toISOString()}
+        body=a.p_action==='detail' && a.p_payload?.ticket_id===ticketId
+          ? {ok:true,data:{ticket,messages:[{id:crypto.randomUUID(),sender_kind:'staff',body:'Your request has a reply.',created_at:new Date().toISOString()}]}}
+          : {ok:true,data:[ticket]}
+      }
       else if(path.endsWith('/role_workspace')){roleFixture.state.items=notificationRecords;body=roleFixture.handle(a)}
       else if (path.endsWith('/token'))
         body = {
@@ -465,7 +472,9 @@ const assert = require('node:assert/strict')
     const serviceDialog=page.getByRole('dialog',{name:'Notifications',exact:true})
     const supportNotice=serviceDialog.getByRole('link').filter({hasText:'Support replied to request #42'})
     await supportNotice.waitFor();assert.equal(await supportNotice.getAttribute('href'),serviceRows[0].link)
-    await supportNotice.click();await page.waitForURL('**/app/help?ticket=*');await page.waitForTimeout(150);assert(serviceReads.includes(serviceRows[0].id))
+    await supportNotice.click();await page.waitForURL('**/app/help?ticket=*');await page.getByText('Your request has a reply.',{exact:true}).waitFor()
+    for(let attempt=0;attempt<20&&!serviceReads.includes(serviceRows[0].id);attempt++)await page.waitForTimeout(50)
+    assert(serviceReads.includes(serviceRows[0].id))
     assert.deepEqual(errors, [])
     console.log(
       JSON.stringify({

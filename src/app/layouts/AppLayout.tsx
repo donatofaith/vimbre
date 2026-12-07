@@ -6,6 +6,8 @@ import {useCompanyLogo} from '../../features/team/CompanyLogo'
 import {BillingAccessProvider} from '../../features/billing/BillingAccess'
 import {CyberWorkspaceOffer} from '../../features/public/CyberWorkspaceOffer'
 import {BlackFridayWorkspaceOffer} from '../../features/public/BlackFridayOffer'
+import {DecemberWorkspaceOffer} from '../../features/public/DecemberOffer'
+import {decemberOfferActive} from '../../features/public/december-offer'
 import {useCampaignDisplay} from '../../features/public/use-black-friday'
 import {offlineQueue} from '../../features/my-day/offline'
 import {useMyDaySummary,MyDaySummaryProvider} from '../../features/workspace/useMyDaySummary'
@@ -297,6 +299,6 @@ function CampaignWorkspaceOffer(){
  const {company,profile}=useAuth()
  const mayManageBilling=Boolean(profile&&(profile.role==='hr_admin'||company?.created_by===profile.id))
  if(!mayManageBilling)return null
- return selected==='black'?<BlackFridayWorkspaceOffer/>:<CyberWorkspaceOffer/>
+ return decemberOfferActive()?<DecemberWorkspaceOffer/>:selected==='black'?<BlackFridayWorkspaceOffer/>:<CyberWorkspaceOffer/>
 }
 

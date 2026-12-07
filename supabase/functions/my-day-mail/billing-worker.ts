@@ -17,8 +17,9 @@ export function trialMail(job:BillingTrialJob):Mail {
  const interval=job.interval==='year'?'year':'month'
  const cyber=interval==='month'&&job.campaign===CAMPAIGN
  const black=interval==='month'&&job.campaign==='black-friday-2026'
- const campaign=cyber||black
- const label=black?'Black Friday':'Cyber Monday'
+ const december=interval==='month'&&job.campaign==='late-december-2026'
+ const campaign=cyber||black||december
+ const label=december?'December offer':black?'Black Friday':'Cyber Monday'
  const regular=money(job.amount),discounted=money(Math.round(job.amount*50)/100),billingUnit=interval==='year'?'year':'month'
  const date=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/London'}).format(new Date(job.trial_ends_at))
  const hour=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London',hour12:false}).format(new Date(job.trial_ends_at))
