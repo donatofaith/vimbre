@@ -161,12 +161,11 @@ describe('December offer checkout',()=>{
   expect((await checkout(plan)).status).toBe(200)
   expect(mocks.createCheckout.mock.calls[0][0]).toMatchObject({discounts:[{coupon:'vimbre_late_december_2026_live'}],payment_method_collection:'if_required',subscription_data:{trial_period_days:14,metadata:{campaign:'late-december-2026'}}})
  })
- it('keeps yearly billing at its listed price',async()=>{
+ it('applies the Christmas offer to the first yearly billing period',async()=>{
   vi.setSystemTime(new Date('2026-12-07T12:00:00Z'));checkoutFixture()
   mocks.price.mockResolvedValue({livemode:true,unit_amount:34800,currency:'gbp',recurring:{interval:'year',interval_count:1}})
   expect((await checkout('starter','year')).status).toBe(200)
-  expect(mocks.createCheckout.mock.calls[0][0]).toHaveProperty('allow_promotion_codes',true)
-  expect(mocks.createCheckout.mock.calls[0][0]).not.toHaveProperty('discounts')
+  expect(mocks.createCheckout.mock.calls[0][0]).toMatchObject({discounts:[{coupon:'vimbre_late_december_2026_live'}],metadata:{billing_interval:'year',offer:'late-december-2026-year'},subscription_data:{metadata:{campaign:'late-december-2026'}}})
  })
  it('stops offering the coupon at midnight on 1 January',async()=>{
   vi.setSystemTime(new Date('2027-01-01T00:00:00Z'));checkoutFixture()
