@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
@@ -13,6 +13,14 @@ const templateLinks = [
   { path: '/project-handover-template', label: 'Project handover' },
   { path: '/work-handover-template', label: 'Work handover' },
 ] as const
+
+function HoverDropdown({label,children}:{label:string;children:ReactNode}){
+  const [open,setOpen]=useState(false)
+  return <details className="rs-nav-dropdown" open={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)} onFocus={()=>setOpen(true)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false)}}>
+    <summary onClick={event=>{event.preventDefault();setOpen(value=>!value)}}>{label}</summary>
+    <div className="rs-nav-submenu">{children}</div>
+  </details>
+}
 
 export function LandingHeader({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const {pathname}=useLocation()
@@ -41,15 +49,12 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
       <Link className="rs-brand" to="/" aria-label="Vimbre home"><BrandLogo /></Link>
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
         {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', homeSections.integrations]].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
-        <details className="rs-nav-dropdown">
-          <summary>Templates</summary>
-          <div className="rs-nav-submenu">
-            {templateLinks.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
-            {templateChildren.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
-          </div>
-        </details>
+        <HoverDropdown label="Templates">
+          {templateLinks.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
+          {templateChildren.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
+        </HoverDropdown>
         <Link to="/blog" aria-current={pathname.startsWith('/blog')?'page':undefined} onClick={()=>setMenuOpen(false)}>Blog</Link>
-        {cmsParents.map(parent=>{const children=cmsNavigation.header.filter(item=>item.menuPlacement==='child'&&item.parentMenu===parent.path.slice(1));return children.length?<details key={parent.path} className="rs-nav-dropdown"><summary>{parent.label}</summary><div className="rs-nav-submenu"><Link to={parent.path} onClick={()=>setMenuOpen(false)}>Overview</Link>{children.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}</div></details>:<Link key={parent.path} to={parent.path} aria-current={pathname===parent.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{parent.label}</Link>})}
+        {cmsParents.map(parent=>{const children=cmsNavigation.header.filter(item=>item.menuPlacement==='child'&&item.parentMenu===parent.path.slice(1));return children.length?<HoverDropdown key={parent.path} label={parent.label}><Link to={parent.path} onClick={()=>setMenuOpen(false)}>Overview</Link>{children.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}</HoverDropdown>:<Link key={parent.path} to={parent.path} aria-current={pathname===parent.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{parent.label}</Link>})}
         {cmsDirect.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?"page":undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
       </nav>
       <div className="rs-header-actions">
