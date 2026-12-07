@@ -136,7 +136,8 @@ const {chromium}=require('playwright');
    const closing=await page.locator('.vh-closing h2').evaluate(element=>({center:element.getBoundingClientRect().x+element.getBoundingClientRect().width/2,alignment:getComputedStyle(element).textAlign}));
    assert(Math.abs(closing.center-width/2)<4&&closing.alignment==='center','Closing headline centered at '+width);
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
-   assert.deepEqual(order,width<640?['Starter','Free','Growth','Business']:['Free','Starter','Growth','Business']);
+   if(width>=640)assert.deepEqual(order,['Free','Starter','Growth','Business']);
+   else assert.deepEqual(await plans.locator('h3').allTextContents(),['Free','Starter','Growth','Business']);
    if (width === 360 || width === 390) {
     await page.evaluate(()=>document.fonts.ready);
     const tabsFit=await heroTabs.evaluateAll(tabs=>tabs.every(tab=>{

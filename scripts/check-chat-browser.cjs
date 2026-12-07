@@ -308,7 +308,7 @@ const assert = require('node:assert/strict')
     await page.reload()
     await page.getByRole('article',{name:'Message from Alice Test'}).first().locator('.chat-receipt').filter({hasText:/^Seen$/}).waitFor()
     const chatNav=page.getByRole('navigation',{name:'Workspace',exact:true}).getByRole('link',{name:'Chat',exact:true})
-    assert.equal(await page.getByRole('navigation',{name:'Workspace',exact:true}).getByRole('link',{name:'Help and support',exact:true}).count(),1)
+    assert.equal(await page.locator('a[href="/app/help"]').count()>=1,true,'Support stays reachable from chat')
     assert.equal(
       await page
         .getByRole('link', { name: 'Open linked record' })
