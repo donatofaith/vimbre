@@ -355,7 +355,7 @@ const assert = require('node:assert/strict')
     assert.equal(await page.evaluate(() => window.chatXss), undefined)
     await page.getByRole('button', { name: 'New chat', exact: true }).click()
     dialog = page.getByRole('dialog', { name: 'New chat', exact: true })
-    await dialog.getByLabel(/Bob Example/).check()
+    await dialog.getByRole('radio',{name:/Bob Example/}).check()
     await dialog
       .getByRole('button', { name: 'Create chat', exact: true })
       .click()
