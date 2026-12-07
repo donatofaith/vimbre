@@ -445,3 +445,5 @@
 }
 
 
+
+.rs-site[data-theme] .rs-nav-dropdown>summary{list-style:none;cursor:pointer}.rs-site[data-theme] .rs-nav-dropdown>summary::-webkit-details-marker{display:none}
