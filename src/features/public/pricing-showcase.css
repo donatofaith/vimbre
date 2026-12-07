@@ -26,3 +26,7 @@
 @media(max-width:1099px){.vp-plans{grid-template-columns:repeat(2,minmax(0,1fr))}.vp-plan[data-popular=true]{margin-block:0}}
 @media(max-width:639px){.vp-showcase{margin-top:24px}.vp-switch button{min-width:108px;padding-inline:20px}.vp-plans{display:flex;gap:14px;overflow-x:auto;margin-inline:-20px;padding:14px 20px 24px;scroll-snap-type:x mandatory;scrollbar-width:none}.vp-plans::-webkit-scrollbar{display:none}.vp-plan{flex:0 0 min(86%,340px);scroll-snap-align:center}.vp-enterprise{flex-wrap:wrap;padding:20px}.vp-enterprise .vp-cta{width:100%;margin:4px 0 0}}
 @media(prefers-reduced-motion:reduce){.vp-switch>span,.vp-plan,.vp-cta{transition:none}}
+
+.vp-seasonal-badge{position:absolute;top:18px;left:18px;display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid rgba(212,155,48,.48);border-radius:999px;background:linear-gradient(135deg,#fff8df,#ffe7a1);color:#7b4d00;font-size:10px;font-weight:800;line-height:1.05;letter-spacing:.02em;box-shadow:0 5px 14px rgba(179,126,26,.16)}
+.vp-seasonal-badge>span:first-child{font-size:15px;line-height:1}.vp-plan[data-popular=true] .vp-seasonal-badge{border-color:rgba(255,235,164,.66);background:rgba(255,255,255,.94);color:#7b4d00}
+@media(max-width:639px){.vp-seasonal-badge{top:14px;left:14px}}
