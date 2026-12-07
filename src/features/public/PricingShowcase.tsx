@@ -54,7 +54,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
       <strong>{shown===null?'Custom':eligible&&shown%1!==0?'£'+shown.toFixed(2):wholePounds(shown)}</strong>
       <span>{interval==='year'?'/ year':'/ month'}</span>
      </div>
-     <p className="vp-price-detail">{eligible?(interval==='year'?'Christmas offer · 50% off first year':'Christmas offer · 50% off first paid month'):interval==='year'&&plan.amount!==0?'£'+plan.amount+' a month, billed yearly':''}</p>
+     <p className="vp-price-detail">{!eligible&&interval==='year'&&plan.amount!==0?'£'+plan.amount+' a month, billed yearly':''}</p>
      {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 days free · No card required</span>}
      <div className="vp-divider"/>
      <ul>{plan.items.map(item=><li key={item}>{item}</li>)}</ul>
