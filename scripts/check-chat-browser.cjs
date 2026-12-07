@@ -390,7 +390,7 @@ const assert = require('node:assert/strict')
     await page.locator('.chat-messages').getByText('Can you check the dates?', { exact: true }).waitFor()
     assert(new URL(page.url()).searchParams.get('message') === notification.id)
     await page
-      .getByRole('button', { name: 'Back to latest messages', exact: false })
+      .getByRole('button', { name: 'Jump to latest messages', exact: true })
       .click()
     for (const width of [320,360,390,430,640,768,820,834,1024,1180,1280,1366,1440,1920]) {
       await page.setViewportSize({ width, height: 950 })
