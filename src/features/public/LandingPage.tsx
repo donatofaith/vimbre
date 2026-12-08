@@ -167,7 +167,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
       <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap">
         <div className="vh-founder-editorial">
           <figure className="vh-founder-portrait" data-reveal={0}>
-            <img src="/product/favour-founder.webp" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
+            <img src="/product/favour-founder.jpg" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" />
             <figcaption>Favour Dimola-Joshua<span>Founder</span></figcaption>
           </figure>
           <div className="vh-founder-message" data-reveal={1}>
