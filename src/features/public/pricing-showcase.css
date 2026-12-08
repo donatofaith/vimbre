@@ -30,3 +30,16 @@
 .vp-seasonal-badge{position:absolute;top:18px;right:18px;align-self:auto;display:inline-flex;align-items:center;gap:5px;margin-top:0;padding:6px 10px;border:1px solid rgba(212,155,48,.48);border-radius:999px;background:linear-gradient(135deg,#fff8df,#ffe7a1);color:#7b4d00;font-size:10px;font-weight:800;line-height:1.05;letter-spacing:.02em;box-shadow:0 5px 14px rgba(179,126,26,.16)}
 .vp-seasonal-badge>span:first-child{font-size:15px;line-height:1}.vp-plan[data-popular=true] .vp-seasonal-badge{border-color:rgba(255,235,164,.66);background:rgba(255,255,255,.94);color:#7b4d00}
 
+
+/* Pricing card alignment: centered plan identity, readable left-aligned features. */
+.vp-plan { text-align: center; padding-top: 42px; }
+.vp-plan .vp-icon { margin-inline: auto; }
+.vp-plan h3 { text-align: center; }
+.vp-plan .vp-price { justify-content: center; }
+.vp-plan .vp-price-detail, .vp-plan .vp-trial { margin-inline: auto; }
+.vp-plan .vp-trial { align-self: center; }
+.vp-plan ul { text-align: left; }
+.vp-popular { top: -20px; padding: 8px 16px; font-size: 12px; box-shadow: 0 8px 18px rgba(23,71,184,.18); white-space: nowrap; }
+.vp-seasonal-badge { top: 16px; right: 16px; padding: 5px 9px; font-size: 9px; box-shadow: 0 4px 12px rgba(179,126,26,.12); }
+.vp-seasonal-badge>span:first-child { font-size: 13px; }
+@media(max-width:639px){.vp-plan { padding-top: 38px; }.vp-seasonal-badge { top: 14px; right: 14px; }}
