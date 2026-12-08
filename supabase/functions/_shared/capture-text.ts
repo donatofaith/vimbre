@@ -48,7 +48,7 @@ export function parseCaptureOutput(raw: string, source='', referenceDate=''): Ca
       if(key==='tasks')rows.push({kind:'action',payload:{title:text(r.title,200),details:text(r.details),due_date:date(r.due_date)}})
       if(key==='summaries')rows.push({kind:'summary',payload:{title:text(r.title,200),details:text(r.details)}})
       if(key==='external_contacts')rows.push({kind:'contact',payload:{title:text(r.name,200),details:[text(r.organisation,200),text(r.contact_details,400),text(r.context)].filter(Boolean).join('\n')}})
-      const row=rows.at(-1)!;const excerpt=text(r.source_excerpt,2000);if(excerpt&&source.includes(excerpt)){row.payload.source_excerpt=excerpt}row.payload.source_owner=text(r.owner,200)
+      const row=rows.at(-1)!;const excerpt=text(r.source_excerpt,2000);if(excerpt&&source.includes(excerpt)){row.payload.source_excerpt=excerpt;if(row.kind==='action'&&!row.payload.due_date)row.payload.due_date=relativeCaptureDeadline(excerpt,referenceDate)}row.payload.source_owner=text(r.owner,200)
     }
   }
   if(rows.length>60||rows.some(r=>!r.payload.title))throw new Error('Invalid drafts')
