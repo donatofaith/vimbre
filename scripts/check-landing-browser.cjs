@@ -136,9 +136,11 @@ const {chromium}=require('playwright');
    const closing=await page.locator('.vh-closing h2').evaluate(element=>({center:element.getBoundingClientRect().x+element.getBoundingClientRect().width/2,alignment:getComputedStyle(element).textAlign}));
    assert(Math.abs(closing.center-width/2)<4&&closing.alignment==='center','Closing headline centered at '+width);
    const order=await plans.evaluateAll(cards=>cards.map(card=>({name:card.querySelector('h3').textContent,r:card.getBoundingClientRect()})).sort((a,b)=>Math.abs(a.r.y-b.r.y)>2?a.r.y-b.r.y:a.r.x-b.r.x).map(card=>card.name));
-   if(width>=1100)assert.deepEqual(order,['Starter','Free','Growth','Business']);
-   else if(width>=640)assert.deepEqual(order,['Free','Starter','Growth','Business']);
-   else assert.deepEqual(await plans.locator('h3').allTextContents(),['Free','Starter','Growth','Business']);
+   assert.deepEqual(order,['Free','Starter','Growth','Business'],'Pricing card order at '+width+'px');
+   if(width<640){
+    const rows=await plans.evaluateAll(cards=>new Set(cards.map(card=>Math.round(card.getBoundingClientRect().top))).size);
+    assert.equal(rows,4,'Pricing cards stack at '+width+'px');
+   }
    if (width === 360 || width === 390) {
     await page.evaluate(()=>document.fonts.ready);
     const tabsFit=await heroTabs.evaluateAll(tabs=>tabs.every(tab=>{
