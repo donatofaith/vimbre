@@ -57,7 +57,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
      <p className="vp-price-detail">{!eligible&&interval==='year'&&plan.amount!==0?'£'+plan.amount+' a month, billed yearly':''}</p>
      {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 days free · No card required</span>}
      <div className="vp-divider"/>
-     <ul><li key="size">{plan.size}</li>{plan.items.map(item=><li key={item}>{item}</li>)}{authenticated&&plan.monthlyAiLimit&&<li>{plan.monthlyAiLimit}</li>}</ul>
+     <ul><li key="size">{plan.size}</li>{plan.items.map(item=><li key={item}>{item}</li>)}</ul>
      <Link className="vp-cta" to={destination(plan.name,plan.amount)} onClick={()=>trackMarketing('cta_click',{location:'pricing'})}>{authenticated?'View plan':plan.amount===0?'Start free':'Start 14-day trial'}</Link>
     </article>
    })}
