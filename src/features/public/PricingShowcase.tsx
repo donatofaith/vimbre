@@ -46,15 +46,14 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
     return <article className="vp-plan" data-popular={plan.name==='Starter'} id={'plan-'+key} key={plan.name}>
      {plan.name==='Starter'&&<span className="vp-popular">Most popular</span>}
      <span className="vp-icon"><PlanIcon plan={key}/></span>
-     {eligible&&<span className="vp-seasonal-badge" aria-label="Christmas offer"><span aria-hidden="true">🎁</span><span>Christmas Offer</span></span>}
      <h3>{plan.name}</h3>
-     
      <div className="vp-price">
       {eligible&&plan.amount!==null&&<del>{wholePounds(amount!)}</del>}
       <strong>{shown===null?'Custom':eligible&&shown%1!==0?'£'+shown.toFixed(2):wholePounds(shown)}</strong>
       <span>{interval==='year'?'/ year':'/ month'}</span>
      </div>
-     <p className="vp-price-detail">{!eligible&&interval==='year'&&plan.amount!==0?'£'+plan.amount+' a month, billed yearly':''}</p>
+     {eligible&&<span className="vp-seasonal-badge" aria-label="Christmas offer"><span aria-hidden="true">🎁</span><span>Christmas Offer</span></span>}
+     {!eligible&&interval==='year'&&plan.amount!==0&&<p className="vp-price-detail">£{plan.amount} a month, billed yearly</p>}
      {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 days free · No card required</span>}
      <div className="vp-divider"/>
      <ul><li key="size">{plan.size}</li>{plan.items.map(item=><li key={item}>{item}</li>)}</ul>
