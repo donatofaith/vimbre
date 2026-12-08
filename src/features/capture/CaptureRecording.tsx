@@ -237,7 +237,7 @@ function Recorder({ status, retryStatus, close, onLimit, onTranscript }: { statu
         : <>
           <p>Record up to {maxSeconds === recordingSeconds ? '30 minutes' : duration(maxSeconds)}. Keep this tab open and your screen awake.</p>
           {status.remaining_seconds !== undefined && <p>Your workspace has {Math.floor(status.remaining_seconds / 60)} min {status.remaining_seconds % 60} sec of transcription left this month.</p>}
-          <label className="vc-record-consent"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)}/>Everyone in the meeting agreed to be recorded.</label>
+          <label className="vc-record-consent"><input type="checkbox" checked={agreed} onChange={event => setAgreed(event.target.checked)}/>I confirm that everyone in this conversation has agreed to the audio being recorded and transcribed.</label>
         </>}
     </>}
     {phase === 'permission' && <p role="status">Allow microphone access when your browser asks.</p>}
