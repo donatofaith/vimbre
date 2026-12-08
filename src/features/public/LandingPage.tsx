@@ -162,8 +162,6 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
 
       <HowItWorks />
 
-      <p className="vh-listen-consent">When you use Listen, you confirm that everyone in the conversation has agreed to the audio being processed and transcribed.</p>
-
       <SampleConversation signup={start} />
 
       <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap">
