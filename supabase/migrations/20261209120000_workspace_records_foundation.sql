@@ -7,7 +7,7 @@ create table public.workspace_records (
  description text not null default '' check (char_length(description)<=5000),
  created_by uuid not null,
  owner_id uuid,
- department_id uuid,
+ department_id uuid default private.current_department_id(),
  archived_at timestamptz,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
