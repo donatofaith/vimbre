@@ -1,0 +1,13 @@
+import {useEffect,useState} from 'react'
+import {supabase} from '../../lib/supabase'
+import {useAuth} from '../auth/AuthProvider'
+type Folder={id:string;name:string;type:'client'|'person'|'project'}
+export function CaptureRecordPicker({capture,items,selected,onSaved}:{capture:string;items:string[];selected:string;onSaved:()=>void}){
+ const {company,profile}=useAuth()
+ const [folders,setFolders]=useState<Folder[]>([]),[creating,setCreating]=useState(false),[name,setName]=useState(''),[type,setType]=useState<Folder['type']>('client'),[error,setError]=useState(''),[busy,setBusy]=useState(false)
+ useEffect(()=>{let live=true;void supabase.from('workspace_records').select('id,name,type').eq('company_id',company!.id).is('archived_at',null).order('name').then(({data,error})=>{if(live){if(error)setError('Records could not be loaded.');else setFolders((data??[]) as Folder[])}});return()=>{live=false}},[company?.id])
+ async function tag(id:string){setBusy(true);setError('');const {error}=await supabase.rpc('capture_workspace_record',{p_capture:capture,p_items:items,p_record:id||null});setBusy(false);if(error){setError('Could not tag these drafts. Try again.');return}onSaved()}
+ async function create(){if(!name.trim())return;setBusy(true);setError('');const {data,error}=await supabase.from('workspace_records').insert({company_id:company!.id,created_by:profile!.id,name:name.trim(),type}).select('id,name,type').single();if(error||!data){setError('Could not create this Record.');setBusy(false);return}setFolders(previous=>[...previous,data as Folder]);setCreating(false);setName('');await tag(data.id)}
+ if(!items.length)return null
+ return <div className="vc-record-picker"><label className="field"><span>Record</span><select aria-label={items.length>1?'Record for this capture':'Record for this item'} value={selected} disabled={busy} onChange={e=>void tag(e.target.value)}><option value="">No Record</option>{folders.map(f=><option key={f.id} value={f.id}>{f.name} · {f.type}</option>)}</select></label><button type="button" disabled={busy} onClick={()=>setCreating(value=>!value)}>Create a Record</button>{creating&&<div className="vc-record-create"><input aria-label="Record name" placeholder="Client, person or project name" maxLength={200} value={name} onChange={e=>setName(e.target.value)}/><select aria-label="Record type" value={type} onChange={e=>setType(e.target.value as Folder['type'])}><option value="client">Client</option><option value="person">Person</option><option value="project">Project</option></select><button type="button" disabled={busy||!name.trim()} onClick={()=>void create()}>Create and tag</button></div>}{error&&<p role="alert">{error}</p>}</div>
+}
