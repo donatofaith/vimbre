@@ -102,7 +102,7 @@ export function TaskRecord({
   );
 }
 export function TaskCard({undo,task,zone,busy,now,initialOpen=false,act,edit,remind,context,quickContext,record,drag,inspect,onClose,panelOnly=false,tools,recordTag,selecting=false,selected=false,select}: {
- tools?:ReactNode;selecting?:boolean;selected?:boolean;select?:()=>void;
+ tools?:ReactNode;recordTag?:{id:string;name:string};selecting?:boolean;selected?:boolean;select?:()=>void;
  inspect?:(task:Task)=>void;onClose?:()=>void;panelOnly?:boolean;
  undo?:()=>void;task: Task;zone:string;busy:boolean;rank?:number;initialOpen?:boolean;now:Date;
  act:(task:Task,op:string,values:Record<string,unknown>)=>void;
