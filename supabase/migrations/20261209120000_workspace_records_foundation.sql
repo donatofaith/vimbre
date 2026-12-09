@@ -50,7 +50,8 @@ create policy workspace_records_update on public.workspace_records for update to
  with check(company_id=(select private.current_company_id()) and
  ((select private.current_role())='hr_admin' or created_by=(select auth.uid())
  or ((select private.current_role())='manager' and department_id=(select private.current_department_id())))
- and (owner_id is null or private.can_read_role(owner_id)));
+ and (owner_id is null or private.can_read_role(owner_id))
+ and (department_id is null or department_id=(select private.current_department_id()) or (select private.current_role())='hr_admin'));
 create policy workspace_records_delete on public.workspace_records for delete to authenticated using(
  company_id=(select private.current_company_id()) and
  ((select private.current_role())='hr_admin' or created_by=(select auth.uid())
@@ -71,3 +72,16 @@ create trigger actions_workspace_record_tag before insert or update of record_id
  for each row execute function private.check_workspace_record_tag();
 create trigger decisions_workspace_record_tag before insert or update of record_id on public.decisions
  for each row execute function private.check_workspace_record_tag();
+
+-- Never let a folder edit change its workspace or original creator.
+create function private.protect_workspace_record_identity() returns trigger
+ language plpgsql security invoker set search_path='' as $$
+begin
+ if new.company_id is distinct from old.company_id or new.created_by is distinct from old.created_by then
+  raise exception 'Record identity cannot change' using errcode='42501';
+ end if;
+ new.updated_at=now();
+ return new;
+end $$;
+create trigger workspace_records_identity before update on public.workspace_records
+ for each row execute function private.protect_workspace_record_identity();
