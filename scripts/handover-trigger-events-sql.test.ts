@@ -16,7 +16,6 @@ it('keeps external handover trigger events idempotent and private',async()=>{
   await db.exec(`insert into public.handover_trigger_events(company_id,owner_id,trigger_type,external_event_id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','calendar_leave','outlook-event-1')`)
   await expect(db.exec(`insert into public.handover_trigger_events(company_id,owner_id,trigger_type,external_event_id) values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','calendar_leave','outlook-event-1')`)).rejects.toThrow()
   await db.exec('set role authenticated')
-  const rows=await db.query('select * from public.handover_trigger_events')
-  expect(rows.rows).toEqual([])
+  await expect(db.query('select * from public.handover_trigger_events')).rejects.toThrow()
  }finally{await db.close()}
 })
