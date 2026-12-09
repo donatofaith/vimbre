@@ -1707,3 +1707,5 @@
   outline: 2px solid var(--blue, #2563eb);
   outline-offset: 2px;
 }
+
+.md-workspace-record-tag{display:inline-flex;max-width:130px;min-height:28px;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:8px;background:var(--background,#edf3f8);font-size:11px;text-decoration:none;flex:none}.md-workspace-record-tag:hover{text-decoration:underline}@media(max-width:600px){.md-workspace-record-tag{max-width:84px;font-size:10px}}@media(pointer:coarse){.md-workspace-record-tag{min-height:44px}}

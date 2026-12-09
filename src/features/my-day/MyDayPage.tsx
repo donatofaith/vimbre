@@ -343,6 +343,17 @@ function MyDayContent() {
       !selected?.deleted_at
         ? selected
         : null;
+  const [recordTags,setRecordTags]=useState<Record<string,{id:string;name:string}>>({});
+  const recordTaskIds=[...new Set(allRows.map(task=>task.id))].sort().join(',');
+  useEffect(()=>{let live=true;const ids=recordTaskIds.split(',').filter(Boolean);if(!ids.length){return()=>{live=false}};
+    void supabase.from('actions').select('id,record_id').in('id',ids).then(async({data:tagged,error})=>{
+      if(error||!tagged||!live)return;const recordIds=[...new Set(tagged.map(row=>row.record_id).filter((id):id is string=>Boolean(id)))];
+      if(!recordIds.length){setRecordTags({});return}
+      const {data:folders,error:folderError}=await supabase.from('workspace_records').select('id,name').in('id',recordIds);
+      if(!live||folderError)return;const names=new Map((folders??[]).map(folder=>[folder.id,folder.name]));
+      setRecordTags(Object.fromEntries(tagged.filter(row=>row.record_id&&names.has(row.record_id)).map(row=>[row.id,{id:row.record_id!,name:names.get(row.record_id!)!}])));
+    });return()=>{live=false}
+  },[recordTaskIds,revision]);
   useEffect(()=>{const key=(e:KeyboardEvent)=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable="true"],dialog'))return;
     const k=e.key.toLowerCase(),buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('.md-slim-row>.md-task-title')).filter(b=>b.getClientRects().length),at=buttons.indexOf(document.activeElement as HTMLButtonElement),id=(document.activeElement as HTMLElement)?.closest<HTMLElement>('[data-task-id]')?.dataset.taskId,task=allRows.find(t=>t.id===id);
@@ -359,6 +370,7 @@ function MyDayContent() {
       <TaskCard
         key={task.id+(finishing.some(t=>t.id===task.id)?`:${finishBatch}`:"")}
         task={task}
+        recordTag={recordTags[task.id]}
         selecting={selecting&&!panelOnly}
         selected={selectedIds.includes(task.id)}
         select={()=>setSelectedIds(v=>v.includes(task.id)?v.filter(id=>id!==task.id):[...v,task.id])}
