@@ -353,7 +353,7 @@ function MyDayContent() {
       if(!live||folderError)return;const names=new Map((folders??[]).map(folder=>[folder.id,folder.name]));
       setRecordTags(Object.fromEntries(tagged.filter(row=>row.record_id&&names.has(row.record_id)).map(row=>[row.id,{id:row.record_id!,name:names.get(row.record_id!)!}])));
     });return()=>{live=false}
-  },[recordTaskIds]);
+  },[recordTaskIds,revision]);
   useEffect(()=>{const key=(e:KeyboardEvent)=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.target instanceof HTMLElement&&e.target.closest('input,textarea,select,[contenteditable="true"],dialog'))return;
     const k=e.key.toLowerCase(),buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('.md-slim-row>.md-task-title')).filter(b=>b.getClientRects().length),at=buttons.indexOf(document.activeElement as HTMLButtonElement),id=(document.activeElement as HTMLElement)?.closest<HTMLElement>('[data-task-id]')?.dataset.taskId,task=allRows.find(t=>t.id===id);
