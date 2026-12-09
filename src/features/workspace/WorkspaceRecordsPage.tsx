@@ -25,7 +25,7 @@ export function WorkspaceRecordsPage(){
    supabase.from('actions').select('id,title,status,owner_id,created_at,due_date,completed_at,source_kind,source_url,capture_id,record_id').eq('company_id',company!.id).is('deleted_at',null),
    supabase.from('decisions').select('id,title,status,owner_id,created_at,decided_on,reason,decided_by,source_url,capture_id,record_id').eq('company_id',company!.id).is('deleted_at',null),
    supabase.from('profiles').select('id,full_name').eq('company_id',company!.id)
-   ]).then(([r,a,d,p])=>{if(!live)return;if(r.error||a.error||d.error||p.error)setError('Could not load Records. Try again.');else{setFolders((r.data??[]) as Folder[]);setTasks((a.data??[]) as Work[]);setDecisions((d.data??[]) as Work[]);setPeople(p.data??[])}setLoading(false)})
+   ]).then(([r,a,d,p])=>{if(!live)return;if(r.error||a.error||d.error||p.error||![r.data,a.data,d.data,p.data].every(Array.isArray))setError('Could not load Records. Try again.');else{setFolders((r.data??[]) as Folder[]);setTasks((a.data??[]) as Work[]);setDecisions((d.data??[]) as Work[]);setPeople(p.data??[])}setLoading(false)})
   return()=>{live=false}
  },[company?.id,refresh])
  function edit(folder?:Folder){setEditing(folder??null);setName(folder?.name??'');setType(folder?.type??'client');setDescription(folder?.description??'');setOwner(folder?.owner_id??'');setCreating(true)}
