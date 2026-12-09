@@ -32,6 +32,7 @@ import { useCompanyMemberCount } from '../../features/workspace/useTeamOverview'
 const icons: Record<string, string> = {
   '/app': 'home',
   '/app/capture': 'capture',
+  '/app/records': 'projects',
   '/app/chat': 'chat',
   '/app/help': 'support',
   '/app/weekly-summary': 'calendar',
@@ -103,7 +104,7 @@ function WorkspaceLayout() {
       (!('leaders' in item) || profile?.role !== 'employee'),
   )
 
-  const active = navigation.find(item => pathname === item.path || item.path === '/app/handovers' && pathname.startsWith(item.path+'/'))
+  const active = navigation.find(item => pathname === item.path || ['/app/handovers','/app/records'].includes(item.path) && pathname.startsWith(item.path+'/'))
 
   const pageName =
     askingVimbre ? 'Ask Vimbre AI' : active?.label === 'Handovers'
@@ -180,7 +181,7 @@ function WorkspaceLayout() {
           aria-label="Workspace"
         >
           {[
-            { title: 'Work', paths: ['/app', '/app/capture', '/app/calendar', '/app/chat'] },
+            { title: 'Work', paths: ['/app', '/app/capture', '/app/records', '/app/calendar', '/app/chat'] },
             { title: 'Continuity', paths: ['/app/handovers', '/app/my-cover-duties', '/app/role-record'] },
             { title: 'Insights', paths: ['/app/chat?ask=vimbre', '/app/weekly-summary'] },
             ...(leader ? [{ title: 'Manage', paths: ['/app/team-activity', '/app/team', '/app/departments'] }] : []),
