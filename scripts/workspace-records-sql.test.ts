@@ -25,10 +25,10 @@ it('keeps Capture tags scoped and preserves items when a Record is deleted',asyn
    create table public.decisions(id uuid primary key,company_id uuid not null,owner_id uuid,status text not null default 'live');
    create table public.captures(id uuid primary key,company_id uuid,owner_id uuid);
    create table public.capture_items(id uuid primary key,capture_id uuid,company_id uuid,owner_id uuid,status text,version integer not null default 1,action_id uuid,decision_id uuid);
-   create function private.current_company_id() returns uuid language sql stable security definer as $select company_id from public.profiles where id=auth.uid() and active limit 1$$;
-   create function private.current_role() returns text language sql stable security definer as $select role from public.profiles where id=auth.uid() and active limit 1$$;
-   create function private.current_department_id() returns uuid language sql stable security definer as $select department_id from public.profiles where id=auth.uid() and active limit 1$$;
-   create function private.can_read_role(p_owner uuid) returns boolean language sql stable security definer as $select p_owner=auth.uid()$$;
+   create function private.current_company_id() returns uuid language sql stable security definer as $$select company_id from public.profiles where id=auth.uid() and active limit 1$$;
+   create function private.current_role() returns text language sql stable security definer as $$select role from public.profiles where id=auth.uid() and active limit 1$$;
+   create function private.current_department_id() returns uuid language sql stable security definer as $$select department_id from public.profiles where id=auth.uid() and active limit 1$$;
+   create function private.can_read_role(p_owner uuid) returns boolean language sql stable security definer as $$select p_owner=auth.uid()$$;
    insert into public.companies values ('${companyA}'),('${companyB}');
    insert into public.profiles values ('${memberA}','${companyA}',null,'hr_admin',true),('${memberB}','${companyB}',null,'employee',true);
    insert into public.actions(id,company_id,owner_id) values ('${action}','${companyA}','${memberA}');
