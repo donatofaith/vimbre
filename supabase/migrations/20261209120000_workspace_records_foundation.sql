@@ -90,9 +90,6 @@ create trigger workspace_records_identity before update on public.workspace_reco
 create function private.touch_workspace_record_activity() returns trigger
  language plpgsql security definer set search_path='' as $$
 begin
- if tg_op <> 'INSERT' and old.record_id is not null then
-   update public.workspace_records set updated_at=now() where id=old.record_id;
- end if;
  if tg_op <> 'DELETE' and new.record_id is not null then
    update public.workspace_records set updated_at=now() where id=new.record_id;
  end if;
