@@ -2,6 +2,7 @@ export const navigation = [
   { label: 'My day', path: '/app', end: true },
   { label: 'Team activity', path: '/app/team-activity', available: true, leaders: true },
   { label: 'Capture', path: '/app/capture' },
+  { label: 'Records', path: '/app/records', available: true },
   { label: 'Calendar', path: '/app/calendar', available: true },
   { label: 'My role', path: '/app/role-record', available: true },
   { label: 'Handovers', path: '/app/handovers' },
