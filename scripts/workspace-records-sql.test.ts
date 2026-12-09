@@ -16,7 +16,7 @@ it('keeps Capture tags scoped and preserves items when a Record is deleted',asyn
  try{
   await db.exec(`
    create schema auth;create schema private;
-   create role authenticated;create role anon;
+   create role authenticated;create role anon;grant usage on schema auth,private to authenticated;
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('app.uid',true),'')::uuid$$;
    create table public.companies(id uuid primary key);
    create table public.profiles(id uuid,company_id uuid,department_id uuid,role text,active boolean,primary key(id,company_id));
@@ -25,10 +25,10 @@ it('keeps Capture tags scoped and preserves items when a Record is deleted',asyn
    create table public.decisions(id uuid primary key,company_id uuid not null,owner_id uuid,status text not null default 'live');
    create table public.captures(id uuid primary key,company_id uuid,owner_id uuid);
    create table public.capture_items(id uuid primary key,capture_id uuid,company_id uuid,owner_id uuid,status text,version integer not null default 1,action_id uuid,decision_id uuid);
-   create function private.current_company_id() returns uuid language sql stable as $$select company_id from public.profiles where id=auth.uid() and active limit 1$$;
-   create function private.current_role() returns text language sql stable as $$select role from public.profiles where id=auth.uid() and active limit 1$$;
-   create function private.current_department_id() returns uuid language sql stable as $$select department_id from public.profiles where id=auth.uid() and active limit 1$$;
-   create function private.can_read_role(p_owner uuid) returns boolean language sql stable as $$select p_owner=auth.uid()$$;
+   create function private.current_company_id() returns uuid language sql stable security definer as $select company_id from public.profiles where id=auth.uid() and active limit 1$$;
+   create function private.current_role() returns text language sql stable security definer as $select role from public.profiles where id=auth.uid() and active limit 1$$;
+   create function private.current_department_id() returns uuid language sql stable security definer as $select department_id from public.profiles where id=auth.uid() and active limit 1$$;
+   create function private.can_read_role(p_owner uuid) returns boolean language sql stable security definer as $select p_owner=auth.uid()$$;
    insert into public.companies values ('${companyA}'),('${companyB}');
    insert into public.profiles values ('${memberA}','${companyA}',null,'hr_admin',true),('${memberB}','${companyB}',null,'employee',true);
    insert into public.actions(id,company_id,owner_id) values ('${action}','${companyA}','${memberA}');
@@ -46,6 +46,10 @@ it('keeps Capture tags scoped and preserves items when a Record is deleted',asyn
   expect(tagged.rows[0].record_id).toBe(record)
   const other=await db.query<{id:string}>(`insert into public.workspace_records(company_id,name,type,created_by) values ('${companyB}','Other','client','${memberB}') returning id`)
   await expect(db.query(`update public.actions set record_id=$1 where id=$2`,[other.rows[0].id,action])).rejects.toThrow()
+  await db.exec('set role authenticated')
+  const visible=await db.query<{id:string}>('select id from public.workspace_records order by id')
+  expect(visible.rows.map(row=>row.id)).toEqual([record])
+  await db.exec('reset role')
   await db.query('delete from public.workspace_records where id=$1',[record])
   const preserved=await db.query<{record_id:string|null}>(`select record_id from public.actions where id='${action}'`)
   expect(preserved.rows).toEqual([{record_id:null}])
