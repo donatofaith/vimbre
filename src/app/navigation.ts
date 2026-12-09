@@ -5,6 +5,7 @@ export const navigation = [
   { label: 'Records', path: '/app/records', available: true },
   { label: 'Calendar', path: '/app/calendar', available: true },
   { label: 'My role', path: '/app/role-record', available: true },
+  { label: 'Decision log', path: '/app/decision-log', available: true },
   { label: 'Handovers', path: '/app/handovers' },
   { label: 'Weekly summary', path: '/app/weekly-summary', available: true },
   { label: 'Cover duties', path: '/app/my-cover-duties' },
