@@ -22,6 +22,7 @@ import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
 
 const SharedHandoverPage = lazy(() => import('../features/handovers/HandoversPage').then(module => ({default:module.SharedHandoverPage})))
 const WeeklySummaryPage = lazy(() => import('../features/my-day/WeeklySummaryPage').then(module => ({default:module.WeeklySummaryPage})))
+const DecisionLogPage = lazy(() => import('../features/records/DecisionLogPage').then(module => ({default:module.DecisionLogPage})))
 const WorkspaceRecordsPage = lazy(() => import('../features/workspace/WorkspaceRecordsPage').then(module => ({default:module.WorkspaceRecordsPage})))
 const WorkspaceCalendar = lazy(() => import('../features/my-day/WorkspaceCalendar').then(module => ({default:module.WorkspaceCalendar})))
 const CoverPage = lazy(() => import('../features/my-day/HandoversPage').then(module => ({default:module.CoverPage})))
@@ -226,6 +227,7 @@ export function App() {
               <Route path="capture" element={<CapturePage />} />
               <Route path="records" element={<WorkspaceRecordsPage />} />
               <Route path="records/:recordId" element={<WorkspaceRecordsPage />} />
+              <Route path="decision-log" element={<DecisionLogPage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
 
               <Route
