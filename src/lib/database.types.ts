@@ -578,6 +578,7 @@ export type Database = {
           workstream_id: string | null
           record_id: string | null
           capture_id: string | null
+          revisit_on: string | null
         }
         Insert: {
           company_id: string
@@ -597,6 +598,7 @@ export type Database = {
           workstream_id?: string | null
           record_id?: string | null
           capture_id?: string | null
+          revisit_on?: string | null
         }
         Update: {
           company_id?: string
@@ -616,6 +618,7 @@ export type Database = {
           workstream_id?: string | null
           record_id?: string | null
           capture_id?: string | null
+          revisit_on?: string | null
         }
         Relationships: [
           {
