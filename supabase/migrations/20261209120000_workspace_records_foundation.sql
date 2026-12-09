@@ -85,3 +85,20 @@ begin
 end $$;
 create trigger workspace_records_identity before update on public.workspace_records
  for each row execute function private.protect_workspace_record_identity();
+
+-- Keep folder ordering aligned with work added or moved.
+create function private.touch_workspace_record_activity() returns trigger
+ language plpgsql security definer set search_path='' as $$
+begin
+ if tg_op <> 'INSERT' and old.record_id is not null then
+   update public.workspace_records set updated_at=now() where id=old.record_id;
+ end if;
+ if tg_op <> 'DELETE' and new.record_id is not null then
+   update public.workspace_records set updated_at=now() where id=new.record_id;
+ end if;
+ return coalesce(new,old);
+end $$;
+create trigger actions_record_activity after insert or update of record_id or delete on public.actions
+ for each row execute function private.touch_workspace_record_activity();
+create trigger decisions_record_activity after insert or update of record_id or delete on public.decisions
+ for each row execute function private.touch_workspace_record_activity();
