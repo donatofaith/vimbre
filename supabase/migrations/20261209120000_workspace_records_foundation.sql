@@ -95,7 +95,7 @@ begin
  end if;
  return coalesce(new,old);
 end $$;
-create trigger actions_record_activity after insert or update of record_id or delete on public.actions
+create trigger actions_record_activity after insert or update of record_id,status or delete on public.actions
  for each row execute function private.touch_workspace_record_activity();
-create trigger decisions_record_activity after insert or update of record_id or delete on public.decisions
+create trigger decisions_record_activity after insert or update of record_id,status or delete on public.decisions
  for each row execute function private.touch_workspace_record_activity();
