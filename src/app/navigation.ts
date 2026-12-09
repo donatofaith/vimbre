@@ -10,6 +10,7 @@ export const navigation = [
   { label: 'Weekly summary', path: '/app/weekly-summary', available: true },
   { label: 'Cover duties', path: '/app/my-cover-duties' },
   { label: 'Team', path: '/app/team', available: true, leaders: true },
+  { label: 'Integrations', path: '/app/integrations', available: true, leaders: true },
   { label: 'Departments', path: '/app/departments', available: true, leaders: true },
   { available: true, label: 'Settings', path: '/app/settings' },
   { label: 'Chat', path: '/app/chat', available: true },
