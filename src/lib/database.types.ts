@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      workspace_records: {
+        Row: { id: string; company_id: string; name: string; type: 'client' | 'person' | 'project'; description: string; created_by: string; owner_id: string | null; department_id: string | null; archived_at: string | null; created_at: string; updated_at: string }
+        Insert: { id?: string; company_id: string; name: string; type: 'client' | 'person' | 'project'; description?: string; created_by: string; owner_id?: string | null; department_id?: string | null; archived_at?: string | null; created_at?: string; updated_at?: string }
+        Update: { id?: string; company_id?: string; name?: string; type?: 'client' | 'person' | 'project'; description?: string; created_by?: string; owner_id?: string | null; department_id?: string | null; archived_at?: string | null; created_at?: string; updated_at?: string }
+        Relationships: []
+      }
       actions: {
         Row: {
           company_id: string
@@ -30,6 +36,9 @@ export type Database = {
           status: string
           title: string
           updated_at: string
+          record_id: string | null
+          capture_id: string | null
+          source_kind: string | null
         }
         Insert: {
           company_id: string
@@ -46,6 +55,9 @@ export type Database = {
           status?: string
           title: string
           updated_at?: string
+          record_id?: string | null
+          capture_id?: string | null
+          source_kind?: string | null
         }
         Update: {
           company_id?: string
@@ -62,6 +74,9 @@ export type Database = {
           status?: string
           title?: string
           updated_at?: string
+          record_id?: string | null
+          capture_id?: string | null
+          source_kind?: string | null
         }
         Relationships: [
           {
@@ -561,6 +576,8 @@ export type Database = {
           title: string
           updated_at: string
           workstream_id: string | null
+          record_id: string | null
+          capture_id: string | null
         }
         Insert: {
           company_id: string
@@ -578,6 +595,8 @@ export type Database = {
           title: string
           updated_at?: string
           workstream_id?: string | null
+          record_id?: string | null
+          capture_id?: string | null
         }
         Update: {
           company_id?: string
@@ -595,6 +614,8 @@ export type Database = {
           title?: string
           updated_at?: string
           workstream_id?: string | null
+          record_id?: string | null
+          capture_id?: string | null
         }
         Relationships: [
           {
@@ -1064,6 +1085,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      capture_workspace_record: { Args: { p_capture: string; p_items: string[]; p_record: string | null }; Returns: undefined }
       chat_reactions: {
         Args: { p_conversation: string; p_messages: string[] }
         Returns: Json
