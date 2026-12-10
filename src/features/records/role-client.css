@@ -4,19 +4,25 @@
 @media(prefers-reduced-motion:reduce){.rc-section>summary:after{transition:none}}
 @media print{body:has(.rc-guide) *{visibility:hidden}body:has(.rc-guide) .rc-guide,body:has(.rc-guide) .rc-guide *{visibility:visible}.rc-guide{position:absolute;inset:0;width:100%;background:white}.rc-guide h1{margin-top:0}.rc-shared{margin:0;padding:0;max-width:none}.rc-no-print{display:none!important}.vr-drawer:has(.rc-guide){position:static!important;transform:none!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}.vr-drawer:has(.rc-guide) .vr-drawer-bar,.vr-drawer:has(.rc-guide) button,.vr-drawer:has(.rc-guide) .rc-guide-links{display:none!important}.rc-guide section{break-inside:avoid}.rc-guide a{color:#102a43}}
 
-/* My Role workspace header: align with My Day and the sidebar palette. */
-.vw-shell.app-shell .rc-page .rc-heading{display:flex;align-items:center;flex-wrap:wrap;gap:18px 22px;box-sizing:border-box;min-height:144px;padding:28px 32px;border:1px solid rgb(255 255 255 / 12%);border-radius:24px;background:linear-gradient(165deg,#1c354a,#102a43 58%,#132c40);box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%),0 16px 40px rgb(16 42 67 / 12%);color:#fff}
-.vw-shell.app-shell .rc-page .rc-heading>div:first-child{flex:1 1 240px;min-width:0}
-.vw-shell.app-shell .rc-page .rc-heading h1{color:#fff;font-size:clamp(26px,2.6vw,36px);line-height:1.2;margin:0 0 8px;letter-spacing:-.5px}
-.vw-shell.app-shell .rc-page .rc-heading p{color:#d9e7f4;font-size:15px;line-height:1.5}
-.vw-shell.app-shell .rc-page .rc-ready{flex:none;max-width:none;padding:9px 12px;border:1px solid rgb(255 255 255 / 16%);border-radius:12px;background:rgb(255 255 255 / 6%);color:#f5f9ff}
+/* My Role workspace header: use the shared page rhythm without an oversized banner. */
+.vw-shell.app-shell .rc-page .rc-heading{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px 16px;box-sizing:border-box;min-height:104px;padding:20px 24px;border:1px solid rgb(255 255 255 / 12%);border-radius:18px;background:linear-gradient(165deg,#1c354a,#102a43 58%,#132c40);box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%),0 12px 28px rgb(16 42 67 / 10%);color:#fff}
+.vw-shell.app-shell .rc-page .rc-heading>div:first-child{min-width:0}
+.vw-shell.app-shell .rc-page .rc-heading h1{color:#fff;font-size:clamp(25px,2.4vw,32px);line-height:1.2;margin:0 0 5px;letter-spacing:-.5px}
+.vw-shell.app-shell .rc-page .rc-heading p{color:#d9e7f4;font-size:14px;line-height:1.45}
+.vw-shell.app-shell .rc-page .rc-ready{flex:none;max-width:none;padding:7px 10px;border:1px solid rgb(255 255 255 / 16%);border-radius:10px;background:rgb(255 255 255 / 6%);color:#f5f9ff;white-space:nowrap}
+.vw-shell.app-shell .rc-page .rc-ready svg{width:34px;height:34px}
 .vw-shell.app-shell .rc-page .rc-heading .rc-ready circle{stroke:rgb(255 255 255 / 32%)}
 .vw-shell.app-shell .rc-page .rc-heading .rc-ready circle+circle{stroke:#8bbdff}
-.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;margin-left:auto;min-width:0}
+.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{grid-column:auto;display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:8px;width:auto;margin:0;min-width:0;white-space:nowrap}
 .vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .rc-text{color:#edf5ff;padding-inline:2px;text-align:center}
 .vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .rc-text:hover{color:#fff}
 .vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .button-secondary{color:#102a43;background:linear-gradient(#fff,#f8fafd);border-color:#d5dfec}
-@media(max-width:900px){.vw-shell.app-shell .rc-page .rc-heading{gap:16px 18px}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{justify-content:flex-start;width:100%;margin-left:0}}
-@media(max-width:640px){.vw-shell.app-shell .rc-page .rc-heading{display:grid;grid-template-columns:minmax(0,1fr);min-height:0;padding:20px;border-radius:20px;gap:16px}.vw-shell.app-shell .rc-page .rc-heading>div:first-child{width:100%;flex:auto}.vw-shell.app-shell .rc-page .rc-heading .rc-ready{margin-left:0;width:fit-content;max-width:100%}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{width:100%;margin-left:0;justify-content:flex-start}}
 
-.rc-profile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}.rc-profile>div{padding:14px;background:#f8fafc;border:1px solid #e5ebf2;border-radius:10px;gap:6px;min-height:90px}.rc-profile>div>span{font-size:12px}.rc-profile .rc-text,.rc-profile strong{font-size:14px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}.rc-profile .rc-text{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;align-self:start;max-width:100%}.vw-shell.app-shell .rc-page .rc-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{grid-column:1/-1;justify-content:flex-end;width:100%;margin:0}@media(max-width:1024px){.rc-profile{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.rc-profile{grid-template-columns:1fr}.vw-shell.app-shell .rc-page .rc-heading{grid-template-columns:minmax(0,1fr)}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .rc-text{grid-column:1/-1;width:auto}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .button{min-width:0;white-space:normal;min-height:44px}}
+.rc-profile{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px}
+.rc-profile>div{padding:14px;background:#f8fafc;border:1px solid #e5ebf2;border-radius:10px;gap:6px;min-height:90px}
+.rc-profile>div>span{font-size:12px}
+.rc-profile .rc-text,.rc-profile strong{font-size:14px;line-height:1.6;white-space:normal;overflow-wrap:anywhere}
+.rc-profile .rc-text{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;align-self:start;max-width:100%}
+@media(max-width:1024px){.rc-profile{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.rc-profile{grid-template-columns:1fr}.vw-shell.app-shell .rc-page .rc-heading{grid-template-columns:minmax(0,1fr);min-height:0;padding:20px;border-radius:16px;gap:14px}.vw-shell.app-shell .rc-page .rc-heading .rc-ready{width:fit-content;max-width:100%}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;white-space:normal}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .rc-text{grid-column:1/-1;width:auto}.vw-shell.app-shell .rc-page .rc-heading .rc-heading-actions .button{min-width:0;white-space:normal;min-height:44px}}
+
