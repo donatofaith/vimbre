@@ -1,4 +1,4 @@
-import {captureAllowanceLabel,captureDraftSteps,captureDraftStageIndex} from './capture-feedback'
+import {captureAllowanceLabel,captureDraftStageLabel,captureDraftSteps,captureDraftStageIndex} from './capture-feedback'
 import type {CaptureDraftStage} from './capture-feedback'
 import { uploadValidated } from '../../lib/validated-upload'
 import { CustomMcp } from './CustomMcp'
