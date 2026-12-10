@@ -496,6 +496,7 @@ function MyDayContent() {
       </header>
       {extras.data?.settings.briefing===true&&extras.data?.flags.ai&&extras.data.briefing&&<aside className="md-briefing"><h2>Daily briefing</h2><p className="record-text">{extras.data.briefing.body}</p></aside>}
       {extras.data?.away.map(h=><aside className="md-away-banner" key={h.id}>You’re away from {formatTaskDay(h.starts_on,format)}. Your handover isn’t submitted yet.</aside>)}
+      {filter==='today'&&data?.returning_handovers?.map(h=><aside className="md-return-briefing" key={h.id}><div><span>WELCOME BACK</span><h2>Return briefing ready</h2><p>See what changed while you were away, including completed work, decisions and tasks that need your attention.</p></div><Link to={`/app/handovers/${h.id}`}>Open return briefing</Link></aside>)}
       {message && (
         <p className="notice" role="status">
           {message} {undo && Date.now()<undo.until && <button className="md-text-button" onClick={()=>void undoLast()}>Undo</button>}
