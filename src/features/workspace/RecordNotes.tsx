@@ -87,7 +87,7 @@ export function RecordNotes({
    <h3>{importName?'Review imported note':'New note'}</h3>
    <label>Title<input autoFocus required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} /></label>
    <label>Note<textarea required maxLength={10000} rows={6} value={body} onChange={e=>setBody(e.target.value)} /></label>
-   <label className="wr-private"><input type="checkbox" checked={privateNote} onChange={e=>setPrivate(e.target.checked)}/>Private to me and HR</label>
+   <label className="wr-private"><input type="checkbox" checked={privateNote} onChange={e=>setPrivate(e.target.checked)}/>Private to me</label>
    <div className="wr-note-actions"><button type="button" disabled={busy} onClick={()=>setOpen(false)}>Cancel</button><button type="submit" disabled={busy}>{busy?'Saving…':'Save note'}</button></div>
   </form>}
   <div className="wr-note-list">
