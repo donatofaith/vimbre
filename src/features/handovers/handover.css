@@ -105,3 +105,9 @@
 
 /* Trigger rules stay readable as compact settings cards on desktop and phone. */
 .ho-trigger-list{display:grid;gap:14px;margin-top:18px}.ho-trigger-rule{display:grid;grid-template-columns:minmax(240px,1fr) auto minmax(150px,.45fr) minmax(210px,.65fr);align-items:start;gap:16px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}.ho-trigger-rule h3{margin:0 0 5px}.ho-trigger-rule p{margin:0}.ho-trigger-rule>label,.ho-trigger-rule>fieldset{margin:0}.ho-trigger-rule>fieldset{display:flex;flex-wrap:wrap;gap:8px 14px;border:0;padding:0}.ho-trigger-rule>fieldset legend{margin-bottom:7px}.ho-trigger-rule .ho-choice{min-height:40px}@media(max-width:900px){.ho-trigger-rule{grid-template-columns:1fr 1fr}.ho-trigger-rule>div{grid-column:1/-1}}@media(max-width:600px){.ho-trigger-rule{grid-template-columns:1fr;padding:15px}.ho-trigger-rule>div{grid-column:auto}.ho-trigger-rule input[type=number]{width:100%}}
+
+.ho-activity{border-top:1px solid var(--vw-border,#dce5ef);padding-top:18px}
+.ho-activity h3{margin:0 0 12px}
+.ho-history{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.ho-history li{display:grid;gap:3px;padding:10px 12px;border-left:3px solid #2f80ed;background:#f7faff;border-radius:0 8px 8px 0;font-size:13px}
+.ho-history span{color:#65778b;font-size:12px}
