@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState}from 'react'
 import {Link,useSearchParams}from 'react-router-dom'
 import {useAuth}from '../auth/AuthProvider'
+import {supabase}from '../../lib/supabase'
 import {Input}from '../../components/ui/Input'
 import {Button}from '../../components/ui/Button'
 import {safeSearch}from '../team/team-utils'
