@@ -39,3 +39,24 @@ describe('focused Record export', () => {
     expect(output).not.toContain('<table>')
   })
 })
+
+it('prints the Notes tab only, escaping all imported text',()=>{
+ const output=buildRecordExportHtml({
+  recordName:'Client A',tab:'notes',exportedOn:'10 Dec 2026',
+  headings:['Note','Added by','Added on','Visibility'],
+  rows:[['Meeting notes <script>','Ada','2026-12-10','Private']]
+ })
+ expect(output).toContain('Meeting notes &lt;script&gt;')
+ expect(output).toContain('Private')
+ expect(output).not.toContain('<script>')
+ expect(output).not.toContain('Workspace Library')
+})
+it('shows a factual client summary as a readable table',()=>{
+ const output=buildRecordExportHtml({
+  recordName:'Client A',tab:'summary',exportedOn:'10 Dec 2026',
+  headings:['Field','Value'],rows:[['Open tasks','3']]
+ })
+ expect(output).toContain('<table>')
+ expect(output).toContain('Open tasks')
+ expect(output).toContain('3')
+})
