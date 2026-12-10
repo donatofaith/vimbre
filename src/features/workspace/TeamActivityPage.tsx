@@ -20,7 +20,7 @@ function ContinuityScore(){
    raw.from('work_handovers').select('id',{count:'exact',head:true}).eq('company_id',company.id).eq('status','completed'),
    supabase.from('actions').select('id',{count:'exact',head:true}).eq('company_id',company.id).is('deleted_at',null).neq('status','done').is('owner_id',null),
    supabase.from('decisions').select('id',{count:'exact',head:true}).eq('company_id',company.id).is('deleted_at',null).or('reason.is.null,reason.eq.'),
-   supabase.from('work_handovers').select('id',{count:'exact',head:true}).eq('company_id',company.id).is('deleted_at',null).in('status',['draft','pending'])
+   raw.from('work_handovers').select('id',{count:'exact',head:true}).eq('company_id',company.id).is('deleted_at',null).in('status',['draft','pending'])
   ]).then(([h,t,d,r])=>{if(live)setData({handovers:h.count??0,unowned:t.count??0,unreasoned:d.count??0,risks:r.count??0})}).catch(()=>{})
   return()=>{live=false}
  },[company?.id])
