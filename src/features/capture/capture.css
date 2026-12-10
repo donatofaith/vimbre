@@ -731,3 +731,14 @@
 .vc-record-create input{flex:1;min-width:180px}
 .vc-record-override{list-style:none}
 @media(pointer:coarse){.vc-record-picker :is(select,input,button){min-height:44px}}
+
+.vc-draft-progress{display:grid;gap:12px}
+.vc-draft-progress p{margin:0}
+.vc-draft-progress ol{display:flex;gap:10px;flex-wrap:wrap;list-style:none;padding:0;margin:0}
+.vc-draft-progress li{display:flex;align-items:center;gap:7px;color:#65778b;font-size:13px}
+.vc-draft-progress li span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e8eef6;color:#52677e;font-size:11px;font-weight:700}
+.vc-draft-progress li[data-state="active"]{color:#1b5db8;font-weight:650}
+.vc-draft-progress li[data-state="active"] span{background:#2563d9;color:#fff}
+.vc-draft-progress li[data-state="done"]{color:#27714e}
+.vc-draft-progress li[data-state="done"] span{background:#dff4e7;color:#27714e}
+@media(max-width:640px){.vc-draft-progress ol{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vc-draft-progress li{font-size:12px}}
