@@ -3,6 +3,7 @@ import {Link, useParams} from 'react-router-dom'
 import {useAuth} from '../auth/AuthProvider'
 import {supabase} from '../../lib/supabase'
 import './workspace-records.css'
+import {buildRecordExportHtml} from './record-export'
 
 type RecordType='client'|'person'|'project'
 type Folder={id:string;name:string;type:RecordType;description:string;owner_id:string|null;archived_at:string|null;updated_at:string}
@@ -10,7 +11,6 @@ type Work={id:string;title:string;status:string;owner_id:string;created_at:strin
 type ContextItem={id:string;record_id:string|null;author_id:string;body:string;source_kind:string;source_url:string|null;is_private:boolean;created_at:string}
 const types:RecordType[]=['client','person','project']
 const title=(value:string)=>value.charAt(0).toUpperCase()+value.slice(1)
-const html=(value:string|number|null|undefined)=>String(value??'—').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]??char))
 
 export function WorkspaceRecordsPage(){
  const {company,profile}=useAuth()
@@ -33,7 +33,32 @@ export function WorkspaceRecordsPage(){
   return()=>{live=false}
  },[company?.id,refresh])
  async function copyLink(){try{await navigator.clipboard.writeText(window.location.href);setNotice('Link copied.')}catch{setError('Could not copy the link.')}}
- function exportRecord(){const label=recordId==='unfiled'?'Unfiled':folder?.name??'Record';const date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date());const contents=tab==='context'?'<section>'+visibleContexts.map(item=>'<article><p>'+html(item.body)+'</p><small>'+html(item.created_at.slice(0,10))+' · '+html(people.find(p=>p.id===item.author_id)?.full_name??'Team member')+' · '+html(title(item.source_kind))+(item.is_private?' · Private':'')+'</small></article>').join('')+'</section>':'<table><thead><tr>'+((tab==='tasks'?['Task','Status','Assigned person','Due date','Created','Completed','Source','Record']:['Decision','Reason','Who decided','Date','Status','Source','Record']).map(cell=>'<th>'+cell+'</th>').join(''))+'</tr></thead><tbody>'+shown.map(item=>tab==='tasks'?'<tr><td>'+html(item.title)+'</td><td>'+html(item.status)+'</td><td>'+html(item.owner_id===profile!.id?'Me':people.find(p=>p.id===item.owner_id)?.full_name??'Team member')+'</td><td>'+html(item.due_date)+'</td><td>'+html(item.created_at.slice(0,10))+'</td><td>'+html(item.completed_at?.slice(0,10))+'</td><td>'+html(item.source_kind??(item.capture_id?'Capture':'Manual'))+'</td><td>'+html(folders.find(f=>f.id===item.record_id)?.name??'Unfiled')+'</td></tr>':'<tr><td>'+html(item.title)+'</td><td>'+html(item.reason)+'</td><td>'+html(item.decided_by)+'</td><td>'+html(item.decided_on)+'</td><td>'+html(item.status)+'</td><td>'+html(item.capture_id?'Capture':'Manual')+'</td><td>'+html(folders.find(f=>f.id===item.record_id)?.name??'Unfiled')+'</td></tr>').join('')+'</tbody></table>';const popup=window.open('','_blank','noopener,noreferrer');if(!popup){setError('Allow pop-ups to export this Record.');return}popup.document.write('<!doctype html><html><head><title>'+html(label)+' · '+html(title(tab))+'</title><style>body{font-family:Arial,sans-serif;color:#102d49;padding:32px}h1{margin:0}p{color:#526d84}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{padding:10px;border-bottom:1px solid #dce8f2;text-align:left;vertical-align:top}th{background:#f0f7fd;font-size:11px;text-transform:uppercase}article{padding:14px 0;border-bottom:1px solid #dce8f2}small{color:#526d84}</style></head><body><h1>'+html(label)+'</h1><p>'+html(title(tab))+' · Exported '+html(date)+'</p>'+contents+'</body></html>');popup.document.close();popup.focus();popup.print()}
+ function exportRecord(){
+  if(!recordId || loading || (!folder && recordId!=='unfiled'))return
+  setError('')
+  const recordName=recordId==='unfiled'?'Unfiled':folder!.name
+  const exportedOn=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date())
+  const headings=tab==='tasks'?['Task','Status','Assigned person','Due date','Created','Completed','Source']
+   :tab==='decisions'?['Decision','Reason','Who decided','Date','Status','Source']
+   :['Context','Added by','Added on','Source','Visibility']
+  const rows=tab==='context'?visibleContexts.map(item=>[
+   item.body,people.find(person=>person.id===item.author_id)?.full_name??'Team member',item.created_at.slice(0,10),
+   item.source_url??title(item.source_kind),item.is_private?'Private':'Shared'
+  ]):tab==='tasks'?shown.map(item=>[
+   item.title,item.status,item.owner_id===profile?.id?'Me':people.find(person=>person.id===item.owner_id)?.full_name??'Team member',
+   item.due_date,item.created_at.slice(0,10),item.completed_at?.slice(0,10),item.source_url??item.source_kind??(item.capture_id?'Capture':'Manual'),
+  ]):shown.map(item=>[
+   item.title,item.reason,item.decided_by,item.decided_on,item.status,item.source_url??(item.capture_id?'Capture':'Manual'),
+  ])
+  // Open synchronously from the click: browsers block delayed pop-ups.
+  const printWindow=window.open('','_blank')
+  if(!printWindow){setError('Your browser blocked the export window. Allow pop-ups for Vimbre and try again.');return}
+  printWindow.opener=null
+  printWindow.addEventListener('load',()=>{if(!printWindow.closed){printWindow.focus();printWindow.print()}},{once:true})
+  printWindow.document.open()
+  printWindow.document.write(buildRecordExportHtml({recordName,tab,exportedOn,headings,rows}))
+  printWindow.document.close()
+ }
  function edit(folder?:Folder){setEditing(folder??null);setName(folder?.name??'');setType(folder?.type??'client');setDescription(folder?.description??'');setOwner(folder?.owner_id??'');setCreating(true)}
  async function save(e:FormEvent){e.preventDefault();setError('');const values={name:name.trim(),type,description:description.trim(),owner_id:owner||null,updated_at:new Date().toISOString()}
   const result=editing?await supabase.from('workspace_records').update(values).eq('id',editing.id):await supabase.from('workspace_records').insert({...values,company_id:company!.id,created_by:profile!.id})

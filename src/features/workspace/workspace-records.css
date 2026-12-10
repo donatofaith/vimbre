@@ -16,4 +16,19 @@
 .wr-table-wrap{border-radius:11px;box-shadow:0 4px 14px rgba(28,70,108,.05)}.wr-table-wrap :is(th,td){padding:10px 11px}
 .wr-context{display:grid;gap:10px}.wr-context-compose{border:1px solid #dbe7f2;border-radius:10px;background:#fff}.wr-context-compose summary{padding:9px 12px;color:#155386;font-size:13px;font-weight:700;cursor:pointer}.wr-context-compose form{display:grid;gap:8px;padding:0 12px 12px}.wr-context-compose textarea{min-height:76px;box-sizing:border-box;width:100%;padding:9px;border:1px solid #cbdce9;border-radius:8px;background:#fff;font:inherit}.wr-context-compose button{justify-self:start;min-height:34px;padding:6px 10px;border:0;border-radius:7px;background:#155a91;color:#fff;font-weight:700}.wr-private{display:flex;align-items:center;gap:8px;font-size:12px;color:#526d84}.wr-private input{width:16px;height:16px;margin:0}
 @media(max-width:640px){.wr-dashboard-heading,.wr-record-heading{align-items:flex-start}.wr-controls{padding:6px}.wr-icon-button{width:38px;height:38px}.wr-folders .card{padding:14px}}
-@media print{body>*{visibility:hidden!important}.wr-page,.wr-page *{visibility:visible!important}.wr-page{position:absolute;inset:0;width:100%!important}.wr-dashboard-heading,.wr-record-heading,.wr-controls,.wr-context-compose,.wr-compact-actions{display:none!important}}
+
+/* Dense controls stay usable on small screens without one full-width row per filter. */
+.wr-record-heading>div:first-child,.wr-dashboard-heading>div:first-child{min-width:0}
+.wr-record-heading h1,.wr-dashboard-heading h1{overflow-wrap:anywhere}
+.wr-context>.card{padding:13px;border-radius:10px;overflow-wrap:anywhere}
+.wr-icon-button:focus-visible,.wr-context-compose summary:focus-visible{outline:3px solid #75b8e9;outline-offset:2px}
+@media(max-width:640px){
+  .wr-page .wr-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .wr-page .wr-controls>*{width:100%;min-width:0}
+  .wr-page .wr-controls input:not([type=checkbox]){min-width:0}
+  .wr-page .wr-controls>input:first-child{grid-column:1/-1}
+  .wr-page .wr-controls label{min-height:38px;padding:3px 7px}
+  .wr-page .wr-controls :is(input,select,button){min-height:38px}
+  .wr-icon-button{flex:none;min-width:40px;min-height:40px}
+  .wr-compact-actions{gap:4px}
+}
