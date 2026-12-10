@@ -9,11 +9,12 @@ export function KnowledgeRisksPage(){
  const {company,profile}=useAuth()
  const [risks,setRisks]=useState<Risk[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState('')
  const manager=profile?.role==='hr_admin'||profile?.role==='manager'
+ const raw=supabase as unknown as {from:(table:string)=>any}
  useEffect(()=>{if(!manager||!company)return;let live=true;setLoading(true)
   void Promise.all([
    supabase.from('actions').select('id,title,owner_id,due_date,status').eq('company_id',company.id).is('deleted_at',null).neq('status','done'),
    supabase.from('decisions').select('id,title,reason,revisit_on,status').eq('company_id',company.id).is('deleted_at',null),
-   supabase.from('work_handovers').select('id,title,starts_on,cover_id,status').eq('company_id',company.id).is('deleted_at',null)
+   raw.from('work_handovers').select('id,title,starts_on,cover_id,status').eq('company_id',company.id).is('deleted_at',null)
   ]).then(([actions,decisions,handovers])=>{
    if(!live)return
    if(actions.error||decisions.error||handovers.error){setError('Knowledge risks could not be loaded.');return}
