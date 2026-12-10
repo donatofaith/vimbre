@@ -23,6 +23,7 @@ import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
 const SharedHandoverPage = lazy(() => import('../features/handovers/HandoversPage').then(module => ({default:module.SharedHandoverPage})))
 const WeeklySummaryPage = lazy(() => import('../features/my-day/WeeklySummaryPage').then(module => ({default:module.WeeklySummaryPage})))
 const IntegrationsPage = lazy(() => import('../features/workspace/IntegrationsPage').then(module => ({default:module.IntegrationsPage})))
+const KnowledgeRisksPage = lazy(() => import('../features/workspace/KnowledgeRisksPage').then(module => ({default:module.KnowledgeRisksPage})))
 const DecisionLogPage = lazy(() => import('../features/records/DecisionLogPage').then(module => ({default:module.DecisionLogPage})))
 const WorkspaceRecordsPage = lazy(() => import('../features/workspace/WorkspaceRecordsPage').then(module => ({default:module.WorkspaceRecordsPage})))
 const WorkspaceCalendar = lazy(() => import('../features/my-day/WorkspaceCalendar').then(module => ({default:module.WorkspaceCalendar})))
@@ -230,6 +231,7 @@ export function App() {
               <Route path="records/:recordId" element={<WorkspaceRecordsPage />} />
               <Route path="decision-log" element={<DecisionLogPage />} />
               <Route path="integrations" element={<IntegrationsPage />} />
+              <Route path="knowledge-risks" element={<KnowledgeRisksPage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
 
               <Route
