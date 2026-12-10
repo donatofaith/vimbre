@@ -1,0 +1,6 @@
+/* Team uses the same full workspace column as the other management screens. */
+.vw-shell.app-shell .vw-content:has(>.team-page){max-width:1440px}
+.team-page{display:grid;gap:20px;width:100%;max-width:none;min-width:0}
+.team-page>.card{width:100%;max-width:none;box-sizing:border-box;margin:0}
+.team-page .page-heading{margin:0}
+@media(max-width:760px){.team-page{gap:16px}}

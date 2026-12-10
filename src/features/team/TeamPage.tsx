@@ -9,6 +9,7 @@ import { Button } from '../../components/ui/Button'
 import { StructuredAI } from '../ai/StructuredAI'
 import { DepartmentPicker } from './DepartmentPicker'
 import { invitationStatus, roleLabel, roles, teamError } from './team-utils'
+import './team.css'
 type Profile = Database['public']['Tables']['profiles']['Row']
 type Invitation = Database['public']['Tables']['invitations']['Row']
 type Member = Profile & { department: { name: string;manager_id?:string|null } | null }
@@ -119,7 +120,7 @@ export function TeamPage() {
     try{const r=await supabase.rpc('set_member_status',{p_id:member.id,p_status:status});if(r.error)throw r.error;setMessage('Member status updated.');reload();refresh()}catch(reason){setError(teamError((reason as {message?:string}).message))}finally{setBusy(false)}
   }
   const current = result?.key === key ? result : null
-  return <><div className="page-heading"><span className="eyebrow">{company?.name}</span><h1 tabIndex={-1}>Team</h1></div>
+  return <div className="team-page"><div className="page-heading"><span className="eyebrow">{company?.name}</span><h1 tabIndex={-1}>Team</h1></div>
     {message && <p role="status" className="notice">{message}</p>}{error && <p role="alert" className="field-error">{error}</p>}
     {admin && <section id="invite-teammate" className="card settings-card"><h2>Invite a teammate</h2><p>Invitations expire after seven days.</p><form className="auth-form" key={formVersion} onSubmit={event => { event.preventDefault(); void send('create', new FormData(event.currentTarget)) }}>
       <Input label="Full name" name="name" required maxLength={100} autoComplete="off" /><Input label="Email address" name="email" type="email" required maxLength={320} autoComplete="off" />
@@ -133,6 +134,6 @@ export function TeamPage() {
     </section>
     {admin && <section className="card"><h2>Invitations</h2>{!current ? <p role="status">Loading invitations…</p> : current.error ? <p role="alert">Invitations could not be loaded. Please retry loading the team.</p> : current.invitations.length === 0 ? <p>No invitations yet.</p> : <><ul className="record-list">{current.invitations.map(invite => { const status = invitationStatus(invite.status, invite.expires_at); return <li key={invite.id}><div><strong>{invite.full_name}</strong><p>{invite.email} · {roleLabel(invite.role)}{invite.department ? ` · ${invite.department.name}` : ''}</p><span className="badge">{status}</span><p className="muted">Expires {new Date(invite.expires_at).toLocaleString()}</p></div>{['pending','expired'].includes(status) && <div className="form-actions"><Button variant="secondary" aria-label={`Resend to ${invite.full_name}`} disabled={busy} onClick={() => { void send('resend', undefined, invite.id) }}>Resend</Button><Button variant="secondary" aria-label={`Cancel invitation for ${invite.full_name}`} disabled={busy} onClick={() => { void cancel(invite) }}>Cancel invitation</Button></div>}</li> })}</ul><div className="pagination"><Button variant="secondary" disabled={invitePage === 0} onClick={() => setInvitePage(value => value - 1)}>Previous invitations</Button><span>Page {invitePage + 1}</span><Button variant="secondary" disabled={(invitePage + 1) * pageSize >= current.inviteCount} onClick={() => setInvitePage(value => value + 1)}>Next invitations</Button></div></>}
     </section>}
-  </>
+  </div>
 }
 
