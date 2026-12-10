@@ -1,4 +1,4 @@
-import {captureAllowanceLabel,captureDraftStageLabel} from './capture-feedback'
+import {captureAllowanceLabel,captureDraftStageLabel,captureDraftSteps,captureDraftStageIndex} from './capture-feedback'
 import type {CaptureDraftStage} from './capture-feedback'
 import { uploadValidated } from '../../lib/validated-upload'
 import { CustomMcp } from './CustomMcp'
@@ -135,7 +135,7 @@ function CaptureWorkspace(){
   {roleProfile&&<p>For role: <Link to={`/app/role-record?role=${roleProfile}`}>{roleName||'My role'}</Link></p>}
   <ol className="vc-steps" aria-label="Capture workflow">{['Add','Check','Saved'].map((s,i)=><li key={s} data-active={i===(showSaved?2:selected?1:0)}><span>{i+1}</span>{s}</li>)}</ol>
   {batch.length>1&&<nav className="vc-batch-nav" aria-label="Batch conversations">{batch.map((id,i)=><button key={id} type="button" aria-current={selected===id?'step':undefined} disabled={busy} onClick={()=>open(id)}>Conversation {i+1}</button>)}</nav>}
-  {draftStage&&<div className="notice" role="status" aria-live="polite"><p>{draftStage==='saving'?'Saving your conversation…':draftStage==='extracting'?'Finding tasks and decisions in your conversation…':'Loading your draft suggestions…'}</p>{draftSlow&&<p>This is taking longer than usual. Your conversation is being processed; please do not submit it again.</p>}</div>}
+  {draftStage&&<div className="notice vc-draft-progress" role="status" aria-live="polite"><p>Vimbre is processing your conversation.</p><ol>{captureDraftSteps.map((step,index)=>{const current=captureDraftStageIndex(draftStage);return <li key={step} data-state={index<current?'done':index===current?'active':'waiting'}><span>{index<current?'✓':index+1}</span>{step}</li>})}</ol>{draftSlow&&<p>This is taking longer than usual. Your conversation is still being processed; please do not submit it again.</p>}</div>}
   {message&&<div className="notice" role="status"><p>{message}</p>{lastSaved&&<div className="form-actions"><Button variant="secondary"onClick={()=>open(lastSaved.id,true)}>View saved items</Button><Link to="/app">Open My day</Link></div>}</div>}
   {error&&<div className="vc-error" role="alert"><p>{error}</p><Button variant="secondary" disabled={busy||Boolean(detail?.source.deleted_at)} onClick={()=>void manualEntry()}>Add a task by hand</Button></div>}
   {optionsError&&<p className="field-error" role="alert">Capture settings could not be loaded. <button type="button" onClick={refresh}>Retry settings</button></p>}
