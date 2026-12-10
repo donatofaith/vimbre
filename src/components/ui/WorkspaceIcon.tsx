@@ -4,6 +4,14 @@ export function WorkspaceIcon({
   name?: string
 }) {
   const paths: Record<string, string> = {
+    'sun': 'M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
+    'badge': 'M4 4h16v16H4z M11 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M6 17c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5 M15 9h3 M15 13h3',
+    'checklist': 'M4 3h16v18H4z M7 9l1.5 1.5L11 8 M13 9h4 M7 15l1.5 1.5L11 14 M13 15h4',
+    'shield-alert': 'M12 2l8 4v6c0 5-3.2 8.4-8 10-4.8-1.6-8-5-8-10V6z M12 7v6 M12 17h.01',
+    'plug': 'M9 3v5 M15 3v5 M6 8h12v3a6 6 0 0 1-12 0V8 M12 17v4',
+    'chart': 'M4 4v16h16 M8 16v-5 M13 16V7 M18 16V9',
+    'activity': 'M2 12h5l3-7 4 14 3-7h5',
+    'sparkles': 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
     star: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z',
     support: 'M4 14v-3a8 8 0 0 1 16 0v3 M4 12H3v6h4v-6H4 M20 12h1v6h-4v-6h3 M19 18c0 3-3 3-7 3 M10 20h4v2h-4z',
     sidebar: 'M3 4h18v16H3z M9 4v16 M14 9l-3 3 3 3',

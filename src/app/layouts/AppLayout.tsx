@@ -21,6 +21,7 @@ import { BrandLogo } from '../../components/ui/BrandLogo'
 import { roleLabel } from '../../features/team/team-utils'
 import { navigation } from '../navigation'
 import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
+import {sidebarIcons} from '../sidebar-icons'
 import { useAuth } from '../../features/auth/AuthProvider'
 import { supabase } from '../../lib/supabase'
 import './workspace.css'
@@ -28,25 +29,6 @@ import './workspace-refinement.css'
 import './workspace-product.css'
 import { ChatProvider, ChatLauncher } from '../../features/chat/ChatProvider'
 import { useCompanyMemberCount } from '../../features/workspace/useTeamOverview'
-
-const icons: Record<string, string> = {
-  '/app': 'home',
-  '/app/capture': 'capture',
-  '/app/records': 'projects',
-  '/app/chat': 'chat',
-  '/app/help': 'support',
-  '/app/weekly-summary': 'calendar',
-  '/app/calendar': 'calendar',
-  '/app/role-record': 'record',
-  '/app/decision-log': 'record',
-  '/app/handovers': 'handover',
-  '/app/my-cover-duties': 'cover',
-  '/app/team-activity': 'check',
-  '/app/team': 'people',
-  '/app/integrations': 'projects',
-  '/app/knowledge-risks': 'record',
-  '/app/departments': 'departments',
-}
 
 export function AppLayout() {
   const {profile}=useAuth()
@@ -194,7 +176,7 @@ function WorkspaceLayout() {
               {group.paths.map(path => {
                 if (path === '/app/chat?ask=vimbre') return (
                   <Link key={path} to={path} className={askingVimbre ? 'active' : undefined} aria-current={askingVimbre ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z" /></svg>
+                    <WorkspaceIcon name={sidebarIcons['/app/chat?ask=vimbre']} />
                     <span>Ask Vimbre AI</span>
                   </Link>
                 )
@@ -203,7 +185,7 @@ function WorkspaceLayout() {
                 if (path === '/app/chat' && askingVimbre) return <Link key={path} to={path} onClick={() => setMenuOpen(false)}><WorkspaceIcon name="chat" /><span>Chat</span></Link>
                 return (
                   <NavLink key={path} to={path} end={'end' in item && item.end} onClick={() => setMenuOpen(false)}>
-                    <WorkspaceIcon name={icons[path]} />
+                    <WorkspaceIcon name={sidebarIcons[path as keyof typeof sidebarIcons]} />
                     <span>{item.label}</span>
                     {path === '/app' && daySummary.data?.task_counts && daySummary.data.task_counts.today + daySummary.data.task_counts.overdue > 0 && <span className="vw-task-count" aria-label="Today and overdue tasks">{daySummary.data.task_counts.today + daySummary.data.task_counts.overdue}</span>}
                   </NavLink>
