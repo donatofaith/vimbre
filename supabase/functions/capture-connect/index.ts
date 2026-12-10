@@ -1,5 +1,6 @@
 import {isWorkProvider} from './work-tools.ts'
 import {calendarBusy} from './calendar.ts'
+import {leaveEvents} from './leave.ts'
 import {search,filters,places} from './search.ts'
 import {preview} from './preview.ts'
 import {prepareSource,updateSource} from './source-updates.ts'
@@ -41,6 +42,23 @@ Deno.serve(async req=>{
     finally{await service('unlock',user,{id:connection.id,secret:tokens,lease_token:stored.lease_token})}
    }
    return reply(200,{ok:true,connected})
+  }
+  if(input.action==='calendar_leave'){
+   const start=typeof input.start==='string'?new Date(input.start):null,end=typeof input.end==='string'?new Date(input.end):null;
+   if(!start||!end||!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start||end.getTime()-start.getTime()>366*86400000)return reply(400,{ok:false,code:'invalid_input'});
+   const connection=connections.find((c:any)=>c.provider==='outlook');
+   if(!connection)return reply(200,{ok:true,events:[]});
+   const stored=await service('get',user,{id:connection.id});let tokens=stored.secret as Tokens;
+   try{
+    if(!tokens.calendar)return reply(200,{ok:true,events:[]});
+    tokens=await refresh('outlook',tokens);
+    const params=new URLSearchParams({startDateTime:start.toISOString(),endDateTime:end.toISOString(),'\$select':'id,subject,showAs,isCancelled,isAllDay,start,end','\$top':'300'});
+    const response=await fetch('https://graph.microsoft.com/v1.0/me/calendarView?'+params,{headers:{Authorization:'Bearer '+tokens.access_token,Prefer:'outlook.timezone="UTC"'},redirect:'error',signal:AbortSignal.timeout(15000)});
+    if(!response.ok)throw Error(response.status===401||response.status===403?'calendar_permission':'calendar_unavailable');
+    const body=await response.json();
+    if(body['@odata.nextLink'])throw Error('calendar_unavailable');
+    return reply(200,{ok:true,events:leaveEvents(body.value)});
+   }finally{await service('unlock',user,{id:connection.id,secret:tokens,lease_token:stored.lease_token})}
   }
   if(input.action==='complete'){
    if(!input.params||typeof input.params!=='object'||Array.isArray(input.params))return reply(400,{ok:false,code:'invalid_input'});const params=new URLSearchParams();for(const name of ['state','code','oauth_token','oauth_verifier','error','denied'])if(typeof input.params[name]==='string')params.set(name,input.params[name]);const state=params.get('state');if(!state||!/^[a-f0-9]{64}$/.test(state))return reply(400,{ok:false,code:'invalid_input'});const grant=await service('state_claim',user,{hash:await digest(state)});if(params.has('error')||params.has('denied'))return reply(400,{ok:false,code:'connection_declined'});const p=grant.provider as Provider;if(!providers.includes(p as typeof providers[number]))throw Error('access_denied');const redirect=grant.secret.redirect_uri||callback;if(redirect!==callback&&redirect!==brandedCallback)throw new Error('access_denied');const tokens=await exchange(p,params,grant.secret,redirect);await service('store',user,{provider:p,company_id:grant.company_id,secret:{...tokens,write:grant.secret.write==='true',calendar:grant.secret.calendar==='true'}});return reply(200,{ok:true})
