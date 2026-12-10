@@ -2,5 +2,5 @@ export function captureAllowanceLabel(remaining:number,enabled:boolean,loaded:bo
 export type CaptureDraftStage='saving'|'extracting'|'loading'|null
 export const captureDraftSteps=['Reading the conversation','Finding tasks','Finding decisions','Finalising results'] as const
 export function captureDraftStageIndex(stage:CaptureDraftStage){if(stage==='saving')return 0;if(stage==='extracting')return 2;if(stage==='loading')return 3;return -1}
-export function captureDraftStageLabel(stage:CaptureDraftStage){const index=captureDraftStageIndex(stage);return index>=0?captureDraftSteps[index]+'…':''}
+export function captureDraftStageLabel(stage:CaptureDraftStage){if(stage==='saving')return 'Reading the conversation…';if(stage==='extracting')return 'Finding decisions…';if(stage==='loading')return 'Finalising results…';return ''}
 export function suggestedCaptureOwner(name:string,people:{id:string;title:string}[]){const normal=name.trim().toLocaleLowerCase();if(!normal)return undefined;const exact=people.filter(p=>p.title.trim().toLocaleLowerCase()===normal);if(exact.length)return exact.length===1?exact[0]:undefined;const matches=normal.includes(' ')?[]:people.filter(p=>p.title.trim().toLocaleLowerCase().split(/\s+/)[0]===normal);return matches.length===1?matches[0]:undefined}
