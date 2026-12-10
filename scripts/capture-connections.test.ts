@@ -82,7 +82,7 @@ it('adds calendar scopes only after a separate calendar request',async()=>{
  const google=new URL((await start('gmail','state','https://vimbre.com/api/capture/callback','verifier',false,true)).url)
  expect(google.searchParams.get('scope')).toContain('calendar.events.freebusy');expect(google.searchParams.get('scope')).not.toContain('gmail.compose')
  const microsoft=new URL((await start('outlook','state','https://vimbre.com/api/capture/callback','verifier',false,true)).url)
- expect(microsoft.searchParams.get('scope')).toContain('Calendars.ReadBasic');expect(microsoft.searchParams.get('scope')).not.toContain('Mail.ReadWrite')
+ expect(microsoft.searchParams.get('scope')).toContain('Calendars.Read');expect(microsoft.searchParams.get('scope')).not.toContain('Mail.ReadWrite')
 })
 it('rejects an OAuth response that did not grant the requested calendar permission',async()=>{
  vi.spyOn(globalThis,'fetch').mockImplementation(()=>result({access_token:'fixture',scope:'https://www.googleapis.com/auth/gmail.readonly'}))

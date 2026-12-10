@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useMemo,useState} from 'react'
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react'
 import {Link,useSearchParams} from 'react-router-dom'
 import {supabase} from '../../lib/supabase'
 import type {Json} from '../../lib/database.types'
@@ -38,6 +38,7 @@ export function WorkspaceCalendar(){
   const [people,setPeople]=useState<CalendarPerson[]>([])
   const [decisions,setDecisions]=useState<CalendarDecision[]>([])
   const [active,setActive]=useState<CalendarEvent|null>(null)
+  const leaveDraftCheck=useRef(false)
   const [showTasks,setShowTasks]=useState(true)
   const [showHandovers,setShowHandovers]=useState(true)
   const {from,to}=useMemo(()=>calendarMonthRange(month.getFullYear(),month.getMonth()),[month])
@@ -48,6 +49,19 @@ export function WorkspaceCalendar(){
     return()=>{canceled=true}
   },[from,to,retry])
   useEffect(()=>load(),[load])
+  useEffect(()=>{if(leaveDraftCheck.current)return;leaveDraftCheck.current=true;let live=true
+    const start=new Date();const end=new Date(start.getTime()+366*86400000)
+    void supabase.functions.invoke('capture-connect',{body:{action:'calendar_leave',start:start.toISOString(),end:end.toISOString()}}).then(async response=>{
+      const events=Array.isArray(response.data?.events)?response.data.events as {id:string;start:string;end:string}[]:[]
+      let created=false
+      for(const item of events){
+        const result=await supabase.rpc('create_calendar_leave_handover' as never,{p_external_event_id:item.id,p_starts_at:item.start,p_ends_at:item.end} as never)
+        if(result.data)created=true
+      }
+      if(live&&created){setNotice('A leave handover draft was created from your connected calendar.');reload()}
+    }).catch(()=>{})
+    return()=>{live=false}
+  },[])
   useEffect(()=>{if(!form)return;let live=true
     void Promise.all([calendarCall<CalendarPerson[]>('people'),calendarCall<CalendarDecision[]>('decisions')]).then(([p,d])=>{
       if(live){setPeople(Array.isArray(p)?p:[]);setDecisions(Array.isArray(d)?d:[])}
