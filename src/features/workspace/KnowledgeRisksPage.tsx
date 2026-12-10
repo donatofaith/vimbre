@@ -17,10 +17,13 @@ export function KnowledgeRisksPage(){
   ]).then(([actions,decisions,handovers])=>{
    if(!live)return
    if(actions.error||decisions.error||handovers.error){setError('Knowledge risks could not be loaded.');return}
+   const taskRows=(actions.data??[]) as unknown as Array<{id:string;title:string;owner_id:string|null}>
+   const decisionRows=(decisions.data??[]) as unknown as Array<{id:string;title:string;reason:string|null;revisit_on:string|null;status:string}>
+   const handoverRows=(handovers.data??[]) as unknown as Array<{id:string;title:string;starts_on:string|null;cover_id:string|null;status:string}>
    const today=new Date().toISOString().slice(0,10),found:Risk[]=[]
-   for(const task of actions.data??[]){if(!task.owner_id)found.push({id:'task-'+task.id,title:'Open task has no owner',detail:task.title,href:'/app?task='+task.id,level:'high'})}
-   for(const decision of decisions.data??[]){if(!String(decision.reason??'').trim())found.push({id:'decision-'+decision.id,title:'Decision has no reason recorded',detail:decision.title,href:'/app/decision-log',level:'medium'});else if(decision.revisit_on&&decision.revisit_on<=today&&decision.status==='live')found.push({id:'revisit-'+decision.id,title:'Decision is due for review',detail:decision.title,href:'/app/decision-log',level:'medium'})}
-   for(const handover of handovers.data??[]){if(['draft','pending'].includes(handover.status)&&handover.starts_on&&handover.starts_on<=today)found.push({id:'handover-'+handover.id,title:'Handover is not ready',detail:handover.title,href:'/app/handovers/'+handover.id,level:'high'});else if(['draft','pending'].includes(handover.status)&&!handover.cover_id)found.push({id:'cover-'+handover.id,title:'Handover has no cover person',detail:handover.title,href:'/app/handovers/'+handover.id,level:'medium'})}
+   for(const task of taskRows){if(!task.owner_id)found.push({id:'task-'+task.id,title:'Open task has no owner',detail:task.title,href:'/app?task='+task.id,level:'high'})}
+   for(const decision of decisionRows){if(!String(decision.reason??'').trim())found.push({id:'decision-'+decision.id,title:'Decision has no reason recorded',detail:decision.title,href:'/app/decision-log',level:'medium'});else if(decision.revisit_on&&decision.revisit_on<=today&&decision.status==='live')found.push({id:'revisit-'+decision.id,title:'Decision is due for review',detail:decision.title,href:'/app/decision-log',level:'medium'})}
+   for(const handover of handoverRows){if(['draft','pending'].includes(handover.status)&&handover.starts_on&&handover.starts_on<=today)found.push({id:'handover-'+handover.id,title:'Handover is not ready',detail:handover.title,href:'/app/handovers/'+handover.id,level:'high'});else if(['draft','pending'].includes(handover.status)&&!handover.cover_id)found.push({id:'cover-'+handover.id,title:'Handover has no cover person',detail:handover.title,href:'/app/handovers/'+handover.id,level:'medium'})}
    setRisks(found)
   }).catch(()=>setError('Knowledge risks could not be loaded.')).finally(()=>{if(live)setLoading(false)})
   return()=>{live=false}
