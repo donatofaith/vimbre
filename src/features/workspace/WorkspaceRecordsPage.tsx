@@ -39,10 +39,10 @@ export function WorkspaceRecordsPage(){
   setError('')
   const recordName=recordId==='unfiled'?'Unfiled':folder!.name
   const exportedOn=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date())
-  const headings=tab==='summary'?['Field','Value']:tab==='tasks'?['Task','Status','Assigned person','Due date','Created','Completed','Source']
+  const headings=tab==='summary'?['Field','Value']:tab==='notes'?['Note','Added by','Added on','Visibility']:tab==='tasks'?['Task','Status','Assigned person','Due date','Created','Completed','Source']
    :tab==='decisions'?['Decision','Reason','Who decided','Date','Status','Source']
    :['Context','Added by','Added on','Source','Visibility']
-  const rows=tab==='summary'?[
+  const rows=tab==='notes'?notesForRecord.map(item=>[item.body,people.find(person=>person.id===item.author_id)?.full_name??'Team member',item.created_at.slice(0,10),item.is_private?'Private':'Shared']):tab==='summary'?[
    ['Client',folder?.name??''],['Description',folder?.description||'Not provided'],
    ['Open tasks',String(tasksForRecord.filter(t=>t.status!=='done').length)],
    ['Decisions',String(decisionsForRecord.length)],['Visible notes',String(notesForRecord.length)],
@@ -81,7 +81,7 @@ export function WorkspaceRecordsPage(){
  const folder=folders.find(f=>f.id===recordId)
  const tasksForRecord=tasks.filter(t=>t.record_id===recordId)
  const decisionsForRecord=decisions.filter(d=>d.record_id===recordId)
- const notesForRecord=contexts.filter(c=>c.record_id===recordId&&c.source_kind==='manual')
+ const notesForRecord=contexts.filter(c=>(recordId==='unfiled'?!c.record_id:c.record_id===recordId)&&c.source_kind==='manual')
  useEffect(()=>{setTab('tasks')},[recordId])
  const current=tab==='tasks'?tasks:decisions
  const shown=tab==='context'||tab==='notes'||tab==='summary'?[]:current.filter(item=>(recordId==='unfiled'?!item.record_id:item.record_id===recordId)&&(status==='all'||(tab==='tasks'?status==='open'?item.status!=='done':item.status==='done':item.status===status))&&item.title.toLowerCase().includes(itemQuery.toLowerCase())&&(assignee==='all'||item.owner_id===assignee)&&(!from||item.created_at.slice(0,10)>=from)&&(!to||item.created_at.slice(0,10)<=to)&&(source==='all'||(item.source_kind??(item.capture_id?'capture':'manual'))===source))
