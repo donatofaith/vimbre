@@ -1,5 +1,7 @@
 import {isWorkProvider} from './work-tools.ts'
 import {calendarBusy} from './calendar.ts'
+import {listExternalCalendar} from './calendar-sync.ts'
+import {reconcileTwoWeekCalendar} from './calendar-sync-workflow.ts'
 import {leaveEvents} from './leave.ts'
 import {search,filters,places} from './search.ts'
 import {preview} from './preview.ts'
@@ -32,6 +34,51 @@ Deno.serve(async req=>{
   async function sourceService(action:string,payload:Record<string,unknown>){const {data,error}=await db.rpc('myday_source_service',{p_user:user,p_action:action,p_data:payload});if(error)throw Error(['write_disabled','invalid_source'].includes(error.message)?error.message:'access_denied');return data}
   async function searchService(action:string,payload:Record<string,unknown>={}){const r=await db.rpc('capture_search_service',{p_user:user,p_action:action,p_data:payload});if(r.error)throw Error(r.error.message.includes('search_expired')?'search_expired':'access_denied');return r.data}
   if(input.action==='status')return reply(200,{ok:true,...await searchService('policy'),providers:[...providers.map(p=>({provider:p,name:names[p],configured:configured(p),connection:connections.find((c:any)=>c.provider===p)||null})),{provider:'yahoo',name:'Yahoo Mail',configured:false,setup_reason:'Awaiting Yahoo approval',connection:null},...connections.filter((c:any)=>c.provider==='gmail'||c.provider==='drive').map((c:any)=>({provider:c.provider,name:names[c.provider as Provider],configured:false,retired:true,connection:c}))]})
+  if(input.action==='calendar_status'){
+   const policy=await searchService('policy')
+   const state:Record<string,{configured:boolean;enabled:boolean;connected:boolean;write:boolean}>={}
+   for(const provider of ['gcal','outlook'] as const){
+    const entry=connections.find((c:any)=>c.provider===provider)
+    let write=false
+    if(entry){
+     const stored=await service('get',user,{id:entry.id})
+     try{write=stored.secret.calendar===true&&stored.secret.calendar_write===true}
+     finally{await service('unlock',user,{id:entry.id,secret:stored.secret,lease_token:stored.lease_token})}
+    }
+    state[provider]={configured:configured(provider),enabled:policy.allowed.includes(provider),connected:Boolean(entry),write}
+   }
+   return reply(200,{ok:true,calendar:state})
+  }
+  if(input.action==='calendar_sync'){
+   if(!['gcal','outlook'].includes(input.provider))throw Error('invalid_input')
+   const provider=input.provider as 'gcal'|'outlook'
+   if(!configured(provider))throw Error('setup_required')
+   const policy=await searchService('policy')
+   if(!policy.allowed.includes(provider))throw Error('access_denied')
+   const entry=connections.find((c:any)=>c.provider===provider)
+   if(!entry)throw Error('reconnect')
+   const from=String(input.from??''),to=String(input.to??'')
+   const first=Date.parse(from),last=Date.parse(to),now=Date.now()
+   if(!Number.isFinite(first)||!Number.isFinite(last)||last<=first||
+      last-first<13*86400000||last-first>15*86400000||
+      Math.abs(first-now)>86400000)throw Error('invalid_input')
+   const stored=await service('get',user,{id:entry.id});let tokens=stored.secret as Tokens
+   try{
+    if(tokens.calendar!==true||tokens.calendar_write!==true)throw Error('calendar_permission')
+    tokens=await refresh(provider,tokens)
+    const planner=createClient(url,anon,{global:{headers:{Authorization:bearer}},auth:{persistSession:false,autoRefreshToken:false}})
+    async function scoped(action:'list'|'import'|'linked'|'updated',data:Record<string,unknown>){
+     const result=await planner.rpc('calendar_external_sync',{p_action:action,p_provider:provider,p_data:data})
+     if(result.error)throw Error('calendar_unavailable')
+     return result.data
+    }
+    const list=await scoped('list',{from,to})
+    if(!Array.isArray(list)||list.length>250)throw Error('calendar_unavailable')
+    const remote=await listExternalCalendar(provider,tokens,from,to)
+    const stats=await reconcileTwoWeekCalendar(provider,tokens,from,to,list,remote,(action,data)=>scoped(action,data))
+    return reply(200,{ok:true,provider,from,to,...stats})
+   }finally{await service('unlock',user,{id:entry.id,secret:tokens,lease_token:stored.lease_token})}
+  }
   if(input.action==='calendar_busy'){
    const planner=createClient(url,anon,{global:{headers:{Authorization:bearer}},auth:{persistSession:false,autoRefreshToken:false}});const context=await planner.rpc('myday_plan',{p_operation:'get'});if(context.error)throw Error('calendar_unavailable');
    const start=new Date(context.data.start),end=new Date(context.data.end);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime()))throw Error('calendar_unavailable');let connected=0;
@@ -112,5 +159,5 @@ Deno.serve(async req=>{
    if(typeof input.source!=='string')return reply(400,{ok:false,code:'invalid_input'})
    const container=typeof input.container==='string'?input.container:'',source=await read(p,tokens,input.source,container);if(!isWorkProvider(p))await sourceService('remember',{provider:p,source:input.source,container,text:source.text});return reply(200,{ok:true,source})
   }finally{if(!removed)await service('unlock',user,{id:input.id,secret:tokens,lease_token:stored.lease_token})}
- }catch(e){const allowed=new Set(['sign_in','access_denied','setup_required','connection_busy','connected_tool_limit','rate_limited','provider_busy','reconnect','provider_unavailable','source_too_large','source_empty','invalid_source','unsupported_file','write_disabled','uncertain','search_expired','calendar_permission','calendar_unavailable']);const code=e instanceof Error&&allowed.has(e.message)?e.message:'unavailable';return reply(code==='access_denied'?403:code==='sign_in'?401:code==='rate_limited'?429:400,{ok:false,code})}
+ }catch(e){const allowed=new Set(['sign_in','access_denied','setup_required','connection_busy','connected_tool_limit','rate_limited','provider_busy','reconnect','provider_unavailable','source_too_large','source_empty','invalid_source','unsupported_file','write_disabled','uncertain','search_expired','calendar_permission','calendar_unavailable','calendar_conflict','invalid_input']);const code=e instanceof Error&&allowed.has(e.message)?e.message:'unavailable';return reply(code==='access_denied'?403:code==='sign_in'?401:code==='rate_limited'?429:400,{ok:false,code})}
 })
