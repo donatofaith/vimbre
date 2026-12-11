@@ -137,3 +137,6 @@
 .ho-existing .ho-list{gap:8px}
 .ho-existing .ho-row{padding:12px;border-radius:10px;gap:10px}
 @media(max-width:640px){.vw-shell.app-shell .ho-page .ho-heading--workspace.ho-compact-heading{display:flex!important;padding:0!important;min-height:0!important}.ho-existing .ho-row{padding:10px}}
+
+/* Keep the three established journey cards as a group; onboarding is the fourth grid item. */
+.ho-journeys .ho-empty-cards{display:contents!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important}
