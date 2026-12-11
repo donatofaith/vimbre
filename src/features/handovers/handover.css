@@ -129,3 +129,11 @@
 .ho-existing .ho-empty{padding:14px;border-radius:10px}
 @media(max-width:1000px){.ho-journeys{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.ho-journeys{grid-template-columns:1fr 1fr}.ho-journey{padding:10px}.ho-journey h2{font-size:13px}.ho-journey p{font-size:11px}}
+
+
+/* Override the legacy high-specificity hero styles everywhere, including on mobile. */
+.vw-shell.app-shell .ho-page .ho-heading--workspace.ho-compact-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:0!important;height:auto!important;padding:0!important;gap:8px!important;margin:0 0 8px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--text,#173d5e)!important}
+.vw-shell.app-shell .ho-page .ho-heading--workspace.ho-compact-heading h1{font-size:clamp(21px,2.5vw,26px)!important;line-height:1.2!important;color:var(--text,#173d5e)!important;margin:0!important}
+.ho-existing .ho-list{gap:8px}
+.ho-existing .ho-row{padding:12px;border-radius:10px;gap:10px}
+@media(max-width:640px){.vw-shell.app-shell .ho-page .ho-heading--workspace.ho-compact-heading{display:flex!important;padding:0!important;min-height:0!important}.ho-existing .ho-row{padding:10px}}
