@@ -13,12 +13,12 @@ export function parseFilingSuggestions(output:string,visible:readonly FilingCand
   const name=typeof row.name==='string'?row.name.trim().slice(0,100):''
   const reason=typeof row.reason==='string'?row.reason.trim().slice(0,260):''
   if(name.length<4||!reason||names.has(name.toLowerCase())||!Array.isArray(row.items))continue
-  const items:FilingCandidate[]=[]
+  const items:FilingCandidate[]=[],inGroup=new Set<string>()
   for(const id of row.items.slice(0,25)){
-   if(typeof id!=='string'||taken.has(id))continue
+   if(typeof id!=='string'||taken.has(id)||inGroup.has(id))continue
    const found=allowed.get(id)
    if(!found)continue
-   items.push(found)
+   items.push(found);inGroup.add(id)
   }
   if(items.length<2)continue
   for(const item of items)taken.add(item.kind+':'+item.id)
