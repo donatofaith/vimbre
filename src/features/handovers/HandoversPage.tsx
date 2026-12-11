@@ -42,7 +42,7 @@ function Handovers({cover=false}:{cover?:boolean}){
  return <div className="ho-page">
 <header className="ho-heading ho-heading--workspace ho-compact-heading"><h1>{cover?"Cover duties":"Handovers"}</h1></header>
 {!cover&&<section className="ho-journeys" aria-label="Start a handover">
-{Object.entries(typeNames).map(([type,name])=><article key={type} className="ho-journey"><h2>{name}</h2><p>{type==="leave"?"A planned absence with a return date.":type==="exit"?"Pass work to another owner.":"Someone is unexpectedly away."}</p>{(type!=="sudden"||profile!.role!=="employee")&&<Button variant="secondary" onClick={()=>start(type)}>Start</Button>}</article>)}
+{Object.entries(typeNames).map(([type,name])=><article key={type} className="ho-journey"><h2>{name}</h2><p>{type==="leave"?"A planned absence with a return date.":type==="exit"?"Pass work to another owner.":"Someone is unexpectedly away."}</p>{(type!=="sudden"||profile!.role!=="employee")&&<Button variant="secondary" onClick={()=>start(type)}>Start handover</Button>}</article>)}
 <article className="ho-journey"><h2>Starting a new role</h2><p>Build the incoming person’s role record and responsibilities.</p><Link className="ho-journey-link" to="/app/role-record">Open My role</Link></article>
 </section>}
 {!cover&&profile!.role!=="employee"&&<div className="ho-filter" role="group" aria-label="Handovers view">{["mine","team"].map(value=><button key={value} aria-pressed={scope===value} onClick={()=>setScope(value)}>{value==="mine"?"Mine":"Team"}</button>)}</div>}
