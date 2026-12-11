@@ -3,13 +3,14 @@ import {Link} from 'react-router-dom'
 import {supabase} from '../../lib/supabase'
 import {useAuth} from '../auth/AuthProvider'
 import './decision-log.css'
+import {weakDecisionReason} from './decision-reason'
 import {buildRecordExportHtml} from '../workspace/record-export'
 
 type Decision={id:string;title:string;reason:string;decided_by:string;decided_on:string;status:string;revisit_on:string|null;source_url:string|null;capture_id:string|null;record_id:string|null;owner_id:string}
 type Folder={id:string;name:string}
 const displayStatus=(value:string)=>({live:'Agreed',replaced:'Replaced',reversed:'Reversed',proposed:'Proposed',agreed:'Agreed',revisit:'Revisit'} as Record<string,string>)[value]??value
 const shortDate=(value:string|null)=>value?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value.slice(0,10)+'T12:00:00Z')):'—'
-const thinReason=(value:string)=>value.trim().length<28||/^to improve\b/i.test(value.trim())
+const thinReason=weakDecisionReason
 const statusDisplay=(d:Decision)=>d.status==='live'&&d.revisit_on&&d.revisit_on<=new Date().toISOString().slice(0,10)?'Revisit':displayStatus(d.status)
 export function DecisionLogPage(){
  const {company,profile}=useAuth()
