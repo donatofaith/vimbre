@@ -21,11 +21,21 @@ export async function reconcileTwoWeekCalendar(
  const result:SyncResult={imported:0,exported:0,updated:0,conflicts:0,skipped:0,failed:0,pending:0}
  const links=new Map(local.filter(row=>row.external_id).map(row=>[row.external_id!,row]))
  const remoteById=new Map(remote.map(item=>[item.id,item]))
+ const localById=new Map(local.map(item=>[item.id,item]))
+ const recovered=new Set<string>()
  let mutations=0
  const limit=40
  for(const item of remote){
   if(item.is_cancelled){result.skipped++;continue}
   const linked=links.get(item.id)
+  if(!linked&&item.vimbre_id){
+   const source=localById.get(item.vimbre_id)
+   if(source&&!source.external_id&&source.title===item.title){
+    if(mutations>=limit){result.pending++;continue}
+    try{await save('linked',{event_id:source.id,external_id:item.id,etag:item.etag});recovered.add(source.id);mutations++;continue}
+    catch{result.failed++;continue}
+   }
+  }
   if(linked){
    if(item.etag===linked.external_etag)continue
    if(changed(linked)){result.conflicts++;continue}
@@ -38,6 +48,7 @@ export async function reconcileTwoWeekCalendar(
   }catch{result.failed++}
  }
  for(const row of local){
+  if(recovered.has(row.id))continue
   if(row.cancelled_at||!inRange(row,from,to)){result.skipped++;continue}
   if(row.external_id){
    const external=remoteById.get(row.external_id)

@@ -45,3 +45,12 @@ describe('Two week calendar sync',()=>{
   expect(request).not.toHaveBeenCalled()
  })
 })
+
+it('recovers a previous remote create without duplicating the event',async()=>{
+ const save=vi.fn(async()=>({state:'linked'})),request=vi.fn()
+ const remoteEvent={...remote,id:'remote-one',title:row.title,vimbre_id:row.id}
+ const result=await reconcileTwoWeekCalendar('outlook',tokens,start,end,[row],[remoteEvent],save,request)
+ expect(save).toHaveBeenCalledWith('linked',expect.objectContaining({event_id:row.id,external_id:'remote-one'}))
+ expect(result.exported).toBe(0)
+ expect(request).not.toHaveBeenCalled()
+})

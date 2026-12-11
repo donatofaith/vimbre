@@ -1,6 +1,6 @@
 import type {Provider,Tokens} from './providers.ts'
 
-export type ExternalCalendarEvent={id:string;etag:string;title:string;details:string;starts_at:string;ends_at:string;is_cancelled:boolean}
+export type ExternalCalendarEvent={id:string;etag:string;title:string;details:string;starts_at:string;ends_at:string;is_cancelled:boolean;vimbre_id?:string}
 export type LocalCalendarEvent={id:string;title:string;details:string;starts_at:string;ends_at:string}
 const maxBody=1_000_000
 const validId=(id:string)=>typeof id==='string'&&id.length>0&&id.length<=300&&!/[\u0000-\u001f]/.test(id)
@@ -25,8 +25,8 @@ export async function listExternalCalendar(provider:Provider,tokens:Tokens,from:
  const start=Date.parse(from),end=Date.parse(to)
  if(!Number.isFinite(start)||!Number.isFinite(end)||end<=start||end-start>62*86400000)throw Error('invalid_input')
  const google=provider==='gcal'
- const query=google?new URLSearchParams({timeMin:new Date(start).toISOString(),timeMax:new Date(end).toISOString(),singleEvents:'true',maxResults:'250',fields:'nextPageToken,items(id,etag,summary,description,start,end,status,updated)'})
-   :new URLSearchParams({startDateTime:new Date(start).toISOString(),endDateTime:new Date(end).toISOString(),'$top':'250','$select':'id,changeKey,subject,bodyPreview,start,end,isCancelled'})
+ const query=google?new URLSearchParams({timeMin:new Date(start).toISOString(),timeMax:new Date(end).toISOString(),singleEvents:'true',maxResults:'250',fields:'nextPageToken,items(id,etag,summary,description,start,end,status,updated,extendedProperties(private(vimbreId)))'})
+   :new URLSearchParams({startDateTime:new Date(start).toISOString(),endDateTime:new Date(end).toISOString(),'$top':'250','$select':'id,changeKey,subject,bodyPreview,start,end,isCancelled,transactionId'})
  const url=google?endpoint(provider)+'?'+query:'https://graph.microsoft.com/v1.0/me/calendarView?'+query
  const response=await request(url,{headers:{Authorization:'Bearer '+tokens.access_token,...(google?{}:{Prefer:'outlook.timezone="UTC"'})},redirect:'error',signal:AbortSignal.timeout(15000)})
  const json=await readJson(response)
@@ -40,7 +40,8 @@ export async function listExternalCalendar(provider:Provider,tokens:Tokens,from:
   events.push({id:raw.id,etag:String(google?raw.etag??'':raw.changeKey??'').slice(0,250),
    title:String(google?raw.summary??'':raw.subject??'').slice(0,180),
    details:String(google?raw.description??'':raw.bodyPreview??'').slice(0,2000),
-   starts_at:starts,ends_at:ends,is_cancelled:google?raw.status==='cancelled':Boolean(raw.isCancelled)})
+   starts_at:starts,ends_at:ends,is_cancelled:google?raw.status==='cancelled':Boolean(raw.isCancelled),
+   ...(typeof (google?raw.extendedProperties?.private?.vimbreId:raw.transactionId)==='string'?{vimbre_id:google?raw.extendedProperties.private.vimbreId:String(raw.transactionId).replace(/^vimbre-/,'')}:{} )})
  }
  return events
 }
