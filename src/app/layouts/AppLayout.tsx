@@ -195,36 +195,7 @@ function WorkspaceLayout() {
           ))}
         </nav>
 
-        <div className="vw-utilities">
-          <NavLink
-            to="/app/settings"
-            onClick={() => setMenuOpen(false)}
-          >
-            <WorkspaceIcon name="settings" />
-            <span>Settings</span>
-          </NavLink>
 
-          <NavLink to="/app/help" onClick={()=>setMenuOpen(false)}>
-            <WorkspaceIcon name="support" />
-            <span>Help &amp; Support</span>
-          </NavLink>
-
-          <Link to="/" onClick={()=>setMenuOpen(false)}>
-            <WorkspaceIcon name="home" />
-            <span>Back to website</span>
-          </Link>
-
-          <button
-            type="button"
-            disabled={loggingOut}
-            onClick={() => {
-              void logout()
-            }}
-          >
-            <WorkspaceIcon name="exit" />
-            <span>{loggingOut ? 'Signing out…' : 'Sign out'}</span>
-          </button>
-        </div>
 
         <div className="vw-account">
           {me?<MemberAvatar member={me}/>:<span className="vw-avatar">{initials}</span>}
@@ -258,6 +229,19 @@ function WorkspaceLayout() {
             <WorkspaceThemeToggle />
 
 
+            <details className="vw-account-menu">
+              <summary aria-label="Account and support menu" title="Account and support">
+                <WorkspaceIcon name="settings" />
+              </summary>
+              <div className="vw-account-menu-panel">
+                <NavLink to="/app/settings"><WorkspaceIcon name="settings"/><span>Settings</span></NavLink>
+                <NavLink to="/app/help"><WorkspaceIcon name="support"/><span>Help &amp; Support</span></NavLink>
+                <Link to="/"><WorkspaceIcon name="home"/><span>Back to website</span></Link>
+                <button type="button" disabled={loggingOut} onClick={()=>void logout()}>
+                  <WorkspaceIcon name="exit"/><span>{loggingOut?'Signing out…':'Sign out'}</span>
+                </button>
+              </div>
+            </details>
             <ProfileButton />
           </div>
         </header>
