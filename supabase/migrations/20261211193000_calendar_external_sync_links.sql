@@ -21,6 +21,7 @@ revoke all on private.calendar_external_links from public,anon,authenticated;
 
 create or replace function public.calendar_external_sync(p_action text,p_provider text,p_data jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $fn$
+#variable_conflict use_variable
 declare
  u uuid:=auth.uid();c uuid:=private.current_company_id();v private.calendar_events;lk private.calendar_external_links;
  eid uuid;external_id text;title text;details text;from_at timestamptz;to_at timestamptz;remote_tag text;
@@ -54,7 +55,7 @@ begin
   if length(external_id) not between 1 and 300 or title='' or from_at is null or to_at is null
     or to_at<=from_at or to_at>from_at+interval '24 hours'
   then raise exception 'Invalid external event' using errcode='22023';end if;
-  select * into lk from private.calendar_external_links where owner_id=u and company_id=c and provider=p_provider and external_id=external_id for update;
+  select * into lk from private.calendar_external_links where owner_id=u and company_id=c and provider=p_provider and external_id=btrim(coalesce(p_data->>'external_id','')) for update;
   if found then
     select * into v from private.calendar_events where id=lk.event_id and owner_id=u and company_id=c for update;
     if v.id is null then raise insufficient_privilege;end if;
@@ -87,7 +88,7 @@ begin
  if p_action='updated' then
   eid:=(p_data->>'event_id')::uuid;external_id:=btrim(coalesce(p_data->>'external_id',''));remote_tag:=left(coalesce(p_data->>'etag',''),250);
   update private.calendar_external_links set external_etag=remote_tag,synced_at=now()
-  where owner_id=u and company_id=c and provider=p_provider and event_id=eid and external_id=external_id;
+  where owner_id=u and company_id=c and provider=p_provider and event_id=eid and external_id=btrim(coalesce(p_data->>'external_id',''));
   if not found then raise insufficient_privilege;end if;
   return jsonb_build_object('state','updated');
  end if;
