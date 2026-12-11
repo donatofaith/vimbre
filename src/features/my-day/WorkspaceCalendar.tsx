@@ -6,6 +6,7 @@ import {Button} from '../../components/ui/Button'
 import {useAuth} from '../auth/AuthProvider'
 import {calendarDay,calendarMonthDays,calendarMonthRange,calendarTime,calendarDateTime} from './calendar-utils'
 import type {CalendarData,CalendarEvent,CalendarPerson,CalendarDecision} from './calendar-utils'
+import {CalendarSyncPanel} from './CalendarSyncPanel'
 import './calendar.css'
 
 type EventForm={id:string|null;title:string;kind:'meeting'|'followup';details:string;start:string;end:string;reminder:string;attendees:string[];decision:string}
@@ -137,6 +138,7 @@ export function WorkspaceCalendar(){
    const visibleDays=view==='week'?days.slice(Math.floor(Math.max(0,weekAt)/7)*7,Math.floor(Math.max(0,weekAt)/7)*7+7):days
   return <main className="wc-page" aria-label="Workspace calendar">
     <div className="wc-heading wc-heading-compact"><h1 tabIndex={-1}>Calendar</h1><Button onClick={()=>openForm(selected)}>Schedule event</Button></div>
+    <details className="wc-provider-sync"><summary>Google / Outlook sync</summary><CalendarSyncPanel onSynced={reload}/></details>
     <div className="wc-toolbar"><div className="wc-month-controls"><button aria-label="Previous month" onClick={()=>shiftMonth(-1)}>‹</button><div className="wc-date-selects"><label className="sr-only" htmlFor="wc-month-select">Month</label><select id="wc-month-select" aria-label="Select month" value={month.getMonth()} onChange={event=>jumpToMonth(month.getFullYear(),Number(event.target.value))}>{Array.from({length:12},(_,i)=><option value={i} key={i}>{new Intl.DateTimeFormat("en-GB",{month:"long"}).format(new Date(2026,i,1))}</option>)}</select><label className="sr-only" htmlFor="wc-year-select">Year</label><select id="wc-year-select" aria-label="Select year" value={month.getFullYear()} onChange={event=>jumpToMonth(Number(event.target.value),month.getMonth())}>{Array.from({length:101},(_,i)=><option value={2000+i} key={i}>{2000+i}</option>)}</select></div><button aria-label="Next month" onClick={()=>shiftMonth(1)}>›</button><button className="wc-today" onClick={()=>{setMonth(new Date());setSelected(todayKey());setParams({}, {replace:true})}}>Today</button></div><div className="wc-view-toggle" role="group" aria-label="Calendar view">{(["month","week","agenda"] as const).map(option=><button type="button" key={option} aria-pressed={view===option} onClick={()=>setView(option)}>{option.charAt(0).toUpperCase()+option.slice(1)}</button>)}</div><div className="wc-filters"><label><input type="checkbox" checked={showTasks} onChange={e=>setShowTasks(e.target.checked)}/> Tasks</label><label><input type="checkbox" checked={showHandovers} onChange={e=>setShowHandovers(e.target.checked)}/> Leave & cover</label><label><input type="checkbox" checked={showRevisits} onChange={e=>setShowRevisits(e.target.checked)}/> Decision revisits</label></div></div>
     {notice&&<p role="status" className="wc-notice">{notice}</p>}
     {error&&<div role="alert" className="wc-error">{error} {!form&&<button onClick={reload}>Retry</button>}</div>}
