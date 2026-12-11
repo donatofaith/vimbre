@@ -47,7 +47,7 @@ export function WorkspaceCalendar(){
    const [view,setView]=useState<'month'|'week'|'agenda'>('month')
    const [revisits,setRevisits]=useState<{id:string;title:string;revisit_on:string}[]>([])
   const {from,to}=useMemo(()=>calendarMonthRange(month.getFullYear(),month.getMonth()),[month])
-  useEffect(()=>{if(!company)return;let live=true;void supabase.from('decisions').select('id,title,revisit_on').eq('company_id',company.id).is('deleted_at',null).gte('revisit_on',from).lte('revisit_on',to).then(({data,error})=>{if(live)setRevisits(!error&&Array.isArray(data)?data.filter((d):d is {id:string;title:string;revisit_on:string}=>Boolean(d.revisit_on)):[])}).catch(()=>{if(live)setRevisits([])});return()=>{live=false}},[company?.id,from,to,retry])
+  useEffect(()=>{if(!company)return;let live=true;void supabase.from('decisions').select('id,title,revisit_on').eq('company_id',company.id).is('deleted_at',null).gte('revisit_on',from).lte('revisit_on',to).then(({data,error})=>{if(live)setRevisits(!error&&Array.isArray(data)?data.filter((d):d is {id:string;title:string;revisit_on:string}=>Boolean(d.revisit_on)):[])},()=>{if(live)setRevisits([])});return()=>{live=false}},[company?.id,from,to,retry])
    const load=useCallback(()=>{let canceled=false;setBusy(true);setError('')
     void calendarCall<CalendarData>('list',null,{from,to}).then(result=>{
       if(!canceled)setData(result)
