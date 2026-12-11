@@ -4,7 +4,7 @@ import {supabase} from '../../lib/supabase'
 import {parseFilingSuggestions,type FilingCandidate,type FilingSuggestion} from './record-filing-suggestions'
 
 type Item=FilingCandidate & {details?:string;reason?:string}
-export function RecordFilingAssistant({companyId,ownerId,items,folderNames,onDone}:{
+export function RecordFilingAssistant({items,folderNames,onDone}:{
  companyId:string;ownerId:string;items:Item[];folderNames:string[];onDone:()=>void
 }){
  const [suggestions,setSuggestions]=useState<FilingSuggestion[]>([])

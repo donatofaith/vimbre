@@ -16,7 +16,6 @@ function twoWeeks(){
 export function CalendarSyncPanel({onSynced}:{onSynced?:()=>void}={}){
  const [status,setStatus]=useState<SyncStatus|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState<Provider|null>(null)
  const [results,setResults]=useState<Partial<Record<Provider,SyncResult>>>({})
- const [checked,setChecked]=useState(false)
  async function reload(){
   try{
    const next=await connectionCall({action:'calendar_status'}) as unknown as SyncStatus

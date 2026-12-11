@@ -34,7 +34,7 @@ describe('Two week calendar sync',()=>{
   const linked={...row,external_id:'external1',external_etag:'v1',synced_at:'2026-12-10T08:00:00.000Z'}
   const result=await reconcileTwoWeekCalendar('outlook',tokens,start,end,[linked],[remote],save,request)
   expect(result.updated).toBe(1)
-  expect(request.mock.calls[0][1]?.headers?.['If-Match']).toBe('v1')
+  expect((request.mock.calls[0][1]?.headers as Record<string,string>)['If-Match']).toBe('v1')
   expect(save).toHaveBeenCalledWith('updated',expect.objectContaining({event_id:row.id,external_id:'external1',etag:'v2'}))
  })
  it('never deletes cancelled remote events or resurrects missing links',async()=>{

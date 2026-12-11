@@ -21,10 +21,10 @@ revoke all on private.calendar_external_links from public,anon,authenticated;
 
 create or replace function public.calendar_external_sync(p_action text,p_provider text,p_data jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $fn$
-#variable_conflict use_variable
+#variable_conflict error
 declare
  u uuid:=auth.uid();c uuid:=private.current_company_id();v private.calendar_events;lk private.calendar_external_links;
- eid uuid;external_id text;title text;details text;from_at timestamptz;to_at timestamptz;remote_tag text;
+ eid uuid;remote_id text;remote_title text;remote_details text;from_at timestamptz;to_at timestamptz;remote_tag text;affected integer;
  begin_at timestamptz;end_at timestamptz;
 begin
  if u is null or c is null or not exists(select 1 from public.profiles where id=u and company_id=c and active)
@@ -47,48 +47,50 @@ begin
  end if;
 
  if p_action='import' then
-  external_id:=btrim(coalesce(p_data->>'external_id',''));
+  remote_id:=btrim(coalesce(p_data->>'external_id',''));
   remote_tag:=left(coalesce(p_data->>'etag',''),250);
-  title:=left(btrim(coalesce(p_data->>'title','')),180);
-  details:=left(coalesce(p_data->>'details',''),2000);
+  remote_title:=left(btrim(coalesce(p_data->>'title','')),180);
+  remote_details:=left(coalesce(p_data->>'details',''),2000);
   from_at:=(p_data->>'starts_at')::timestamptz;to_at:=(p_data->>'ends_at')::timestamptz;
-  if length(external_id) not between 1 and 300 or title='' or from_at is null or to_at is null
+  if length(remote_id) not between 1 and 300 or remote_title='' or from_at is null or to_at is null
     or to_at<=from_at or to_at>from_at+interval '24 hours'
   then raise exception 'Invalid external event' using errcode='22023';end if;
-  select * into lk from private.calendar_external_links where owner_id=u and company_id=c and provider=p_provider and external_id=btrim(coalesce(p_data->>'external_id','')) for update;
+  select * into lk from private.calendar_external_links where owner_id=u and company_id=c and provider=p_provider and external_id=remote_id for update;
   if found then
     select * into v from private.calendar_events where id=lk.event_id and owner_id=u and company_id=c for update;
     if v.id is null then raise insufficient_privilege;end if;
     if lk.external_etag=remote_tag then return jsonb_build_object('id',v.id,'state','unchanged');end if;
     if v.updated_at>lk.synced_at+interval '1 second' then return jsonb_build_object('id',v.id,'state','conflict');end if;
-    update private.calendar_events set title=title,details=details,starts_at=from_at,ends_at=to_at,updated_at=now() where id=v.id;
+    update private.calendar_events set title=remote_title,details=remote_details,starts_at=from_at,ends_at=to_at,updated_at=now() where id=v.id;
     update private.calendar_external_links set external_etag=remote_tag,synced_at=now() where id=lk.id;
     return jsonb_build_object('id',v.id,'state','updated');
   end if;
   insert into private.calendar_events(company_id,owner_id,kind,title,details,starts_at,ends_at,remind_minutes)
-   values(c,u,'meeting',title,details,from_at,to_at,15) returning * into v;
+   values(c,u,'meeting',remote_title,remote_details,from_at,to_at,15) returning * into v;
   insert into private.calendar_external_links(company_id,owner_id,event_id,provider,external_id,external_etag,origin)
-   values(c,u,v.id,p_provider,external_id,remote_tag,'external');
+   values(c,u,v.id,p_provider,remote_id,remote_tag,'external');
   return jsonb_build_object('id',v.id,'state','imported');
  end if;
 
  if p_action='linked' then
-  eid:=(p_data->>'event_id')::uuid;external_id:=btrim(coalesce(p_data->>'external_id',''));remote_tag:=left(coalesce(p_data->>'etag',''),250);
-  if eid is null or length(external_id) not between 1 and 300 then raise exception 'Invalid link' using errcode='22023';end if;
+  eid:=(p_data->>'event_id')::uuid;remote_id:=btrim(coalesce(p_data->>'external_id',''));remote_tag:=left(coalesce(p_data->>'etag',''),250);
+  if eid is null or length(remote_id) not between 1 and 300 then raise exception 'Invalid link' using errcode='22023';end if;
   select * into v from private.calendar_events where id=eid and owner_id=u and company_id=c for update;
   if v.id is null then raise insufficient_privilege;end if;
   insert into private.calendar_external_links(company_id,owner_id,event_id,provider,external_id,external_etag,origin)
-  values(c,u,eid,p_provider,external_id,remote_tag,'local')
+  values(c,u,eid,p_provider,remote_id,remote_tag,'local')
   on conflict(owner_id,provider,event_id) do update set
    external_etag=excluded.external_etag,synced_at=now()
   where private.calendar_external_links.external_id=excluded.external_id;
+  get diagnostics affected=row_count;
+  if affected<>1 then raise exception 'Conflicting calendar link' using errcode='23505';end if;
   return jsonb_build_object('id',eid,'state','linked');
  end if;
 
  if p_action='updated' then
-  eid:=(p_data->>'event_id')::uuid;external_id:=btrim(coalesce(p_data->>'external_id',''));remote_tag:=left(coalesce(p_data->>'etag',''),250);
+  eid:=(p_data->>'event_id')::uuid;remote_id:=btrim(coalesce(p_data->>'external_id',''));remote_tag:=left(coalesce(p_data->>'etag',''),250);
   update private.calendar_external_links set external_etag=remote_tag,synced_at=now()
-  where owner_id=u and company_id=c and provider=p_provider and event_id=eid and external_id=btrim(coalesce(p_data->>'external_id',''));
+  where owner_id=u and company_id=c and provider=p_provider and event_id=eid and external_id=remote_id;
   if not found then raise insufficient_privilege;end if;
   return jsonb_build_object('state','updated');
  end if;
