@@ -99,3 +99,20 @@
 .wr-status-badge[data-status=reversed],.wr-status-badge[data-status=replaced]{background:#fff0dd;color:#89591b}
 .wr-table-wrap td a{white-space:nowrap;text-decoration:none;font-size:14px}
 @media(max-width:640px){.wr-page .wr-controls[role=tablist]{display:flex;gap:4px}.wr-page .wr-controls[role=tablist] button{width:auto}.wr-date-filter{flex-wrap:wrap}.wr-date-filter input{width:100%}.wr-count-stack{font-size:12px}.wr-empty-create{display:block}.wr-empty-create button{margin-top:8px}}
+
+
+/* AI filing: review first, then explicit user-confirmed writes. */
+.wr-ai-file{display:grid;gap:10px;margin:12px 0;padding:12px;border:1px solid var(--border,#dbe7f2);border-radius:10px;background:var(--surface,#fff)}
+.wr-ai-file-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wr-ai-file-heading h2{font-size:15px;margin:0}
+.wr-ai-file-heading p{font-size:12px;color:var(--muted,#61758b);margin:3px 0 0}
+.wr-ai-file :is(button){border-radius:8px;border:1px solid var(--border,#dbe7f2);padding:8px 10px;min-height:36px;background:var(--surface,#fff);color:var(--text,#173d5e);font-size:12px;cursor:pointer}
+.wr-ai-file-heading button,.wr-ai-file-group>button:not(.wr-ai-dismiss){background:var(--blue,#2061c8);color:white;border-color:var(--blue,#2061c8)}
+.wr-ai-file button:disabled{opacity:.6;cursor:default}
+.wr-ai-file-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:1px solid var(--border,#dbe7f2);border-radius:8px;min-width:0}
+.wr-ai-file-group label{display:grid;gap:5px;font-size:12px;width:min(100%,300px)}
+.wr-ai-file-group input{width:100%;min-height:36px;border:1px solid var(--border,#dbe7f2);border-radius:8px;padding:6px 9px;font:inherit;color:var(--text,#173d5e);background:var(--surface,#fff)}
+.wr-ai-file-group p{flex:1 1 200px;font-size:12px;color:var(--muted,#61758b)}
+.wr-ai-file-group ul{flex:0 0 100%;margin:0;padding:0 0 0 18px;font-size:12px}
+.wr-ai-file-group li{padding:2px 0}
+@media(max-width:560px){.wr-ai-file-heading{align-items:flex-start;flex-direction:column}.wr-ai-file-group{align-items:stretch}.wr-ai-file-group button{width:100%}}
