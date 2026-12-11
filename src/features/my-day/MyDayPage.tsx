@@ -468,7 +468,7 @@ function MyDayContent() {
       </>}
     </div>
   );
-  const hasTasks=Boolean(data?.count||todayRows.length||rows.length);
+  const hasTasks=Boolean(data?.count||todayRows.length||rows.length||overdueRows.length||Object.values(data?.tab_counts??{}).some(count=>count>0));
   const setup = [
       ["capture", "Capture one item", "/app/capture"],
       ["role", "Fill My role", "/app/role-record"],

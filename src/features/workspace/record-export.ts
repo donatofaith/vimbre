@@ -1,4 +1,4 @@
-export type RecordExportTab = 'tasks' | 'decisions' | 'context'
+export type RecordExportTab = 'tasks' | 'decisions' | 'context' | 'notes' | 'summary'
 type Cell = string | number | null | undefined
 export type RecordExportInput = {
   recordName: string
@@ -19,7 +19,7 @@ export function buildRecordExportHtml({recordName, tab, exportedOn, headings, ro
   const intro = '<header><h1>' + escape(recordName) + '</h1><p>' + tabTitle + ' · Exported ' + escape(exportedOn) + '</p></header>'
   const content = rows.length === 0
     ? '<p class="empty">No ' + tab + ' match the current filters.</p>'
-    : tab === 'tasks'
+    : tab === 'tasks' || tab === 'summary'
       ? '<table><thead><tr>' + headings.map(label => '<th scope="col">' + escape(label) + '</th>').join('') + '</tr></thead><tbody>'
         + rows.map(row => '<tr>' + row.map(cell => '<td>' + escape(cell) + '</td>').join('') + '</tr>').join('') + '</tbody></table>'
       : '<section>' + rows.map(row => '<article><h2>' + escape(row[0]) + '</h2><dl>'
