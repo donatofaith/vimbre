@@ -21,12 +21,17 @@ describe('Knowledge risks',()=>{
  })
  it('only flags live decisions whose revisit date has arrived',()=>{
   const decisions=[
-   {id:'a',title:'Live',reason:'Documented',revisit_on:'2026-12-10',status:'live'},
-   {id:'b',title:'Reversed',reason:'Documented',revisit_on:'2026-12-01',status:'reversed'},
-   {id:'c',title:'Future',reason:'Documented',revisit_on:'2026-12-11',status:'live'},
+   {id:'a',title:'Live',reason:'Reviewed the operational risks with the team and agreed a written handover plan.',revisit_on:'2026-12-10',status:'live'},
+   {id:'b',title:'Reversed',reason:'Reviewed the operational risks with the team and agreed a written handover plan.',revisit_on:'2026-12-01',status:'reversed'},
+   {id:'c',title:'Future',reason:'Reviewed the operational risks with the team and agreed a written handover plan.',revisit_on:'2026-12-11',status:'live'},
   ]
   const risks=deriveKnowledgeRisks([],decisions,[],'2026-12-10')
   expect(risks.map(r=>r.detail)).toEqual(['Live'])
+ })
+ it('flags a vague reason even when text exists',()=>{
+  const risks=deriveKnowledgeRisks([],[{id:'a',title:'Vimbre update',reason:'To improve Vimbre',revisit_on:null,status:'live'}],[],'2026-12-10')
+  expect(risks).toHaveLength(1)
+  expect(risks[0].title).toBe('Decision reason needs detail')
  })
  it('does not show completed handovers as outstanding',()=>{
   expect(deriveKnowledgeRisks([],[],[{id:'h',title:'Done',status:'completed',starts_on:'2026-12-01',cover_id:null}],'2026-12-10')).toEqual([])
