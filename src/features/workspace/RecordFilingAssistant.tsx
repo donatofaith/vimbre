@@ -9,51 +9,57 @@ export function RecordFilingAssistant({companyId,ownerId,items,folderNames,onDon
 }){
  const [suggestions,setSuggestions]=useState<FilingSuggestion[]>([])
  const [names,setNames]=useState<Record<number,string>>({})
+ const [selected,setSelected]=useState<Record<string,boolean>>({})
+ const [refine,setRefine]=useState('')
  const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false)
  const [error,setError]=useState(''),[message,setMessage]=useState('')
  async function suggest(){
   setLoading(true);setError('');setMessage('');setSuggestions([])
   try{
-   const selected=items.slice(0,50),source=JSON.stringify({items:selected.map(item=>({id:item.kind+':'+item.id,title:item.title.slice(0,150),details:(item.details||item.reason||'').slice(0,200)}))})
+   const chosen=items.slice(0,50)
+   const source=JSON.stringify({items:chosen.map(item=>({id:item.kind+':'+item.id,title:item.title.slice(0,150),details:(item.details||item.reason||'').slice(0,200)})),...(refine.trim()?{grouping_preference:refine.trim().slice(0,300)}:{})})
    const result=await runAI('records_file',source)
    if(!result.ok){setError(result.message);return}
-   const parsed=parseFilingSuggestions(result.text,selected)
-   setSuggestions(parsed);setNames({})
-   if(!parsed.length)setMessage('No clear Record groups were found in the items you can file. You can still create one manually.')
+   const parsed=parseFilingSuggestions(result.text,chosen)
+   setSuggestions(parsed);setNames({});setSelected({})
+   if(!parsed.length)setMessage('No clearly related items were found. You can still create a Record manually.')
   }catch{setError('Could not review the Unfiled items. Try again.')}
   finally{setLoading(false)}
  }
  async function apply(group:FilingSuggestion,index:number){
   const name=(names[index]??group.name).trim()
   if(name.length<4||name.length>100){setError('Choose a Record name between 4 and 100 characters.');return}
-  if(folderNames.some(x=>x.toLowerCase()===name.toLowerCase())){setError('A Record with this name exists. Use the Move to Record control to file items there.');return}
-  const approved=group.items.filter(item=>items.some(row=>row.id===item.id&&row.kind===item.kind))
-  if(approved.length!==group.items.length||approved.length<2){setError('Items have changed. Refresh the suggestions before filing.');return}
+  if(folderNames.some(x=>x.toLowerCase()===name.toLowerCase())){setError('A Record with this name exists. Choose a different name or use Move to Record.');return}
+  const approved=group.items.filter(item=>selected[item.kind+':'+item.id]!==false&&items.some(row=>row.id===item.id&&row.kind===item.kind))
+  if(approved.length<2){setError('Select at least two currently unfiled items.');return}
   setSaving(true);setError('');setMessage('')
   try{
-   const create=await supabase.from('workspace_records').insert({company_id:companyId,created_by:ownerId,name,type:'project',description:'',owner_id:ownerId}).select('id').single()
-   if(create.error||!create.data?.id)throw Error('Could not create the Record. Check your access.')
-   const recordId=create.data.id
-   for(const [kind,table] of [['task','actions'],['decision','decisions']] as const){
-    const ids=approved.filter(item=>item.kind===kind).map(item=>item.id)
-    if(!ids.length)continue
-    const response=await supabase.from(table).update({record_id:recordId}).in('id',ids).eq('company_id',companyId).eq('owner_id',ownerId).is('record_id',null).select('id')
-    if(response.error||response.data?.length!==ids.length)throw Error('The Record was created, but some items were not moved. Open the Record and review its contents before retrying.')
-   }
-   setSuggestions(current=>current.filter(x=>x!==group));setMessage('Record created and selected work filed.');onDone()
-  }catch(e){setError(e instanceof Error?e.message:'Could not file these items.')}
+   // A single security-invoker database transaction prevents orphan Records if an item cannot move.
+   const result=await supabase.rpc('file_suggested_record' as never,{p_name:name,p_items:approved.map(({kind,id})=>({kind,id}))} as never)
+   if(result.error||!result.data)throw Error('Nothing was moved. Check item ownership, Record name and access, then retry.')
+   setSuggestions(current=>current.filter(item=>item!==group))
+   setMessage('Record created and '+approved.length+' approved items moved.')
+   onDone()
+  }catch(e){setError(e instanceof Error?e.message:'The items could not be filed.')}
   finally{setSaving(false)}
  }
  if(items.length<2)return null
  return <section className="wr-ai-file" aria-label="AI filing suggestions">
-  <div className="wr-ai-file-heading"><div><h2>Organise Unfiled with AI</h2><p>Review suggestions before creating or moving anything. Only your editable, unfiled work is considered.</p></div><button type="button" disabled={loading||saving} onClick={()=>void suggest()}>{loading?'Reviewing…':'Suggest Records'}</button></div>
+  <div className="wr-ai-file-heading"><div><h2>Organise Unfiled with AI</h2><p>Review and refine suggestions before anything is saved. Only work you can edit is included.</p></div>
+   <button type="button" disabled={loading||saving} onClick={()=>void suggest()}>{loading?'Reviewing…':suggestions.length?'Refine suggestions':'Suggest Records'}</button>
+  </div>
+  <label className="wr-ai-refine">Refine grouping instructions <span>(optional)</span><input maxLength={300} value={refine} onChange={e=>setRefine(e.target.value)} placeholder="e.g. Group SEO setup separately from website design" aria-label="Refine AI Record suggestions"/></label>
   {error&&<p role="alert" className="field-error">{error}</p>}
   {message&&<p role="status">{message}</p>}
-  {suggestions.map((group,index)=><article key={group.name} className="wr-ai-file-group">
-   <label>Suggested Record name<input aria-label={'Record name for suggestion '+(index+1)} value={names[index]??group.name} maxLength={100} onChange={e=>setNames(v=>({...v,[index]:e.target.value}))}/></label>
-   <p>{group.reason}</p><ul>{group.items.map(item=><li key={item.kind+item.id}><strong>{item.kind==='task'?'Task':'Decision'}:</strong> {item.title}</li>)}</ul>
-   <button type="button" disabled={saving||loading} onClick={()=>void apply(group,index)}>{saving?'Filing…':`Create Record and move ${group.items.length} items`}</button>
-   <button type="button" disabled={saving} className="wr-ai-dismiss" onClick={()=>setSuggestions(v=>v.filter(x=>x!==group))}>Dismiss</button>
-  </article>)}
+  {suggestions.map((group,index)=>{
+   const count=group.items.filter(item=>selected[item.kind+':'+item.id]!==false).length
+   return <article key={group.name} className="wr-ai-file-group">
+    <label>Suggested Record name<input aria-label={'Record name for suggestion '+(index+1)} value={names[index]??group.name} maxLength={100} onChange={e=>setNames(v=>({...v,[index]:e.target.value}))}/></label>
+    <p>{group.reason}</p>
+    <ul>{group.items.map(item=><li key={item.kind+item.id}><label><input type="checkbox" aria-label={'Include '+item.kind+' '+item.title} checked={selected[item.kind+':'+item.id]!==false} disabled={saving} onChange={e=>setSelected(v=>({...v,[item.kind+':'+item.id]:e.target.checked}))}/><span><strong>{item.kind==='task'?'Task':'Decision'}:</strong> {item.title}</span></label></li>)}</ul>
+    <button type="button" disabled={saving||loading||count<2} onClick={()=>void apply(group,index)}>{saving?'Filing…':'Create Record and move '+count+' selected'}</button>
+    <button type="button" disabled={saving} className="wr-ai-dismiss" onClick={()=>setSuggestions(v=>v.filter(x=>x!==group))}>Dismiss</button>
+   </article>
+  })}
  </section>
 }
