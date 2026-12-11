@@ -13,7 +13,7 @@ function twoWeeks(){
  const to=new Date(now.getFullYear(),now.getMonth(),now.getDate()+14)
  return {from:from.toISOString(),to:to.toISOString()}
 }
-export function CalendarSyncPanel(){
+export function CalendarSyncPanel({onSynced}:{onSynced?:()=>void}={}){
  const [status,setStatus]=useState<SyncStatus|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState<Provider|null>(null)
  const [results,setResults]=useState<Partial<Record<Provider,SyncResult>>>({})
  const [checked,setChecked]=useState(false)
@@ -40,7 +40,7 @@ export function CalendarSyncPanel(){
   setBusy(provider);setError('')
   try{
    const result=await connectionCall({action:'calendar_sync',provider,...twoWeeks()}) as unknown as SyncResult
-   setResults(old=>({...old,[provider]:result}))
+   setResults(old=>({...old,[provider]:result}));onSynced?.()
   }catch(e){setError(e instanceof Error?e.message:'Calendar sync did not complete.')}
   finally{setBusy(null)}
  }
