@@ -45,7 +45,7 @@ function Handovers({cover=false}:{cover?:boolean}){
 <div className="ho-empty-cards">
 {Object.entries(typeNames).map(([type,name])=><article key={type} className="ho-journey"><h2>{name}</h2><p>{type==="leave"?"A planned absence with a return date.":type==="exit"?"Pass work to another owner.":"Someone is unexpectedly away."}</p>{(type!=="sudden"||profile!.role!=="employee")&&<Button variant="secondary" onClick={()=>start(type)}>Start handover</Button>}</article>)}
 </div>
-<article className="ho-journey"><h2>Starting a new role</h2><p>Build the incoming person’s role record and responsibilities.</p><Link className="ho-journey-link" to="/app/role-record">Open My role</Link></article>
+<article className="ho-journey"><h2>Starting a new role</h2><p>Build the incoming person’s role record and responsibilities.</p><Link className="ho-journey-link" to="/app/role-record?onboarding=1">Start onboarding</Link></article>
 </section>}
 {!cover&&profile!.role!=="employee"&&<div className="ho-filter" role="group" aria-label="Handovers view">{["mine","team"].map(value=><button key={value} aria-pressed={scope===value} onClick={()=>setScope(value)}>{value==="mine"?"Mine":"Team"}</button>)}</div>}
 {overview&&!cover&&<div className="ho-overview" aria-label="Filter handovers by attention">{[["upcoming",overview.upcoming,"upcoming"],["unapproved",overview.unapproved,"unapproved"],["missing",overview.missing_cover,"missing a cover person"]].map(([key,count,label])=><button type="button" key={key} aria-pressed={attention===key} onClick={()=>setAttention(v=>v===key?"all":String(key))}>{count} {label}</button>)}</div>}
