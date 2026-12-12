@@ -56,3 +56,22 @@
 .rc-readiness-detail{font-size:13px}.rc-readiness-detail ul{padding-left:20px}
 @media(max-width:850px){.rc-heading-actions{margin-left:0;width:auto}.rc-profile{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.rc-heading-compact{display:grid;grid-template-columns:minmax(0,1fr) auto}.rc-ready-button{grid-column:1/-1;width:max-content;max-width:100%}.rc-heading-actions{grid-column:1/-1;width:100%}.rc-heading-actions :is(.button,button){flex:1}.rc-role-context{grid-template-columns:1fr}.rc-heading-title h1{font-size:22px}}
+
+/* Real onboarding workflow and owned-Record imports stay inside My role. */
+.rc-onboarding-steps{display:grid;gap:10px;font-size:13px}
+.rc-onboarding-steps ol{padding-left:20px;line-height:1.55}
+.rc-onboarding-actions{display:flex;flex-wrap:wrap;gap:8px}
+.rc-import-records{display:grid;gap:12px;font-size:13px}
+.rc-import-rows{max-height:420px;overflow:auto;display:grid;gap:6px}
+.rc-import-rows label{display:flex;align-items:flex-start;gap:9px;border:1px solid var(--border,#dbe7f2);border-radius:8px;padding:9px;cursor:pointer}
+.rc-import-rows small{display:block;font-size:11px;color:var(--muted,#66788c);margin-top:4px}
+.rc-log-decisions{display:grid;gap:8px;margin:10px 0;border:1px solid var(--border,#dbe7f2);padding:12px;border-radius:9px}
+.rc-log-decisions h3{font-size:14px;margin:0}
+.rc-log-decisions>p{font-size:12px;color:var(--muted,#66788c);margin:0}
+.rc-log-decisions article{padding:9px;border-radius:7px;border:1px solid var(--border,#dbe7f2);overflow-wrap:anywhere}
+.rc-log-decisions article>div{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.rc-log-decisions article strong{font-size:13px}
+.rc-log-decisions article small{font-size:11px;color:var(--muted,#66788c)}
+.rc-log-decisions article p{font-size:12px;margin:6px 0 0}
+.rc-log-decisions a{font-size:12px;color:var(--blue,#2061c8);justify-self:start}
+@media(max-width:520px){.rc-onboarding-actions{display:grid}.rc-log-decisions{padding:9px}.rc-import-rows label{padding:8px}}
