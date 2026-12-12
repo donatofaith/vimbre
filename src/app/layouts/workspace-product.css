@@ -160,3 +160,11 @@
 
 /* Keep the open modal navigation above page-level overlays. */
 @media(max-width:1024px){.vw-shell.app-shell>.vw-sidebar[data-open=true]{z-index:10001}.vw-menu-backdrop{z-index:10000}}
+
+/* Header avatar: align with the other controls, preserve the full touch target. */
+.vw-shell.app-shell .vw-topbar .vw-header-account{flex:none;margin:0;padding:0;align-self:center}
+.vw-shell.app-shell .vw-topbar .vw-header-account>summary{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;box-shadow:none;background:transparent;line-height:1;cursor:pointer}
+.vw-shell.app-shell .vw-topbar .vw-header-account>summary>.member-avatar{width:30px!important;height:30px!important;border:1px solid var(--border);margin:0;font-size:12px;box-shadow:none}
+.vw-shell.app-shell .vw-topbar .vw-header-account>summary>.member-avatar>i{width:8px;height:8px;right:-1px;bottom:0;border:2px solid var(--surface)}
+.vw-shell.app-shell .vw-topbar .vw-header-account>summary>.vw-avatar{width:30px;height:30px;margin:0;flex:none}
+@media(max-width:640px){.vw-shell.app-shell .vw-topbar-actions{align-items:center;gap:0}.vw-shell.app-shell .vw-topbar .vw-header-account>summary>.member-avatar{width:28px!important;height:28px!important}.vw-shell.app-shell .vw-topbar .vw-header-account .vw-account-menu-panel{right:0;max-width:calc(100vw - 24px)}}
