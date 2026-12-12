@@ -168,3 +168,9 @@
 .vw-shell.app-shell .vw-topbar .vw-header-account>summary>.member-avatar>i{width:8px;height:8px;right:-1px;bottom:0;border:2px solid var(--surface)}
 .vw-shell.app-shell .vw-topbar .vw-header-account>summary>.vw-avatar{width:30px;height:30px;margin:0;flex:none}
 @media(max-width:640px){.vw-shell.app-shell .vw-topbar-actions{align-items:center;gap:0}.vw-shell.app-shell .vw-topbar .vw-header-account>summary>.member-avatar{width:28px!important;height:28px!important}.vw-shell.app-shell .vw-topbar .vw-header-account .vw-account-menu-panel{right:0;max-width:calc(100vw - 24px)}}
+
+/* Keep all header popovers above page cards, without covering modal navigation. */
+.vw-shell.app-shell .vw-topbar{position:relative;z-index:40;overflow:visible;isolation:isolate}
+.vw-shell.app-shell .vw-content{position:relative;z-index:0;isolation:isolate}
+.vw-shell.app-shell .vw-topbar .vw-header-account[open]{z-index:50}
+.vw-shell.app-shell .vw-topbar .vw-header-account .vw-account-menu-panel{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
