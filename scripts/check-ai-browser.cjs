@@ -50,6 +50,7 @@ const assert = require('node:assert/strict');
     });
     await page.goto('http://127.0.0.1:5173/login');await page.getByLabel('Email address',{exact:true}).fill(user.email);await page.getByLabel('Password',{exact:true}).fill('Fixture-password-123');await page.getByRole('button',{name:'Log in',exact:true}).click();
     await page.getByRole('heading',{name:/^Good (morning|afternoon|evening),/}).waitFor();
+    const cookies=page.getByRole('button',{name:'Reject optional',exact:true});if(await cookies.isVisible())await cookies.click();
     await page.getByRole('link',{name:'Weekly summary',exact:true}).click();
     const summary=page.getByRole('main');await page.getByRole('heading',{name:'Weekly summary',exact:true}).waitFor();await summary.getByRole('button',{name:'Use my records',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('textarea[placeholder="Generate a summary from your records, or write here."]')?.value.includes('Recent decisions'));
