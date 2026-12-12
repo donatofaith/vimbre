@@ -44,3 +44,7 @@
 .dl-status-badge[data-status=revisit]{background:#fff0d9;color:#80521b}
 .dl-status-badge[data-status=reversed]{background:#f9e2e5;color:#963a49}
 .dl-status-badge[data-status=replaced]{background:#e9e7ee;color:#625377}
+
+/* Prevent the search-field rule from applying to nested date controls. */
+.dl-filters>input:first-child{min-width:0}.dl-filters .dl-date-filter input{flex:initial;min-width:0;width:100%;max-width:100%;box-sizing:border-box}.dl-date-filter{min-width:0}
+@media(max-width:1024px){.dl-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}.dl-filters>input,.dl-filters>select{width:100%;min-width:0;box-sizing:border-box}.dl-filters .dl-date-filter{width:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;white-space:normal}.dl-filters .dl-date-filter input{padding-inline:6px}}
