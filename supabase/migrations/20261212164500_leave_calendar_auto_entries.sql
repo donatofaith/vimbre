@@ -19,6 +19,18 @@ declare
  active_leave boolean;
 begin
  if (TG_OP not in ('INSERT','UPDATE')) then return new;end if;
+ if new.status='completed' then return new;end if;
+ -- Former cover people must not retain active reminders after reassignment.
+ if TG_OP='UPDATE' and (old.cover_id is distinct from new.cover_id or old.owner_id is distinct from new.owner_id) then
+   update private.calendar_events e
+   set title=left('Cancelled: '||e.title,180),
+       details='Handover cover assignment changed. This reminder is no longer current.',
+       updated_at=now()
+   from private.handover_calendar_entries l
+   where l.handover_id=new.id and l.event_id=e.id
+     and l.viewer_id is distinct from new.owner_id and l.viewer_id is distinct from new.cover_id
+     and e.title not like 'Cancelled: %';
+ end if;
  active_leave:=new.handover_type='leave' and new.deleted_at is null
    and new.status in ('pending','approved') and not coalesce(new.return_unknown,false)
    and new.starts_on is not null and new.ends_on is not null
