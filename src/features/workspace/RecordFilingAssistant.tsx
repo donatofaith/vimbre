@@ -8,7 +8,7 @@ export function RecordFilingAssistant({items,folderNames,onDone}:{
  companyId:string;ownerId:string;items:Item[];folderNames:string[];onDone:()=>void
 }){
  const [suggestions,setSuggestions]=useState<FilingSuggestion[]>([])
- const [names,setNames]=useState<Record<number,string>>({})
+ const [names,setNames]=useState<Record<string,string>>({})
  const [selected,setSelected]=useState<Record<string,boolean>>({})
  const [refine,setRefine]=useState('')
  const [loading,setLoading]=useState(false),[saving,setSaving]=useState(false)
@@ -26,8 +26,8 @@ export function RecordFilingAssistant({items,folderNames,onDone}:{
   }catch{setError('Could not review the Unfiled items. Try again.')}
   finally{setLoading(false)}
  }
- async function apply(group:FilingSuggestion,index:number){
-  const name=(names[index]??group.name).trim()
+ async function apply(group:FilingSuggestion){
+  const name=(names[group.name]??group.name).trim()
   if(name.length<4||name.length>100){setError('Choose a Record name between 4 and 100 characters.');return}
   if(folderNames.some(x=>x.toLowerCase()===name.toLowerCase())){setError('A Record with this name exists. Choose a different name or use Move to Record.');return}
   const approved=group.items.filter(item=>selected[item.kind+':'+item.id]!==false&&items.some(row=>row.id===item.id&&row.kind===item.kind))
@@ -54,10 +54,10 @@ export function RecordFilingAssistant({items,folderNames,onDone}:{
   {suggestions.map((group,index)=>{
    const count=group.items.filter(item=>selected[item.kind+':'+item.id]!==false).length
    return <article key={group.name} className="wr-ai-file-group">
-    <label>Suggested Record name<input aria-label={'Record name for suggestion '+(index+1)} value={names[index]??group.name} maxLength={100} onChange={e=>setNames(v=>({...v,[index]:e.target.value}))}/></label>
+    <label>Suggested Record name<input aria-label={'Record name for suggestion '+(index+1)} value={names[group.name]??group.name} maxLength={100} disabled={saving||loading} onChange={e=>setNames(v=>({...v,[group.name]:e.target.value}))}/></label>
     <p>{group.reason}</p>
     <ul>{group.items.map(item=><li key={item.kind+item.id}><label><input type="checkbox" aria-label={'Include '+item.kind+' '+item.title} checked={selected[item.kind+':'+item.id]!==false} disabled={saving} onChange={e=>setSelected(v=>({...v,[item.kind+':'+item.id]:e.target.checked}))}/><span><strong>{item.kind==='task'?'Task':'Decision'}:</strong> {item.title}</span></label></li>)}</ul>
-    <button type="button" disabled={saving||loading||count<2} onClick={()=>void apply(group,index)}>{saving?'Filing…':'Create Record and move '+count+' selected'}</button>
+    <button type="button" disabled={saving||loading||count<2} onClick={()=>void apply(group)}>{saving?'Filing…':'Create Record and move '+count+' selected'}</button>
     <button type="button" disabled={saving} className="wr-ai-dismiss" onClick={()=>setSuggestions(v=>v.filter(x=>x!==group))}>Dismiss</button>
    </article>
   })}
