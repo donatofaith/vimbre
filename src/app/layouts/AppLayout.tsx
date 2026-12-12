@@ -1,8 +1,7 @@
 import {PeopleProvider,usePeople} from '../../features/people/PeopleProvider'
-import {ProfileButton} from '../../features/people/ProfileEditor'
+import {ProfileEditor} from '../../features/people/ProfileEditor'
 import {MemberAvatar} from '../../features/people/MemberAvatar'
 import {WorkspaceThemeToggle} from '../../features/appearance/WorkspaceTheme'
-import {useCompanyLogo} from '../../features/team/CompanyLogo'
 import {BillingAccessProvider} from '../../features/billing/BillingAccess'
 import {DecemberWorkspaceOffer} from '../../features/public/DecemberOffer'
 import {decemberOfferActive} from '../../features/public/december-offer'
@@ -38,7 +37,6 @@ export function AppLayout() {
 function WorkspaceLayout() {
   const { company, profile } = useAuth()
   const {me}=usePeople()
-  const companyLogo=useCompanyLogo(company?.logo_path)
   const { pathname, search } = useLocation()
   const askingVimbre = pathname === '/app/chat' && new URLSearchParams(search).get('ask') === 'vimbre'
   const daySummary=useMyDaySummary(profile?.id??'',0,Boolean(profile));
@@ -57,6 +55,8 @@ function WorkspaceLayout() {
   const [logoutError, setLogoutError] = useState('')
   const [loggingOut, setLoggingOut] = useState(false)
 
+  const profileDialog = useRef<HTMLDialogElement>(null)
+  const [profileOpen,setProfileOpen]=useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const sidebarRef=useRef<HTMLElement>(null)
   useEffect(()=>{
@@ -65,7 +65,7 @@ function WorkspaceLayout() {
     if(!media.matches){setMenuOpen(false);return}
     const previous=document.body.style.overflow;document.body.style.overflow='hidden'
     const focusFrame=requestAnimationFrame(()=>sidebarRef.current?.querySelector<HTMLButtonElement>('.vw-menu')?.focus())
-    function trap(event:KeyboardEvent){if(event.key!=='Tab')return;const nodes=Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)')??[]).filter(el=>el.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}
+    function trap(event:KeyboardEvent){if(event.key!=='Tab')return;const nodes=Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary')??[]).filter(el=>el.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}
     const resize=()=>{if(!media.matches)setMenuOpen(false)}
     document.addEventListener('keydown',trap);media.addEventListener('change',resize)
     return()=>{cancelAnimationFrame(focusFrame);document.body.style.overflow=previous;document.removeEventListener('keydown',trap);media.removeEventListener('change',resize)}
@@ -134,6 +134,7 @@ function WorkspaceLayout() {
         Skip to content
       </a>
 
+      {menuOpen&&<div className="vw-menu-backdrop" aria-hidden="true" onClick={()=>{setMenuOpen(false);requestAnimationFrame(()=>menuButton.current?.focus())}}/>}
       <aside ref={sidebarRef} role={menuOpen?'dialog':undefined} aria-modal={menuOpen?true:undefined} aria-label={menuOpen?'Workspace menu':undefined} className="vw-sidebar" id="workspace-sidebar" data-open={menuOpen}>
         <div className="vw-sidebar-top">
           <Link
@@ -156,9 +157,15 @@ function WorkspaceLayout() {
           </button>
         </div>
 
-        <p className="vw-company">
-          {companyLogo&&<img className="vw-company-logo" src={companyLogo} alt="" width={28} height={28}/>} {company?.name ?? 'Your company'}
-        </p>
+<details className="vw-account-menu vw-sidebar-account">
+ <summary aria-label="Account and support menu" title="Account and support">{me?<MemberAvatar member={me} size={32}/>:<span className="vw-avatar">{initials}</span>}<span className="vw-account-identity"><strong>{me?.full_name??profile?.full_name??'Your account'}</strong><small>{role} · {company?.name??'Your company'}</small></span><WorkspaceIcon name="chevron-down"/></summary>
+ <div className="vw-account-menu-panel" onClick={e=>{if((e.target as HTMLElement).closest('a,button')){e.currentTarget.closest('details')?.removeAttribute('open');setMenuOpen(false);}}}>
+ <button type="button" onClick={()=>{setProfileOpen(true);profileDialog.current?.showModal()}}><WorkspaceIcon name="user-round"/>My profile</button>
+ <NavLink to="/app/settings"><WorkspaceIcon name="settings"/><span>Settings</span></NavLink>
+ <NavLink to="/app/help"><WorkspaceIcon name="support"/><span>Help &amp; Support</span></NavLink>
+ <Link to="/"><WorkspaceIcon name="globe"/><span>Back to website</span></Link>
+ <button type="button" disabled={loggingOut} onClick={()=>void logout()}><WorkspaceIcon name="exit"/><span>{loggingOut?'Signing out…':'Sign out'}</span></button>
+ </div></details>
 
         <nav
           id="workspace-navigation"
@@ -197,13 +204,6 @@ function WorkspaceLayout() {
 
 
 
-        <div className="vw-account">
-          {me?<MemberAvatar member={me}/>:<span className="vw-avatar">{initials}</span>}
-          <div>
-            <strong>{me?.full_name??profile?.full_name??'Your account'}</strong>
-            <span>{role}</span>
-          </div>
-        </div>
       </aside>
 
       <div className="vw-workspace" data-clarity-mask="true" inert={menuOpen}>
@@ -229,20 +229,15 @@ function WorkspaceLayout() {
             <WorkspaceThemeToggle />
 
 
-            <details className="vw-account-menu">
-              <summary aria-label="Account and support menu" title="Account and support">
-                <WorkspaceIcon name="settings" />
-              </summary>
-              <div className="vw-account-menu-panel">
-                <NavLink to="/app/settings"><WorkspaceIcon name="settings"/><span>Settings</span></NavLink>
-                <NavLink to="/app/help"><WorkspaceIcon name="support"/><span>Help &amp; Support</span></NavLink>
-                <Link to="/"><WorkspaceIcon name="home"/><span>Back to website</span></Link>
-                <button type="button" disabled={loggingOut} onClick={()=>void logout()}>
-                  <WorkspaceIcon name="exit"/><span>{loggingOut?'Signing out…':'Sign out'}</span>
-                </button>
-              </div>
-            </details>
-            <ProfileButton />
+<details className="vw-account-menu vw-header-account">
+ <summary aria-label="Account and support menu" title="Account and support">{me?<MemberAvatar member={me} size={32}/>:<span className="vw-avatar">{initials}</span>}</summary>
+ <div className="vw-account-menu-panel" onClick={e=>{if((e.target as HTMLElement).closest('a,button')){e.currentTarget.closest('details')?.removeAttribute('open');}}}>
+ <button type="button" onClick={()=>{setProfileOpen(true);profileDialog.current?.showModal()}}><WorkspaceIcon name="user-round"/>My profile</button>
+ <NavLink to="/app/settings"><WorkspaceIcon name="settings"/><span>Settings</span></NavLink>
+ <NavLink to="/app/help"><WorkspaceIcon name="support"/><span>Help &amp; Support</span></NavLink>
+ <Link to="/"><WorkspaceIcon name="globe"/><span>Back to website</span></Link>
+ <button type="button" disabled={loggingOut} onClick={()=>void logout()}><WorkspaceIcon name="exit"/><span>{loggingOut?'Signing out…':'Sign out'}</span></button>
+ </div></details>
           </div>
         </header>
 
@@ -257,8 +252,7 @@ function WorkspaceLayout() {
           <Outlet />
         </main>
       </div>
-
-
+      <dialog ref={profileDialog} className="vw-dialog member-profile-dialog" aria-labelledby="workspace-profile-heading" onClose={()=>setProfileOpen(false)}><div className="member-profile-heading"><h2 id="workspace-profile-heading">Your profile</h2><button className="button button-secondary" aria-label="Close profile" onClick={()=>profileDialog.current?.close()}>×</button></div>{profileOpen&&<ProfileEditor close={()=>profileDialog.current?.close()}/>}</dialog>
     </div>
   )
 }

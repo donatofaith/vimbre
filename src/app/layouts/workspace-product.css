@@ -149,3 +149,14 @@
 .vw-account-menu-panel :is(a,button):focus-visible{outline:2px solid var(--blue,#2061c8)}
 .vw-account-menu-panel svg{flex:none;width:17px;height:17px}
 @media(max-width:400px){.vw-account-menu-panel{right:-30px;min-width:min(206px,85vw)}}
+
+/* Account identity at the top; consistent menu actions in both layouts. */
+.vw-shell.app-shell .vw-sidebar-account{display:block;margin:12px 0 18px;z-index:2;min-width:0}
+.vw-shell.app-shell .vw-sidebar-account>summary{display:flex;width:100%;height:auto;min-height:58px;gap:9px;padding:10px;justify-content:flex-start;background:#ffffff0d;border:1px solid #ffffff1c;color:#edf3f9;border-radius:10px;text-align:left}
+.vw-sidebar-account .vw-account-identity{flex:1;min-width:0;display:grid;gap:3px}.vw-account-identity strong,.vw-account-identity small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vw-account-identity strong{font-size:13px}.vw-account-identity small{font-size:11px;color:#b7c8d8}.vw-sidebar-account>summary>svg{width:16px;height:16px;flex:none}.vw-sidebar-account .vw-account-menu-panel{position:static;margin-top:5px;min-width:0;width:100%;box-shadow:none;background:#20384d;border-color:#ffffff1c}.vw-sidebar-account .vw-account-menu-panel :is(a,button){color:#edf3f9}.vw-sidebar-account .vw-account-menu-panel :is(a:hover,button:hover){background:#ffffff12}
+.vw-header-account>summary{border:0;background:transparent;width:40px;height:40px;border-radius:50%}.vw-header-account .vw-account-menu-panel{right:0;min-width:min(220px,85vw)}
+.vw-menu-backdrop{display:none}
+@media(max-width:1024px){.vw-shell.app-shell>.vw-sidebar[data-open=true]{inset:0 auto 0 0;width:min(320px,calc(100vw - 36px));padding:14px;box-shadow:8px 0 32px #0004}.vw-menu-backdrop{display:block;position:fixed;inset:0;background:#08172888;z-index:999}.vw-shell.app-shell .vw-sidebar[data-open=true] .vw-navigation{margin-bottom:12px}.vw-shell.app-shell .vw-sidebar[data-open=true] .vw-sidebar-account{margin:12px 0 16px}}
+
+/* Keep the open modal navigation above page-level overlays. */
+@media(max-width:1024px){.vw-shell.app-shell>.vw-sidebar[data-open=true]{z-index:10001}.vw-menu-backdrop{z-index:10000}}
