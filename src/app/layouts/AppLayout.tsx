@@ -65,7 +65,7 @@ function WorkspaceLayout() {
     if(!media.matches){setMenuOpen(false);return}
     const previous=document.body.style.overflow;document.body.style.overflow='hidden'
     const focusFrame=requestAnimationFrame(()=>sidebarRef.current?.querySelector<HTMLButtonElement>('.vw-menu')?.focus())
-    function trap(event:KeyboardEvent){if(event.key!=='Tab')return;const nodes=Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary')??[]).filter(el=>el.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}
+    function trap(event:KeyboardEvent){if(event.key!=='Tab')return;const nodes=Array.from(sidebarRef.current?.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),summary')??[]).filter(el=>el.getClientRects().length&&(!el.closest('details:not([open])')||el===el.closest('details:not([open])')?.querySelector('summary'))&&getComputedStyle(el).visibility==='visible'&&el.tabIndex>=0);const first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}
     const resize=()=>{if(!media.matches)setMenuOpen(false)}
     document.addEventListener('keydown',trap);media.addEventListener('change',resize)
     return()=>{cancelAnimationFrame(focusFrame);document.body.style.overflow=previous;document.removeEventListener('keydown',trap);media.removeEventListener('change',resize)}
