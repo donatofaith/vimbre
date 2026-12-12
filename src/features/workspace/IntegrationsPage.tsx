@@ -2,8 +2,8 @@ import {ConnectionSettings} from '../capture/ConnectionSettings'
 import {PlanningCalendarSettings} from '../my-day/PlanningCalendarSettings'
 import {CalendarSyncPanel} from '../my-day/CalendarSyncPanel'
 export function IntegrationsPage(){
- return <section className="vw-page" style={{width:'min(100%,1120px)',marginInline:'auto'}}>
-  <header className="vw-page-heading"><div><h1 tabIndex={-1}>Integrations</h1><p>Manage the tools you use with Vimbre.</p></div></header>
+ return <section className="vw-page vw-integrations" aria-labelledby="integrations-heading">
+  <h1 id="integrations-heading" className="sr-only">Integrations</h1>
   <ConnectionSettings/>
   <CalendarSyncPanel/>
   <PlanningCalendarSettings/>

@@ -157,15 +157,7 @@ function WorkspaceLayout() {
           </button>
         </div>
 
-<details className="vw-account-menu vw-sidebar-account">
- <summary aria-label="Account and support menu" title="Account and support">{me?<MemberAvatar member={me} size={32}/>:<span className="vw-avatar">{initials}</span>}<span className="vw-account-identity"><strong>{me?.full_name??profile?.full_name??'Your account'}</strong><small>{role} · {company?.name??'Your company'}</small></span><WorkspaceIcon name="chevron-down"/></summary>
- <div className="vw-account-menu-panel" onClick={e=>{if((e.target as HTMLElement).closest('a,button')){e.currentTarget.closest('details')?.removeAttribute('open');setMenuOpen(false);}}}>
- <button type="button" onClick={()=>{setProfileOpen(true);profileDialog.current?.showModal()}}><WorkspaceIcon name="user-round"/>My profile</button>
- <NavLink to="/app/settings"><WorkspaceIcon name="settings"/><span>Settings</span></NavLink>
- <NavLink to="/app/help"><WorkspaceIcon name="support"/><span>Help &amp; Support</span></NavLink>
- <Link to="/"><WorkspaceIcon name="globe"/><span>Back to website</span></Link>
- <button type="button" disabled={loggingOut} onClick={()=>void logout()}><WorkspaceIcon name="exit"/><span>{loggingOut?'Signing out…':'Sign out'}</span></button>
- </div></details>
+
 
         <nav
           id="workspace-navigation"
@@ -201,6 +193,16 @@ function WorkspaceLayout() {
             </div>
           ))}
         </nav>
+
+        <details className="vw-account-menu vw-sidebar-account">
+ <summary aria-label="Account and support menu" title="Account and support">{me?<MemberAvatar member={me} size={32}/>:<span className="vw-avatar">{initials}</span>}<span className="vw-account-identity"><strong>{me?.full_name??profile?.full_name??'Your account'}</strong><small>{role} · {company?.name??'Your company'}</small></span><WorkspaceIcon name="chevron-down"/></summary>
+ <div className="vw-account-menu-panel" onClick={e=>{if((e.target as HTMLElement).closest('a,button')){e.currentTarget.closest('details')?.removeAttribute('open');setMenuOpen(false);}}}>
+ <button type="button" onClick={()=>{setProfileOpen(true);profileDialog.current?.showModal()}}><WorkspaceIcon name="user-round"/>My profile</button>
+ <NavLink to="/app/settings"><WorkspaceIcon name="settings"/><span>Settings</span></NavLink>
+ <NavLink to="/app/help"><WorkspaceIcon name="support"/><span>Help &amp; Support</span></NavLink>
+ <Link to="/"><WorkspaceIcon name="globe"/><span>Back to website</span></Link>
+ <button type="button" disabled={loggingOut} onClick={()=>void logout()}><WorkspaceIcon name="exit"/><span>{loggingOut?'Signing out…':'Sign out'}</span></button>
+ </div></details>
 
 
 

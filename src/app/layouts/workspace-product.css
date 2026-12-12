@@ -174,3 +174,16 @@
 .vw-shell.app-shell .vw-content{position:relative;z-index:0;isolation:isolate}
 .vw-shell.app-shell .vw-topbar .vw-header-account[open]{z-index:50}
 .vw-shell.app-shell .vw-topbar .vw-header-account .vw-account-menu-panel{max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain}
+
+/* Integrations: one aligned column, compact headings and consistent card rhythm. */
+.vw-shell.app-shell .vw-integrations{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;max-width:100%;margin:0;min-width:0}
+.vw-shell.app-shell .vw-integrations>:is(.settings-card,.wc-sync-panel){width:100%;max-width:none;min-width:0;box-sizing:border-box;margin:0;padding:20px;border-radius:12px;border:1px solid var(--border);background:var(--surface);box-shadow:none}
+.vw-shell.app-shell .vw-integrations :is(.settings-card>h2,.wc-sync-intro h2){font-size:18px;line-height:1.4;font-weight:600;margin:0 0 8px;letter-spacing:normal}
+.vw-shell.app-shell .vw-integrations :is(.settings-card>p,.wc-sync-intro p,.wc-sync-consent){font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.vw-shell.app-shell .vw-integrations .wc-sync-intro>div{min-width:0;flex:1}.vw-shell.app-shell .vw-integrations .wc-sync-intro>button{flex:none}
+.vw-shell.app-shell .vw-integrations .vc-settings-tools li>div{min-width:0}.vw-shell.app-shell .vw-integrations .vc-settings-tools li .form-actions{flex-wrap:wrap;max-width:100%;box-sizing:border-box}.vw-shell.app-shell .vw-integrations .vc-settings-tools li .form-actions .button{white-space:normal;max-width:100%}
+.vw-shell.app-shell .vw-integrations .wc-sync-option{overflow-wrap:anywhere}.vw-shell.app-shell .vw-integrations .wc-sync-option button{white-space:normal}
+@media(max-width:760px){.vw-shell.app-shell .vw-integrations>:is(.settings-card,.wc-sync-panel){padding:16px}.vw-shell.app-shell .vw-integrations .wc-sync-options{grid-template-columns:minmax(0,1fr)}.vw-shell.app-shell .vw-integrations .vc-settings-tools li .form-actions{padding-left:0}.vw-shell.app-shell .vw-integrations .wc-sync-option{grid-template-columns:minmax(0,1fr) auto}}
+@media(max-width:400px){.vw-shell.app-shell .vw-integrations .wc-sync-option{grid-template-columns:minmax(0,1fr)}.vw-shell.app-shell .vw-integrations .wc-sync-option button{justify-self:start}}
+/* Keep the sidebar identity at the bottom, with the header avatar as the primary shortcut. */
+.vw-shell.app-shell .vw-sidebar-account,.vw-shell.app-shell .vw-sidebar[data-open=true] .vw-sidebar-account{flex:none;margin:auto 0 0;padding-top:12px;border-top:1px solid #ffffff12;z-index:2}
