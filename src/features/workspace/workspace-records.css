@@ -64,3 +64,64 @@
 .wr-summary-caption{font-size:12px;color:var(--muted,#65778b);margin:8px 0 0}
 @media(max-width:520px){.wr-note-filters{grid-template-columns:minmax(0,1fr) 140px}.wr-client-summary dl{grid-template-columns:1fr}.wr-note-item{padding:10px}}
 @media(max-width:360px){.wr-note-filters{grid-template-columns:1fr}}
+
+
+/* Compact, readable Records and Unfiled UI. */
+.wr-dashboard-heading,.wr-record-heading{margin-bottom:8px}
+.wr-dashboard-heading h1,.wr-record-heading h1{font-size:clamp(20px,2.5vw,26px)!important}
+.wr-breadcrumb{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted,#60758b);margin-bottom:3px}
+.wr-breadcrumb a{color:var(--blue,#2061c8);text-decoration:none}
+.wr-new-record-label{border:1px solid var(--blue,#2061c8);background:var(--blue,#2061c8);color:#fff;padding:7px 12px;min-height:36px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.wr-toast{position:fixed;top:74px;right:16px;z-index:1000;padding:9px 12px;max-width:min(320px,85vw);border:1px solid var(--border,#dbe7f2);border-radius:9px;background:var(--surface,#fff);color:var(--text,#173d5e);box-shadow:0 10px 22px rgba(10,42,67,.12);font-size:12px}
+.wr-page .wr-controls[role=tablist]{padding:4px;display:flex;align-items:center;gap:3px;flex-wrap:wrap;background:transparent;box-shadow:none;border:0}
+.wr-page .wr-controls[role=tablist] button{min-height:36px;padding:6px 9px;border:1px solid transparent;border-radius:7px;white-space:nowrap;background:transparent;color:var(--text,#173d5e);font-size:12px}
+.wr-page .wr-controls[role=tablist] button[aria-selected=true]{background:var(--blue-soft,#e6f2ff);border-color:var(--blue,#2061c8);font-weight:750}
+.wr-date-filter{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted,#60758b)}
+.wr-show-done{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;min-width:max-content}
+.wr-count-stack{display:grid;gap:3px;white-space:nowrap}
+.wr-folders{display:grid;gap:8px}
+.wr-folders .card{min-width:0}
+.wr-unfiled{border-style:dashed!important;background:color-mix(in srgb,var(--blue,#2061c8) 4%,var(--surface,#fff))!important}
+.wr-unfiled-link>div{min-width:0}
+.wr-empty-create{padding:12px 16px;border:1px dashed var(--border,#dbe7f2);border-radius:10px;margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.wr-empty-create p{font-size:13px;margin:0}
+.wr-empty-create button{padding:8px 12px;min-height:36px;border-radius:8px;border:1px solid var(--blue,#2061c8);color:var(--blue,#2061c8);background:var(--surface,#fff);font-size:12px;cursor:pointer}
+.wr-view-toggle{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--blue,#2061c8) 7%,var(--surface,#fff))}
+.wr-view-toggle button{width:34px;height:34px;border:0;border-radius:6px;background:transparent;color:var(--text,#173d5e);font-size:19px;cursor:pointer}
+.wr-view-toggle button[aria-pressed=true]{background:var(--surface,#fff);box-shadow:0 1px 4px rgba(10,36,60,.15)}
+.wr-table-wrap{max-width:100%;overflow-x:auto}.wr-table-wrap table{min-width:830px}
+.wr-table-wrap th{white-space:nowrap}
+.wr-table-wrap td.wr-nowrap{white-space:nowrap;overflow-wrap:normal}
+.wr-table-wrap :is(th:first-child,td:first-child):has(input[type=checkbox]){min-width:36px;width:36px;padding:6px}
+.wr-status-badge{white-space:nowrap;display:inline-block;border-radius:20px;padding:4px 8px;background:#edf1f7;color:#45596b;font-size:11px;font-weight:700}
+.wr-status-badge[data-status=open],.wr-status-badge[data-status=live]{background:#dff2e9;color:#176545}
+.wr-status-badge[data-status=done]{background:#e2edf9;color:#275889}
+.wr-status-badge[data-status=reversed],.wr-status-badge[data-status=replaced]{background:#fff0dd;color:#89591b}
+.wr-table-wrap td a{white-space:nowrap;text-decoration:none;font-size:14px}
+@media(max-width:640px){.wr-page .wr-controls[role=tablist]{display:flex;gap:4px}.wr-page .wr-controls[role=tablist] button{width:auto}.wr-date-filter{flex-wrap:wrap}.wr-date-filter input{width:100%}.wr-count-stack{font-size:12px}.wr-empty-create{display:block}.wr-empty-create button{margin-top:8px}}
+
+
+/* AI filing: review first, then explicit user-confirmed writes. */
+.wr-ai-file{display:grid;gap:10px;margin:12px 0;padding:12px;border:1px solid var(--border,#dbe7f2);border-radius:10px;background:var(--surface,#fff)}
+.wr-ai-file-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.wr-ai-file-heading h2{font-size:15px;margin:0}
+.wr-ai-file-heading p{font-size:12px;color:var(--muted,#61758b);margin:3px 0 0}
+.wr-ai-file :is(button){border-radius:8px;border:1px solid var(--border,#dbe7f2);padding:8px 10px;min-height:36px;background:var(--surface,#fff);color:var(--text,#173d5e);font-size:12px;cursor:pointer}
+.wr-ai-file-heading button,.wr-ai-file-group>button:not(.wr-ai-dismiss){background:var(--blue,#2061c8);color:white;border-color:var(--blue,#2061c8)}
+.wr-ai-file button:disabled{opacity:.6;cursor:default}
+.wr-ai-file-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:1px solid var(--border,#dbe7f2);border-radius:8px;min-width:0}
+.wr-ai-file-group label{display:grid;gap:5px;font-size:12px;width:min(100%,300px)}
+.wr-ai-file-group input{width:100%;min-height:36px;border:1px solid var(--border,#dbe7f2);border-radius:8px;padding:6px 9px;font:inherit;color:var(--text,#173d5e);background:var(--surface,#fff)}
+.wr-ai-file-group p{flex:1 1 200px;font-size:12px;color:var(--muted,#61758b)}
+.wr-ai-file-group ul{flex:0 0 100%;margin:0;padding:0 0 0 18px;font-size:12px}
+.wr-ai-file-group li{padding:2px 0}
+@media(max-width:560px){.wr-ai-file-heading{align-items:flex-start;flex-direction:column}.wr-ai-file-group{align-items:stretch}.wr-ai-file-group button{width:100%}}
+
+
+/* Record filing refinement stays inside Unfiled. */
+.wr-ai-refine{display:grid;gap:5px;font-weight:600;font-size:12px;margin:8px 0}
+.wr-ai-refine span{font-weight:400;color:var(--muted,#65778b)}
+.wr-ai-refine input{width:100%;box-sizing:border-box;min-height:38px;border:1px solid var(--border,#dbe7f2);background:var(--surface,#fff);border-radius:8px;padding:8px 10px;font:inherit}
+.wr-ai-file-group ul{list-style:none;display:grid;gap:6px;margin:8px 0;padding:0}
+.wr-ai-file-group li label{display:flex;align-items:start;gap:8px;font-size:12px;cursor:pointer}
+.wr-ai-file-group li input{margin-top:3px;flex:none}

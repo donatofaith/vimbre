@@ -137,3 +137,15 @@
   .vw-shell.app-shell .vw-content .md-toolbar-actions :is(.md-add-menu,.md-tools-menu)>summary {min-height:44px}
 }
 @media(prefers-reduced-motion:reduce) {.vw-shell.app-shell :is(.vw-navigation,.vw-utilities) :is(a,button) {transition:none}}
+
+/* Workspace utility links sit beside notifications and the profile, never in the sidebar. */
+.vw-account-menu{position:relative;display:flex;align-items:center;justify-content:center;z-index:25}
+.vw-account-menu>summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--border,#dbe7f2);border-radius:9px;color:var(--text,#173d5e);background:var(--surface,#fff)}
+.vw-account-menu>summary::-webkit-details-marker{display:none}
+.vw-account-menu>summary:focus-visible{outline:2px solid var(--blue,#2061c8);outline-offset:2px}
+.vw-account-menu-panel{position:absolute;right:0;top:calc(100% + 8px);min-width:206px;display:grid;gap:3px;padding:7px;border:1px solid var(--border,#dbe7f2);border-radius:10px;box-shadow:0 15px 34px rgba(12,36,62,.16);background:var(--surface,#fff);z-index:30}
+.vw-account-menu-panel :is(a,button){width:100%;display:flex;align-items:center;gap:9px;padding:10px 11px;border:0;border-radius:7px;background:transparent;color:var(--text,#173d5e);font:inherit;font-size:13px;text-align:left;text-decoration:none;cursor:pointer}
+.vw-account-menu-panel :is(a:hover,button:hover){background:var(--blue-soft,#edf6ff)}
+.vw-account-menu-panel :is(a,button):focus-visible{outline:2px solid var(--blue,#2061c8)}
+.vw-account-menu-panel svg{flex:none;width:17px;height:17px}
+@media(max-width:400px){.vw-account-menu-panel{right:-30px;min-width:min(206px,85vw)}}

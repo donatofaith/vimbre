@@ -120,7 +120,7 @@ export function TeamPage() {
     try{const r=await supabase.rpc('set_member_status',{p_id:member.id,p_status:status});if(r.error)throw r.error;setMessage('Member status updated.');reload();refresh()}catch(reason){setError(teamError((reason as {message?:string}).message))}finally{setBusy(false)}
   }
   const current = result?.key === key ? result : null
-  return <div className="team-page"><div className="page-heading"><span className="eyebrow">{company?.name}</span><h1 tabIndex={-1}>Team</h1></div>
+  return <div className="team-page">
     {message && <p role="status" className="notice">{message}</p>}{error && <p role="alert" className="field-error">{error}</p>}
     {admin && <section id="invite-teammate" className="card settings-card"><h2>Invite a teammate</h2><p>Invitations expire after seven days.</p><form className="auth-form" key={formVersion} onSubmit={event => { event.preventDefault(); void send('create', new FormData(event.currentTarget)) }}>
       <Input label="Full name" name="name" required maxLength={100} autoComplete="off" /><Input label="Email address" name="email" type="email" required maxLength={320} autoComplete="off" />

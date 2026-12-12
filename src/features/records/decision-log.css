@@ -1,2 +1,46 @@
 .dl-page{width:min(100%,1160px);margin:auto;padding-bottom:28px}.dl-page .page-heading{margin:0 0 20px}.dl-page .page-heading h1{margin:0 0 6px}.dl-page .page-heading p{margin:0;color:#526d84}.dl-filters{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;padding:10px;border:1px solid #dbe7f2;border-radius:14px;background:#fff;box-shadow:0 5px 16px rgba(25,58,89,.05)}.dl-filters input:first-child{flex:1;min-width:min(220px,100%)}.dl-filters :is(input,select),.dl-table :is(input,select){min-height:38px;border:1px solid #cfdeea;border-radius:9px;padding:0 11px;background:#fbfdff;color:#183c5d}.dl-table{max-width:100%;overflow:auto;border:1px solid #dce8f2;border-radius:15px;background:#fff;box-shadow:0 8px 22px rgba(28,70,108,.06)}.dl-table table{width:100%;border-collapse:collapse;text-align:left}.dl-table th{background:#f0f7fd;color:#315b7d;font-size:11px;letter-spacing:.045em;text-transform:uppercase}.dl-table :is(th,td){padding:13px 14px;min-width:90px;vertical-align:top;border-bottom:1px solid #e6eef5}.dl-table td{font-size:13px;color:#344e65}.dl-table tr:last-child td{border-bottom:0}.dl-table td:first-child{min-width:180px;font-weight:650;color:#173d5e}.dl-table a{color:#1365a3;font-weight:650}@media(pointer:coarse){.dl-filters :is(input,select),.dl-table :is(input,select){min-height:44px}}@media(max-width:640px){.dl-filters{padding:8px}.dl-filters>*{width:100%}.dl-table{border-radius:12px}.dl-table :is(th,td){padding:11px}}
 .dl-page .page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.dl-export-actions{display:flex;gap:8px;flex-wrap:wrap}.dl-export-actions button{min-height:38px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);padding:0 12px;font:inherit;font-size:13px;font-weight:650;cursor:pointer}@media(max-width:600px){.dl-page .page-heading{flex-direction:column}.dl-export-actions{width:100%}.dl-export-actions button{flex:1}}@media print{.dl-export-actions,.dl-filters{display:none!important}}
+
+
+/* Decision log compact readability layer. */
+.dl-page{width:100%;max-width:1480px;margin:0 auto;padding-bottom:24px}
+.dl-compact-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dl-compact-heading h1{font-size:clamp(20px,2vw,26px);margin:0;line-height:1.2}
+.dl-export-actions button{width:36px;height:36px;padding:0;display:grid;place-items:center;font-size:18px;border:1px solid var(--border,#dbe7f2);border-radius:8px;background:var(--surface,#fff);color:var(--text,#173d5e);cursor:pointer}
+.dl-date-filter{display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;color:var(--muted,#61758b)}
+.dl-filters{margin:12px 0;padding:8px;border-radius:10px;gap:8px}
+.dl-table{border-radius:10px;box-shadow:none}
+.dl-table table{min-width:1060px}
+.dl-table :is(th,td){padding:9px 11px}
+.dl-table :is(th:first-child,td:first-child){min-width:36px;width:36px;padding:7px}
+.dl-table td.dl-title{min-width:175px}
+.dl-table td.dl-nowrap{white-space:nowrap;min-width:110px;overflow-wrap:normal}
+.dl-table td:nth-child(5){min-width:112px;white-space:nowrap}
+.dl-table td:last-child a{text-decoration:none;font-size:18px;display:inline-grid;place-items:center;min-height:32px;min-width:32px}
+.dl-clickable{cursor:pointer}.dl-clickable:hover,.dl-clickable:focus-visible{background:color-mix(in srgb,var(--blue,#2061c8) 5%,var(--surface,#fff))}
+.dl-status-menu{position:relative;min-width:75px}
+.dl-status-menu summary{list-style:none;cursor:pointer;width:max-content}.dl-status-menu summary::-webkit-details-marker{display:none}
+.dl-status-menu>div{position:absolute;z-index:12;top:100%;left:0;display:grid;min-width:110px;padding:5px;border:1px solid var(--border,#dbe7f2);border-radius:8px;background:var(--surface,#fff);box-shadow:0 10px 25px rgba(7,35,64,.15)}
+.dl-status-menu>div button{border:0;border-radius:5px;background:transparent;color:var(--text,#173d5e);padding:8px;font:inherit;text-align:left;cursor:pointer}
+.dl-status-menu>div button:hover{background:var(--blue-soft,#edf6ff)}
+.dl-status-badge{display:inline-block;white-space:nowrap;padding:4px 9px;border-radius:20px;background:#e5f0fd;color:#155586;font-size:11px;font-weight:750}
+.dl-status-badge[data-status=reversed]{background:#f9e3e3;color:#983d3d}.dl-status-badge[data-status=replaced],.dl-status-badge[data-status=revisit]{background:#fff0d7;color:#86571c}
+.dl-reason-flag{display:inline-block;padding:3px 7px;border-radius:6px;background:#fff0d9;color:#805211;font-size:11px;font-weight:650}
+.dl-set-date{white-space:nowrap;border:1px dashed var(--border,#dbe7f2);border-radius:6px;padding:6px 8px;background:transparent;color:var(--text,#173d5e);font:inherit;font-size:12px;cursor:pointer}
+.dl-bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.dl-bulk button{min-height:36px;border-radius:8px;padding:7px 11px;border:1px solid var(--border,#dbe7f2);background:var(--surface,#fff);color:var(--text,#173d5e);cursor:pointer}
+.dl-bulk select{min-height:36px;padding:7px;border-radius:8px}
+.dl-notice{margin:4px 0;font-size:12px;color:var(--muted,#61758b)}
+.dl-overlay{position:fixed;inset:0;z-index:1100;background:rgba(10,25,40,.6);display:grid;place-items:center;padding:16px}
+.dl-detail{width:min(520px,100%);max-height:90dvh;overflow:auto;padding:16px;border-radius:12px;background:var(--surface,#fff);color:var(--text,#173d5e);display:grid;gap:12px}
+.dl-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dl-detail-head h2{font-size:18px;margin:0}.dl-detail-head button{border:0;background:transparent;font-size:24px;color:inherit;cursor:pointer}
+.dl-detail label{display:grid;gap:6px;font-size:13px}.dl-detail textarea{font:inherit;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid var(--border,#dbe7f2);padding:9px;background:var(--surface,#fff);color:inherit}
+.dl-detail-actions{display:flex;gap:12px;align-items:center}.dl-detail-actions button{min-height:36px;padding:8px;border-radius:8px;border:1px solid var(--border,#dbe7f2);background:var(--surface,#fff);color:inherit;cursor:pointer}
+@media(max-width:650px){.dl-filters .dl-date-filter{width:calc(50% - 4px)}.dl-filters .dl-date-filter input{min-width:0;width:100%}}
+
+/* Explicit Decision workflow badge colours, including legacy historical states. */
+.dl-status-badge[data-status=proposed]{background:#eceef2;color:#475569}
+.dl-status-badge[data-status=agreed]{background:#e0f4e7;color:#176a40}
+.dl-status-badge[data-status=revisit]{background:#fff0d9;color:#80521b}
+.dl-status-badge[data-status=reversed]{background:#f9e2e5;color:#963a49}
+.dl-status-badge[data-status=replaced]{background:#e9e7ee;color:#625377}

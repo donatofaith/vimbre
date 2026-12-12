@@ -1,3 +1,4 @@
+import {weakDecisionReason} from '../records/decision-reason'
 export type KnowledgeRisk={
  id:string
  title:string
@@ -24,8 +25,8 @@ export function deriveKnowledgeRisks(
   else if(item.due_date&&item.due_date<today&&item.status!=='done')risks.push({id:'task-overdue-'+item.id,title:'Open task is overdue',detail:item.title,href:'/app?task='+encodeURIComponent(item.id),category:'tasks',label:'Task',level:'medium'})
  }
  for(const item of decisions){
-  if(!String(item.reason??'').trim())risks.push({id:'decision-reason-'+item.id,title:'Decision has no reason recorded',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
-  else if(item.revisit_on&&item.revisit_on<=today&&item.status==='live')risks.push({id:'decision-revisit-'+item.id,title:'Decision is due for review',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
+  if(weakDecisionReason(item.reason))risks.push({id:'decision-reason-'+item.id,title:'Decision reason needs detail',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
+  else if(item.revisit_on&&item.revisit_on<=today&&['live','agreed','revisit'].includes(item.status))risks.push({id:'decision-revisit-'+item.id,title:'Decision is due for review',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
  }
  for(const item of handovers){
   if(!['draft','pending'].includes(item.status))continue
