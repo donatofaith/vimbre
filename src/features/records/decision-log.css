@@ -37,3 +37,10 @@
 .dl-detail label{display:grid;gap:6px;font-size:13px}.dl-detail textarea{font:inherit;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid var(--border,#dbe7f2);padding:9px;background:var(--surface,#fff);color:inherit}
 .dl-detail-actions{display:flex;gap:12px;align-items:center}.dl-detail-actions button{min-height:36px;padding:8px;border-radius:8px;border:1px solid var(--border,#dbe7f2);background:var(--surface,#fff);color:inherit;cursor:pointer}
 @media(max-width:650px){.dl-filters .dl-date-filter{width:calc(50% - 4px)}.dl-filters .dl-date-filter input{min-width:0;width:100%}}
+
+/* Explicit Decision workflow badge colours, including legacy historical states. */
+.dl-status-badge[data-status=proposed]{background:#eceef2;color:#475569}
+.dl-status-badge[data-status=agreed]{background:#e0f4e7;color:#176a40}
+.dl-status-badge[data-status=revisit]{background:#fff0d9;color:#80521b}
+.dl-status-badge[data-status=reversed]{background:#f9e2e5;color:#963a49}
+.dl-status-badge[data-status=replaced]{background:#e9e7ee;color:#625377}
