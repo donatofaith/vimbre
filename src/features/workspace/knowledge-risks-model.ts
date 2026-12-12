@@ -26,7 +26,7 @@ export function deriveKnowledgeRisks(
  }
  for(const item of decisions){
   if(weakDecisionReason(item.reason))risks.push({id:'decision-reason-'+item.id,title:'Decision reason needs detail',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
-  else if(item.revisit_on&&item.revisit_on<=today&&item.status==='live')risks.push({id:'decision-revisit-'+item.id,title:'Decision is due for review',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
+  else if(item.revisit_on&&item.revisit_on<=today&&['live','agreed','revisit'].includes(item.status))risks.push({id:'decision-revisit-'+item.id,title:'Decision is due for review',detail:item.title,href:'/app/decision-log',category:'decisions',label:'Decision',level:'medium'})
  }
  for(const item of handovers){
   if(!['draft','pending'].includes(item.status))continue
