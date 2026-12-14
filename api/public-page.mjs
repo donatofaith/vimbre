@@ -1,5 +1,5 @@
 import { publishedLlms } from "../server/public-llms.mjs";
-import { publicTemplatePaths, sitemapXml } from "../server/public-sitemap.mjs";
+import { publicTemplatePaths, publicSitemapPathIsIndexable, sitemapXml } from "../server/public-sitemap.mjs";
 import { publicRobots } from "../server/public-robots.mjs";
 import {publishedCmsPages,cmsPath,cmsHtml,cmsNavigation,injectCmsNav} from "../server/website-pages.mjs";
 import { readFileSync } from "node:fs";
@@ -68,12 +68,9 @@ export default async function handler(req, res) {
       }
       let cmsPages=[];
       try{cmsPages=await publishedCmsPages()}catch{cmsPages=[]}
-      const indexable = (path) =>
-        !(c?.sitemapExcludes ?? []).some((pattern) => matches(path, pattern)) &&
-        !c?.pages?.[path]?.robots?.startsWith("noindex") &&
-        !c?.redirects?.some((redirect) => redirect.from === path);
+      const indexable = (path) => publicSitemapPathIsIndexable(path, c, matches);
       const cmsPaths=cmsPages.filter(page=>page.includeInSitemap!==false&&!String(page.robots||"").startsWith("noindex")).map(page=>({path:"/"+page.slug,modified:page.modified}));
-      const paths = [...Object.keys(pages), "/blog",...publicTemplatePaths,...cmsPaths].filter(entry=>indexable(typeof entry==='string'?entry:entry.path));
+      const paths = [...Object.keys(pages), "/careers", "/blog",...publicTemplatePaths,...cmsPaths].filter(entry=>indexable(typeof entry==='string'?entry:entry.path));
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
       return res.end(req.method === "HEAD" ? "" : sitemapXml(paths, posts.filter((post) => indexable("/blog/" + post.slug))));
     }
