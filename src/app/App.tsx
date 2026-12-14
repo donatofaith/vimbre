@@ -4,6 +4,7 @@ import {WorkspaceThemeRoute} from '../features/appearance/WorkspaceTheme'
 import {AnalyticsConsent} from '../features/analytics/AnalyticsConsent'
 import { UIPreview } from '../components/ui/UIPreview'
 import { MenuLifecycle } from '../components/ui/MenuLifecycle'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 const PublicPage=lazy(()=>import('../features/public/PublicPage').then(module=>({default:module.PublicPage})))
 const CmsPage=lazy(()=>import('../features/public/CmsPage').then(module=>({default:module.CmsPage})))
 const RoleGuidePage = lazy(() => import('../features/records/RoleGuide').then(module => ({default:module.RoleGuidePage})))
@@ -178,6 +179,7 @@ export function App() {
       <AnchorScroll />
       <AnalyticsConsent />
       <OAuthFailureNotice />
+      <SpeedInsights />
 
       <Suspense
         fallback={
@@ -284,4 +286,3 @@ export function App() {
     </>
   )
 }
-
