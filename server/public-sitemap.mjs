@@ -30,6 +30,13 @@ export const publicTemplatePaths = [
   '/work-handover-template',
 ]
 
+export function publicSitemapPathIsIndexable(path, configuration = {}, matchesPath = (candidate, pattern) => candidate === pattern) {
+  const excluded = (configuration?.sitemapExcludes ?? []).some(pattern => matchesPath(path, pattern))
+  return (!excluded || path === '/careers') &&
+    !configuration?.pages?.[path]?.robots?.startsWith('noindex') &&
+    !configuration?.redirects?.some(redirect => redirect.from === path)
+}
+
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) ? value.slice(0, 10) : undefined
 
 export function sitemapXml(paths, posts = []) {
