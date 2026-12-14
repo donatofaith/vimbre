@@ -46,7 +46,7 @@
 .rc-section>summary{min-height:44px;padding:10px 12px;font-size:14px}
 .rc-section-body{padding:0 12px 12px}
 .rc-page>.card{padding:12px;border-radius:10px}
-.rc-role-overview{border-left:3px solid var(--blue,#2061c8);padding:5px 10px;display:grid;gap:3px}
+.rc-role-overview{padding:5px 10px;display:grid;gap:3px}
 .rc-role-overview p{margin:0;color:var(--muted,#60758b);font-size:12px}
 .rc-role-overview a,.rc-role-context a{color:var(--blue,#2061c8)}
 .rc-role-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

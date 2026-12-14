@@ -11,6 +11,8 @@ export function WorkspaceIcon({
     'badge': 'M4 4h16v16H4z M11 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M6 17c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5 M15 9h3 M15 13h3',
     'checklist': 'M4 3h16v18H4z M7 9l1.5 1.5L11 8 M13 9h4 M7 15l1.5 1.5L11 14 M13 15h4',
     'shield-alert': 'M12 2l8 4v6c0 5-3.2 8.4-8 10-4.8-1.6-8-5-8-10V6z M12 7v6 M12 17h.01',
+    'clipboard-check': 'M9 5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2 M9 5a3 3 0 0 1 6 0v2H9z M9 14l2 2 4-4',
+    'triangle-alert': 'M10.3 3.9 2.6 17.2A2 2 0 0 0 4.3 20h15.4a2 2 0 0 0 1.7-2.8L13.7 3.9a2 2 0 0 0-3.4 0z M12 9v4 M12 17h.01',
     'plug': 'M9 3v5 M15 3v5 M6 8h12v3a6 6 0 0 1-12 0V8 M12 17v4',
     'chart': 'M4 4v16h16 M8 16v-5 M13 16V7 M18 16V9',
     'activity': 'M2 12h5l3-7 4 14 3-7h5',
