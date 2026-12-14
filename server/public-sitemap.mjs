@@ -20,6 +20,11 @@ export const publicLastModified = {
   '/privacy': '2026-11-15',
   '/terms': '2026-11-15',
   '/competition-terms': '2026-11-15',
+  '/annual-leave-handover-template': '2026-11-26',
+  '/handover-form-template': '2026-11-30',
+  '/meeting-minutes-template': '2026-11-24',
+  '/project-handover-template': '2026-11-24',
+  '/work-handover-template': '2026-11-26',
 }
 
 export const publicTemplatePaths = [
@@ -29,6 +34,14 @@ export const publicTemplatePaths = [
   '/project-handover-template',
   '/work-handover-template',
 ]
+
+export function publicSitemapPathIsIndexable(path, configuration = {}, matchesPath = (candidate, pattern) => candidate === pattern) {
+  const excluded = (configuration?.sitemapExcludes ?? []).some(pattern => matchesPath(path, pattern))
+  const explicitlyRequested = ['/careers', '/privacy', '/terms'].includes(path)
+  return (!excluded || explicitlyRequested) &&
+    !configuration?.pages?.[path]?.robots?.startsWith('noindex') &&
+    !configuration?.redirects?.some(redirect => redirect.from === path)
+}
 
 const date = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value) ? value.slice(0, 10) : undefined
 
