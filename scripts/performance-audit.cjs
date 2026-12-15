@@ -1,3 +1,4 @@
+(async () => {
 const { chromium } = require('playwright')
 const { spawn } = require('node:child_process')
 const { mkdir, writeFile } = require('node:fs/promises')
@@ -101,3 +102,5 @@ const summary = {
 }
 await writeFile(path.join(outputDir, 'summary.json'), JSON.stringify(summary, null, 2))
 console.log('PERFORMANCE_AUDIT_RESULT ' + JSON.stringify(summary))
+
+})().catch(error => { console.error(error); process.exitCode = 1 })
