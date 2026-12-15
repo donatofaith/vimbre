@@ -29,7 +29,6 @@ function RichNode({value}:{value:BlogRichNode}) {
     const children=Array.isArray(node.children)?node.children.slice(0,1000).map((child,i)=>render(child,key+'-'+i,depth+1)):[]
     if(!blogRichTags.has(tag))return children
     if(tag==='a'){const href=blogRichLink(node.href);return href?createElement('a',{key,href,rel:'noopener noreferrer'},...children):children}
-    if(tag==='span'){const size=Number(node.size);return Number.isInteger(size)&&size>=12&&size<=32?createElement('span',{key,style:{fontSize:size+'px'}},...children):children}
     return createElement(tag,{key},...children)
   }
   return <>{render(value,'root')}</>
