@@ -9,7 +9,6 @@ if (baseUrl.protocol !== 'https:' || !(baseUrl.hostname === 'vimbre.com' || base
 }
 const url = baseUrl.origin + '/'
 const outputDir = '/tmp/vimbre-public-audit'
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 function run(args, env) {
   return new Promise((resolve, reject) => {
