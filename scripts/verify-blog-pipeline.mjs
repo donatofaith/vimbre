@@ -5,7 +5,7 @@ import {blogRichHtml} from '../src/lib/blog-rich.mjs'
 import handler from '../api/blog.mjs'
 
 const rich = '@vimbre-rich-v1:'+JSON.stringify({blocks:[
-  {type:'p',children:[{type:'text',text:'An agreed '},{type:'strong',children:[{type:'text',text:'decision'}]},{type:'text',text:' needs '},{type:'em',children:[{type:'text',text:'context'}]},{type:'u',children:[{type:'text',text:' that remains'}]}]},
+  {type:'p',children:[{type:'text',text:'An agreed '},{type:'strong',children:[{type:'text',text:'decision'}]},{type:'text',text:' needs '},{type:'em',children:[{type:'text',text:'context'}]},{type:'u',children:[{type:'text',text:' that remains'}]},{type:'span',size:22,children:[{type:'text',text:' larger'}]}]},
   {type:'p',children:[{type:'a',href:'https://example.org/context',children:[{type:'text',text:'Read the source'}]}]},
   {type:'table',children:[{type:'tbody',children:[{type:'tr',children:[{type:'th',children:[{type:'text',text:'Task'}]},{type:'th',children:[{type:'text',text:'Owner'}]}]},{type:'tr',children:[{type:'td',children:[{type:'text',text:'Review'}]},{type:'td',children:[{type:'text',text:'Team'}]}]}]}]}
 ]})
@@ -16,7 +16,7 @@ const post={slug:'cms-test-article',title:'CMS test article',description:'A publ
   {heading:'Image without paragraph',paragraphs:[empty],image},
 ]}
 const html=blogContent([post],'cms-test-article')
-for(const expected of ['<strong>decision</strong>','<em>context</em>','<u> that remains</u>','<a href="https://example.org/context"','<table>','<th>Task</th>','<td>Team</td>','alt="Schedule overview"']){
+for(const expected of ['<strong>decision</strong>','<em>context</em>','<u> that remains</u>','<span style="font-size:22px"> larger</span>','<a href="https://example.org/context"','<table>','<th>Task</th>','<td>Team</td>','alt="Schedule overview"']){
   assert.ok(html.includes(expected),'Missing published formatting '+expected)
 }
 assert.ok(!html.includes('@vimbre-rich-v1:'),'Rich format should not leak into article body')

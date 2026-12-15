@@ -1,4 +1,4 @@
-export interface BlogRichNode {type:string;text?:string;href?:string;children?:BlogRichNode[]}
+export interface BlogRichNode {type:string;text?:string;href?:string;size?:number;children?:BlogRichNode[]}
 export interface BlogRichDocument {blocks:BlogRichNode[]}
 export const RICH_PREFIX:string
 export const blogRichTags:Set<string>
