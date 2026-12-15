@@ -3,7 +3,7 @@ import type {BlogImage} from '../../lib/blog-image.mjs'
 export type BlogPost = {
  slug: string; title: string; description: string; published: string; author: string
  featuredImage?: BlogImage
- sections: {heading:string; paragraphs:string[];image?:BlogImage}[]
+ sections: {heading:string; headingRich?:string; paragraphs:string[];image?:BlogImage}[]
  modified?:string
  template?: string
  faq?: {question:string;answer:string}[]
