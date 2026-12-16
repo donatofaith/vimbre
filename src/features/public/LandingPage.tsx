@@ -25,24 +25,10 @@ function useHeroWord() {
   return heroWords[word]
 }
 
-function HeroDemoVideo() {
-  const video = useRef<HTMLVideoElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const halfTracked = useRef(false)
-  const playTracked = useRef(false)
-  async function play() {
-    if (!video.current) return
-    try { await video.current.play(); setPlaying(true) }
-    catch { setPlaying(false) }
-  }
-  return <div id="hero-demo-video" className="vh-hero-video" data-playing={playing} aria-label="Vimbre product demonstration">
-    <img className="vh-hero-video-poster" src="/product/home-capture.webp" alt="" loading="eager" fetchPriority="high" width="1200" height="675" />
-    <video ref={video} className="vh-hero-video-player" controls playsInline preload="none" muted
-      onPlay={() => { setPlaying(true); if (!playTracked.current) { playTracked.current = true; trackMarketing("hero_video_play", {}) } }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); halfTracked.current = false }} onTimeUpdate={() => { const player = video.current; if (!halfTracked.current && player && player.duration > 0 && player.currentTime / player.duration >= .5) { halfTracked.current = true; trackMarketing("hero_video_50_percent", {}) } }}>
-      <source src="/product/vimbre-demo.mp4" type="video/mp4" />
-    </video>
-    {!playing && <button className="vh-hero-video-play" type="button" onClick={() => void play()} aria-label="Play Vimbre demo"><span aria-hidden="true">▶</span></button>}
-  </div>
+function HeroBackgroundVideo() {
+  return <video className="vh-hero-background-video" autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}>
+    <source src="/product/vimbre-demo.mp4" type="video/mp4" />
+  </video>
 }
 
 const WebsiteSupport = lazy(() => import('./WebsiteSupport').then(module => ({ default: module.WebsiteSupport })))
@@ -101,18 +87,19 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
   return <PublicFrame authenticated={authenticated} loading={loading} homepage>
     <div className="vh-home" ref={page}>
       <section className="vh-section vh-hero" aria-labelledby="hero-title">
+        <HeroBackgroundVideo />
+        <div className="vh-hero-video-scrim" aria-hidden="true" />
         <HeroGlassLayout actions={<>
           <div className="vh-actions">
             <Link className="vh-button" to={start} onClick={() => { trackMarketing('cta_click', { location: 'hero' }); trackMarketing('hero_primary_click', {}) }}>{startLabel}</Link>
-            <a className="vh-button vh-ghost" href="#hero-demo-video" onClick={() => trackMarketing('tour_start', {})}>Watch the demo</a>
+            <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Watch the demo</a>
           </div>
           {!authenticated && <p className="vh-note">Free for teams up to 3. 14 day trial on paid plans. No card needed.</p>}
         </>}>
           <p className="vh-eyebrow">AI WORK MANAGEMENT SOFTWARE</p>
-          <h1 id="hero-title"><span className="vh-hero-sr">Turn chats into tasks, decisions and handovers.</span><span aria-hidden="true">Turn </span><span className="vh-hero-cycle" aria-hidden="true"><span className="vh-hero-cycle-width">meetings</span><span className="vh-hero-accent">{heroWord}</span></span><span aria-hidden="true"> into tasks, decisions and handovers.</span></h1>
+          <h1 id="hero-title"><span className="vh-hero-sr">Turn chats into tasks, decisions and handovers.</span><span aria-hidden="true">Turn </span><span className="vh-hero-cycle" aria-hidden="true"><span className="vh-hero-accent">{heroWord}</span></span><span aria-hidden="true"> into tasks, decisions and handovers.</span></h1>
           <p className="vh-hero-copy">Keep decisions, owners and next steps clear, so work continues when someone is away or leaves.</p>
         </HeroGlassLayout>
-        <div className="vh-wrap vh-hero-media-wrap"><HeroDemoVideo /><a className="vh-hero-demo-link" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try it on your own chat</a></div>
       </section>
 
       <section className="vh-backed" aria-label="ElevenLabs Startup Grant recipient"><div className="vh-wrap vh-backed-inner"><div className="vh-backed-glass"><p>ElevenLabs Startup Grant recipient</p><span className="vh-backed-divider" aria-hidden="true" /><img src="/brand/elevenlabs-logo-black.svg" alt="ElevenLabs" width="176" height="34" loading="lazy" /></div></div></section>
