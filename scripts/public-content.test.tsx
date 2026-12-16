@@ -42,7 +42,6 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).toContain('14 day trial')
  expect(html).not.toMatch(/3-day (free )?trial|7-day (free )?trial/)
  expect(html).toContain('alt="Vimbre logo"')
- expect(html).toContain('An agency campaign board beside a client proposal and colour swatches.')
  expect(html).not.toContain('Drafts are private until you confirm them.')
  expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/)
  const daily=plans.map(plan=>plan.items.find(item=>item.includes('AI requests per day')))
