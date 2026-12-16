@@ -36,3 +36,5 @@
  .rs-homepage .vh-hero-video { border-radius: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .rs-homepage .vh-hero-actions-block .vh-button { transition: none; } }
+
+.rs-homepage .vh-hero-video[data-playing="true"] .vh-hero-video-poster { display: none; }
