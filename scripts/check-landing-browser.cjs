@@ -27,17 +27,20 @@ const {chromium}=require('playwright');
   assert.equal(await page.title(),'Vimbre | Work Continuity Software');
   assert.equal(await page.getByRole('link',{name:'Log in',exact:true}).first().getAttribute('href'),'/login');
   assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Start free',exact:true}).getAttribute('href'),'/signup');
-  const heroVideo=page.locator('.vh-hero-background-video');
-  assert.equal(await heroVideo.locator('source').getAttribute('src'),'/product/vimbre-demo.mp4','The supplied demo video is the hero background');
-  assert(await heroVideo.evaluate(video=>video.autoplay&&video.muted&&video.loop&&video.playsInline),'Hero background video autoplays muted, loops and stays inline');
-  assert.equal(await page.locator('.vh-hero-video-scrim').count(),1,'A contrast overlay sits over the background video');
-  assert.equal(await page.locator('.vh-hero-media-wrap, .vh-hero-video-poster, .vh-hero-cycle-width').count(),0,'No separate video card, unrelated screenshot or static rotating-word placeholder remains');
-  assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Watch the demo'}).getAttribute('href'),'#product-demo');
+  const heroVideo=page.locator('.vh-hero-demo video');
+  assert.equal(await heroVideo.locator('source').getAttribute('src'),'/product/vimbre-demo.mp4','The supplied demo video follows the hero copy and CTAs');
+  assert(await heroVideo.evaluate(video=>video.controls&&video.playsInline&&video.preload==='metadata'),'Hero demo is user-controlled and does not eagerly load the full video');
+  assert.equal(await page.locator('.vh-hero-background-video, .vh-hero-video-scrim').count(),0,'No full-screen background video or overlay remains');
+  assert.equal(await page.locator('.vh-hero .vh-hero-demo-wrap').count(),1,'The demo is placed directly after the hero copy and CTAs');
+  assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Watch the demo'}).getAttribute('href'),'#hero-demo-video');
+  const heroOrder=await page.locator('.vh-hero').evaluate(el=>Array.from(el.children).map(child=>child.className));
+  assert(heroOrder.findIndex(name=>name.includes('vh-hero-grid'))<heroOrder.findIndex(name=>name.includes('vh-hero-demo-wrap')),'Demo appears after hero words, CTAs and trust details');
   const trust=page.locator('.vh-hero-actions-block .vh-note');
   assert.deepEqual(await trust.locator('span').allTextContents(),['Free for up to 3 users','No card required','14-day free trial on paid plans'],'Hero trust details are separate, concise and centered');
   const grant=page.locator('.vh-backed-glass');
-  assert.equal(await grant.locator('p').textContent(),'ElevenLabs Startup Grant recipient');
-  assert.equal(await grant.locator('img').getAttribute('alt'),'ElevenLabs','ElevenLabs recognition remains in its existing section');
+  assert.equal(await page.locator('.vh-partners-label').textContent(),'Partners');
+  assert.deepEqual(await page.locator('.vh-partners-logos [aria-label]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Anthropic','OpenAI']);
+  assert.equal(await page.locator('.vh-partner-elevenlabs img').getAttribute('alt'),'ElevenLabs','ElevenLabs remains represented in the Partners section');
 
   assert.equal(await page.locator('.story-scene').count(),0,'Removed 3D story scenes stay absent');
   assert.equal(await page.locator('.vh-hero .vgs-object-card').count(),0,'The old industry mockup is absent');
@@ -46,17 +49,14 @@ const {chromium}=require('playwright');
   const bounds=await copy.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,center:r.left+r.width/2,textAlign:getComputedStyle(el).textAlign}});
   const actionsBounds=await page.locator('.vh-hero-actions-block').evaluate(el=>{const r=el.getBoundingClientRect();return {center:r.left+r.width/2}});
   assert(bounds.width>0&&bounds.left>=0&&bounds.right<=1440,'Hero copy stays inside the desktop viewport');
-  assert(Math.abs(bounds.center-720)<2&&Math.abs(actionsBounds.center-720)<2&&bounds.textAlign==='center','Hero copy and actions are centered over the background video');
-  const heroBounds=await page.locator('.vh-hero').evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height}});
-  const videoBounds=await heroVideo.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height}});
-  assert(Math.abs(heroBounds.width-videoBounds.width)<2&&Math.abs(heroBounds.height-videoBounds.height)<2,'Background video covers the full hero section');
+  assert(Math.abs(bounds.center-720)<2&&Math.abs(actionsBounds.center-720)<2&&bounds.textAlign==='center','Hero copy and actions are centered');
   for(const width of [320,360,390,430,640,768,834,900,1024,1180,1280,1366,1440,1920]){
    await page.setViewportSize({width,height:900});
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No horizontal overflow at '+width+'px');
    const hero=await page.locator('.vh-hero-copy-block').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right}});
-   const bg=await heroVideo.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height}});
+   const bg=await heroVideo.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height}});
    assert(hero.left>=-1&&hero.right<=width+1,'Hero copy fits at '+width+'px');
-   assert(Math.abs(bg.width-width)<2&&bg.height>0,'Background video remains full-width at '+width+'px');
+   assert(bg.width>0&&bg.left>=-1&&bg.right<=width+1&&bg.height>0,'Demo video remains inside the viewport at '+width+'px');
    const grantBounds=await grant.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
    const grantText=await grant.locator('p').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,whiteSpace:getComputedStyle(el).whiteSpace}});
    assert(grantBounds.left>=-1&&grantBounds.right<=width+1,'ElevenLabs recognition stays inside '+width+'px viewport');
@@ -66,10 +66,13 @@ const {chromium}=require('playwright');
   }
   assert.equal(await page.locator('#pricing .vp-plans > article').count(),4,'All four pricing plans render');
   const pricing=await page.locator('#pricing').innerText();
-  for(const allowance of ['15 AI requests a month, up to 3 a day','500 AI requests a month, up to 40 a day','3,000 AI requests a month, up to 200 a day','15,000 AI requests a month, up to 1,000 a day']){
+  for(const allowance of ['15 AI requests a month, 3 a day','500 AI requests a month, 40 a day','3,000 AI requests a month, 200 a day','15,000 AI requests a month, 1,000 a day']){
    assert(pricing.includes(allowance),'Pricing displays backend allowance: '+allowance);
   }
   assert.equal(await page.locator('.vh-founder-editorial .vh-founder-portrait img').count(),1,'Founder portrait is present');
+  assert(!pricing.includes('Normal price')&&!pricing.includes('First month price')&&!pricing.includes('up to'),'Pricing avoids extra price labels and up-to wording');
+  assert.equal(await page.locator('#pricing .vp-cta').first().evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)','Pricing CTA text is white and readable');
+  assert.equal(await page.locator('.vh-trust-actions .vh-button span').count(),0,'Closing CTA buttons have no decorative arrow symbols');
   assert.equal(await page.locator('footer a[href="/privacy"]').count(),1,'Privacy policy remains linked');
   assert.equal(errors.length,0,JSON.stringify(errors));
   console.log(JSON.stringify({accessibleHero:'passed',demoVideoAsset:'passed',demoNavigation:'passed',pricingAllowances:'passed',founderAndFooter:'passed',responsiveWidths:[320,360,390,430,640,768,834,900,1024,1180,1280,1366,1440,1920],pageErrors:errors}));
