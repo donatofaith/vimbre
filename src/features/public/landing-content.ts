@@ -1,7 +1,7 @@
 // Public product copy and pricing. Keep capability claims aligned with the shipped product.
 export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
-import { aiLimitCopy } from './ai-limits'
+import { aiLimitCopy, aiMonthlyLimitCopy } from './ai-limits'
 export const heroCopy = {
   headline: searchTagline,
   supporting: 'Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.',
@@ -17,7 +17,7 @@ export const record = [
 export const faq = [
   ['Is Vimbre a chat or project management tool?', 'No. Vimbre is designed to work alongside your existing tools. It keeps the decisions, actions, role information and handover context behind the work connected.'],
   ['Does Vimbre confirm work automatically?', 'No. Drafts are stored privately for review; only you can confirm them. Optional Watch rules must be set up and enabled by you; they can prepare drafts, not confirmed tasks.'],
-  ['How many AI requests are included?', `Free: ${aiLimitCopy('free')}. Starter: ${aiLimitCopy('starter')}. Growth: ${aiLimitCopy('growth')}. Business: ${aiLimitCopy('business')}.`],
+  ['How many AI requests are included?', `Free: ${aiLimitCopy('free'), aiMonthlyLimitCopy('free')} and ${aiMonthlyLimitCopy('free')}. Starter: ${aiLimitCopy('starter'), aiMonthlyLimitCopy('starter')} and ${aiMonthlyLimitCopy('starter')}. Growth: ${aiLimitCopy('growth'), aiMonthlyLimitCopy('growth')} and ${aiMonthlyLimitCopy('growth')}. Business: ${aiLimitCopy('business'), aiMonthlyLimitCopy('business')} and ${aiMonthlyLimitCopy('business')}.`],
   ['How much does Vimbre cost?', 'Free is £0 for up to 3 people with no trial. Starter is £29 a month. The first month is 50% off on monthly plans until 31 December. Growth is £99 a month and Business is £249 a month. Paid plans include a 14 day trial with no card needed.'],
   ['Can I use Vimbre on my own?', 'Yes. Choose As an Individual or As a sole founder when you create your account. Company accounts are available for teams.'],
   ['Which tools can I connect?', 'Pasting email text, conversations or notes is available now. Connection options cover Microsoft Teams, Trello, Slack, Outlook, GitHub and Asana, subject to provider setup and company permission. Notion and Yahoo Mail are not currently advertised as ready. You choose the account and approve access. Some organisations require approval from their IT administrator.'],
