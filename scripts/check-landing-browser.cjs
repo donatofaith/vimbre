@@ -63,12 +63,13 @@ const {chromium}=require('playwright');
   }
   assert.equal(await page.locator('#pricing .vp-plans > article').count(),4,'All four pricing plans render');
   const pricing=await page.locator('#pricing').innerText();
-  for(const allowance of ['15 AI requests a month, 3 a day','500 AI requests a month, 40 a day','3,000 AI requests a month, 200 a day','15,000 AI requests a month, 1,000 a day']){
+  for(const allowance of ['3 AI requests per day','40 AI requests per day','200 AI requests per day','1,000 AI requests per day','15 AI requests per month','500 AI requests per month','3,000 AI requests per month','15,000 AI requests per month']){
    assert(pricing.includes(allowance),'Pricing displays backend allowance: '+allowance);
   }
   assert.equal(await page.locator('.vh-founder-editorial .vh-founder-portrait img').count(),1,'Founder portrait is present');
   assert(!pricing.includes('Normal price')&&!pricing.includes('First month price')&&!pricing.includes('up to'),'Pricing avoids extra price labels and up-to wording');
   assert.equal(await page.locator('#pricing .vp-cta').first().evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)','Pricing CTA text is white and readable');
+  assert.equal(await page.locator('.vp-enterprise .vp-cta').evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)','Talk to our team CTA text is white and readable');
   assert.equal(await page.locator('.vh-trust-actions .vh-button span').count(),0,'Closing CTA buttons have no decorative arrow symbols');
   assert.equal(await page.locator('footer a[href="/privacy"]').count(),1,'Privacy policy remains linked');
   assert.equal(errors.length,0,JSON.stringify(errors));
