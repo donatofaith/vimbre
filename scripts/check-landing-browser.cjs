@@ -33,6 +33,12 @@ const {chromium}=require('playwright');
   assert.equal(await page.locator('.vh-hero-video-scrim').count(),1,'A contrast overlay sits over the background video');
   assert.equal(await page.locator('.vh-hero-media-wrap, .vh-hero-video-poster, .vh-hero-cycle-width').count(),0,'No separate video card, unrelated screenshot or static rotating-word placeholder remains');
   assert.equal(await page.locator('.vh-hero').getByRole('link',{name:'Watch the demo'}).getAttribute('href'),'#product-demo');
+  const trust=page.locator('.vh-hero-actions-block .vh-note');
+  assert.deepEqual(await trust.locator('span').allTextContents(),['Free for up to 3 users','No card required','14-day free trial on paid plans'],'Hero trust details are separate, concise and centered');
+  const grant=page.locator('.vh-backed-glass');
+  assert.equal(await grant.locator('p').textContent(),'ElevenLabs Startup Grant recipient');
+  assert.equal(await grant.locator('img').getAttribute('alt'),'ElevenLabs','ElevenLabs recognition remains in its existing section');
+
   assert.equal(await page.locator('.story-scene').count(),0,'Removed 3D story scenes stay absent');
   assert.equal(await page.locator('.vh-hero .vgs-object-card').count(),0,'The old industry mockup is absent');
   assert.equal(await page.getByRole('tab',{name:/Agencies|Consulting|Tech/}).count(),0,'The removed industry tabs stay absent');
@@ -51,6 +57,12 @@ const {chromium}=require('playwright');
    const bg=await heroVideo.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height}});
    assert(hero.left>=-1&&hero.right<=width+1,'Hero copy fits at '+width+'px');
    assert(Math.abs(bg.width-width)<2&&bg.height>0,'Background video remains full-width at '+width+'px');
+   const grantBounds=await grant.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
+   const grantText=await grant.locator('p').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,whiteSpace:getComputedStyle(el).whiteSpace}});
+   assert(grantBounds.left>=-1&&grantBounds.right<=width+1,'ElevenLabs recognition stays inside '+width+'px viewport');
+   assert(grantText.left>=grantBounds.left&&grantText.right<=grantBounds.right+1&&grantText.whiteSpace!=='nowrap','Grant recognition text wraps within its glass strip at '+width+'px');
+   assert(await page.locator('.vh-hero-actions-block .vh-note span').count()===3,'All three trust details remain visible at '+width+'px');
+
   }
   assert.equal(await page.locator('#pricing .vp-plans > article').count(),4,'All four pricing plans render');
   const pricing=await page.locator('#pricing').innerText();
