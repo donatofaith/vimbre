@@ -1,6 +1,8 @@
 import { parseCaptureOutput } from '../_shared/capture-text.ts'
 
-export type Claim = { ok: true } | { ok: false; code: 'used' | 'busy' | 'throttled' | 'capacity' }\n\nfunction londonReferenceDate(now = new Date()) {\n  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now)\n  const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''\n  return `${part('year')}-${part('month')}-${part('day')}`\n}
+export type Claim = { ok: true } | { ok: false; code: 'used' | 'busy' | 'throttled' | 'capacity' }
+
+function londonReferenceDate(now = new Date()) {\n  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now)\n  const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''\n  return `${part('year')}-${part('month')}-${part('day')}`\n}
 export type DemoDependencies = {
   allowedOrigin: (origin: string) => Promise<boolean>
   identity: (request: Request) => Promise<string | null>
