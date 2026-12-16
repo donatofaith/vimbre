@@ -558,3 +558,45 @@
   .rs-homepage .vh-backed-glass img { width: clamp(124px, 39vw, 148px); }
   .rs-homepage .vh-tools { padding-block: 12px 14px; }
 }
+
+
+/* Mobile-safe ElevenLabs Startup Grant recognition.
+   Keep the section in its existing position; only reflow its contents. */
+.rs-homepage .vh-backed-inner,
+.rs-homepage .vh-backed-glass { min-width: 0; max-width: 100%; }
+.rs-homepage .vh-backed-glass { box-sizing: border-box; }
+.rs-homepage .vh-backed-glass p {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .rs-homepage .vh-backed { min-height: 0; padding-block: 18px; }
+  .rs-homepage .vh-backed-inner { width: calc(100% - 32px); }
+  .rs-homepage .vh-backed-glass {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 14px;
+  }
+  .rs-homepage .vh-backed-glass p {
+    width: 100%;
+    font-size: 11px;
+    line-height: 1.45;
+    letter-spacing: .055em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .rs-homepage .vh-backed-divider { display: none; }
+  .rs-homepage .vh-backed-glass img {
+    width: min(148px, 58vw);
+    max-width: 100%;
+    height: auto;
+  }
+}
