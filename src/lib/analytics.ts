@@ -5,7 +5,7 @@ export type AnalyticsConsent = 'accepted' | 'declined' | null
 export type SourceType = 'manual' | 'ai' | 'capture' | 'role' | 'template' | 'assignment' | 'import' | 'cover' | 'plan' | 'offline_sync' | 'text' | 'document' | 'tasks' | 'handover' | 'gmail' | 'drive' | 'github' | 'notion' | 'asana' | 'outlook' | 'teams' | 'slack' | 'trello'
 export type ContextType = 'role_summary' | 'day_plan' | 'day_briefing' | 'conversation_summary' | 'capture_extract' | 'tidy_text' | 'weekly_summary' | 'handover_draft' | 'handover_return' | 'role_responsibility' | 'role_workstream' | 'role_external_contact' | 'role_document' | 'role_recurring_deadline' | 'role_decision' | 'tasks_extract' | 'task_context'
 type Events = {
-  sign_up: {method: 'email';account_type?:'individual'|'sole_founder'|'company'}
+  sign_up: {method: 'email';account_type?:'individual'|'sole_founder'|'company'}\n  first_conversation_captured: {source_type:'capture'}
   login: {method: 'password'}
   integration_connected: {source_type: Extract<SourceType, 'gmail' | 'drive' | 'github' | 'notion' | 'asana' | 'outlook' | 'teams' | 'slack' | 'trello'>}
   context_generated: {source_type: SourceType; context_type: ContextType}
@@ -41,7 +41,7 @@ function push(payload: Record<string, unknown>): boolean {
 }
 function alreadySent(key: string): boolean {
   if (seen.has(key)) return true
-  if(key.startsWith('sign_up:'))try{if(window.localStorage.getItem(key)==='sent')return true}catch{}
+  if(key.startsWith('sign_up:')||key.startsWith('first_conversation_captured:'))try{if(window.localStorage.getItem(key)==='sent')return true}catch{}
   try {
     const stored: unknown = JSON.parse(window.sessionStorage.getItem(dedupeStorage) ?? '[]')
     if (Array.isArray(stored) && stored.includes(key)) return true
@@ -50,7 +50,7 @@ function alreadySent(key: string): boolean {
 }
 function remember(key: string) {
   seen.add(key)
-  if(key.startsWith('sign_up:'))try{window.localStorage.setItem(key,'sent')}catch{}
+  if(key.startsWith('sign_up:')||key.startsWith('first_conversation_captured:'))try{window.localStorage.setItem(key,'sent')}catch{}
   try {
     const stored: unknown = JSON.parse(window.sessionStorage.getItem(dedupeStorage) ?? '[]')
     const keys = Array.isArray(stored) ? stored.filter((v): v is string => typeof v === 'string') : []
@@ -63,7 +63,7 @@ export function trackEvent<E extends keyof Events>(event: E, params: Events[E], 
   const p = params as Record<string, unknown>
   const payload: Record<string, unknown> = {event, success: true}
   // Rebuild from an allowlist even if an untyped caller passes extra fields.
-  if (event === 'sign_up' || event === 'login') {
+  if (event === 'first_conversation_captured') {\n    if(p.source_type!=='capture')return false\n    payload.source_type='capture'\n  } else if (event === 'sign_up' || event === 'login') {
     if (p.method !== (event==='sign_up'?'email':'password')) return false
     payload.method = p.method
     if(event==='sign_up'){delete payload.success;const type=p.account_type??'company';if(!['individual','sole_founder','company'].includes(String(type)))return false;payload.account_type=type}
