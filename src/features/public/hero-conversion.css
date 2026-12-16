@@ -38,3 +38,13 @@
 @media (prefers-reduced-motion: reduce) { .rs-homepage .vh-hero-actions-block .vh-button { transition: none; } }
 
 .rs-homepage .vh-hero-video[data-playing="true"] .vh-hero-video-poster { display: none; }
+
+.rs-homepage .vh-hero-actions-block .vh-button:focus-visible,
+.rs-homepage .vh-hero-video-play:focus-visible,
+.rs-homepage .vh-hero-demo-link:focus-visible {
+  outline: 3px solid #4C93F5;
+  outline-offset: 3px;
+}
+.rs-homepage .vh-hero-actions-block .vh-button:active { transform: translateY(1px); }
+.rs-homepage .vh-hero-video-play { pointer-events: none; }
+.rs-homepage .vh-hero-video-play span { pointer-events: auto; }
