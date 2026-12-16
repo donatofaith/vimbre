@@ -36,9 +36,9 @@ export function readDemoResults(value: unknown): DemoResults {
 export function generateDemoHandover(results: DemoResults): string {
   const lines = ['Handover', '', 'Outstanding tasks']
   if (!results.tasks.length) lines.push('None recorded.')
-  for (const task of results.tasks) { lines.push('- ' + task.title + ' — ' + (task.owner || 'Owner not specified') + '; ' + (task.due_date || 'Deadline not specified')); if (task.details) lines.push('  ' + task.details); if (task.notes) lines.push('  Note: ' + task.notes) }
+  for (const task of results.tasks) { lines.push(task.title + ': ' + (task.owner || 'Owner not specified') + '; ' + (task.due_date || 'Deadline not specified')); if (task.details) lines.push('  ' + task.details); if (task.notes) lines.push('  Note: ' + task.notes) }
   lines.push('', 'Decisions and reasons')
   if (!results.decisions.length) lines.push('None recorded.')
-  for (const decision of results.decisions) { lines.push('- ' + decision.decision); lines.push('  Reason: ' + (decision.reason || 'Reason not specified')); if (decision.owner) lines.push('  Decided by: ' + decision.owner); if (decision.date) lines.push('  Date: ' + decision.date); if (decision.notes) lines.push('  Note: ' + decision.notes) }
+  for (const decision of results.decisions) { lines.push(decision.decision); lines.push('  Reason: ' + (decision.reason || 'Reason not specified')); if (decision.owner) lines.push('  Decided by: ' + decision.owner); if (decision.date) lines.push('  Date: ' + decision.date); if (decision.notes) lines.push('  Note: ' + decision.notes) }
   return lines.join('\n')
 }
