@@ -39,3 +39,6 @@
 
 .vp-plan .vp-cta,
 .vp-plan[data-popular=true] .vp-cta { color: #fff !important; }
+
+.vp-enterprise .vp-cta { color: #fff !important; }
+.vp-enterprise .vp-cta:hover { color: #fff !important; }
