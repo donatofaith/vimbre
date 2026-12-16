@@ -30,3 +30,9 @@
 
 .vp-seasonal-badge{align-self:center;display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 10px;border:1px solid rgba(212,155,48,.48);border-radius:999px;background:linear-gradient(135deg,#fff8df,#ffe7a1);color:#7b4d00;font-size:10px;font-weight:800;line-height:1.05;letter-spacing:.02em;box-shadow:0 5px 14px rgba(179,126,26,.16)}
 .vp-seasonal-badge>span:first-child{font-size:13px;line-height:1}.vp-plan[data-popular=true] .vp-seasonal-badge{border-color:rgba(255,235,164,.66);background:rgba(255,255,255,.94);color:#7b4d00}
+
+.vp-offer-note{margin:8px auto 22px!important;text-align:center;color:#0F2640;font-size:14px;font-weight:600}
+.vp-offer-note a{color:#2F80ED;text-decoration:none}
+.vp-offer-note a:hover{text-decoration:underline}
+.vp-first-month-label{flex-basis:100%;text-align:center;color:#0F2640!important;font-size:12px!important;font-weight:600}
+.vp-normal-price{margin:6px 0 0!important;color:#0F2640;font-size:13px;font-weight:600}
