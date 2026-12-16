@@ -10,6 +10,6 @@ export function billingSignupCallback(origin:string,search:string){
  return url.href
 }
 
-const campaignKeys=['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','gbraid','wbraid','msclkid']
+const campaignKeys=['utm_source','utm_medium','utm_campaign','utm_adgroup','utm_content','utm_term','adgroup_id','adgroupid','campaign_id','campaignid','gclid','gbraid','wbraid','msclkid']
 export function appendCampaignParams(url:URL,search:string){const source=new URLSearchParams(search);for(const key of campaignKeys){const value=source.get(key);if(value&&value.length<=200)url.searchParams.set(key,value)}return url}
 export function signupSuccessPath(search:string){const source=new URLSearchParams(search),params=new URLSearchParams(),plan=source.get('plan');if(plan&&allowed.includes(plan))params.set('plan',plan);for(const key of campaignKeys){const value=source.get(key);if(value&&value.length<=200)params.set(key,value)}return '/signup/success'+(params.size?'?'+params.toString():'')}
