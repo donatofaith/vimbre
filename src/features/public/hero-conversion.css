@@ -156,3 +156,44 @@
   justify-items: center;
   column-gap: 0;
 }
+
+
+/* Keep hero trust details readable and centered at every viewport width. */
+.rs-homepage .vh-hero-actions-block .vh-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  margin: 16px auto 0;
+  padding-inline: 8px;
+  color: rgb(255 255 255 / .96);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+  text-shadow: 0 2px 12px rgb(0 0 0 / .5);
+}
+.rs-homepage .vh-hero-actions-block .vh-note span {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.rs-homepage .vh-hero-copy-block,
+.rs-homepage .vh-hero-actions-block { min-width: 0; max-width: 100%; }
+.rs-homepage .vh-hero-copy-block h1 { max-width: 100%; overflow-wrap: break-word; }
+.rs-homepage .vh-hero-cycle { min-width: 0; max-width: 100%; }
+@media (max-width: 767px) {
+  .rs-homepage .vh-hero .vh-hero-centred { width: calc(100% - 32px); }
+  .rs-homepage .vh-hero-copy-block h1 {
+    width: 100%;
+    max-width: 15ch;
+    font-size: clamp(31px, 8.6vw, 43px);
+    overflow-wrap: anywhere;
+  }
+  .rs-homepage .vh-hero-copy-block .vh-hero-copy { max-width: 34ch; }
+  .rs-homepage .vh-hero-actions-block .vh-note { margin-top: 14px; }
+}
+@media (max-width: 360px) {
+  .rs-homepage .vh-hero-copy-block h1 { font-size: 30px; }
+}
