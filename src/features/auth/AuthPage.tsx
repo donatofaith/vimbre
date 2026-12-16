@@ -135,6 +135,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const navigate = useNavigate()
   const location = useLocation()
 
+  useEffect(() => { if (mode === 'signup') trackMarketing('signup_page_view', {}) }, [mode])
+
   useEffect(() => {
     const restoreAfterCancelledSignIn = () => {
       if (!socialPending.current) return
@@ -197,6 +199,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           startedAt: Date.now(),
         }))
       }
+      if (mode === 'signup') trackMarketing('signup_started', {})
       pending.current = true
       socialPending.current = true
       setBusy(true)
@@ -290,7 +293,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     if (mode === 'signup' || mode === 'reset') {
       const problem = passwordProblem(
         password,
-        String(form.get('confirm')),
+        mode === 'reset' ? String(form.get('confirm')) : password,
       )
 
       if (problem) {
@@ -300,6 +303,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     }
 
     if (siteKey && !captchaToken) { setError(captchaPrompt); return }
+    if (mode === 'signup') trackMarketing('signup_started', {})
     pending.current = true
     setBusy(true)
 
@@ -477,6 +481,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
         </div>
       ) : (
         <>
+        {mode === 'signup' && <p className="v-auth-help signup-free-note">Free for teams up to 3. No card needed.</p>}
         <form
           onSubmit={submit}
           className="v-auth-form"
@@ -485,6 +490,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <fieldset disabled={busy} className="v-auth-fields">
             {mode === 'signup' && (
               <>
+                {/* TODO: add approved one line descriptions for individual, sole founder and company signup options. Do not invent copy. */}
                 <fieldset className="signup-mode"><legend>Sign up</legend>{([['individual','As an individual'],['sole_founder','As a sole founder'],['company','As a company']] as const).map(([value,label])=><label key={value} data-selected={signupMode===value}><input type="radio"name="signup_mode"value={value}checked={signupMode===value}onChange={()=>{setSignupMode(value);trackMarketing('account_type_selected',{account_type:value})}}/><span>{label}</span></label>)}</fieldset>
                 <Input
                   label="Full name"
@@ -551,7 +557,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               />
             )}
 
-            {(mode === 'signup' || mode === 'reset') && (
+            {mode === 'reset' && (
               <>
                 <p className="v-auth-help">
                   Use 12 to 128 characters. Choose a unique password.
