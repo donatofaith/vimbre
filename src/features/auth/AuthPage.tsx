@@ -21,7 +21,7 @@ type Mode = 'login' | 'signup' | 'forgot' | 'reset'
 
 const titles: Record<Mode, string> = {
   login: 'Welcome back',
-  signup: 'Create your account',
+  signup: 'Create account',
   forgot: 'Forgot your password?',
   reset: 'Choose a new password',
 }
