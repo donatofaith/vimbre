@@ -35,7 +35,8 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
    <button type="button" role="radio" aria-checked={interval==='month'} onClick={()=>setInterval('month')}>Monthly</button>
    <button type="button" role="radio" aria-checked={interval==='year'} onClick={()=>setInterval('year')}>Yearly</button>
   </div>
-  <p className="vp-billing-note" aria-live="polite">{interval==='year'?'Billed once a year':' '}</p>\n  {decemberOfferActive() && <p className="vp-offer-note">50% off your first paid month on monthly plans. Ends 31 December. <a href="#plan-starter">See the offer</a></p>}
+  <p className="vp-billing-note" aria-live="polite">{interval==='year'?'Billed once a year':' '}</p>
+  {decemberOfferActive() && <p className="vp-offer-note">50% off your first paid month on monthly plans. Ends 31 December. <a href="#plan-starter">See the offer</a></p>}
   <div className="vp-plans">
    {paidPlans.map(plan=>{
     const key=plan.name.toLowerCase()
