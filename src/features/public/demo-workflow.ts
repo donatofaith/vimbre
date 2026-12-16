@@ -5,7 +5,7 @@ export type DemoResults = { tasks: DemoTask[]; decisions: DemoDecision[] }
 export const EXAMPLE_TEXT = [
   'Maya: Tom, please send the supplier quote by Friday.',
   'Tom: I’ll send it. Priya will cover the invoice follow up while I’m away.',
-].join('\\n')
+].join('\n')
 
 export function exampleResults(): DemoResults {
   return {
@@ -40,5 +40,5 @@ export function generateDemoHandover(results: DemoResults): string {
   lines.push('', 'Decisions and reasons')
   if (!results.decisions.length) lines.push('None recorded.')
   for (const decision of results.decisions) { lines.push('- ' + decision.decision); lines.push('  Reason: ' + (decision.reason || 'Reason not specified')); if (decision.owner) lines.push('  Decided by: ' + decision.owner); if (decision.date) lines.push('  Date: ' + decision.date); if (decision.notes) lines.push('  Note: ' + decision.notes) }
-  return lines.join('\\n')
+  return lines.join('\n')
 }
