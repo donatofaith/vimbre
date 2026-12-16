@@ -44,12 +44,14 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).toContain('alt="Vimbre logo"')
  expect(html).not.toContain('Drafts are private until you confirm them.')
  expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/)
- const daily=plans.map(plan=>plan.items.find(item=>item.includes('AI requests per day')))
- expect(daily).toEqual([undefined,'40 AI requests per day','200 AI requests per day','1,000 AI requests per day','Custom AI requests per day'])
- for(const plan of plans.slice(1)){
-  const items=plan.items.join(' ')
-  expect(items.indexOf('AI requests per day')).toBeLessThan(items.indexOf('AI requests per month'))
- }
+ const aiAllowances=plans.map(plan=>plan.items.filter(item=>item.includes('AI requests')))
+ expect(aiAllowances).toEqual([
+  ['15 AI requests a month, up to 3 a day'],
+  ['500 AI requests a month, up to 40 a day'],
+  ['3,000 AI requests a month, up to 200 a day'],
+  ['15,000 AI requests a month, up to 1,000 a day'],
+  ['Custom AI requests per day','Custom AI requests per month'],
+ ])
  expect(homepageFaq.length).toBeGreaterThanOrEqual(6)
  const app=schema['@graph'].find(x=>x['@type']==='SoftwareApplication')!
  expect(app.offers?.map(x=>x.name)).toEqual(plans.filter(x=>x.amount!==null).map(x=>x.name))
