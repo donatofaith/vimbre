@@ -94,7 +94,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
             <Link className="vh-button" to={start} onClick={() => { trackMarketing('cta_click', { location: 'hero' }); trackMarketing('hero_primary_click', {}) }}>{startLabel}</Link>
             <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Watch the demo</a>
           </div>
-          {!authenticated && <p className="vh-note">Free for teams up to 3. 14 day trial on paid plans. No card needed.</p>}
+          {!authenticated && <div className="vh-note" aria-label="Free plan and trial details"><span>Free for up to 3 users</span><span>No card required</span><span>14-day free trial on paid plans</span></div>}
         </>}>
           <p className="vh-eyebrow">AI WORK MANAGEMENT SOFTWARE</p>
           <h1 id="hero-title"><span className="vh-hero-sr">Turn chats into tasks, decisions and handovers.</span><span aria-hidden="true">Turn </span><span className="vh-hero-cycle" aria-hidden="true"><span className="vh-hero-accent">{heroWord}</span></span><span aria-hidden="true"> into tasks, decisions and handovers.</span></h1>
