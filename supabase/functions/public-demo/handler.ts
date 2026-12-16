@@ -1,6 +1,12 @@
 import { parseCaptureOutput } from '../_shared/capture-text.ts'
 
 export type Claim = { ok: true } | { ok: false; code: 'used' | 'busy' | 'throttled' | 'capacity' }
+
+function londonReferenceDate(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now)
+  const part = (type: string) => parts.find(item => item.type === type)?.value ?? ''
+  return `${part('year')}-${part('month')}-${part('day')}`
+}
 export type DemoDependencies = {
   allowedOrigin: (origin: string) => Promise<boolean>
   identity: (request: Request) => Promise<string | null>
@@ -65,7 +71,7 @@ export function createPublicDemoHandler(deps: DemoDependencies) {
       if (!claim.ok) return reply(429, claim.code)
       claimed = true
       const answer = await deps.generate(text, AbortSignal.timeout(30000))
-      const proposals = parseCaptureOutput(answer, text).slice(0, 12)
+      const proposals = parseCaptureOutput(answer, text, londonReferenceDate()).slice(0, 12)
       const tasks = proposals.filter(item => item.kind === 'action').map(item => ({
         title: item.payload.title, details: item.payload.details || '', owner: item.payload.source_owner || '',
         due_date: item.payload.due_date || '', notes: item.payload.source_excerpt || '',

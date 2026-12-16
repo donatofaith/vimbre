@@ -14,11 +14,13 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  const html=renderToStaticMarkup(<StaticRouter location="/"><LandingPage/></StaticRouter>)
  expect(homepageTitle).toContain('Vimbre')
  expect(html.match(/<h1\b/g)).toHaveLength(1)
- expect(html.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1]?.replace(/<[^>]*>/g, '')).toBe('Turn meetings into tasks, decisions and handovers.')
- expect(html).toContain('WORK CONTINUITY SOFTWARE')
+ expect(html).toContain('vh-hero-sr">Turn chats into tasks, decisions and handovers.')
+ expect(html).toContain('AI WORK MANAGEMENT SOFTWARE')
  expect(html).not.toContain('story-scene-4')
- expect(html).toContain('role="tablist" aria-label="Choose your industry"')
+ expect(html).not.toContain('role="tablist" aria-label="Choose your industry"')
  expect(html).toContain('id="product-demo"')
+ expect(html).toContain('Try it on your own chat')
+ expect(html).toContain('src="/product/vimbre-demo.mp4"')
  expect(html).toContain('Extract this')
  expect(html).not.toContain('id="walkthrough"')
  expect(html).not.toContain('Explore the workspace')
@@ -32,23 +34,24 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).toContain('Talk to our team')
  expect(html).not.toContain('Subscriptions bill monthly per company.')
  expect(html).not.toMatch(/most tools|£29 for your whole team/i)
- expect(plans[0].items.filter(item=>item.includes('AI requests'))).toEqual(['15 AI requests per month'])
+ expect(plans[0].items.filter(item=>item.includes('AI requests'))).toEqual(['15 AI requests a month, up to 3 a day'])
  expect(html).not.toContain('Gmail integration')
  expect(html).not.toContain('Yahoo Mail integration')
  expect(html).not.toContain('Notion integration')
  expect(html).toContain('vh-trust-actions')
- expect(html).toContain('14-day trial')
+ expect(html).toContain('14 day trial')
  expect(html).not.toMatch(/3-day (free )?trial|7-day (free )?trial/)
  expect(html).toContain('alt="Vimbre logo"')
- expect(html).toContain('An agency campaign board beside a client proposal and colour swatches.')
  expect(html).not.toContain('Drafts are private until you confirm them.')
  expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/)
- const daily=plans.map(plan=>plan.items.find(item=>item.includes('AI requests per day')))
- expect(daily).toEqual([undefined,'40 AI requests per day','200 AI requests per day','1,000 AI requests per day','Custom AI requests per day'])
- for(const plan of plans.slice(1)){
-  const items=plan.items.join(' ')
-  expect(items.indexOf('AI requests per day')).toBeLessThan(items.indexOf('AI requests per month'))
- }
+ const aiAllowances=plans.map(plan=>plan.items.filter(item=>item.includes('AI requests')))
+ expect(aiAllowances).toEqual([
+  ['15 AI requests a month, up to 3 a day'],
+  ['500 AI requests a month, up to 40 a day'],
+  ['3,000 AI requests a month, up to 200 a day'],
+  ['15,000 AI requests a month, up to 1,000 a day'],
+  ['Custom AI requests per day','Custom AI requests per month'],
+ ])
  expect(homepageFaq.length).toBeGreaterThanOrEqual(6)
  const app=schema['@graph'].find(x=>x['@type']==='SoftwareApplication')!
  expect(app.offers?.map(x=>x.name)).toEqual(plans.filter(x=>x.amount!==null).map(x=>x.name))

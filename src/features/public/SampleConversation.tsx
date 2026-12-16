@@ -92,6 +92,7 @@ export function SampleConversation({ signup }: { signup: string }) {
     resetOutput()
     pending.current = true
     extractButton.current?.focus({ preventScroll: true })
+    trackMarketing('demo_extract_click', {})
     trackMarketing('hero_demo_run', {})
     if (example && input === EXAMPLE_TEXT) {
       animate(() => {
@@ -160,9 +161,9 @@ export function SampleConversation({ signup }: { signup: string }) {
           <h3 className="vgs-lab"><i aria-hidden="true" />Conversation</h3>
           <div className="sample-scan" aria-hidden="true" />
           {example ? <ul className="sample-messages">
-            <li><span className="vgs-av vgs-ada" aria-hidden="true">A</span><div className="vgs-bub"><b>Ada</b>Ben, please send the revised quote by Thursday 19 November.</div></li>
-            <li><span className="vgs-av vgs-ben" aria-hidden="true">B</span><div className="vgs-bub"><b>Ben</b>I’ll send it. Let’s keep the current price because <span className="vgs-hl sample-reason">the supplier has already confirmed it.</span></div></li>
-            <li><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>I’ll update the client notes by Friday 20 November. Ada is away from Monday. I’ll cover the quote follow up.</div></li>
+            <li><span className="vgs-av vgs-maya" aria-hidden="true">M</span><div className="vgs-bub"><b>Maya</b>Tom, please send the supplier quote by Friday.</div></li>
+            <li><span className="vgs-av vgs-ben" aria-hidden="true">T</span><div className="vgs-bub"><b>Tom</b>I’ll send it. Priya will cover the invoice follow up while I’m away.</div></li>
+            
           </ul> : <label className="sample-input-label">Your conversation
             <textarea ref={inputField} className="sample-input" value={input} onChange={event => changeInput(event.target.value)} disabled={busy} rows={9} placeholder="Paste a conversation or meeting notes here." aria-invalid={Boolean(error)} aria-describedby={error ? 'sample-error' : undefined} />
           </label>}

@@ -1,7 +1,7 @@
 import {useState} from 'react'
 import {Link} from 'react-router-dom'
 import {plans} from './landing-content'
-import {decemberOfferActive} from './december-offer'
+import {DECEMBER_OFFER,decemberOfferActive} from './december-offer'
 import {signupUrl,trackMarketing} from './marketing-analytics'
 import './pricing-showcase.css'
 
@@ -36,12 +36,13 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
    <button type="button" role="radio" aria-checked={interval==='year'} onClick={()=>setInterval('year')}>Yearly</button>
   </div>
   <p className="vp-billing-note" aria-live="polite">{interval==='year'?'Billed once a year':' '}</p>
+  {decemberOfferActive() && <p className="vp-offer-note">50% off your first paid month on monthly plans. Ends 31 December. <a href="#plan-starter">See the offer</a></p>}
   <div className="vp-plans">
    {paidPlans.map(plan=>{
     const key=plan.name.toLowerCase()
     const yearly=(plan.amount??0)*12
     const amount=interval==='year'?yearly:plan.amount
-    const eligible=plan.amount!==null&&decemberOfferActive()&&['Starter','Growth','Business'].includes(plan.name)
+    const eligible=interval==='month'&&plan.amount!==null&&decemberOfferActive()&&DECEMBER_OFFER.eligiblePlans.includes(key as typeof DECEMBER_OFFER.eligiblePlans[number])
     const shown=eligible&&plan.amount!==null?amount!/2:amount
     return <article className="vp-plan" data-popular={plan.name==='Starter'} id={'plan-'+key} key={plan.name}>
      {plan.name==='Starter'&&<span className="vp-popular">Most popular</span>}
@@ -51,13 +52,14 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
       {eligible&&plan.amount!==null&&<del>{wholePounds(amount!)}</del>}
       <strong>{shown===null?'Custom':eligible&&shown%1!==0?'£'+shown.toFixed(2):wholePounds(shown)}</strong>
       <span>{interval==='year'?'/ year':'/ month'}</span>
+      {eligible&&<span className="vp-first-month-label">First month price</span>}
      </div>
-     {eligible&&<span className="vp-seasonal-badge" aria-label="Christmas offer"><span aria-hidden="true">🎁</span><span>Christmas Offer</span></span>}
+     {eligible&&<p className="vp-normal-price">Normal price {wholePounds(plan.amount!)} a month</p>}
      {!eligible&&interval==='year'&&plan.amount!==0&&<p className="vp-price-detail">£{plan.amount} a month, billed yearly</p>}
-     {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 days free · No card required</span>}
+     {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 day trial. No card needed.</span>}
      <div className="vp-divider"/>
      <ul><li key="size">{plan.size}</li>{plan.items.map(item=><li key={item}>{item}</li>)}</ul>
-     <Link className="vp-cta" to={destination(plan.name,plan.amount)} onClick={()=>trackMarketing('cta_click',{location:'pricing'})}>{authenticated?'View plan':plan.amount===0?'Start free':'Start 14-day trial'}</Link>
+     <Link className="vp-cta" to={destination(plan.name,plan.amount)} onClick={()=>trackMarketing('cta_click',{location:'pricing'})}>{authenticated?'View plan':plan.amount===0?'Start free':'Start 14 day trial'}</Link>
     </article>
    })}
   </div>

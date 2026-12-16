@@ -23,9 +23,14 @@ try {
     const header=page.locator('.rs-header')
     assert.equal(await header.getByRole('link',{name:'Log in',exact:true}).count(),1)
     assert.equal(await header.getByRole('link',{name:'Start free',exact:true}).count(),1)
-    assert.equal(await page.locator('.vgs-object-stage').count(),1)
-    assert.equal(await page.locator('.vgs-tabs button').count(),7)
-    assert.equal(await page.locator('#product-demo').getByRole('button',{name:'Extract this',exact:true}).count(),1)
+    assert.equal(await page.locator('.vh-hero-centred').count(),1,'Centred hero layout is present')
+    assert.equal(await page.locator('.vh-hero-video-player source').getAttribute('src'),'/product/vimbre-demo.mp4','Hero demo video is present')
+    for (const selector of ['.vh-hero-copy-block','.vh-hero-actions-block','.vh-hero-media-wrap']) {
+     const alignment=await page.locator(selector).evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,center:r.left+r.width/2}})
+     assert(Math.abs(alignment.center-innerWidth/2)<=2,selector+' is horizontally centred at '+width+'px')
+    }
+    assert.equal(await page.locator('.vh-hero-actions-block .vh-actions .vh-button').count(),2,'Both hero actions are visible')
+    assert.equal(await page.locator('.vh-hero-video').count(),1,'Hero video is visible')
    }
   }
   assert.deepEqual(errors,[]);await context.close();console.log('Passed '+width+'px')
