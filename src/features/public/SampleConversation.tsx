@@ -92,7 +92,7 @@ export function SampleConversation({ signup }: { signup: string }) {
     resetOutput()
     pending.current = true
     extractButton.current?.focus({ preventScroll: true })
-    trackMarketing('hero_demo_run', {})
+    trackMarketing('demo_extract_click', {})\n    trackMarketing('hero_demo_run', {})
     if (example && input === EXAMPLE_TEXT) {
       animate(() => {
         setResults(exampleResults())
