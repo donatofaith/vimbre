@@ -34,7 +34,7 @@ function HeroDemoVideo() {
     try { await video.current.play(); setPlaying(true); trackMarketing('hero_video_play', {}) }
     catch { setPlaying(false) }
   }
-  return <div className="vh-hero-video" data-playing={playing} aria-label="Vimbre product demonstration">
+  return <div id="hero-demo-video" className="vh-hero-video" data-playing={playing} aria-label="Vimbre product demonstration">
     <img className="vh-hero-video-poster" src="/product/home-capture.webp" alt="" loading="lazy" width="1200" height="675" />
     <video ref={video} className="vh-hero-video-player" controls playsInline preload="none" muted
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); halfTracked.current = false }} onTimeUpdate={() => { const player = video.current; if (!halfTracked.current && player && player.duration > 0 && player.currentTime / player.duration >= .5) { halfTracked.current = true; trackMarketing("hero_video_50_percent", {}) } }}>
@@ -103,7 +103,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <HeroGlassLayout actions={<>
           <div className="vh-actions">
             <Link className="vh-button" to={start} onClick={() => { trackMarketing('cta_click', { location: 'hero' }); trackMarketing('hero_primary_click', {}) }}>{startLabel}</Link>
-            <a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Watch the demo</a>
+            <a className="vh-button vh-ghost" href="#hero-demo-video" onClick={() => trackMarketing('tour_start', {})}>Watch the demo</a>
           </div>
           {!authenticated && <p className="vh-note">Free for teams up to 3. 14 day trial on paid plans. No card needed.</p>}
         </>}>
