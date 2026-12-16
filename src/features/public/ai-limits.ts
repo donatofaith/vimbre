@@ -8,5 +8,10 @@ export const AI_LIMITS = {
 
 export function aiLimitCopy(plan: keyof typeof AI_LIMITS) {
   const limit = AI_LIMITS[plan]
-  return `${limit.monthly.toLocaleString('en-GB')} AI requests a month, up to ${limit.daily.toLocaleString('en-GB')} a day`
+  return `${limit.daily.toLocaleString('en-GB')} AI requests per day`
+}
+
+export function aiMonthlyLimitCopy(plan: keyof typeof AI_LIMITS) {
+  const limit = AI_LIMITS[plan]
+  return `${limit.monthly.toLocaleString('en-GB')} AI requests per month`
 }

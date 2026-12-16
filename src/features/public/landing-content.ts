@@ -1,7 +1,7 @@
 // Public product copy and pricing. Keep capability claims aligned with the shipped product.
 export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
-import { aiLimitCopy } from './ai-limits'
+import { aiLimitCopy, aiMonthlyLimitCopy } from './ai-limits'
 export const heroCopy = {
   headline: searchTagline,
   supporting: 'Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.',
@@ -17,7 +17,7 @@ export const record = [
 export const faq = [
   ['Is Vimbre a chat or project management tool?', 'No. Vimbre is designed to work alongside your existing tools. It keeps the decisions, actions, role information and handover context behind the work connected.'],
   ['Does Vimbre confirm work automatically?', 'No. Drafts are stored privately for review; only you can confirm them. Optional Watch rules must be set up and enabled by you; they can prepare drafts, not confirmed tasks.'],
-  ['How many AI requests are included?', `Free: ${aiLimitCopy('free')}. Starter: ${aiLimitCopy('starter')}. Growth: ${aiLimitCopy('growth')}. Business: ${aiLimitCopy('business')}.`],
+  ['How many AI requests are included?', `Free: ${aiLimitCopy('free')}, ${aiMonthlyLimitCopy('free')}. Starter: ${aiLimitCopy('starter')}, ${aiMonthlyLimitCopy('starter')}. Growth: ${aiLimitCopy('growth')}, ${aiMonthlyLimitCopy('growth')}. Business: ${aiLimitCopy('business')}, ${aiMonthlyLimitCopy('business')}.`],
   ['How much does Vimbre cost?', 'Free is £0 for up to 3 people with no trial. Starter is £29 a month. The first month is 50% off on monthly plans until 31 December. Growth is £99 a month and Business is £249 a month. Paid plans include a 14 day trial with no card needed.'],
   ['Can I use Vimbre on my own?', 'Yes. Choose As an Individual or As a sole founder when you create your account. Company accounts are available for teams.'],
   ['Which tools can I connect?', 'Pasting email text, conversations or notes is available now. Connection options cover Microsoft Teams, Trello, Slack, Outlook, GitHub and Asana, subject to provider setup and company permission. Notion and Yahoo Mail are not currently advertised as ready. You choose the account and approve access. Some organisations require approval from their IT administrator.'],
@@ -26,10 +26,10 @@ export const faq = [
 // Request ceilings checked against the live ai_limits configuration on 28 October 2026.
 // These are requests across AI tools, not a promise of this many generated task cards.
 export const plans = [
-  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', aiLimitCopy('free'), '100 chat messages / month', '100 MB of uploads', 'No card required'] },
-  { name: 'Starter', monthlyAiLimit: aiLimitCopy('starter'), price: '£29', amount: 29, seats: 10, size: 'Up to 10 people', positioning: 'For a small team keeping work ready for cover.', items: ['120 transcription minutes per month', 'Up to 4 connected tools', aiLimitCopy('starter'), 'AI usage control', 'Tasks, role records and reviewed handovers'] },
-  { name: 'Growth', monthlyAiLimit: aiLimitCopy('growth'), price: '£99', amount: 99, seats: 50, size: 'Up to 50 people', positioning: 'More people and more room for AI drafting.', items: ['600 transcription minutes per month', 'Up to 8 connected tools', aiLimitCopy('growth'), 'AI usage control', 'Five times the Starter team capacity'] },
-  { name: 'Business', monthlyAiLimit: aiLimitCopy('business'), price: '£249', amount: 249, seats: 250, size: 'Up to 250 people', positioning: 'A larger company allowance for wider use.', items: ['1,800 transcription minutes per month', 'All supported tools', aiLimitCopy('business'), 'AI usage control', 'Five times the Growth team capacity'] },
+  { name: 'Free', price: '£0', amount: 0, seats: 3, size: '3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', aiLimitCopy('free'), aiMonthlyLimitCopy('free'), '100 chat messages / month', '100 MB of uploads', 'No card required'] },
+  { name: 'Starter', monthlyAiLimit: aiMonthlyLimitCopy('starter'), price: '£29', amount: 29, seats: 10, size: '10 people', positioning: 'For a small team keeping work ready for cover.', items: ['120 transcription minutes per month', '4 connected tools', aiLimitCopy('starter'), aiMonthlyLimitCopy('starter'), 'AI usage control', 'Tasks, role records and reviewed handovers'] },
+  { name: 'Growth', monthlyAiLimit: aiMonthlyLimitCopy('growth'), price: '£99', amount: 99, seats: 50, size: '50 people', positioning: 'More people and more room for AI drafting.', items: ['600 transcription minutes per month', '8 connected tools', aiLimitCopy('growth'), aiMonthlyLimitCopy('growth'), 'AI usage control', 'Five times the Starter team capacity'] },
+  { name: 'Business', monthlyAiLimit: aiMonthlyLimitCopy('business'), price: '£249', amount: 249, seats: 250, size: '250 people', positioning: 'A larger company allowance for wider use.', items: ['1,800 transcription minutes per month', 'All supported tools', aiLimitCopy('business'), aiMonthlyLimitCopy('business'), 'AI usage control', 'Five times the Growth team capacity'] },
   { name: 'Enterprise', price: 'Custom', amount: null, seats: null, size: '250+ people', positioning: 'Discuss your team size, allowance and rollout.', items: ['Custom monthly transcription allowance', 'All supported tools', 'Custom AI requests per day', 'Custom AI requests per month', 'AI usage control', 'Rollout and access requirements review'] },
 ]
 export const workspaceAllowanceNote = 'Transcription minutes and connected tool limits are shared across each workspace.'

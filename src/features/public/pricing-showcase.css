@@ -36,3 +36,9 @@
 .vp-offer-note a:hover{text-decoration:underline}
 .vp-first-month-label{flex-basis:100%;text-align:center;color:#0F2640!important;font-size:12px!important;font-weight:600}
 .vp-normal-price{margin:6px 0 0!important;color:#0F2640;font-size:13px;font-weight:600}
+
+.vp-plan .vp-cta,
+.vp-plan[data-popular=true] .vp-cta { color: #fff !important; }
+
+.vp-enterprise .vp-cta { color: #fff !important; }
+.vp-enterprise .vp-cta:hover { color: #fff !important; }
