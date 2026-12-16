@@ -29,15 +29,16 @@ function HeroDemoVideo() {
   const video = useRef<HTMLVideoElement>(null)
   const [playing, setPlaying] = useState(false)
   const halfTracked = useRef(false)
+  const playTracked = useRef(false)
   async function play() {
     if (!video.current) return
-    try { await video.current.play(); setPlaying(true); trackMarketing('hero_video_play', {}) }
+    try { await video.current.play(); setPlaying(true) }
     catch { setPlaying(false) }
   }
   return <div id="hero-demo-video" className="vh-hero-video" data-playing={playing} aria-label="Vimbre product demonstration">
     <img className="vh-hero-video-poster" src="/product/home-capture.webp" alt="" loading="eager" fetchPriority="high" width="1200" height="675" />
     <video ref={video} className="vh-hero-video-player" controls playsInline preload="none" muted
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); halfTracked.current = false }} onTimeUpdate={() => { const player = video.current; if (!halfTracked.current && player && player.duration > 0 && player.currentTime / player.duration >= .5) { halfTracked.current = true; trackMarketing("hero_video_50_percent", {}) } }}>
+      onPlay={() => { setPlaying(true); if (!playTracked.current) { playTracked.current = true; trackMarketing("hero_video_play", {}) } }} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); halfTracked.current = false }} onTimeUpdate={() => { const player = video.current; if (!halfTracked.current && player && player.duration > 0 && player.currentTime / player.duration >= .5) { halfTracked.current = true; trackMarketing("hero_video_50_percent", {}) } }}>
       <source src="/product/vimbre-demo.mp4" type="video/mp4" />
     </video>
     {!playing && <button className="vh-hero-video-play" type="button" onClick={() => void play()} aria-label="Play Vimbre demo"><span aria-hidden="true">▶</span></button>}
