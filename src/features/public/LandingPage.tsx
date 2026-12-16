@@ -35,7 +35,7 @@ function HeroDemoVideo() {
     catch { setPlaying(false) }
   }
   return <div id="hero-demo-video" className="vh-hero-video" data-playing={playing} aria-label="Vimbre product demonstration">
-    <img className="vh-hero-video-poster" src="/product/home-capture.webp" alt="" loading="lazy" width="1200" height="675" />
+    <img className="vh-hero-video-poster" src="/product/home-capture.webp" alt="" loading="eager" fetchPriority="high" width="1200" height="675" />
     <video ref={video} className="vh-hero-video-player" controls playsInline preload="none" muted
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); halfTracked.current = false }} onTimeUpdate={() => { const player = video.current; if (!halfTracked.current && player && player.duration > 0 && player.currentTime / player.duration >= .5) { halfTracked.current = true; trackMarketing("hero_video_50_percent", {}) } }}>
       <source src="/product/vimbre-demo.mp4" type="video/mp4" />
