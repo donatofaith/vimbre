@@ -52,6 +52,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
       {eligible&&plan.amount!==null&&<del>{wholePounds(amount!)}</del>}
       <strong>{shown===null?'Custom':eligible&&shown%1!==0?'£'+shown.toFixed(2):wholePounds(shown)}</strong>
       <span>{interval==='year'?'/ year':'/ month'}</span>
+      {eligible&&<span className="vp-first-month-label">First month price</span>}
      </div>
      {eligible&&<p className="vp-normal-price">Normal price {wholePounds(plan.amount!)} a month</p>}
      {!eligible&&interval==='year'&&plan.amount!==0&&<p className="vp-price-detail">£{plan.amount} a month, billed yearly</p>}
