@@ -146,3 +146,13 @@
 @media (prefers-reduced-motion: reduce) {
   .rs-homepage .vh-hero-actions-block .vh-button { transition: none; }
 }
+
+/* Override the legacy two-column animated-stage grid: this hero has only centered copy and actions. */
+.rs-site.rs-homepage .vh-hero .vh-hero-grid {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "copy" "actions";
+  align-items: center;
+  justify-items: center;
+  column-gap: 0;
+}
