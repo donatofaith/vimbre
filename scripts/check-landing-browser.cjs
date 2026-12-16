@@ -37,7 +37,6 @@ const {chromium}=require('playwright');
   assert(heroOrder.findIndex(name=>name.includes('vh-hero-grid'))<heroOrder.findIndex(name=>name.includes('vh-hero-demo-wrap')),'Demo appears after hero words, CTAs and trust details');
   const trust=page.locator('.vh-hero-actions-block .vh-note');
   assert.deepEqual(await trust.locator('span').allTextContents(),['Free for up to 3 users','No card required','14-day free trial on paid plans'],'Hero trust details are separate, concise and centered');
-  const grant=page.locator('.vh-backed-glass');
   assert.equal(await page.locator('.vh-partners-label').textContent(),'Partners');
   assert.deepEqual(await page.locator('.vh-partners-logos [aria-label]').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('aria-label'))),['Anthropic','OpenAI']);
   assert.equal(await page.locator('.vh-partner-elevenlabs img').getAttribute('alt'),'ElevenLabs','ElevenLabs remains represented in the Partners section');
@@ -57,10 +56,8 @@ const {chromium}=require('playwright');
    const bg=await heroVideo.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height}});
    assert(hero.left>=-1&&hero.right<=width+1,'Hero copy fits at '+width+'px');
    assert(bg.width>0&&bg.left>=-1&&bg.right<=width+1&&bg.height>0,'Demo video remains inside the viewport at '+width+'px');
-   const grantBounds=await grant.evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
-   const grantText=await grant.locator('p').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,whiteSpace:getComputedStyle(el).whiteSpace}});
-   assert(grantBounds.left>=-1&&grantBounds.right<=width+1,'ElevenLabs recognition stays inside '+width+'px viewport');
-   assert(grantText.left>=grantBounds.left&&grantText.right<=grantBounds.right+1&&grantText.whiteSpace!=='nowrap','Grant recognition text wraps within its glass strip at '+width+'px');
+   const partners=await page.locator('.vh-partners-logos').evaluate(el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width}});
+   assert(partners.left>=-1&&partners.right<=width+1,'Partners logo strip stays inside '+width+'px viewport');
    assert(await page.locator('.vh-hero-actions-block .vh-note span').count()===3,'All three trust details remain visible at '+width+'px');
 
   }
