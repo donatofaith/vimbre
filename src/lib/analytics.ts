@@ -108,6 +108,7 @@ export function trackTaskCompleted(id: unknown, source_type: SourceType) {
 }
 export function trackContextGenerated(context_type: ContextType, requestId: string, source_type: SourceType) {
   trackEvent('context_generated', {context_type, source_type}, requestId)
+  if (context_type === 'capture_extract' && source_type === 'capture') trackEvent('first_conversation_captured', {source_type: 'capture'}, 'first')
 }
 export function integrationProvider(value: unknown): Events['integration_connected']['source_type'] | null {
   return tools.has(value) ? value as Events['integration_connected']['source_type'] : null
