@@ -1,7 +1,7 @@
 // Public product copy and pricing. Keep capability claims aligned with the shipped product.
 export {definition,landingTitle} from './public-content'
 import {definition,features,searchTagline} from './public-content'
-import { AI_LIMITS, aiLimitCopy } from './ai-limits'
+import { aiLimitCopy } from './ai-limits'
 export const heroCopy = {
   headline: searchTagline,
   supporting: 'Decisions get lost between meetings, chats and handovers. Vimbre captures them with the reason why, turns them into tasks and clear record so the next person never starts from zero.',
@@ -25,7 +25,7 @@ export const faq = [
 // Request ceilings checked against the live ai_limits configuration on 28 October 2026.
 // These are requests across AI tools, not a promise of this many generated task cards.
 export const plans = [
-  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', '15 AI requests per month', '100 chat messages / month', '100 MB of uploads', 'No card required'] },
+  { name: 'Free', price: '£0', amount: 0, seats: 3, size: 'Up to 3 people', positioning: 'Start with your tasks and a small shared AI allowance.', items: ['10 transcription minutes per month', 'Choose any 2 supported tools', aiLimitCopy('free'), '100 chat messages / month', '100 MB of uploads', 'No card required'] },
   { name: 'Starter', monthlyAiLimit: aiLimitCopy('starter'), price: '£29', amount: 29, seats: 10, size: 'Up to 10 people', positioning: 'For a small team keeping work ready for cover.', items: ['120 transcription minutes per month', 'Up to 4 connected tools', aiLimitCopy('starter'), 'AI usage control', 'Tasks, role records and reviewed handovers'] },
   { name: 'Growth', monthlyAiLimit: aiLimitCopy('growth'), price: '£99', amount: 99, seats: 50, size: 'Up to 50 people', positioning: 'More people and more room for AI drafting.', items: ['600 transcription minutes per month', 'Up to 8 connected tools', aiLimitCopy('growth'), 'AI usage control', 'Five times the Starter team capacity'] },
   { name: 'Business', monthlyAiLimit: aiLimitCopy('business'), price: '£249', amount: 249, seats: 250, size: 'Up to 250 people', positioning: 'A larger company allowance for wider use.', items: ['1,800 transcription minutes per month', 'All supported tools', aiLimitCopy('business'), 'AI usage control', 'Five times the Growth team capacity'] },
