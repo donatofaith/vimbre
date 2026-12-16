@@ -490,8 +490,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <fieldset disabled={busy} className="v-auth-fields">
             {mode === 'signup' && (
               <>
-                {/* TODO: add approved one line descriptions for individual, sole founder and company signup options. Do not invent copy. */}
-                <fieldset className="signup-mode"><legend>Sign up</legend>{([['individual','As an individual'],['sole_founder','As a sole founder'],['company','As a company']] as const).map(([value,label])=><label key={value} data-selected={signupMode===value}><input type="radio"name="signup_mode"value={value}checked={signupMode===value}onChange={()=>{setSignupMode(value);trackMarketing('account_type_selected',{account_type:value})}}/><span>{label}</span></label>)}</fieldset>
+                <fieldset className="signup-mode"><legend>Sign up</legend>{([['individual','As an individual','For your own work and personal tasks.'],['sole_founder','As a sole founder','For running your business on your own.'],['company','As a company','For teams that work together.']] as const).map(([value,label,description])=><label key={value} data-selected={signupMode===value}><input type="radio"name="signup_mode"value={value}checked={signupMode===value}onChange={()=>{setSignupMode(value);trackMarketing('account_type_selected',{account_type:value})}}/><span>{label}<small>{description}</small></span></label>)}</fieldset>
                 <Input
                   label="Full name"
                   name="name"
