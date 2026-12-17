@@ -3,7 +3,7 @@
   display: block;
   min-height: 0;
   overflow: visible;
-  padding-block: clamp(48px, 6vw, 76px) clamp(42px, 5vw, 62px);
+  padding-block: clamp(30px, 4vw, 48px) clamp(42px, 5vw, 62px);
   background: #faf7f2;
 }
 .rs-site.rs-homepage .vh-hero .vh-hero-centred {
@@ -101,7 +101,7 @@
 .rs-homepage .vh-hero-actions-block .vh-button:active { transform: translateY(1px); }
 
 /* The demo is a real, user-controlled video, not a background layer. */
-.rs-homepage .vh-hero-demo-wrap { margin-top: clamp(28px, 4vw, 44px); }
+.rs-homepage .vh-hero-demo-wrap { margin-top: clamp(22px, 3vw, 34px); }
 .rs-homepage .vh-hero-demo {
   width: min(100%, 1040px);
   margin-inline: auto;
