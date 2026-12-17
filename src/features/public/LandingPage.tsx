@@ -27,7 +27,7 @@ function useHeroWord() {
 
 function HeroDemoVideo() {
   return <div id="hero-demo-video" className="vh-hero-demo">
-    <video controls playsInline preload="metadata" poster="/product/home-capture.webp" aria-label="Vimbre product demonstration">
+    <video autoPlay muted loop controls playsInline preload="auto" aria-label="Vimbre product demonstration">
       <source src="/product/vimbre-demo.mp4" type="video/mp4" />
     </video>
   </div>
