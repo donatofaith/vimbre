@@ -51,7 +51,7 @@ export function PricingShowcase({authenticated=false}:{authenticated?:boolean}){
      <div className="vp-price">
       {eligible&&plan.amount!==null&&<del>{wholePounds(amount!)}</del>}
       <strong>{shown===null?'Custom':eligible&&shown%1!==0?'£'+shown.toFixed(2):wholePounds(shown)}</strong>
-      <span>{interval==='year'?'/ year':'/ month'}</span>
+      <span>{interval==='year'?'per year':'per month'}</span>
      </div>
      {!eligible&&interval==='year'&&plan.amount!==0&&<p className="vp-price-detail">£{plan.amount} a month, billed yearly</p>}
      {plan.amount!==null&&plan.amount>0&&<span className="vp-trial">14 day trial. No card needed.</span>}
