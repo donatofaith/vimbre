@@ -1,4 +1,5 @@
 import {useEffect,useState} from 'react'
+import {watchVerifiedPublicPage} from '../../lib/analytics'
 import {useLocation} from 'react-router-dom'
 import {useAuth} from '../auth/AuthProvider'
 import {PublicFrame} from './PublicFrame'
@@ -57,6 +58,7 @@ export function CmsPage(){
   const script=document.createElement('script');script.id='cms-faq-schema';script.type='application/ld+json';script.textContent=serializeStructuredData(faqData(faq.map(item=>[item.question,item.answer])));document.head.append(script)
   return()=>script.remove()
  },[page,slug])
+ useEffect(()=>{if(page?.slug!==slug)return;return watchVerifiedPublicPage('/'+slug,'cms')},[page?.slug,slug])
  const faq=cmsFaq(page?.faq)
  const image=(p?:Image)=>{const i=blogImage(p);return i?<img className="cms-page-image" src={i.url} alt={i.alt} loading="lazy"/>:null}
  return <PublicFrame authenticated={Boolean(session)} loading={loading}>
