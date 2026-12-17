@@ -179,13 +179,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     try {
       if (mode !== 'signup') sessionStorage.removeItem('vimbre:oauth-signup')
       if (mode === 'signup') {
-        const fullName = document.querySelector<HTMLInputElement>('.v-auth input[name="name"]')?.value.trim() ?? ''
         const companyName = document.querySelector<HTMLInputElement>('.v-auth input[name="company"]')?.value.trim() ?? ''
-        if (!fullName) {
-          setError('Enter your name before continuing.')
-          document.querySelector<HTMLInputElement>('.v-auth input[name="name"]')?.focus()
-          return
-        }
         if (signupMode === 'company' && !companyName) {
           setError('Enter your company name before continuing.')
           document.querySelector<HTMLInputElement>('.v-auth input[name="company"]')?.focus()
@@ -194,7 +188,6 @@ export function AuthPage({ mode }: { mode: Mode }) {
         sessionStorage.setItem('vimbre:oauth-signup', JSON.stringify({
           provider,
           workspaceType: signupMode,
-          fullName,
           companyName,
           startedAt: Date.now(),
         }))
@@ -410,15 +403,13 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
   return (
     <AccountLayout title={titles[mode]}>
-      {!message && (
+      {!message && mode !== 'signup' && (
         <p className="v-auth-description">
-          {mode === 'signup'
-            ? 'Choose how you’ll use Vimbre.'
-            : mode === 'login'
-              ? 'Enter your email and password.'
-              : mode === 'forgot'
-                ? 'Enter your work email to request a password reset link.'
-                : 'Choose a unique password for your account.'}
+          {mode === 'login'
+            ? 'Enter your email and password.'
+            : mode === 'forgot'
+              ? 'Enter your work email to request a password reset link.'
+              : 'Choose a unique password for your account.'}
         </p>
       )}
 
@@ -481,7 +472,6 @@ export function AuthPage({ mode }: { mode: Mode }) {
         </div>
       ) : (
         <>
-        {mode === 'signup' && <p className="v-auth-help signup-free-note">Free for teams up to 3. No card needed.</p>}
         <form
           onSubmit={submit}
           className="v-auth-form"
@@ -490,7 +480,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
           <fieldset disabled={busy} className="v-auth-fields">
             {mode === 'signup' && (
               <>
-                <fieldset className="signup-mode"><legend>Sign up</legend>{([['individual','As an individual','For your own work and personal tasks.'],['sole_founder','As a sole founder','For running your business on your own.'],['company','As a company','For teams that work together.']] as const).map(([value,label,description])=><label key={value} data-selected={signupMode===value}><input type="radio"name="signup_mode"value={value}checked={signupMode===value}onChange={()=>{setSignupMode(value);trackMarketing('account_type_selected',{account_type:value})}}/><span>{label}<small>{description}</small></span></label>)}</fieldset>
+                <fieldset className="signup-mode"><legend>Sign up</legend>{([['individual','As an individual'],['sole_founder','As a sole founder'],['company','As a company']] as const).map(([value,label])=><label key={value} data-selected={signupMode===value}><input type="radio"name="signup_mode"value={value}checked={signupMode===value}onChange={()=>{setSignupMode(value);trackMarketing('account_type_selected',{account_type:value})}}/><span>{label}</span></label>)}</fieldset>
                 <Input
                   label="Full name"
                   name="name"
@@ -511,19 +501,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               </>
             )}
 
-            {(mode === 'login' || mode === 'signup') && (
-              <div className="v-auth-social" aria-label="Continue with a social account">
-                <Button type="button" variant="secondary" disabled={busy} onClick={() => void startSocial('google')}>
-                  <span className="v-auth-provider-mark" aria-hidden="true">G</span>
-                  Continue with Google
-                </Button>
-                <Button type="button" variant="secondary" disabled={busy} onClick={() => void startSocial('custom:yahoo')}>
-                  <span className="v-auth-provider-mark v-auth-provider-yahoo" aria-hidden="true">Y</span>
-                  Continue with Yahoo
-                </Button>
-                <div className="v-auth-divider"><span>or continue with email</span></div>
-              </div>
-            )}
+
 
             {mode !== 'reset' && (
               <Input
@@ -571,6 +549,19 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   maxLength={128}
                 />
               </>
+            )}
+            {(mode === 'login' || mode === 'signup') && (
+              <div className="v-auth-social" aria-label="Continue with a social account">
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => void startSocial('google')}>
+                  <span className="v-auth-provider-mark" aria-hidden="true">G</span>
+                  Continue with Google
+                </Button>
+                <Button type="button" variant="secondary" disabled={busy} onClick={() => void startSocial('custom:yahoo')}>
+                  <span className="v-auth-provider-mark v-auth-provider-yahoo" aria-hidden="true">Y</span>
+                  Continue with Yahoo
+                </Button>
+                <div className="v-auth-divider"><span>or continue with email</span></div>
+              </div>
             )}
           </fieldset>
 
