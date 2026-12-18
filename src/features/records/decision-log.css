@@ -50,3 +50,6 @@
 @media(max-width:1024px){.dl-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}.dl-filters>input,.dl-filters>select{width:100%;min-width:0;box-sizing:border-box}.dl-filters .dl-date-filter{width:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;white-space:normal}.dl-filters .dl-date-filter input{padding-inline:6px}}
 
 .dl-icon{width:18px;height:18px;display:block;flex:none}.dl-table td:last-child .dl-icon{width:16px;height:16px}
+
+/* Keep move confirmations visible and unmistakable. */
+.dl-notice,.wr-toast{display:block!important;position:relative!important;inset:auto!important;z-index:5;margin:10px 0!important;padding:12px 14px!important;border:1px solid #9bd5b0!important;border-left:4px solid #21864b!important;border-radius:9px!important;background:#effaf3!important;color:#145c35!important;font-size:14px!important;font-weight:700!important;box-shadow:0 3px 12px rgba(20,92,53,.08)!important}
