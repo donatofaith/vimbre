@@ -127,3 +127,13 @@
 .wr-ai-file-group li input{margin-top:3px;flex:none}
 
 .wr-icon-button svg{width:18px;height:18px;display:block;flex:none}
+
+/* Unfiled filters: align controls into a consistent field grid on mobile and desktop. */
+.wr-item-filters{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(4,minmax(120px,1fr));align-items:end;gap:10px;padding:12px;border:1px solid var(--border,#dbe7f2);border-radius:12px;background:var(--surface,#fff);box-shadow:0 3px 12px rgba(25,58,89,.04)}
+.wr-item-filters>input:first-child{grid-column:1/-1;min-width:0;width:100%;box-sizing:border-box}
+.wr-item-filters .wr-date-filter{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;white-space:normal;font-size:12px;font-weight:600}
+.wr-item-filters .wr-date-filter input{width:100%;min-width:0;box-sizing:border-box}
+.wr-item-filters .wr-show-done{display:flex;justify-content:flex-start;align-items:center;min-width:0;width:auto;padding:0 4px;background:transparent}
+.wr-empty-filter{margin:12px 0;padding:12px 14px;border:1px solid var(--border,#dbe7f2);border-radius:10px;background:var(--surface,#fff);color:var(--muted,#60758b);font-size:13px}
+@media(max-width:900px){.wr-item-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.wr-item-filters>input:first-child{grid-column:1/-1}}
+@media(max-width:640px){.wr-page .wr-item-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px}.wr-item-filters>input:first-child{grid-column:1/-1}.wr-item-filters .wr-date-filter{display:grid;grid-template-columns:1fr;gap:5px}.wr-item-filters .wr-date-filter input{width:100%;min-width:0}.wr-item-filters .wr-show-done{grid-column:1/-1;min-height:38px;padding:0 4px}}
