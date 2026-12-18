@@ -30,7 +30,7 @@
 .dl-bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
 .dl-bulk button{min-height:36px;border-radius:8px;padding:7px 11px;border:1px solid var(--border,#dbe7f2);background:var(--surface,#fff);color:var(--text,#173d5e);cursor:pointer}
 .dl-bulk select{min-height:36px;padding:7px;border-radius:8px}
-.dl-notice{margin:4px 0;font-size:12px;color:var(--muted,#61758b)}
+.dl-notice{display:flex;align-items:center;gap:8px;margin:8px 0;padding:10px 12px;border:1px solid #b8e2c8;border-radius:9px;background:#effaf3;color:#176a40;font-size:13px;font-weight:650}
 .dl-overlay{position:fixed;inset:0;z-index:1100;background:rgba(10,25,40,.6);display:grid;place-items:center;padding:16px}
 .dl-detail{width:min(520px,100%);max-height:90dvh;overflow:auto;padding:16px;border-radius:12px;background:var(--surface,#fff);color:var(--text,#173d5e);display:grid;gap:12px}
 .dl-detail-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.dl-detail-head h2{font-size:18px;margin:0}.dl-detail-head button{border:0;background:transparent;font-size:24px;color:inherit;cursor:pointer}
