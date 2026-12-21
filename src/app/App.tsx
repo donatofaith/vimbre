@@ -36,6 +36,7 @@ const LegalPage = lazy(() => import('../features/public/LegalPage').then(module 
 const ChatPage = lazy(() => import('../features/chat/ChatPage').then(module => ({ default: module.ChatPage })))
 const MarketplacePage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.MarketplacePage })))
 const SecuritySentinelPage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.SecuritySentinelPage })))
+const PublicToolsPage = lazy(() => import('../features/public/PublicToolsPage').then(module => ({ default: module.PublicToolsPage })))
 
 const WorkspacePage = lazy(() =>
   import('../features/workspace/WorkspacePage').then(module => ({
