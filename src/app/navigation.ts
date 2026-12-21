@@ -12,10 +12,10 @@ export const navigation = [
   { label: 'Team', path: '/app/team', available: true, leaders: true },
   { label: 'Knowledge risks', path: '/app/knowledge-risks', available: true, leaders: true },
   { label: 'Integrations', path: '/app/integrations', available: true, leaders: true },
+  { label: 'Security Sentinel', path: '/app/tools/security-sentinel', available: true },
+  { label: 'Marketplace', path: '/app/marketplace', available: true },
   { label: 'Departments', path: '/app/departments', available: true, leaders: true },
   { available: true, label: 'Settings', path: '/app/settings' },
   { label: 'Chat', path: '/app/chat', available: true },
   { available: true, label: 'Help and support', path: '/app/help' },
 ] as const
-
-
