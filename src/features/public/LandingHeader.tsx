@@ -50,8 +50,8 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
         {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', homeSections.integrations]].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
         <HoverDropdown label="Tools">
-          <Link to="/app/marketplace" onClick={() => setMenuOpen(false)}>Marketplace</Link>
-          <Link to="/app/tools/security-sentinel" onClick={() => setMenuOpen(false)}>Security Sentinel</Link>
+          <Link to="/tools" onClick={() => setMenuOpen(false)}>Marketplace</Link>
+          <Link to="/tools/security-sentinel" onClick={() => setMenuOpen(false)}>Security Sentinel</Link>
         </HoverDropdown>
         <HoverDropdown label="Templates">
           {templateLinks.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
