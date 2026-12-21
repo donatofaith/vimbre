@@ -447,3 +447,49 @@
 
 
 .rs-site[data-theme] .rs-nav-dropdown>summary{list-style:none;cursor:pointer}.rs-site[data-theme] .rs-nav-dropdown>summary::-webkit-details-marker{display:none}
+
+
+/* Keep public navigation dropdowns above adjacent menu items and give each
+   submenu enough room for its labels (notably Marketplace tool names). */
+.rs-site[data-theme] .rs-nav { position: relative; isolation: isolate; }
+.rs-site[data-theme] .rs-nav-dropdown {
+  position: relative;
+  z-index: 1;
+}
+.rs-site[data-theme] .rs-nav-dropdown:hover,
+.rs-site[data-theme] .rs-nav-dropdown:focus-within,
+.rs-site[data-theme] .rs-nav-dropdown[open] {
+  z-index: 20;
+}
+.rs-site[data-theme] .rs-nav-dropdown > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  white-space: nowrap;
+}
+.rs-site[data-theme] .rs-nav-submenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  min-width: 232px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--public-card-border, #e2e8f0);
+  border-radius: 14px;
+  background: var(--public-surface, #fff);
+  box-shadow: 0 14px 36px rgb(15 23 42 / 14%);
+}
+.rs-site[data-theme] .rs-nav-submenu > a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  white-space: normal;
+}
+.rs-site[data-theme] .rs-nav-submenu > a:hover,
+.rs-site[data-theme] .rs-nav-submenu > a:focus-visible {
+  background: rgb(37 99 217 / 8%);
+}
