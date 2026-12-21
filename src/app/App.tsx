@@ -34,6 +34,8 @@ const HandoverDraftPage = lazy(() => import('../features/ai/HandoverDraftPage').
 const LegalPage = lazy(() => import('../features/public/LegalPage').then(module => ({ default: module.LegalPage })))
 
 const ChatPage = lazy(() => import('../features/chat/ChatPage').then(module => ({ default: module.ChatPage })))
+const MarketplacePage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.MarketplacePage })))
+const SecuritySentinelPage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.SecuritySentinelPage })))
 
 const WorkspacePage = lazy(() =>
   import('../features/workspace/WorkspacePage').then(module => ({
@@ -233,6 +235,8 @@ export function App() {
               <Route path="records/:recordId" element={<WorkspaceRecordsPage />} />
               <Route path="decision-log" element={<DecisionLogPage />} />
               <Route path="integrations" element={<IntegrationsPage />} />
+              <Route path="marketplace" element={<MarketplacePage />} />
+              <Route path="tools/security-sentinel" element={<SecuritySentinelPage />} />
               <Route path="knowledge-risks" element={<KnowledgeRisksPage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
 
