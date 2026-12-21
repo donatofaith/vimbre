@@ -169,10 +169,28 @@ function WorkspaceLayout() {
             { title: 'Work', paths: ['/app', '/app/capture', '/app/records', '/app/calendar', '/app/chat'] },
             { title: 'Continuity', paths: ['/app/handovers', '/app/my-cover-duties', '/app/role-record', '/app/decision-log'] },
             { title: 'Insights', paths: ['/app/chat?ask=vimbre', '/app/weekly-summary'] },
-            ...(workspaceAdmin ? [{ title: 'Tools', paths: ['/app/tools/security-sentinel', '/app/marketplace'] }] : []),
+            ...(workspaceAdmin ? [{ title: 'Marketplace', paths: ['/app/marketplace', '/app/tools/security-sentinel'] }] : []),
             ...(leader ? [{ title: 'Manage', paths: ['/app/team-activity', '/app/team', '/app/knowledge-risks', '/app/integrations'] }] : []),
           ].map(group => (
-            <div className="vw-manage-group" key={group.title}>
+            <div className={group.title === 'Marketplace' ? 'vw-manage-group vw-marketplace-group' : 'vw-manage-group'} key={group.title}>
+              {group.title === 'Marketplace' ? (
+                <div className="vw-marketplace-parent">
+                  <NavLink to="/app/marketplace" onClick={() => setMenuOpen(false)} aria-current={pathname === '/app/marketplace' ? 'page' : undefined}>
+                    <WorkspaceIcon name="store" />
+                    <span>Marketplace</span>
+                  </NavLink>
+                  <details className="vw-marketplace-children" open={pathname.startsWith('/app/tools/')}>
+                    <summary aria-label="Show Marketplace tools" title="Show Marketplace tools"><WorkspaceIcon name="chevron-down" /></summary>
+                    <div className="vw-marketplace-submenu">
+                      <NavLink to="/app/tools/security-sentinel" onClick={() => setMenuOpen(false)}>
+                        <WorkspaceIcon name="shield-alert" />
+                        <span>Security Sentinel</span>
+                      </NavLink>
+                    </div>
+                  </details>
+                </div>
+              ) : (
+                <>
               <span className="vw-nav-heading">{group.title}</span>
               {group.paths.map(path => {
                 if (path === '/app/chat?ask=vimbre') return (
@@ -192,6 +210,8 @@ function WorkspaceLayout() {
                   </NavLink>
                 )
               })}
+                </>
+              )}
             </div>
           ))}
         </nav>
