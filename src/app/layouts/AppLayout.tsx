@@ -168,6 +168,7 @@ function WorkspaceLayout() {
             { title: 'Work', paths: ['/app', '/app/capture', '/app/records', '/app/calendar', '/app/chat'] },
             { title: 'Continuity', paths: ['/app/handovers', '/app/my-cover-duties', '/app/role-record', '/app/decision-log'] },
             { title: 'Insights', paths: ['/app/chat?ask=vimbre', '/app/weekly-summary'] },
+            { title: 'Tools', paths: ['/app/tools/security-sentinel', '/app/marketplace'] },
             ...(leader ? [{ title: 'Manage', paths: ['/app/team-activity', '/app/team', '/app/knowledge-risks', '/app/integrations'] }] : []),
           ].map(group => (
             <div className="vw-manage-group" key={group.title}>
