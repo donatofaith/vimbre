@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
 import {homeSections} from './public-navigation'
@@ -14,10 +14,11 @@ const templateLinks = [
   { path: '/work-handover-template', label: 'Work handover' },
 ] as const
 
-function HoverDropdown({label,children}:{label:string;children:ReactNode}){
+function HoverDropdown({label,children,overviewPath}:{label:string;children:ReactNode;overviewPath?:string}){
   const [open,setOpen]=useState(false)
+  const navigate=useNavigate()
   return <details className="rs-nav-dropdown" open={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={()=>setOpen(false)} onFocus={()=>setOpen(true)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false)}}>
-    <summary onClick={event=>{event.preventDefault();setOpen(value=>!value)}}>{label}</summary>
+    <summary onClick={event=>{event.preventDefault();if(overviewPath){setOpen(false);navigate(overviewPath)}else setOpen(value=>!value)}}>{label}</summary>
     <div className="rs-nav-submenu">{children}</div>
   </details>
 }
@@ -49,8 +50,7 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
       <Link className="rs-brand" to="/" aria-label="Vimbre home"><BrandLogo /></Link>
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
         {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', homeSections.integrations]].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
-        <HoverDropdown label="Tools">
-          <Link to="/tools" onClick={() => setMenuOpen(false)}>Marketplace</Link>
+        <HoverDropdown label="Marketplace" overviewPath="/tools">
           <Link to="/tools/security-sentinel" onClick={() => setMenuOpen(false)}>Security Sentinel</Link>
         </HoverDropdown>
         <HoverDropdown label="Templates">
