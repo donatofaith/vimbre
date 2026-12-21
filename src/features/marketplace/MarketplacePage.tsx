@@ -54,7 +54,7 @@ export function MarketplacePage() {
       </article>
 
       <div className="vm-marketplace-guidance">
-        <WorkspaceIcon name="info" />
+        <WorkspaceIcon name="activity" />
         <p><strong>How add-ons will work</strong><span>Workspace owners and authorised admins will manage availability and access. Employees will only see tools that have been activated and assigned to them.</span></p>
       </div>
       <p className="vm-marketplace-footnote">No tool can be activated until its setup, permissions, security and release checks are complete.</p>
