@@ -13,7 +13,7 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { FeaturePage } from '../components/ui/FeaturePage'
 import { AuthPage, AuthCallback, SignupSuccess, VerifyEmail } from '../features/auth/AuthPage'
-import { RequireAuth } from '../features/auth/AuthProvider'
+import { RequireAuth, useAuth } from '../features/auth/AuthProvider'
 import { CompanySettings } from '../features/team/CompanySettings'
 import {BillingSettings} from '../features/billing/BillingSettings'
 import { BlogRoute } from '../features/public/BlogPage'
@@ -78,6 +78,13 @@ const JoinPage = lazy(() =>
     default: module.JoinPage,
   })),
 )
+
+function RequireWorkspaceAdmin() {
+  const { profile, company, loading } = useAuth()
+  if (loading) return <main className="standalone" role="status">Checking workspace access…</main>
+  const isAdmin = Boolean(profile && (profile.role === 'hr_admin' || company?.created_by === profile.id))
+  return isAdmin ? <Outlet /> : <Navigate to="/app" replace />
+}
 
 function PageFocus() {
   const { pathname } = useLocation()
@@ -194,6 +201,8 @@ export function App() {
       <Route path="/role-guide" element={<RoleGuidePage/>}/>
       <Route path="/handover-share" element={<SharedHandoverPage/>}/>
           <Route path="/" element={<HomePage />} />
+          <Route path="/tools" element={<PublicToolsPage />} />
+          <Route path="/tools/security-sentinel" element={<PublicToolsPage sentinel />} />
           <Route path="/tour" element={<Navigate replace to="/#product-demo"/>}/><Route path="/pricing" element={<Navigate replace to="/#pricing"/>}/>{Object.keys(publicPages).map(path=><Route key={path} path={path} element={<PublicPage/>}/>)}
           <Route path="/cyber-monday" element={<Navigate replace to="/#pricing"/>}/>
           <Route path="/careers" element={<CareersPage/>}/><Route path="/blog" element={<BlogRoute/>}/>
@@ -235,8 +244,10 @@ export function App() {
               <Route path="records/:recordId" element={<WorkspaceRecordsPage />} />
               <Route path="decision-log" element={<DecisionLogPage />} />
               <Route path="integrations" element={<IntegrationsPage />} />
-              <Route path="marketplace" element={<MarketplacePage />} />
-              <Route path="tools/security-sentinel" element={<SecuritySentinelPage />} />
+              <Route element={<RequireWorkspaceAdmin />}>
+                <Route path="marketplace" element={<MarketplacePage />} />
+                <Route path="tools/security-sentinel" element={<SecuritySentinelPage />} />
+              </Route>
               <Route path="knowledge-risks" element={<KnowledgeRisksPage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
 
