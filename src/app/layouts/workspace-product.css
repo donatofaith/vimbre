@@ -193,3 +193,46 @@
 .vw-shell.app-shell .vw-sidebar-account .vw-account-menu-panel{position:absolute;top:auto;bottom:calc(100% + 4px);left:0;right:0;margin:0;width:100%;min-width:0;box-sizing:border-box;max-height:min(300px,calc(100dvh - 110px));overflow-y:auto;overscroll-behavior:contain;box-shadow:0 8px 24px #08172866}
 .vw-shell.app-shell .vw-sidebar-account>summary>svg{transform:rotate(180deg)}
 .vw-shell.app-shell .vw-sidebar-account[open]>summary>svg{transform:none}
+
+
+/* Marketplace is the admin-only parent destination; add-ons are nested beneath it. */
+.vw-shell.app-shell .vw-marketplace-group { gap: 3px; }
+.vw-shell.app-shell .vw-marketplace-parent {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 34px;
+  align-items: center;
+  gap: 2px;
+}
+.vw-shell.app-shell .vw-marketplace-parent > a {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.vw-shell.app-shell .vw-marketplace-children { position: relative; }
+.vw-shell.app-shell .vw-marketplace-children > summary {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 38px;
+  border-radius: 6px;
+  color: #94a9bc;
+  cursor: pointer;
+  list-style: none;
+}
+.vw-shell.app-shell .vw-marketplace-children > summary::-webkit-details-marker { display: none; }
+.vw-shell.app-shell .vw-marketplace-children > summary:hover { background: #ffffff0b; color: #fff; }
+.vw-shell.app-shell .vw-marketplace-children[open] > summary svg { transform: rotate(180deg); }
+.vw-shell.app-shell .vw-marketplace-children > summary svg { width: 16px; height: 16px; transition: transform .15s ease; }
+.vw-shell.app-shell .vw-marketplace-submenu {
+  display: grid;
+  gap: 3px;
+  padding: 3px 0 4px 14px;
+}
+.vw-shell.app-shell .vw-marketplace-submenu a {
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #b9c8d6;
+}
+.vw-shell.app-shell .vw-marketplace-submenu a > svg { width: 16px; height: 16px; }
+.vw-shell.app-shell .vw-marketplace-submenu a.active { background: #ffffff12; color: #fff; }
