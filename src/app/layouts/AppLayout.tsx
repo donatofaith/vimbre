@@ -41,6 +41,7 @@ function WorkspaceLayout() {
   const askingVimbre = pathname === '/app/chat' && new URLSearchParams(search).get('ask') === 'vimbre'
   const daySummary=useMyDaySummary(profile?.id??'',0,Boolean(profile));
   const leader = profile?.role === 'hr_admin' || profile?.role === 'manager'
+  const workspaceAdmin = profile?.role === 'hr_admin' || company?.created_by === profile?.id
   const memberCount = useCompanyMemberCount(profile?.id ?? '', leader)
 
   const [menuOpen, setMenuOpen] = useState(false)
@@ -168,7 +169,7 @@ function WorkspaceLayout() {
             { title: 'Work', paths: ['/app', '/app/capture', '/app/records', '/app/calendar', '/app/chat'] },
             { title: 'Continuity', paths: ['/app/handovers', '/app/my-cover-duties', '/app/role-record', '/app/decision-log'] },
             { title: 'Insights', paths: ['/app/chat?ask=vimbre', '/app/weekly-summary'] },
-            { title: 'Tools', paths: ['/app/tools/security-sentinel', '/app/marketplace'] },
+            ...(workspaceAdmin ? [{ title: 'Tools', paths: ['/app/tools/security-sentinel', '/app/marketplace'] }] : []),
             ...(leader ? [{ title: 'Manage', paths: ['/app/team-activity', '/app/team', '/app/knowledge-risks', '/app/integrations'] }] : []),
           ].map(group => (
             <div className="vw-manage-group" key={group.title}>
