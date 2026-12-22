@@ -53,12 +53,16 @@ export function PublicMarketplacePage() {
       ) : (
         <section className="vt-section vt-container" id="available-tools">
           <div className="vt-section-heading"><span className="vt-kicker">Explore the collection</span><h2>Tools for the work that matters.</h2></div>
-          <div className="vt-public-tool-list">
-            {marketplaceTools.map(item=><article className="vt-product-card" key={item.slug}>
+          <div className="vt-marketplace-filters">
+            <label>Search tools<input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search by name or description" /></label>
+            <label>Category<select value={category} onChange={event=>setCategory(event.target.value)}><option>All categories</option>{marketplaceCategories.map(item=><option key={item}>{item}</option>)}</select></label>
+          </div>
+          {filteredTools.length ? <div className="vt-public-tool-list">
+            {filteredTools.map(item=><article className="vt-product-card" key={item.slug}>
               <div className="vt-product-art"><div className="vt-shield"><WorkspaceIcon name={item.icon}/></div><span className="vt-art-orbit vt-orbit-one"/><span className="vt-art-orbit vt-orbit-two"/><span className="vt-art-caption">VIMBRE / {item.category.toUpperCase()}</span></div>
               <div className="vt-product-copy"><div className="vt-product-meta"><span>{item.category}</span><span className="vt-product-status"><i/> {item.status.replaceAll('_',' ')}</span></div><h3>{item.name}</h3><p>{item.summary}</p><Link className="vt-text-link" to={publicToolPath(item.slug)}>View details <span aria-hidden="true">→</span></Link></div>
             </article>)}
-          </div>
+          </div> : <p className="vt-empty-state">No tools match your search. Try another name or category.</p>}
         </section>
       )}
     </main>
