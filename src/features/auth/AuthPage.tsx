@@ -771,7 +771,7 @@ export function AuthCallback() {
       {linkError || expired ? (
         <div className="v-auth-notice">
           <p>{signup || oauthVerify
-            ? 'If you opened this email on another device, your email may already be confirmed. Sign in on this device to continue. If it is not confirmed yet, request a fresh code.'
+            ? 'This confirmation link is no longer available. Return to sign in or request a new confirmation email.'
             : 'This sign-in expired or was already used. Start again from Vimbre.'}</p>
           {signup || oauthVerify ? (
             <>
@@ -1057,11 +1057,11 @@ export function SignupSuccess() {
             {confirmed ? 'Open my workspace' : 'Go to sign in'}
             <span aria-hidden="true">→</span>
           </Link>
-          <p className="signup-success-footnote">
-            {confirmed
-              ? 'You can manage your workspace and team from your Vimbre account.'
-              : 'Already confirmed your email on another device? Sign in to continue here.'}
-          </p>
+          {confirmed && (
+            <p className="signup-success-footnote">
+              You can manage your workspace and team from your Vimbre account.
+            </p>
+          )}
         </div>
       </section>
       <p className="signup-success-footer">Vimbre · Work, brought together.</p>
