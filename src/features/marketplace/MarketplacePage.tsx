@@ -20,7 +20,7 @@ export function MarketplacePage() {
       </header>
 
       <div className="vm-marketplace-section-heading">
-        <div><h2>Marketplace tools</h2><p>Review the add-ons available for your workspace.</p></div>
+        <div><h2>Available tools</h2><p>Review the add-ons available for your workspace.</p></div>
       </div>
 
       <div className="vm-tool-list">
@@ -54,7 +54,6 @@ export function SecuritySentinelPage() {
 
   return (
     <section className="vw-page vm-marketplace vm-sentinel" aria-labelledby="vm-sentinel-title">
-      <Link className="vm-back-link" to="/app/marketplace"><WorkspaceIcon name="arrow" /> Back to Marketplace</Link>
       <header className="vm-sentinel-hero">
         <div className="vm-tool-symbol vm-tool-symbol-large" aria-hidden="true"><WorkspaceIcon name={tool.icon} /></div>
         <div><p className="vm-eyebrow">{tool.category} / Vimbre add-on</p><h1 id="vm-sentinel-title">{tool.name}</h1><p className="vm-intro">{tool.summary}</p><ToolStatus status={tool.status} /><p className="vm-tool-note">{tool.availabilityNote}</p></div>
@@ -83,7 +82,7 @@ export function SecuritySentinelPage() {
         <div className="vm-detail-heading"><span className="vm-eyebrow">Access requirements</span><h2>Who can use it</h2></div>
         <ul className="vm-registry-list">{tool.requirements.map(item => <li key={item}>{item}</li>)}</ul>
       </section>
-      <div className="vm-sentinel-actions"><span>{tool.availabilityNote}</span><Link className="vm-home-button" to="/app">Workspace home</Link></div>
+      <div className="vm-sentinel-actions"><span>{tool.availabilityNote}</span><Link className="vm-home-button" to="/app">Home</Link></div>
     </section>
   )
 }
