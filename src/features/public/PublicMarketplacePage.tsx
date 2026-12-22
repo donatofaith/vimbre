@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
+import { PublicFrame } from './PublicFrame'
 import { getTool, marketplaceCategories, marketplaceTools, publicToolPath } from '../marketplace/registry'
 import './public-tools.css'
 
@@ -16,17 +17,17 @@ export function PublicMarketplacePage() {
   }), [search, category])
 
   if (slug && !tool) {
-    return <main className="vt-page"><section className="vt-section vt-container"><div className="vt-breadcrumb"><Link to="/">Vimbre</Link><span>/</span><Link to="/marketplace">Marketplace</Link></div><h1>Tool not found</h1><p>This Marketplace listing does not exist.</p><Link className="vt-button" to="/marketplace">Back to Marketplace</Link></section></main>
+    return <PublicFrame><main className="vt-page"><section className="vt-section vt-container"><div className="vt-breadcrumb"><Link to="/">Home</Link><span>/</span><Link to="/marketplace">Marketplace</Link></div><h1>Tool not found</h1><p>This Marketplace listing does not exist.</p><Link className="vt-button" to="/">Back to home</Link></section></main></PublicFrame>
   }
 
   return (
     <main className="vt-page">
       <section className="vt-hero">
         <div className="vt-container">
-          {tool && <div className="vt-breadcrumb"><Link to="/">Vimbre</Link><span>/</span><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></div>}
+          <div className="vt-breadcrumb"><Link to="/">Home</Link>{tool && <><span>/</span><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></>}</div>
           <div className="vt-hero-grid vt-hero-grid-compact">
             <div className="vt-hero-copy">
-              <span className="vt-kicker">{tool ? tool.category : 'Add-on tools'}</span>
+              <span className="vt-kicker">{tool ? tool.category : 'Vimbre Marketplace'}</span>
               <h1 className="vt-title-with-icon"><span className="vt-title-icon"><WorkspaceIcon name={tool?.icon ?? 'store'} /></span>{tool ? tool.name : 'Marketplace'}</h1>
               <p>{tool ? tool.summary : 'Add-on tools that extend your Vimbre workspace. Each one is activated by your workspace admin.'}</p>
 
