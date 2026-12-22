@@ -18,12 +18,12 @@ const templateLinks = [
 function HoverDropdown({id,label,children,activeDropdown,setActiveDropdown}:{id:string;label:string;children:ReactNode;activeDropdown:string|null;setActiveDropdown:(id:string|null)=>void}){
   const open=activeDropdown===id
   const closeTimer=useRef<number|undefined>(undefined)
-  const summaryRef=useRef<HTMLElement>(null)
+  const summaryRef=useRef<HTMLSummaryElement>(null)
   const submenuId=`public-menu-${id.replace(/[^a-z0-9-]/gi,'-')}`
   function cancelClose(){if(closeTimer.current!==undefined)window.clearTimeout(closeTimer.current)}
   function scheduleClose(){cancelClose();closeTimer.current=window.setTimeout(()=>setActiveDropdown(null),150)}
   return <details className="rs-nav-dropdown" open={open} onMouseEnter={()=>{cancelClose();setActiveDropdown(id)}} onMouseLeave={scheduleClose} onFocus={()=>{cancelClose();setActiveDropdown(id)}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))scheduleClose()}} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();setActiveDropdown(null);summaryRef.current?.focus()}}}>
-    <summary ref={summaryRef as React.RefObject<HTMLElement>} aria-expanded={open} aria-controls={submenuId} onClick={event=>{event.preventDefault();cancelClose();setActiveDropdown(open?null:id)}} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setActiveDropdown(id);requestAnimationFrame(()=>document.getElementById(submenuId)?.querySelector<HTMLElement>('a')?.focus())}}}>{label}</summary>
+    <summary ref={summaryRef} aria-expanded={open} aria-controls={submenuId} onClick={event=>{event.preventDefault();cancelClose();setActiveDropdown(open?null:id)}} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setActiveDropdown(id);requestAnimationFrame(()=>document.getElementById(submenuId)?.querySelector<HTMLElement>('a')?.focus())}}}>{label}</summary>
     <div className="rs-nav-submenu" id={submenuId}>{children}</div>
   </details>
 }
