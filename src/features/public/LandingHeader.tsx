@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
@@ -15,7 +15,7 @@ const templateLinks = [
   { path: '/work-handover-template', label: 'Work handover' },
 ] as const
 
-function HoverDropdown({id,label,children,activeDropdown,setActiveDropdown,to,onNavigate}:{id:string;label:string;children:ReactNode;activeDropdown:string|null;setActiveDropdown:(id:string|null|((current:string|null)=>string|null))=>void;to?:string;onNavigate?:()=>void}){
+function HoverDropdown({id,label,children,activeDropdown,setActiveDropdown,to,onNavigate}:{id:string;label:string;children:ReactNode;activeDropdown:string|null;setActiveDropdown:Dispatch<SetStateAction<string|null>>;to?:string;onNavigate?:()=>void}){
   const open=activeDropdown===id
   const closeTimer=useRef<number|undefined>(undefined)
   const submenuId=`public-menu-${id.replace(/[^a-z0-9-]/gi,'-')}`
