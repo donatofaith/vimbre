@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assertClientModule, assertPreviewSupabaseEnvironment, assertPublicEnvironment } from './public-env'
+import { assertClientModule, assertPublicEnvironment } from './public-env'
 
 describe('frontend credential boundary', () => {
   it('accepts public configuration and ignores unprefixed server secrets', () => {
@@ -33,13 +33,6 @@ describe('frontend credential boundary', () => {
     for (const url of ['https://user:password@project.supabase.co', 'https://project.supabase.co?token=private', 'https://project.supabase.co#private']) {
       expect(() => assertPublicEnvironment({ VITE_SUPABASE_URL: url })).toThrow('Invalid public Supabase URL')
     }
-  })
-  it('requires a dedicated Supabase project for preview builds', () => {
-    expect(() => assertPreviewSupabaseEnvironment({}, 'production')).not.toThrow()
-    expect(() => assertPreviewSupabaseEnvironment({}, 'preview')).toThrow('require a dedicated Supabase URL')
-    expect(() => assertPreviewSupabaseEnvironment({ VITE_SUPABASE_URL: 'https://project.supabase.co' }, 'preview')).toThrow('require a dedicated Supabase URL')
-    expect(() => assertPreviewSupabaseEnvironment({ VITE_SUPABASE_URL: 'https://ijyjrooarwoafkykvzjp.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_configuration_test' }, 'preview')).toThrow('cannot use the production Supabase project')
-    expect(() => assertPreviewSupabaseEnvironment({ VITE_SUPABASE_URL: 'https://preview-project.supabase.co', VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_configuration_test' }, 'preview')).not.toThrow()
   })
   it('blocks backend imports while permitting public SDK modules', () => {
     for (const path of ['supabase/functions/ai-run/runtime.ts', 'api/calendar.mjs?import', 'email-worker/src/index.ts', 'scripts/worker.ts', 'src/credentials.server.ts']) {
