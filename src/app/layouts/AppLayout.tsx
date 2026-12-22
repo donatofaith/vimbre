@@ -28,6 +28,8 @@ import './workspace-refinement.css'
 import './workspace-product.css'
 import { ChatProvider, ChatLauncher } from '../../features/chat/ChatProvider'
 import { useCompanyMemberCount } from '../../features/workspace/useTeamOverview'
+import { isWorkspaceAdmin } from '../../features/marketplace/access'
+import { marketplaceTools, getTool, workspaceToolPath } from '../../features/marketplace/registry'
 
 export function AppLayout() {
   const {profile}=useAuth()
@@ -41,7 +43,9 @@ function WorkspaceLayout() {
   const askingVimbre = pathname === '/app/chat' && new URLSearchParams(search).get('ask') === 'vimbre'
   const daySummary=useMyDaySummary(profile?.id??'',0,Boolean(profile));
   const leader = profile?.role === 'hr_admin' || profile?.role === 'manager'
-  const workspaceAdmin = profile?.role === 'hr_admin' || company?.created_by === profile?.id
+  const workspaceAdmin = isWorkspaceAdmin(profile)
+  const [marketplaceOpen, setMarketplaceOpen] = useState(() => pathname.startsWith('/app/marketplace/'))
+  useEffect(() => { if (pathname.startsWith('/app/marketplace/')) setMarketplaceOpen(true) }, [pathname])
   const memberCount = useCompanyMemberCount(profile?.id ?? '', leader)
 
   const [menuOpen, setMenuOpen] = useState(false)
@@ -92,10 +96,11 @@ function WorkspaceLayout() {
 
   const active = navigation.find(item => pathname === item.path || ['/app/handovers','/app/records'].includes(item.path) && pathname.startsWith(item.path+'/'))
 
+  const marketplaceTool = pathname.startsWith('/app/marketplace/') ? getTool(pathname.split('/').at(-1) ?? '') : undefined
   const pageName =
-    askingVimbre ? 'Ask Vimbre AI' : active?.label === 'Handovers'
+    askingVimbre ? 'Ask Vimbre AI' : marketplaceTool?.name ?? (active?.label === 'Handovers'
       ? 'Handovers'
-      : pathname === '/app/chat' ? 'Chat' : active?.label ?? 'Workspace'
+      : pathname === '/app/chat' ? 'Chat' : active?.label ?? 'Workspace')
 
   useEffect(() => {
     if (!menuOpen) return
@@ -169,7 +174,7 @@ function WorkspaceLayout() {
             { title: 'Work', paths: ['/app', '/app/capture', '/app/records', '/app/calendar', '/app/chat'] },
             { title: 'Continuity', paths: ['/app/handovers', '/app/my-cover-duties', '/app/role-record', '/app/decision-log'] },
             { title: 'Insights', paths: ['/app/chat?ask=vimbre', '/app/weekly-summary'] },
-            ...(workspaceAdmin ? [{ title: 'Marketplace', paths: ['/app/marketplace', '/app/tools/security-sentinel'] }] : []),
+            ...(workspaceAdmin ? [{ title: 'Marketplace', paths: ['/app/marketplace'] }] : []),
             ...(leader ? [{ title: 'Manage', paths: ['/app/team-activity', '/app/team', '/app/knowledge-risks', '/app/integrations'] }] : []),
           ].map(group => (
             <div className={group.title === 'Marketplace' ? 'vw-manage-group vw-marketplace-group' : 'vw-manage-group'} key={group.title}>
@@ -179,13 +184,13 @@ function WorkspaceLayout() {
                     <WorkspaceIcon name="store" />
                     <span>Marketplace</span>
                   </NavLink>
-                  <details className="vw-marketplace-children" open={pathname.startsWith('/app/tools/')}>
-                    <summary aria-label="Show Marketplace tools" title="Show Marketplace tools"><WorkspaceIcon name="chevron-down" /></summary>
+                  <details className="vw-marketplace-children" open={marketplaceOpen} onToggle={event => setMarketplaceOpen(event.currentTarget.open)}>
+                    <summary aria-label="Show Marketplace tools" title="Show Marketplace tools" aria-expanded={marketplaceOpen}><WorkspaceIcon name="chevron-down" /></summary>
                     <div className="vw-marketplace-submenu">
-                      <NavLink to="/app/tools/security-sentinel" onClick={() => setMenuOpen(false)}>
-                        <WorkspaceIcon name="shield-alert" />
-                        <span>Security Sentinel</span>
-                      </NavLink>
+                      {marketplaceTools.map(tool => <NavLink key={tool.slug} to={workspaceToolPath(tool.slug)} onClick={() => setMenuOpen(false)}>
+                        <WorkspaceIcon name={tool.icon} />
+                        <span>{tool.name}</span>
+                      </NavLink>)}
                     </div>
                   </details>
                 </div>
