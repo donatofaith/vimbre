@@ -4,7 +4,6 @@ import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
 import {homeSections} from './public-navigation'
 import { BrandLogo } from '../../components/ui/BrandLogo'
-import {useCmsNavigation} from './use-cms-navigation'
 import { marketplaceTools, publicToolPath } from '../marketplace/registry'
 
 const templateLinks = [
@@ -29,10 +28,6 @@ function HoverDropdown({id,label,children,activeDropdown,setActiveDropdown,to,on
 
 export function LandingHeader({ authenticated = false, loading = false }: { authenticated?: boolean; loading?: boolean }) {
   const {pathname}=useLocation()
-  const cmsNavigation=useCmsNavigation()
-  const templateChildren=cmsNavigation.header.filter(item=>item.menuPlacement==='child'&&item.parentMenu==='templates')
-  const cmsParents=cmsNavigation.header.filter(item=>item.menuPlacement==='parent')
-  const cmsDirect=cmsNavigation.header.filter(item=>item.menuPlacement!=='parent'&&item.menuPlacement!=='child')
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDropdown, setActiveDropdown] = useState<string|null>(null)
   const [scrolled, setScrolled] = useState(false)
@@ -71,11 +66,8 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
         </HoverDropdown>
         <HoverDropdown id="templates" label="Templates" activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown}>
           {templateLinks.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
-          {templateChildren.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
         </HoverDropdown>
         <Link to="/blog" aria-current={pathname.startsWith('/blog')?'page':undefined} onClick={()=>setMenuOpen(false)}>Blog</Link>
-        {cmsParents.map(parent=>{const children=cmsNavigation.header.filter(item=>item.menuPlacement==='child'&&item.parentMenu===parent.path.slice(1));return children.length?<HoverDropdown key={parent.path} id={parent.path} label={parent.label} activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown}><Link to={parent.path} onClick={()=>setMenuOpen(false)}>Overview</Link>{children.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}</HoverDropdown>:<Link key={parent.path} to={parent.path} aria-current={pathname===parent.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{parent.label}</Link>})}
-        {cmsDirect.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?"page":undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
       </nav>
       <div className="rs-header-actions">
         {!authenticated && !loading && <Link className="rs-login" to="/login">Log in</Link>}
