@@ -82,7 +82,7 @@ const JoinPage = lazy(() =>
 )
 
 function RequireWorkspaceAdmin() {
-  const { profile, company, loading } = useAuth()
+  const { profile, loading } = useAuth()
   if (loading) return <main className="standalone" role="status">Checking workspace access…</main>
   const isAdmin = isWorkspaceAdmin(profile)
   return isAdmin ? <Outlet /> : <Navigate to="/app" replace />
