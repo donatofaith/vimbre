@@ -446,7 +446,7 @@
 
 
 
-.rs-site[data-theme] .rs-nav-dropdown>summary{list-style:none;cursor:pointer}.rs-site[data-theme] .rs-nav-dropdown>summary::-webkit-details-marker{display:none}
+
 
 
 /* Keep public navigation dropdowns above adjacent menu items and give each
@@ -458,10 +458,10 @@
 }
 .rs-site[data-theme] .rs-nav-dropdown:hover,
 .rs-site[data-theme] .rs-nav-dropdown:focus-within,
-.rs-site[data-theme] .rs-nav-dropdown[open] {
+.rs-site[data-theme] .rs-nav-dropdown-open {
   z-index: 20;
 }
-.rs-site[data-theme] .rs-nav-dropdown > summary {
+.rs-site[data-theme] .rs-nav-dropdown-toggle {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
@@ -494,10 +494,20 @@
   background: rgb(37 99 217 / 8%);
 }
 
-/* Marketplace and Templates use one disclosure affordance and aligned dropdown panels. */
-.rs-site[data-theme] .rs-nav-dropdown>summary{position:relative;padding-right:18px}
-.rs-site[data-theme] .rs-nav-dropdown>summary::after{content:'';position:absolute;right:1px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-65%) rotate(45deg);transition:transform 140ms ease}
-.rs-site[data-theme] .rs-nav-dropdown[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
+/* Shared disclosure control for Marketplace and Templates. */
+.rs-site[data-theme] .rs-nav-dropdown-toggle,
+.rs-site[data-theme] .rs-nav-dropdown-heading > button {
+  border:0;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  cursor:pointer;
+}
+.rs-site[data-theme] .rs-nav-dropdown-toggle { display:flex; align-items:center; gap:8px; min-height:44px; padding:0; }
+.rs-site[data-theme] .rs-nav-dropdown-toggle span,
+.rs-site[data-theme] .rs-nav-dropdown-heading > button span { display:block; transition:transform 160ms ease; }
+.rs-site[data-theme] .rs-nav-dropdown-open .rs-nav-dropdown-toggle span,
+.rs-site[data-theme] .rs-nav-dropdown-open .rs-nav-dropdown-heading > button span { transform:rotate(180deg); }
 .rs-site[data-theme] .rs-nav-submenu{transform:none}
 
 
@@ -534,9 +544,9 @@
   .rs-header .rs-nav-dropdown-heading > a { flex: 1; min-width: 0; padding: 10px 12px; }
   .rs-header .rs-nav-dropdown-heading > button { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--navy); }
   .rs-header .rs-nav-dropdown-heading > button:hover,
-  .rs-header .rs-nav-dropdown[open] .rs-nav-dropdown-heading > button { background: var(--blue-soft); color: var(--blue-hover); }
+  .rs-header .rs-nav-dropdown-open .rs-nav-dropdown-heading > button { background: var(--blue-soft); color: var(--blue-hover); }
   .rs-header .rs-nav-dropdown-heading > button span { display: block; transition: transform 160ms ease; }
-  .rs-header .rs-nav-dropdown[open] .rs-nav-dropdown-heading > button span { transform: rotate(180deg); }
+  .rs-header .rs-nav-dropdown-open .rs-nav-dropdown-heading > button span { transform: rotate(180deg); }
   .rs-header .rs-nav-submenu { width: auto; max-width: none; margin: 2px 0 8px 12px; padding: 4px 0 4px 12px; border: 0; border-left: 2px solid var(--blue-soft); border-radius: 0; box-shadow: none; }
   .rs-header .rs-nav-submenu a { min-height: 44px; padding: 10px 12px; }
 }
@@ -546,7 +556,7 @@
   .rs-nav-dropdown-heading > button { display: grid; place-items: center; width: 28px; height: 36px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
   .rs-nav-dropdown-heading > button:hover { color: var(--blue-hover); }
   .rs-nav-dropdown-heading > button span { display: block; transition: transform 160ms ease; }
-  .rs-nav-dropdown[open] .rs-nav-dropdown-heading > button span { transform: rotate(180deg); }
+  .rs-nav-dropdown-open .rs-nav-dropdown-heading > button span { transform: rotate(180deg); }
 }
 .rs-site .vt-home-button,
 .vw-page .vm-home-button {
