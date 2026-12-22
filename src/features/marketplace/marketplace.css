@@ -47,3 +47,9 @@
 }
 .vw-page .vm-home-button:hover { background: var(--blue-hover, #1d4ed8); color: #fff; transform: translateY(-1px); }
 .vw-page .vm-home-button:focus-visible { outline: 2px solid var(--blue, #2563eb); outline-offset: 3px; }
+
+
+.vm-sentinel-breadcrumb { display:flex; align-items:center; gap:9px; color:#8290a0; font-size:11px; }
+.vm-sentinel-breadcrumb a { color:#245fa5; text-decoration:none; font-weight:600; }
+.vm-sentinel-breadcrumb a:hover { text-decoration:underline; }
+.vm-sentinel-actions { justify-content:flex-start; }
