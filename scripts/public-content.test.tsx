@@ -19,7 +19,7 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).not.toContain('story-scene-4')
  expect(html).not.toContain('role="tablist" aria-label="Choose your industry"')
  expect(html).toContain('id="product-demo"')
- expect(html).toContain('Try it on your own chat')
+ expect(html).toContain('Try the demo')
  expect(html).toContain('src="/product/vimbre-demo.mp4"')
  expect(html).toContain('Extract this')
  expect(html).not.toContain('id="walkthrough"')
