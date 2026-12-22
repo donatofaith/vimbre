@@ -13,10 +13,10 @@ export function MarketplacePage() {
       <header className="vm-marketplace-top">
         <div>
           <p className="vm-eyebrow">Workspace extensions</p>
-          <h1 id="vm-marketplace-title">Marketplace</h1>
+          <h1 id="vm-marketplace-title"><span className="vm-marketplace-mark" aria-hidden="true"><WorkspaceIcon name="store" /></span>Marketplace</h1>
           <p className="vm-intro">Add-on tools that extend your Vimbre workspace. Each one is activated by your workspace admin.</p>
         </div>
-        <div className="vm-marketplace-mark" aria-hidden="true"><WorkspaceIcon name="store" /></div>
+        
       </header>
 
       <div className="vm-marketplace-section-heading">
