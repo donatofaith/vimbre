@@ -20,7 +20,7 @@ export function MarketplacePage() {
       </header>
 
       <div className="vm-marketplace-section-heading">
-        <div><h2>Explore tools</h2><p>Review what each add-on is designed to do and what is planned.</p></div>
+        <div><h2>Marketplace tools</h2><p>Review the add-ons available for your workspace.</p></div>
       </div>
 
       <div className="vm-tool-list">
@@ -83,7 +83,7 @@ export function SecuritySentinelPage() {
         <div className="vm-detail-heading"><span className="vm-eyebrow">Access requirements</span><h2>Who can use it</h2></div>
         <ul className="vm-registry-list">{tool.requirements.map(item => <li key={item}>{item}</li>)}</ul>
       </section>
-      <div className="vm-sentinel-actions"><span>{tool.availabilityNote}</span><Link className="vm-text-link" to="/app/marketplace">Return to Marketplace</Link></div>
+      <div className="vm-sentinel-actions"><span>{tool.availabilityNote}</span><Link className="vm-home-button" to="/app">Workspace home</Link></div>
     </section>
   )
 }
