@@ -28,3 +28,22 @@
 .vm-registry-steps li>span{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#edf4fb;color:#346da9;font-size:11px;font-weight:700}
 .vm-registry-steps p{margin:3px 0 0;color:#52677c;font-size:12px;line-height:1.7}
 .vm-sentinel-hero .vm-tool-note{display:block;margin-top:9px}
+
+
+/* Sentinel detail exit action follows the workspace's existing button language. */
+.vw-page .vm-home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--blue, #2563eb);
+  border-radius: 9px;
+  background: var(--blue, #2563eb);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background 150ms ease, transform 150ms ease;
+}
+.vw-page .vm-home-button:hover { background: var(--blue-hover, #1d4ed8); color: #fff; transform: translateY(-1px); }
+.vw-page .vm-home-button:focus-visible { outline: 2px solid var(--blue, #2563eb); outline-offset: 3px; }
