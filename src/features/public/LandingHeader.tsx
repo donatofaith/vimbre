@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type ReactNode, type SetStateAction } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type SetStateAction } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
@@ -22,7 +22,7 @@ function HoverDropdown({id,label,children,activeDropdown,setActiveDropdown,to,on
   function scheduleClose(){cancelClose();closeTimer.current=window.setTimeout(()=>setActiveDropdown(current=>current===id?null:current),150)}
   useEffect(()=>()=>{if(closeTimer.current!==undefined)window.clearTimeout(closeTimer.current)},[])
   function toggle(){cancelClose();setActiveDropdown(open?null:id)}
-  function handleTriggerKeyDown(event:KeyboardEvent<HTMLElement>){
+  function handleTriggerKeyDown(event:ReactKeyboardEvent<HTMLElement>){
     if(event.key==='ArrowDown'){event.preventDefault();setActiveDropdown(id);requestAnimationFrame(()=>document.getElementById(submenuId)?.querySelector<HTMLElement>('a')?.focus())}
   }
   return <div className={`rs-nav-dropdown${open?' rs-nav-dropdown-open':''}`} onPointerEnter={event=>{if(event.pointerType==="mouse"){cancelClose();setActiveDropdown(id)}}} onPointerLeave={event=>{if(event.pointerType==="mouse")scheduleClose()}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))scheduleClose()}} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();setActiveDropdown(null);event.currentTarget.querySelector<HTMLElement>('.rs-nav-dropdown-heading a, .rs-nav-dropdown-toggle')?.focus()}}}>
