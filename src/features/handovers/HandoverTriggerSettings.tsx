@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useState} from 'react'
 import {useAuth} from '../auth/AuthProvider'
-import {supabase} from '../../lib/supabase'
+import {supabase,supabaseConfig} from '../../lib/supabase'
 
 type TriggerType='calendar_leave'|'leave_system'|'employment_end'
 type NotifyRole='employee'|'manager'|'cover'
@@ -19,7 +19,7 @@ export function HandoverTriggerSettings(){
  const request=useCallback(async(method:string,path:string,body?:unknown)=>{
   const {data}=await supabase.auth.getSession()
   if(!data.session)throw Error('Your session expired. Sign in again.')
-  const response=await fetch(`${supabase.supabaseUrl}/rest/v1/${path}`,{method,headers:{apikey:supabase.supabaseKey,Authorization:`Bearer ${data.session.access_token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body)})
+  const response=await fetch(`${supabaseConfig.url}/rest/v1/${path}`,{method,headers:{apikey:supabaseConfig.key,Authorization:`Bearer ${data.session.access_token}`,'Content-Type':'application/json',Prefer:'return=representation'},body:body===undefined?undefined:JSON.stringify(body)})
   const text=await response.text()
   if(!response.ok)throw Error(response.status===403?'You do not have permission to change handover triggers.':'Handover triggers could not be saved.')
   return text?JSON.parse(text) as Rule[]:[]
