@@ -52,7 +52,7 @@ export function PublicMarketplacePage() {
         </section>
       ) : (
         <section className="vt-section vt-container" id="available-tools">
-          <div className="vt-section-heading"><span className="vt-kicker">Vimbre add-ons</span><h2>Marketplace tools</h2></div>
+          <div className="vt-section-heading"><span className="vt-kicker">Vimbre add-ons</span><h2>Available tools</h2></div>
           <div className="vt-marketplace-filters">
             <label>Search tools<input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search by name or description" /></label>
             <label>Category<select value={category} onChange={event=>setCategory(event.target.value)}><option>All categories</option>{marketplaceCategories.map(item=><option key={item}>{item}</option>)}</select></label>
