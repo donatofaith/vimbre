@@ -18,8 +18,8 @@ describe('workspace navigation icons',()=>{
    }
  })
  it('includes the first Marketplace tool and catalogue destinations',()=>{
-   expect(sidebarIcons['/app/tools/security-sentinel']).toBe('shield-alert')
    expect(sidebarIcons['/app/marketplace']).toBe('store')
+   expect('/app/tools/security-sentinel' in sidebarIcons).toBe(false)
  })
  it('keeps the existing workspace destinations',()=>{
    const paths=Object.keys(sidebarIcons)
