@@ -46,11 +46,22 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
   }, [])
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && menuOpen) { setMenuOpen(false); menu.current?.focus() }
+      if (event.key === 'Escape') {
+        if (activeDropdown) setActiveDropdown(null)
+        if (menuOpen) { setMenuOpen(false); menu.current?.focus() }
+      }
+    }
+    const closeOutside = (event: PointerEvent) => {
+      const nav = document.getElementById('rs-navigation')
+      if (activeDropdown && nav && !nav.contains(event.target as Node)) setActiveDropdown(null)
     }
     document.addEventListener('keydown', close)
-    return () => document.removeEventListener('keydown', close)
-  }, [menuOpen])
+    document.addEventListener('pointerdown', closeOutside)
+    return () => {
+      document.removeEventListener('keydown', close)
+      document.removeEventListener('pointerdown', closeOutside)
+    }
+  }, [menuOpen, activeDropdown])
   return <header className={`rs-header${scrolled ? ' rs-header-scrolled' : ''}`}>
     <div className="rs-container rs-header-inner">
       <Link className="rs-brand" to="/" aria-label="Vimbre home"><BrandLogo /></Link>
