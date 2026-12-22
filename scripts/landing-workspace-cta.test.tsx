@@ -13,7 +13,7 @@ it('keeps the homepage demo and gives signed-in users professional workspace act
  expect(html).toContain('id="product-demo"')
  expect(html).toContain('href="/app/capture?connect=mcp"')
  expect(html).toContain('href="/app/settings#connections"')
- expect(html).toContain('Try it on your own chat')
+ expect(html).toContain('Try the demo')
  expect(html).not.toContain('href="/tour"')
 })
 it('keeps login and free signup visible for unauthenticated visitors',()=>{
