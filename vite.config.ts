@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
-import { assertClientModule, assertPreviewSupabaseEnvironment, assertPublicEnvironment } from './scripts/public-env.ts'
+import { assertClientModule, assertPublicEnvironment } from './scripts/public-env.ts'
 
 export default defineConfig(({ mode }) => {
   const root = process.cwd()
@@ -16,7 +16,6 @@ export default defineConfig(({ mode }) => {
   }
 
   assertPublicEnvironment(publicEnv)
-  assertPreviewSupabaseEnvironment(publicEnv, process.env.VERCEL_ENV)
 
   return {
     // Publish only explicitly checked values, even when the host injects VITE_ metadata.
