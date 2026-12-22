@@ -3,7 +3,7 @@
 .vm-eyebrow{margin:0 0 8px;color:#52708c;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .vm-marketplace h1{margin:0;color:#172f46;font-size:clamp(27px,3vw,34px);line-height:1.15;letter-spacing:-.045em}
 .vm-intro{max-width:680px;margin:11px 0 0;color:#607184;font-size:13px;line-height:1.8}
-.vm-marketplace-mark{display:grid;place-items:center;width:48px;height:48px;flex:none;border:1px solid #dce6f0;border-radius:12px;background:#fff;color:#346da9}.vm-marketplace-mark svg{width:22px;height:22px}
+.vm-marketplace-mark{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid #dce6f0;border-radius:12px;background:#edf4fb;color:#346da9;vertical-align:middle;margin-right:12px}.vm-marketplace-mark svg{width:22px;height:22px}.vm-marketplace-top h1{display:flex;align-items:center;gap:0}
 .vm-marketplace-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #e0e7ee;border-radius:11px;background:#fff;overflow:hidden}
 .vm-marketplace-overview>div{display:grid;gap:5px;padding:17px 19px}.vm-marketplace-overview>div+div{border-left:1px solid #e8edf2}
 .vm-overview-label{color:#718195;font-size:10px;font-weight:600}.vm-marketplace-overview strong{color:#203b54;font-size:25px;font-weight:650;letter-spacing:-.04em}.vm-marketplace-overview small{color:#8a98a6;font-size:10px}
@@ -29,24 +29,6 @@
 .vm-registry-steps p{margin:3px 0 0;color:#52677c;font-size:12px;line-height:1.7}
 .vm-sentinel-hero .vm-tool-note{display:block;margin-top:9px}
 
-
-/* Sentinel detail exit action follows the workspace's existing button language. */
-.vw-page .vm-home-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1px solid var(--blue, #2563eb);
-  border-radius: 9px;
-  background: var(--blue, #2563eb);
-  color: #fff;
-  font-weight: 650;
-  text-decoration: none;
-  transition: background 150ms ease, transform 150ms ease;
-}
-.vw-page .vm-home-button:hover { background: var(--blue-hover, #1d4ed8); color: #fff; transform: translateY(-1px); }
-.vw-page .vm-home-button:focus-visible { outline: 2px solid var(--blue, #2563eb); outline-offset: 3px; }
 
 
 .vm-sentinel-breadcrumb { display:flex; align-items:center; gap:9px; color:#8290a0; font-size:11px; }
