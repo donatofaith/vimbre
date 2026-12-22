@@ -335,7 +335,32 @@ export function AuthPage({ mode }: { mode: Mode }) {
         if (!result.error) void trackNewSignup(result.data.user)
 
         if ((result.data.user?.identities?.length ?? 1) === 0) {
-          setMessage('If this email is new, check your inbox for a verification code and link. If you already have an account, sign in instead.')
+          // Supabase returns an empty identities array for an address that may
+          // already belong to an account. Ask Auth to resend only if it is still
+          // awaiting confirmation; never show the blank generic result card.
+          const { error: resendError } = await supabase.auth.resend({
+            type: 'signup',
+            email,
+            options: {
+              ...captchaOptions,
+              emailRedirectTo: billingSignupCallback(window.location.origin, location.search),
+            },
+          })
+
+          if (resendError) {
+            if (resendError.code === 'user_not_found') {
+              setError('This email may already have a Vimbre account. Try signing in instead.')
+              return
+            }
+            throw resendError
+          }
+
+          const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), location.search)
+          verifyUrl.searchParams.set('email', email)
+          verifyUrl.searchParams.set('flow', 'signup')
+          const plan = new URLSearchParams(location.search).get('plan')
+          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyUrl.searchParams.set('plan', plan)
+          navigate(verifyUrl.pathname + verifyUrl.search, { replace: true })
         } else if (result.data.user?.email_confirmed_at) {
           navigate(signupSuccessPath(location.search), { replace: true })
         } else {
