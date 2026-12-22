@@ -45,8 +45,18 @@ $$;
 revoke all on function private.bootstrap_company_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
+drop trigger if exists on_auth_user_confirmed on auth.users;
+
+-- Providers that return an already-verified email are provisioned on insert.
 create trigger on_auth_user_created
-after insert or update of email_confirmed_at on auth.users
+after insert on auth.users
 for each row
 when (new.email_confirmed_at is not null)
+execute function private.bootstrap_company_user();
+
+-- Email/password signups are provisioned only when confirmation is recorded.
+create trigger on_auth_user_confirmed
+after update of email_confirmed_at on auth.users
+for each row
+when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
 execute function private.bootstrap_company_user();
