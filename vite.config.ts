@@ -5,16 +5,22 @@ import { assertClientModule, assertPublicEnvironment } from './scripts/public-en
 export default defineConfig(({ mode }) => {
   const root = process.cwd()
   const env = loadEnv(mode, root, 'VITE_')
+  const publicEnv: Record<string, string | undefined> = {
+    ...env,
+    ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('VITE_'))),
+  }
   if (process.env.VERCEL === '1') {
-    for (const name of Object.keys(env)) {
-      if (name.startsWith('VITE_VERCEL_')) delete env[name]
+    for (const name of Object.keys(publicEnv)) {
+      if (name.startsWith('VITE_VERCEL_')) delete publicEnv[name]
     }
   }
-  assertPublicEnvironment(env)
+
+  assertPublicEnvironment(publicEnv)
+
   return {
     // Publish only explicitly checked values, even when the host injects VITE_ metadata.
     envPrefix: [],
-    define: Object.fromEntries(Object.entries(env).map(([name, value]) =>
+    define: Object.fromEntries(Object.entries(publicEnv).map(([name, value]) =>
       ['import.meta.env.' + name, JSON.stringify(value)])),
     plugins: [react(), {
       name: 'vimbre-client-secret-boundary',

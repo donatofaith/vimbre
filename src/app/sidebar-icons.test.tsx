@@ -17,7 +17,11 @@ describe('workspace navigation icons',()=>{
      expect(svg).toContain('aria-hidden="true"')
    }
  })
- it('keeps the exact approved sidebar sections without new entries',()=>{
+ it('includes the first Marketplace tool and catalogue destinations',()=>{
+   expect(sidebarIcons['/app/marketplace']).toBe('store')
+   expect('/app/tools/security-sentinel' in sidebarIcons).toBe(false)
+ })
+ it('keeps the existing workspace destinations',()=>{
    const paths=Object.keys(sidebarIcons)
    expect(paths).toContain('/app/records')
    expect(paths).toContain('/app/knowledge-risks')

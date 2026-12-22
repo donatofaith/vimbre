@@ -19,7 +19,7 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).not.toContain('story-scene-4')
  expect(html).not.toContain('role="tablist" aria-label="Choose your industry"')
  expect(html).toContain('id="product-demo"')
- expect(html).toContain('Try it on your own chat')
+ expect(html).toContain('Try the demo')
  expect(html).toContain('src="/product/vimbre-demo.mp4"')
  expect(html).toContain('Extract this')
  expect(html).not.toContain('id="walkthrough"')
@@ -34,7 +34,7 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).toContain('Talk to our team')
  expect(html).not.toContain('Subscriptions bill monthly per company.')
  expect(html).not.toMatch(/most tools|£29 for your whole team/i)
- expect(plans[0].items.filter(item=>item.includes('AI requests'))).toEqual(['15 AI requests a month, up to 3 a day'])
+ expect(plans[0].items.filter(item=>item.includes('AI requests'))).toEqual(['3 AI requests per day', '15 AI requests per month'])
  expect(html).not.toContain('Gmail integration')
  expect(html).not.toContain('Yahoo Mail integration')
  expect(html).not.toContain('Notion integration')
@@ -46,10 +46,10 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/)
  const aiAllowances=plans.map(plan=>plan.items.filter(item=>item.includes('AI requests')))
  expect(aiAllowances).toEqual([
-  ['15 AI requests a month, up to 3 a day'],
-  ['500 AI requests a month, up to 40 a day'],
-  ['3,000 AI requests a month, up to 200 a day'],
-  ['15,000 AI requests a month, up to 1,000 a day'],
+  ['3 AI requests per day','15 AI requests per month'],
+  ['40 AI requests per day','500 AI requests per month'],
+  ['200 AI requests per day','3,000 AI requests per month'],
+  ['1,000 AI requests per day','15,000 AI requests per month'],
   ['Custom AI requests per day','Custom AI requests per month'],
  ])
  expect(homepageFaq.length).toBeGreaterThanOrEqual(6)

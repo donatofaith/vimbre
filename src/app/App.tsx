@@ -9,17 +9,18 @@ const PublicPage=lazy(()=>import('../features/public/PublicPage').then(module=>(
 const CmsPage=lazy(()=>import('../features/public/CmsPage').then(module=>({default:module.CmsPage})))
 const RoleGuidePage = lazy(() => import('../features/records/RoleGuide').then(module => ({default:module.RoleGuidePage})))
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { FeaturePage } from '../components/ui/FeaturePage'
 import { AuthPage, AuthCallback, SignupSuccess, VerifyEmail } from '../features/auth/AuthPage'
-import { RequireAuth } from '../features/auth/AuthProvider'
+import { RequireAuth, useAuth } from '../features/auth/AuthProvider'
 import { CompanySettings } from '../features/team/CompanySettings'
 import {BillingSettings} from '../features/billing/BillingSettings'
 import { BlogRoute } from '../features/public/BlogPage'
 import { HomePage } from '../features/public/HomePage'
 import { HelpPage } from '../features/support/HelpPage'
 import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
+import { isWorkspaceAdmin } from '../features/marketplace/access'
 
 const SharedHandoverPage = lazy(() => import('../features/handovers/HandoversPage').then(module => ({default:module.SharedHandoverPage})))
 const WeeklySummaryPage = lazy(() => import('../features/my-day/WeeklySummaryPage').then(module => ({default:module.WeeklySummaryPage})))
@@ -34,6 +35,9 @@ const HandoverDraftPage = lazy(() => import('../features/ai/HandoverDraftPage').
 const LegalPage = lazy(() => import('../features/public/LegalPage').then(module => ({ default: module.LegalPage })))
 
 const ChatPage = lazy(() => import('../features/chat/ChatPage').then(module => ({ default: module.ChatPage })))
+const MarketplacePage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.MarketplacePage })))
+const SecuritySentinelPage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.SecuritySentinelPage })))
+const PublicMarketplacePage = lazy(() => import('../features/public/PublicMarketplacePage').then(module => ({ default: module.PublicMarketplacePage })))
 
 const WorkspacePage = lazy(() =>
   import('../features/workspace/WorkspacePage').then(module => ({
@@ -76,6 +80,18 @@ const JoinPage = lazy(() =>
     default: module.JoinPage,
   })),
 )
+
+function LegacyPublicToolRedirect() {
+  const { slug = '' } = useParams()
+  return <Navigate replace to={`/marketplace/${slug}`} />
+}
+
+function RequireWorkspaceAdmin() {
+  const { profile, loading } = useAuth()
+  if (loading) return <main className="standalone" role="status">Checking workspace access…</main>
+  const isAdmin = isWorkspaceAdmin(profile)
+  return isAdmin ? <Outlet /> : <Navigate to="/app" replace />
+}
 
 function PageFocus() {
   const { pathname } = useLocation()
@@ -192,6 +208,10 @@ export function App() {
       <Route path="/role-guide" element={<RoleGuidePage/>}/>
       <Route path="/handover-share" element={<SharedHandoverPage/>}/>
           <Route path="/" element={<HomePage />} />
+          <Route path="/tools" element={<Navigate replace to="/marketplace" />} />
+          <Route path="/tools/:slug" element={<LegacyPublicToolRedirect />} />
+          <Route path="/marketplace" element={<PublicMarketplacePage />} />
+          <Route path="/marketplace/:slug" element={<PublicMarketplacePage />} />
           <Route path="/tour" element={<Navigate replace to="/#product-demo"/>}/><Route path="/pricing" element={<Navigate replace to="/#pricing"/>}/>{Object.keys(publicPages).map(path=><Route key={path} path={path} element={<PublicPage/>}/>)}
           <Route path="/cyber-monday" element={<Navigate replace to="/#pricing"/>}/>
           <Route path="/careers" element={<CareersPage/>}/><Route path="/blog" element={<BlogRoute/>}/>
@@ -233,6 +253,11 @@ export function App() {
               <Route path="records/:recordId" element={<WorkspaceRecordsPage />} />
               <Route path="decision-log" element={<DecisionLogPage />} />
               <Route path="integrations" element={<IntegrationsPage />} />
+              <Route element={<RequireWorkspaceAdmin />}>
+                <Route path="marketplace" element={<MarketplacePage />} />
+                <Route path="marketplace/:slug" element={<SecuritySentinelPage />} />
+                <Route path="tools/security-sentinel" element={<Navigate replace to="/app/marketplace/security-sentinel" />} />
+              </Route>
               <Route path="knowledge-risks" element={<KnowledgeRisksPage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
 

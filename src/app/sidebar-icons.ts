@@ -15,9 +15,9 @@ export const sidebarIcons = {
   '/app/team': 'people',
   '/app/knowledge-risks': 'triangle-alert',
   '/app/integrations': 'plug',
+  '/app/marketplace': 'store',
   '/app/settings': 'settings',
   '/app/help': 'support',
   '/': 'home',
   '/logout': 'exit',
 } as const
-

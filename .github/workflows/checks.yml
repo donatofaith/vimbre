@@ -9,6 +9,11 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # Isolated public placeholders let static rendering import the client without a real Supabase project.
+    # Vercel Preview continues to use the existing configured project credentials.
+    env:
+      VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

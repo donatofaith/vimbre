@@ -1,5 +1,13 @@
 // Fixed-purpose OAuth relay. No credentials, provider calls, cookies or query logging.
-const upstream = 'https://ijyjrooarwoafkykvzjp.supabase.co/functions/v1/capture-connect/callback'
+function getUpstream() {
+  const configured = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
+  if (!configured) return null
+  try {
+    const url = new URL(configured)
+    if ((url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null
+    return new URL('/functions/v1/capture-connect/callback', url.origin).toString()
+  } catch { return null }
+}
 const failure = 'https://vimbre.com/app/capture?connection=failed'
 const origins = new Set(['https://vimbre.com', 'https://www.vimbre.com', 'https://vimbre.vercel.app', 'https://vimbre.co.uk', 'https://www.vimbre.co.uk'])
 const fields = ['state', 'code', 'oauth_token', 'oauth_verifier', 'error', 'denied']
@@ -14,6 +22,8 @@ export default async function handler(req, res) {
   }
   let destination = failure
   try {
+    const upstream = getUpstream()
+    if (!upstream) throw new Error('not_configured')
     if ((req.url || '').length > 12000) throw new Error('invalid')
     const input = new URL(req.url, 'https://vimbre.com')
     const state = input.searchParams.get('state') || ''

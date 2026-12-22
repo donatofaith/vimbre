@@ -27,6 +27,10 @@ jobs:
     name: Lint, unit tests, types, billing, and production build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # Static prerender needs a syntactically valid public client config; no network project is used in CI.
+    env:
+      VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci_placeholder
     steps:
       - name: Retrieve exact commit source without broken git submodule checkout
         env:
