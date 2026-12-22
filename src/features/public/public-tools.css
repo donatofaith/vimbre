@@ -38,9 +38,6 @@
 .vt-detail-block h2{margin:0 0 14px;font-size:22px}
 .vt-detail-block :is(ul,ol){display:grid;gap:10px;padding-left:22px;color:#53697f;font-size:13px;line-height:1.8}
 .vt-public-tool-detail>.vt-secondary-link{display:inline-flex;margin-top:22px}
-.rs-site[data-theme] .rs-nav-dropdown>summary{position:relative;padding-right:18px}
-.rs-site[data-theme] .rs-nav-dropdown>summary::after{content:'';position:absolute;right:1px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-65%) rotate(45deg);transition:transform 140ms ease}
-.rs-site[data-theme] .rs-nav-dropdown[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
 .rs-site[data-theme] .rs-nav-submenu{transform:none}
 @media(max-width:900px){.vt-public-tool-list .vt-product-card{grid-template-columns:1fr}}
 
