@@ -4,7 +4,7 @@ function getUpstream() {
   if (!configured) return null
   try {
     const url = new URL(configured)
-    if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null
+    if ((url.protocol !== 'https:' && !(url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null
     return new URL('/functions/v1/capture-connect/callback', url.origin).toString()
   } catch { return null }
 }

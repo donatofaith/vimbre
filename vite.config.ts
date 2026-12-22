@@ -6,8 +6,8 @@ export default defineConfig(({ mode }) => {
   const root = process.cwd()
   const env = loadEnv(mode, root, 'VITE_')
   const publicEnv: Record<string, string | undefined> = {
-    ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('VITE_'))),
     ...env,
+    ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('VITE_'))),
   }
   if (process.env.VERCEL === '1') {
     for (const name of Object.keys(publicEnv)) {
