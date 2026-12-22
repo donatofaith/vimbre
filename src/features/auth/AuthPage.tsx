@@ -734,10 +734,32 @@ export function AuthCallback() {
       return
     }
 
+    if (oauthVerify && account.session.user.email_confirmed_at) {
+      if (handling.current) return
+      handling.current = true
+      void (async () => {
+        try {
+          const user = account.session!.user
+          const metadata = user.user_metadata || {}
+          const { error } = await supabase.rpc('complete_social_signup', {
+            p_workspace_type: String(metadata.workspace_type || 'individual'),
+            p_full_name: String(metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Vimbre user'),
+            p_company_name: String(metadata.company_name || ''),
+          })
+          if (error) throw error
+          navigate(successPath, { replace: true })
+        } catch (reason) {
+          setCallbackError((reason as { message?: string }).message || 'We could not finish setting up your workspace.')
+          handling.current = false
+        }
+      })()
+      return
+    }
+
     navigate(
       recovery || account.recovery
         ? '/reset-password'
-        : (signup || oauthVerify) && account.session.user.email_confirmed_at
+        : signup && account.session.user.email_confirmed_at
           ? successPath
           : billingReturnPath(window.location.search),
       { replace: true },
