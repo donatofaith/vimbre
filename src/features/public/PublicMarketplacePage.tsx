@@ -30,7 +30,7 @@ export function PublicMarketplacePage() {
               <span className="vt-kicker">{tool ? tool.category : 'Vimbre Marketplace'}</span>
               <h1>{tool ? tool.name : <>Marketplace</>}</h1>
               <p>{tool ? tool.summary : 'Add-on tools that extend your Vimbre workspace. Each one is activated by your workspace admin.'}</p>
-              {!tool && <div className="vt-hero-actions"><a className="vt-button" href="#available-tools">Explore tools <span aria-hidden="true">↓</span></a><Link className="vt-secondary-link" to="/">Back to Vimbre <span aria-hidden="true">↗</span></Link></div>}
+
               {tool && <p className="vt-availability">{tool.availabilityNote}</p>}
             </div>
             <div className="vt-hero-visual vt-marketplace-visual" aria-label="Vimbre Marketplace">
@@ -48,11 +48,11 @@ export function PublicMarketplacePage() {
           <div className="vt-detail-block"><h2>Data sources</h2><ul>{tool.dataSources.map(item=><li key={item.name}>{item.name} — {item.status === 'not_decided' ? 'Not yet decided' : item.status}</li>)}</ul></div>
           <div className="vt-detail-block"><h2>Access requirements</h2><ul>{tool.requirements.map(item=><li key={item}>{item}</li>)}</ul></div>
           <p className="vt-availability">{tool.availabilityNote}</p>
-          <Link className="vt-secondary-link" to="/marketplace">← Back to Marketplace</Link>
+          <Link className="vt-button vt-home-button" to="/">Home</Link>
         </section>
       ) : (
         <section className="vt-section vt-container" id="available-tools">
-          <div className="vt-section-heading"><span className="vt-kicker">Explore the collection</span><h2>Tools for the work that matters.</h2></div>
+          <div className="vt-section-heading"><span className="vt-kicker">Vimbre add-ons</span><h2>Marketplace tools</h2></div>
           <div className="vt-marketplace-filters">
             <label>Search tools<input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search by name or description" /></label>
             <label>Category<select value={category} onChange={event=>setCategory(event.target.value)}><option>All categories</option>{marketplaceCategories.map(item=><option key={item}>{item}</option>)}</select></label>
