@@ -21,10 +21,11 @@ export function PublicMarketplacePage() {
   }
 
   return (
+    <PublicFrame>
     <main className="vt-page">
       <section className="vt-hero">
         <div className="vt-container">
-          <div className="vt-breadcrumb"><Link to="/">Home</Link>{tool && <><span>/</span><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></>}</div>
+          <div className="vt-breadcrumb"><Link to="/">Home</Link><span>/</span>{tool ? <><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></> : <span>Marketplace</span>}</div>
           <div className="vt-hero-grid vt-hero-grid-compact">
             <div className="vt-hero-copy">
               <span className="vt-kicker">{tool ? tool.category : 'Vimbre Marketplace'}</span>
@@ -45,6 +46,7 @@ export function PublicMarketplacePage() {
           <div className="vt-detail-block"><h2>Data sources</h2><ul>{tool.dataSources.map(item=><li key={item.name}>{item.name} — {item.status === 'not_decided' ? 'Not yet decided' : item.status}</li>)}</ul></div>
           <div className="vt-detail-block"><h2>Access requirements</h2><ul>{tool.requirements.map(item=><li key={item}>{item}</li>)}</ul></div>
           <p className="vt-availability">{tool.availabilityNote}</p>
+          <div className="vt-detail-return"><Link className="vt-home-button" to="/">Back to Vimbre home</Link></div>
         </section>
       ) : (
         <section className="vt-section vt-container" id="available-tools">
@@ -62,5 +64,6 @@ export function PublicMarketplacePage() {
         </section>
       )}
     </main>
+    </PublicFrame>
   )
 }
