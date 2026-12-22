@@ -334,11 +334,16 @@ export function AuthPage({ mode }: { mode: Mode }) {
         if (result.error && !isSignupDuplicate(result.error.code)) throw result.error
         if (!result.error) void trackNewSignup(result.data.user)
 
-        if (result.data.session) {
-          navigate(signupSuccessPath(location.search), { replace: true })
-        } else if ((result.data.user?.identities?.length ?? 1) === 0) {
+        if ((result.data.user?.identities?.length ?? 1) === 0) {
           setMessage('If this email is new, check your inbox for a verification code and link. If you already have an account, sign in instead.')
+        } else if (result.data.user?.email_confirmed_at) {
+          navigate(signupSuccessPath(location.search), { replace: true })
         } else {
+          // Do not keep an unconfirmed signup session active on this device.
+          if (result.data.session) {
+            const { error: signOutError } = await supabase.auth.signOut()
+            if (signOutError) throw signOutError
+          }
           setSignupEmail(email)
           const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), location.search)
           verifyUrl.searchParams.set('email', email)
