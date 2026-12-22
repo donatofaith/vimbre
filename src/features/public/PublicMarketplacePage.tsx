@@ -23,10 +23,10 @@ export function PublicMarketplacePage() {
     <main className="vt-page">
       <section className="vt-hero">
         <div className="vt-container">
-          <div className="vt-breadcrumb"><Link to="/">Vimbre</Link><span>/</span>{tool ? <><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></> : <span>Marketplace</span>}</div>
+          {tool && <div className="vt-breadcrumb"><Link to="/">Vimbre</Link><span>/</span><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></div>}
           <div className="vt-hero-grid vt-hero-grid-compact">
             <div className="vt-hero-copy">
-              <span className="vt-kicker">{tool ? tool.category : 'Vimbre Marketplace'}</span>
+              <span className="vt-kicker">{tool ? tool.category : 'Add-on tools'}</span>
               <h1 className="vt-title-with-icon"><span className="vt-title-icon"><WorkspaceIcon name={tool?.icon ?? 'store'} /></span>{tool ? tool.name : 'Marketplace'}</h1>
               <p>{tool ? tool.summary : 'Add-on tools that extend your Vimbre workspace. Each one is activated by your workspace admin.'}</p>
 
