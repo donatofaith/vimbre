@@ -18,7 +18,7 @@ export type MarketplaceTool = {
   availabilityNote: string
 }
 
-export const marketplaceTools: MarketplaceTool[] = [
+const marketplaceToolEntries = [
   {
     slug: 'security-sentinel',
     name: 'Security Sentinel',
@@ -54,7 +54,9 @@ export const marketplaceTools: MarketplaceTool[] = [
     ],
     availabilityNote: 'In development. Not available to activate yet.',
   },
-].sort((a, b) => a.order - b.order)
+ ] satisfies MarketplaceTool[]
+
+export const marketplaceTools = marketplaceToolEntries.sort((a, b) => a.order - b.order)
 
 export function getTool(slug: string) {
   return marketplaceTools.find(tool => tool.slug === slug)
