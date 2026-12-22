@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {trackMarketing,signupUrl} from './marketing-analytics'
 import './public-polish.css'
 import {homeSections} from './public-navigation'
