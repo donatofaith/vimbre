@@ -65,3 +65,55 @@
   .vt-page:has(.vt-hero-grid-compact) .vt-section { padding-top:40px; }
   .vt-breadcrumb { margin-bottom:28px; }
 }
+
+
+/* Public Marketplace is part of the main Vimbre website, not a standalone microsite. */
+.rs-site .vt-page {
+  --vt-ink: var(--navy, #172f46);
+  --vt-muted: #526579;
+  --vt-blue: var(--blue-hover, #2868b2);
+  --vt-border: var(--border, #dce5ee);
+  color: var(--vt-ink);
+  background: var(--surface, #fff);
+  font-family: inherit;
+}
+.rs-site .vt-container {
+  width: min(var(--public-content-max, 1320px), calc(100% - var(--public-gutter, 32px) * 2));
+}
+.rs-site .vt-hero {
+  background: radial-gradient(ellipse at 82% 34%, var(--blue-soft, #edf4fc) 0, transparent 42%), linear-gradient(180deg, var(--background, #f8fbff) 0%, var(--surface, #fff) 100%);
+}
+.rs-site .vt-hero-copy h1,
+.rs-site .vt-section-heading h2,
+.rs-site .vt-detail-block h2,
+.rs-site .vt-product-copy h3 {
+  font-family: var(--heading-font, 'Plus Jakarta Sans Variable', sans-serif);
+  color: var(--navy, #172f46);
+}
+.rs-site .vt-breadcrumb {
+  font-size: 13px;
+  margin-bottom: 40px;
+}
+.rs-site .vt-breadcrumb a { color: var(--blue-hover, #2868b2); }
+.rs-site .vt-detail-return { margin-top: 36px; }
+.rs-site .vt-home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--blue-hover, #2868b2);
+  border-radius: 9px;
+  background: var(--blue-hover, #2868b2);
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background .18s, transform .18s;
+}
+.rs-site .vt-home-button:hover { background: #2056a5; color: #fff; transform: translateY(-1px); }
+.rs-site .vt-page .vt-section { background: var(--surface, #fff); }
+@media (max-width: 640px) {
+  .rs-site .vt-breadcrumb { margin-bottom: 28px; }
+  .rs-site .vt-detail-return { margin-top: 28px; }
+}
