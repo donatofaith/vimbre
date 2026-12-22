@@ -493,3 +493,9 @@
 .rs-site[data-theme] .rs-nav-submenu > a:focus-visible {
   background: rgb(37 99 217 / 8%);
 }
+
+/* Marketplace and Templates use one disclosure affordance and aligned dropdown panels. */
+.rs-site[data-theme] .rs-nav-dropdown>summary{position:relative;padding-right:18px}
+.rs-site[data-theme] .rs-nav-dropdown>summary::after{content:'';position:absolute;right:1px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-65%) rotate(45deg);transition:transform 140ms ease}
+.rs-site[data-theme] .rs-nav-dropdown[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
+.rs-site[data-theme] .rs-nav-submenu{transform:none}
