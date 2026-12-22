@@ -15,7 +15,6 @@ export const sidebarIcons = {
   '/app/team': 'people',
   '/app/knowledge-risks': 'triangle-alert',
   '/app/integrations': 'plug',
-  '/app/tools/security-sentinel': 'shield-alert',
   '/app/marketplace': 'store',
   '/app/settings': 'settings',
   '/app/help': 'support',
