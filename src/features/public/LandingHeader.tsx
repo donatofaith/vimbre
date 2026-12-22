@@ -5,6 +5,7 @@ import './public-polish.css'
 import {homeSections} from './public-navigation'
 import { BrandLogo } from '../../components/ui/BrandLogo'
 import {useCmsNavigation} from './use-cms-navigation'
+import { marketplaceTools, publicToolPath } from '../marketplace/registry'
 
 const templateLinks = [
   { path: '/annual-leave-handover-template', label: 'Annual leave handover' },
@@ -14,12 +15,16 @@ const templateLinks = [
   { path: '/work-handover-template', label: 'Work handover' },
 ] as const
 
-function HoverDropdown({id,label,children,overviewPath,activeDropdown,setActiveDropdown}:{id:string;label:string;children:ReactNode;overviewPath?:string;activeDropdown:string|null;setActiveDropdown:(id:string|null)=>void}){
-  const navigate=useNavigate()
+function HoverDropdown({id,label,children,activeDropdown,setActiveDropdown}:{id:string;label:string;children:ReactNode;activeDropdown:string|null;setActiveDropdown:(id:string|null)=>void}){
   const open=activeDropdown===id
-  return <details className="rs-nav-dropdown" open={open} onMouseEnter={()=>setActiveDropdown(id)} onMouseLeave={()=>setActiveDropdown(null)} onFocus={()=>setActiveDropdown(id)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setActiveDropdown(null)}}>
-    <summary aria-expanded={open} onClick={event=>{event.preventDefault();if(overviewPath){setActiveDropdown(null);navigate(overviewPath)}else setActiveDropdown(open?null:id)}}>{label}</summary>
-    <div className="rs-nav-submenu">{children}</div>
+  const closeTimer=useRef<number|undefined>(undefined)
+  const summaryRef=useRef<HTMLElement>(null)
+  const submenuId=`public-menu-${id.replace(/[^a-z0-9-]/gi,'-')}`
+  function cancelClose(){if(closeTimer.current!==undefined)window.clearTimeout(closeTimer.current)}
+  function scheduleClose(){cancelClose();closeTimer.current=window.setTimeout(()=>setActiveDropdown(null),150)}
+  return <details className="rs-nav-dropdown" open={open} onMouseEnter={()=>{cancelClose();setActiveDropdown(id)}} onMouseLeave={scheduleClose} onFocus={()=>{cancelClose();setActiveDropdown(id)}} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))scheduleClose()}} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();setActiveDropdown(null);summaryRef.current?.focus()}}}>
+    <summary ref={summaryRef as React.RefObject<HTMLElement>} aria-expanded={open} aria-controls={submenuId} onClick={event=>{event.preventDefault();cancelClose();setActiveDropdown(open?null:id)}} onKeyDown={event=>{if(event.key==='ArrowDown'){event.preventDefault();setActiveDropdown(id);requestAnimationFrame(()=>document.getElementById(submenuId)?.querySelector<HTMLElement>('a')?.focus())}}}>{label}</summary>
+    <div className="rs-nav-submenu" id={submenuId}>{children}</div>
   </details>
 }
 
@@ -51,8 +56,9 @@ export function LandingHeader({ authenticated = false, loading = false }: { auth
       <Link className="rs-brand" to="/" aria-label="Vimbre home"><BrandLogo /></Link>
       <nav id="rs-navigation" className={`rs-nav${menuOpen ? ' rs-nav-open' : ''}`} aria-label="Public">
         {[['Product', homeSections.product], ['How it works', homeSections.howItWorks], ['Pricing', homeSections.pricing], ['Integrations', homeSections.integrations]].map(([label, href]) => <Link key={label} to={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
-        <HoverDropdown id="marketplace" label="Marketplace" overviewPath="/tools" activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown}>
-          <Link to="/tools/security-sentinel" onClick={() => setMenuOpen(false)}>Security Sentinel</Link>
+        <HoverDropdown id="marketplace" label="Marketplace" activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown}>
+          {marketplaceTools.map(tool=><Link key={tool.slug} to={publicToolPath(tool.slug)} onClick={() => {setMenuOpen(false);setActiveDropdown(null)}}>{tool.name}</Link>)}
+          <Link to="/marketplace" onClick={() => {setMenuOpen(false);setActiveDropdown(null)}}>All Marketplace tools</Link>
         </HoverDropdown>
         <HoverDropdown id="templates" label="Templates" activeDropdown={activeDropdown} setActiveDropdown={setActiveDropdown}>
           {templateLinks.map(item=><Link key={item.path} to={item.path} aria-current={pathname===item.path?'page':undefined} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
