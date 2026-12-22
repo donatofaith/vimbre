@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { BrandLogo } from '../../components/ui/BrandLogo'
 import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
 import { getTool, marketplaceCategories, marketplaceTools, publicToolPath } from '../marketplace/registry'
 import './public-tools.css'
@@ -25,16 +24,13 @@ export function PublicMarketplacePage() {
       <section className="vt-hero">
         <div className="vt-container">
           <div className="vt-breadcrumb"><Link to="/">Vimbre</Link><span>/</span>{tool ? <><Link to="/marketplace">Marketplace</Link><span>/</span><span>{tool.name}</span></> : <span>Marketplace</span>}</div>
-          <div className="vt-hero-grid">
+          <div className="vt-hero-grid vt-hero-grid-compact">
             <div className="vt-hero-copy">
               <span className="vt-kicker">{tool ? tool.category : 'Vimbre Marketplace'}</span>
-              <h1>{tool ? tool.name : <>Marketplace</>}</h1>
+              <h1 className="vt-title-with-icon"><span className="vt-title-icon"><WorkspaceIcon name={tool?.icon ?? 'store'} /></span>{tool ? tool.name : 'Marketplace'}</h1>
               <p>{tool ? tool.summary : 'Add-on tools that extend your Vimbre workspace. Each one is activated by your workspace admin.'}</p>
 
               {tool && <p className="vt-availability">{tool.availabilityNote}</p>}
-            </div>
-            <div className="vt-hero-visual vt-marketplace-visual" aria-label="Vimbre Marketplace">
-              <div className="vt-marketplace-visual-card"><BrandLogo /><div className="vt-marketplace-visual-icon"><WorkspaceIcon name={tool?.icon ?? 'store'} /></div><strong>{tool?.name ?? 'Marketplace'}</strong><span>{tool ? tool.category : 'Workspace add-ons'}</span></div>
             </div>
           </div>
         </div>
@@ -48,7 +44,6 @@ export function PublicMarketplacePage() {
           <div className="vt-detail-block"><h2>Data sources</h2><ul>{tool.dataSources.map(item=><li key={item.name}>{item.name} — {item.status === 'not_decided' ? 'Not yet decided' : item.status}</li>)}</ul></div>
           <div className="vt-detail-block"><h2>Access requirements</h2><ul>{tool.requirements.map(item=><li key={item}>{item}</li>)}</ul></div>
           <p className="vt-availability">{tool.availabilityNote}</p>
-          <Link className="vt-button vt-home-button" to="/">Home</Link>
         </section>
       ) : (
         <section className="vt-section vt-container" id="available-tools">
