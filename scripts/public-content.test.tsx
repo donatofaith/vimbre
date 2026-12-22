@@ -46,10 +46,10 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).not.toMatch(/aggregateRating|ratingValue|reviewCount/)
  const aiAllowances=plans.map(plan=>plan.items.filter(item=>item.includes('AI requests')))
  expect(aiAllowances).toEqual([
-  ['15 AI requests a month, up to 3 a day'],
-  ['500 AI requests a month, up to 40 a day'],
-  ['3,000 AI requests a month, up to 200 a day'],
-  ['15,000 AI requests a month, up to 1,000 a day'],
+  ['3 AI requests per day','15 AI requests per month'],
+  ['40 AI requests per day','500 AI requests per month'],
+  ['200 AI requests per day','3,000 AI requests per month'],
+  ['1,000 AI requests per day','15,000 AI requests per month'],
   ['Custom AI requests per day','Custom AI requests per month'],
  ])
  expect(homepageFaq.length).toBeGreaterThanOrEqual(6)
