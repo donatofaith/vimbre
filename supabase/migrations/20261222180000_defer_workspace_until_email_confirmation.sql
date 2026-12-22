@@ -138,6 +138,5 @@ for each row
 when (
   old.email_confirmed_at is null
   and new.email_confirmed_at is not null
-  and new.raw_user_meta_data->>'invitation_id' is null
 )
 execute function private.bootstrap_company_user();
