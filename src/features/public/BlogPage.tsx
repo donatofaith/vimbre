@@ -15,7 +15,7 @@ import { blogPosts } from './blog-content'
 import type {BlogPost}from './blog-content'
 declare global{interface Window{__VIMBRE_BLOG__?:BlogPost[]}}
 import './landing.css'
-const BLOG_PAGE_SIZE=10
+const BLOG_PAGE_SIZE=6
 function ArticleImage({value,featured=false}:{value:unknown;featured?:boolean}) {
   const image=blogImage(value)
   return image ? <img className={featured?'blog-image blog-image-featured':'blog-image'} src={image.url} alt={image.alt} loading={featured?'eager':'lazy'} decoding="async" referrerPolicy="no-referrer"/> : null
