@@ -159,7 +159,7 @@
       "destination": "/api/calendar"
     },
     {
-      "source": "/:route((?!(?:app|api|auth|join|role-guide|handover-share|demo|walkthrough|assets)(?:/|$))[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*)",
+      "source": "/:route((?!(?:app|api|auth|join|role-guide|handover-share|demo|walkthrough|assets|marketplace|tools)(?:/|$))[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*)",
       "destination": "/api/public-page?__public_path=/:route"
     },
     {
