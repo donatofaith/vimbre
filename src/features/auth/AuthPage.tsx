@@ -748,8 +748,17 @@ export function AuthCallback() {
     <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Vimbre account setup needs attention' : 'Setting up your Vimbre account…'}>
       {linkError || expired ? (
         <div className="v-auth-notice">
-          <p>This sign-in expired or was already used. Start again from Vimbre.</p>
-          <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
+          <p>{signup || oauthVerify
+            ? 'If you opened this email on another device, your email may already be confirmed. Sign in on this device to continue. If it is not confirmed yet, request a fresh code.'
+            : 'This sign-in expired or was already used. Start again from Vimbre.'}</p>
+          {signup || oauthVerify ? (
+            <>
+              <Link to="/login">Sign in on this device</Link>
+              <Link to="/verify-email?flow=signup">Enter a verification code</Link>
+            </>
+          ) : (
+            <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
+          )}
         </div>
       ) : callbackError ? (
         <div className="v-auth-notice">
