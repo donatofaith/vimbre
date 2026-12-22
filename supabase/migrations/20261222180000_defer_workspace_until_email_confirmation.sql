@@ -135,5 +135,10 @@ execute function private.bootstrap_company_user();
 create trigger on_auth_user_confirmed
 after update of email_confirmed_at on auth.users
 for each row
-when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+when (
+  old.email_confirmed_at is null
+  and new.email_confirmed_at is not null
+  and new.raw_user_meta_data->>'invitation_id' is null
+  and new.raw_app_meta_data->>'console_invite_hash' is null
+)
 execute function private.bootstrap_company_user();
