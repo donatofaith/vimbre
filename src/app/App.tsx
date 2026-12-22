@@ -9,7 +9,7 @@ const PublicPage=lazy(()=>import('../features/public/PublicPage').then(module=>(
 const CmsPage=lazy(()=>import('../features/public/CmsPage').then(module=>({default:module.CmsPage})))
 const RoleGuidePage = lazy(() => import('../features/records/RoleGuide').then(module => ({default:module.RoleGuidePage})))
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AppLayout } from './layouts/AppLayout'
 import { FeaturePage } from '../components/ui/FeaturePage'
 import { AuthPage, AuthCallback, SignupSuccess, VerifyEmail } from '../features/auth/AuthPage'
@@ -80,6 +80,11 @@ const JoinPage = lazy(() =>
     default: module.JoinPage,
   })),
 )
+
+function LegacyPublicToolRedirect() {
+  const { slug = '' } = useParams()
+  return <Navigate replace to={`/marketplace/${slug}`} />
+}
 
 function RequireWorkspaceAdmin() {
   const { profile, loading } = useAuth()
@@ -204,7 +209,7 @@ export function App() {
       <Route path="/handover-share" element={<SharedHandoverPage/>}/>
           <Route path="/" element={<HomePage />} />
           <Route path="/tools" element={<Navigate replace to="/marketplace" />} />
-          <Route path="/tools/security-sentinel" element={<Navigate replace to="/marketplace/security-sentinel" />} />
+          <Route path="/tools/:slug" element={<LegacyPublicToolRedirect />} />
           <Route path="/marketplace" element={<PublicMarketplacePage />} />
           <Route path="/marketplace/:slug" element={<PublicMarketplacePage />} />
           <Route path="/tour" element={<Navigate replace to="/#product-demo"/>}/><Route path="/pricing" element={<Navigate replace to="/#pricing"/>}/>{Object.keys(publicPages).map(path=><Route key={path} path={path} element={<PublicPage/>}/>)}
