@@ -1009,17 +1009,62 @@ export function SignupSuccess() {
   }, [user])
 
   if (loading) return <main className="standalone" role="status">Loading your account…</main>
+
   return (
     <main className="signup-success">
-      <section className="signup-success-card" aria-labelledby="signup-success-title">
-      <BrandLogo />
-      {confirmed && <span className="signup-success-check" aria-hidden="true">✓</span>}
-      <h1 id="signup-success-title">{confirmed ? 'Thanks for joining Vimbre!' : 'Verify your Vimbre account'}</h1>
-      <p>{confirmed ? 'Your account is ready.' : 'Open your confirmation email or sign in to continue.'}</p>
-      <Link className="button button-primary signup-success-action" to={confirmed ? billingReturnPath(search, '/app') : '/login'}>
-        {confirmed ? 'Go to workspace' : 'Sign in'}
-      </Link>
+      <section className="signup-success-shell" aria-labelledby="signup-success-title">
+        <header className="signup-success-header">
+          <BrandLogo />
+          <span className="signup-success-header-label">ACCOUNT SETUP</span>
+        </header>
+
+        <div className="signup-success-content">
+          <div className={confirmed ? 'signup-success-symbol is-confirmed' : 'signup-success-symbol'} aria-hidden="true">
+            {confirmed ? '✓' : <span className="signup-success-mail">✉</span>}
+          </div>
+          <p className="signup-success-eyebrow">{confirmed ? 'EMAIL VERIFIED' : 'ONE STEP LEFT'}</p>
+          <h1 id="signup-success-title">
+            {confirmed ? "You're all set." : 'Confirm your email to continue.'}
+          </h1>
+          <p className="signup-success-description">
+            {confirmed
+              ? 'Your email is confirmed and your Vimbre workspace is ready. You can now get started.'
+              : 'Your account setup is not complete yet. Open the confirmation email we sent you, then return here to continue.'}
+          </p>
+
+          {confirmed ? (
+            <div className="signup-success-next">
+              <span className="signup-success-next-icon" aria-hidden="true">↗</span>
+              <div>
+                <strong>Your workspace is ready</strong>
+                <span>Continue to your workspace to pick up where you left off.</span>
+              </div>
+            </div>
+          ) : (
+            <div className="signup-success-next">
+              <span className="signup-success-next-icon" aria-hidden="true">✉</span>
+              <div>
+                <strong>Check your inbox</strong>
+                <span>If you don't see the email, check your spam or junk folder.</span>
+              </div>
+            </div>
+          )}
+
+          <Link
+            className="signup-success-action"
+            to={confirmed ? billingReturnPath(search, '/app') : '/login'}
+          >
+            {confirmed ? 'Open my workspace' : 'Go to sign in'}
+            <span aria-hidden="true">→</span>
+          </Link>
+          <p className="signup-success-footnote">
+            {confirmed
+              ? 'You can manage your workspace and team from your Vimbre account.'
+              : 'Already confirmed your email on another device? Sign in to continue here.'}
+          </p>
+        </div>
       </section>
+      <p className="signup-success-footer">Vimbre · Work, brought together.</p>
     </main>
   )
 }
