@@ -680,12 +680,30 @@ export function AuthCallback() {
           const profileName = String(details.fullName || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Vimbre user').trim()
           const workspaceType = ['individual', 'sole_founder', 'company'].includes(String(details.workspaceType)) ? String(details.workspaceType) : 'individual'
           const companyName = String(details.companyName || '').trim()
-          const { error: setupError } = await supabase.rpc('complete_social_signup', {
-            p_workspace_type: workspaceType,
-            p_full_name: profileName,
-            p_company_name: companyName,
-          })
-          if (setupError) throw setupError
+          if (user.email_confirmed_at) {
+            // Provider-verified accounts are provisioned by the auth trigger on insert.
+            const { error: setupError } = await supabase.rpc('complete_social_signup', {
+              p_workspace_type: workspaceType,
+              p_full_name: profileName,
+              p_company_name: companyName,
+            })
+            if (setupError) throw setupError
+          } else {
+            // For an unverified provider account, save the chosen workspace details
+            // before requesting email confirmation. The DB trigger provisions it
+            // only after Supabase sets email_confirmed_at.
+            const workspaceName = workspaceType === 'company'
+              ? companyName
+              : companyName || profileName + '’s workspace'
+            const { error: metadataError } = await supabase.auth.updateUser({
+              data: {
+                full_name: profileName,
+                workspace_type: workspaceType,
+                company_name: workspaceName,
+              },
+            })
+            if (metadataError) throw metadataError
+          }
 
           void trackNewSignup(user)
           const email = user.email
