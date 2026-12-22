@@ -34,7 +34,7 @@ it('keeps the new homepage, pricing and review flows consistent',()=>{
  expect(html).toContain('Talk to our team')
  expect(html).not.toContain('Subscriptions bill monthly per company.')
  expect(html).not.toMatch(/most tools|£29 for your whole team/i)
- expect(plans[0].items.filter(item=>item.includes('AI requests'))).toEqual(['15 AI requests a month, up to 3 a day'])
+ expect(plans[0].items.filter(item=>item.includes('AI requests'))).toEqual(['3 AI requests per day', '15 AI requests per month'])
  expect(html).not.toContain('Gmail integration')
  expect(html).not.toContain('Yahoo Mail integration')
  expect(html).not.toContain('Notion integration')
