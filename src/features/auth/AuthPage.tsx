@@ -754,7 +754,7 @@ export function AuthCallback() {
           {signup || oauthVerify ? (
             <>
               <Link to="/login">Sign in on this device</Link>
-              <Link to="/verify-email?flow=signup">Enter a verification code</Link>
+              <Link to={oauthVerify ? "/verify-email?flow=oauth" : "/verify-email?flow=signup"}>Enter a verification code</Link>
             </>
           ) : (
             <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
