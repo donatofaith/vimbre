@@ -499,3 +499,68 @@
 .rs-site[data-theme] .rs-nav-dropdown>summary::after{content:'';position:absolute;right:1px;top:50%;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-65%) rotate(45deg);transition:transform 140ms ease}
 .rs-site[data-theme] .rs-nav-dropdown[open]>summary::after{transform:translateY(-25%) rotate(225deg)}
 .rs-site[data-theme] .rs-nav-submenu{transform:none}
+
+
+/* Mobile navigation: full-width panel aligned to the Vimbre header. */
+@media (max-width: 767px) {
+  .rs-header { position: sticky; }
+  .rs-header .rs-nav,
+  .rs-header .rs-nav.rs-nav-open {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+    z-index: 31;
+    display: none;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 2px;
+    padding: 12px 16px 18px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 14px 28px rgb(16 42 67 / 12%);
+    max-height: calc(100dvh - 150px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .rs-header .rs-nav.rs-nav-open { display: grid; }
+  .rs-header .rs-nav > a { width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; }
+  .rs-header .rs-nav-dropdown { width: 100%; min-width: 0; }
+  .rs-header .rs-nav-dropdown-heading { display: flex; align-items: center; width: 100%; min-height: 46px; }
+  .rs-header .rs-nav-dropdown-heading > a { flex: 1; min-width: 0; padding: 10px 12px; }
+  .rs-header .rs-nav-dropdown-heading > button { display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--navy); }
+  .rs-header .rs-nav-dropdown-heading > button:hover,
+  .rs-header .rs-nav-dropdown[open] .rs-nav-dropdown-heading > button { background: var(--blue-soft); color: var(--blue-hover); }
+  .rs-header .rs-nav-dropdown-heading > button span { display: block; transition: transform 160ms ease; }
+  .rs-header .rs-nav-dropdown[open] .rs-nav-dropdown-heading > button span { transform: rotate(180deg); }
+  .rs-header .rs-nav-submenu { width: auto; max-width: none; margin: 2px 0 8px 12px; padding: 4px 0 4px 12px; border: 0; border-left: 2px solid var(--blue-soft); border-radius: 0; box-shadow: none; }
+  .rs-header .rs-nav-submenu a { min-height: 44px; padding: 10px 12px; }
+}
+@media (min-width: 768px) {
+  .rs-nav-dropdown-heading { display: flex; align-items: center; gap: 4px; }
+  .rs-nav-dropdown-heading > a { display: flex; align-items: center; min-height: 44px; }
+  .rs-nav-dropdown-heading > button { display: grid; place-items: center; width: 28px; height: 36px; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+  .rs-nav-dropdown-heading > button:hover { color: var(--blue-hover); }
+  .rs-nav-dropdown-heading > button span { display: block; transition: transform 160ms ease; }
+  .rs-nav-dropdown[open] .rs-nav-dropdown-heading > button span { transform: rotate(180deg); }
+}
+.rs-site .vt-home-button,
+.vw-page .vm-home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--blue-hover, #245fc2);
+  border-radius: 9px;
+  background: var(--blue-hover, #245fc2);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.rs-site .vt-home-button:hover,
+.vw-page .vm-home-button:hover { background: #1e4fa4; color: #fff; }
