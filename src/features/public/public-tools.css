@@ -24,12 +24,12 @@
 @media(max-width:640px){.vt-container{width:calc(100% - 40px)}.vt-hero{padding-top:20px}.vt-breadcrumb{margin-bottom:40px}.vt-hero-copy h1{font-size:42px}.vt-hero-copy>p{font-size:14px}.vt-hero-actions{gap:18px;flex-wrap:wrap}.vt-hero-visual{padding-top:0}.vt-window-body{padding:19px 15px 14px}.vt-window-top{padding-inline:13px}.vt-window-label{font-size:7px}.vt-window-heading strong{font-size:16px}.vt-signal-card{padding:12px}.vt-section{padding-block:60px}.vt-list-heading{display:block}.vt-count{display:inline-flex;margin-top:18px}.vt-product-card{grid-template-columns:1fr}.vt-product-art{min-height:220px}.vt-product-copy{padding:25px 21px}.vt-capability-grid{grid-template-columns:1fr}.vt-capability{padding:21px}.vt-control-inner{grid-template-columns:1fr;gap:15px;padding-block:38px}.vt-control-inner h2{font-size:25px}.vt-bottom-cta{align-items:flex-start;flex-direction:column;padding-block:48px 58px}.vt-bottom-cta h2{font-size:27px}.vt-coming-note{display:block}.vt-coming-note p{margin-top:6px}}
 @media(prefers-reduced-motion:reduce){.vt-page *{transition:none!important;scroll-behavior:auto!important}}
 
-.vt-marketplace-visual-card{display:grid;justify-items:center;gap:12px;width:min(100%,330px);padding:32px 24px;border:1px solid #dce6f0;border-radius:18px;background:#fff;box-shadow:0 20px 60px #18334b12;color:#20364b}
-.vt-marketplace-visual-card .vimbre-logo{width:120px;height:auto}
-.vt-marketplace-visual-icon{display:grid;place-items:center;width:66px;height:66px;margin-top:16px;border:1px solid #d4e2ef;border-radius:18px;background:#f1f6fb;color:#2868a8}
-.vt-marketplace-visual-icon svg{width:30px;height:30px}
-.vt-marketplace-visual-card strong{font-size:18px}
-.vt-marketplace-visual-card>span{color:#74879a;font-size:11px}
+
+
+
+
+
+
 .vt-availability{margin-top:16px;padding:12px 14px;border:1px solid #eadfc8;border-radius:8px;background:#fcf9f1;color:#806a3c;font-size:12px}
 .vt-public-tool-list{display:grid;gap:18px}
 .vt-public-tool-list .vt-product-card{grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr)}
