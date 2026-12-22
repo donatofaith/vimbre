@@ -1,12 +1,20 @@
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { BrandLogo } from '../../components/ui/BrandLogo'
 import { WorkspaceIcon } from '../../components/ui/WorkspaceIcon'
-import { getTool, marketplaceTools, publicToolPath } from '../marketplace/registry'
+import { getTool, marketplaceCategories, marketplaceTools, publicToolPath } from '../marketplace/registry'
 import './public-tools.css'
 
 export function PublicMarketplacePage() {
   const { slug } = useParams()
   const tool = slug ? getTool(slug) : undefined
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('All categories')
+  const filteredTools = useMemo(() => marketplaceTools.filter(item => {
+    const query = search.trim().toLowerCase()
+    const matchesQuery = !query || [item.name, item.category, item.summary].some(value => value.toLowerCase().includes(query))
+    return matchesQuery && (category === 'All categories' || item.category === category)
+  }), [search, category])
 
   if (slug && !tool) {
     return <main className="vt-page"><section className="vt-section vt-container"><div className="vt-breadcrumb"><Link to="/">Vimbre</Link><span>/</span><Link to="/marketplace">Marketplace</Link></div><h1>Tool not found</h1><p>This Marketplace listing does not exist.</p><Link className="vt-button" to="/marketplace">Back to Marketplace</Link></section></main>
