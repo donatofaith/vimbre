@@ -828,12 +828,27 @@ export function VerifyEmail() {
     setError('')
     setNotice('')
     try {
-      const { error: failure } = await supabase.auth.verifyOtp({
+      const { data, error: failure } = await supabase.auth.verifyOtp({
         email: email.trim(),
         token,
         type: flow === 'signup' ? 'signup' : 'email',
       })
       if (failure) throw failure
+
+      if (flow === 'oauth') {
+        const user = data.user
+        if (!user?.email_confirmed_at) {
+          throw new Error('Your email was verified, but your account session could not be established. Sign in and try again.')
+        }
+        const metadata = user.user_metadata || {}
+        const { error: setupError } = await supabase.rpc('complete_social_signup', {
+          p_workspace_type: String(metadata.workspace_type || 'individual'),
+          p_full_name: String(metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Vimbre user'),
+          p_company_name: String(metadata.company_name || ''),
+        })
+        if (setupError) throw setupError
+      }
+
       navigate(signupSuccessPath(location.search), { replace: true })
     } catch (reason) {
       setDigits(['', '', '', '', '', ''])
