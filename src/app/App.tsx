@@ -20,6 +20,7 @@ import { BlogRoute } from '../features/public/BlogPage'
 import { HomePage } from '../features/public/HomePage'
 import { HelpPage } from '../features/support/HelpPage'
 import {AnnouncementsPage} from '../features/notifications/AnnouncementsPage'
+import { isWorkspaceAdmin } from '../features/marketplace/access'
 
 const SharedHandoverPage = lazy(() => import('../features/handovers/HandoversPage').then(module => ({default:module.SharedHandoverPage})))
 const WeeklySummaryPage = lazy(() => import('../features/my-day/WeeklySummaryPage').then(module => ({default:module.WeeklySummaryPage})))
@@ -36,7 +37,7 @@ const LegalPage = lazy(() => import('../features/public/LegalPage').then(module 
 const ChatPage = lazy(() => import('../features/chat/ChatPage').then(module => ({ default: module.ChatPage })))
 const MarketplacePage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.MarketplacePage })))
 const SecuritySentinelPage = lazy(() => import('../features/marketplace/MarketplacePage').then(module => ({ default: module.SecuritySentinelPage })))
-const PublicToolsPage = lazy(() => import('../features/public/PublicToolsPage').then(module => ({ default: module.PublicToolsPage })))
+const PublicMarketplacePage = lazy(() => import('../features/public/PublicMarketplacePage').then(module => ({ default: module.PublicMarketplacePage })))
 
 const WorkspacePage = lazy(() =>
   import('../features/workspace/WorkspacePage').then(module => ({
@@ -83,7 +84,7 @@ const JoinPage = lazy(() =>
 function RequireWorkspaceAdmin() {
   const { profile, company, loading } = useAuth()
   if (loading) return <main className="standalone" role="status">Checking workspace access…</main>
-  const isAdmin = Boolean(profile && (profile.role === 'hr_admin' || company?.created_by === profile.id))
+  const isAdmin = isWorkspaceAdmin(profile)
   return isAdmin ? <Outlet /> : <Navigate to="/app" replace />
 }
 
@@ -202,8 +203,10 @@ export function App() {
       <Route path="/role-guide" element={<RoleGuidePage/>}/>
       <Route path="/handover-share" element={<SharedHandoverPage/>}/>
           <Route path="/" element={<HomePage />} />
-          <Route path="/tools" element={<PublicToolsPage />} />
-          <Route path="/tools/security-sentinel" element={<PublicToolsPage sentinel />} />
+          <Route path="/tools" element={<Navigate replace to="/marketplace" />} />
+          <Route path="/tools/security-sentinel" element={<Navigate replace to="/marketplace/security-sentinel" />} />
+          <Route path="/marketplace" element={<PublicMarketplacePage />} />
+          <Route path="/marketplace/:slug" element={<PublicMarketplacePage />} />
           <Route path="/tour" element={<Navigate replace to="/#product-demo"/>}/><Route path="/pricing" element={<Navigate replace to="/#pricing"/>}/>{Object.keys(publicPages).map(path=><Route key={path} path={path} element={<PublicPage/>}/>)}
           <Route path="/cyber-monday" element={<Navigate replace to="/#pricing"/>}/>
           <Route path="/careers" element={<CareersPage/>}/><Route path="/blog" element={<BlogRoute/>}/>
@@ -247,7 +250,8 @@ export function App() {
               <Route path="integrations" element={<IntegrationsPage />} />
               <Route element={<RequireWorkspaceAdmin />}>
                 <Route path="marketplace" element={<MarketplacePage />} />
-                <Route path="tools/security-sentinel" element={<SecuritySentinelPage />} />
+                <Route path="marketplace/:slug" element={<SecuritySentinelPage />} />
+                <Route path="tools/security-sentinel" element={<Navigate replace to="/app/marketplace/security-sentinel" />} />
               </Route>
               <Route path="knowledge-risks" element={<KnowledgeRisksPage />} />
               <Route path="role-record" element={<RoleRecordPage />} />
