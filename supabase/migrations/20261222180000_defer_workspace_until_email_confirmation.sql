@@ -128,7 +128,6 @@ drop trigger if exists on_auth_user_confirmed on auth.users;
 create trigger on_auth_user_created
 after insert on auth.users
 for each row
-when (new.email_confirmed_at is not null)
 execute function private.bootstrap_company_user();
 
 -- Email/password signups are provisioned once, on first confirmation.
@@ -138,5 +137,7 @@ for each row
 when (
   old.email_confirmed_at is null
   and new.email_confirmed_at is not null
+  and new.raw_user_meta_data->>'invitation_id' is null
+  and new.raw_app_meta_data->>'console_invite_hash' is null
 )
 execute function private.bootstrap_company_user();
