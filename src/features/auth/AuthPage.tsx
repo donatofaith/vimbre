@@ -355,12 +355,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
             throw resendError
           }
 
-          const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), location.search)
-          verifyUrl.searchParams.set('email', email)
-          verifyUrl.searchParams.set('flow', 'signup')
-          const plan = new URLSearchParams(location.search).get('plan')
-          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyUrl.searchParams.set('plan', plan)
-          navigate(verifyUrl.pathname + verifyUrl.search, { replace: true })
+          // Show the approved confirmation screen immediately after signup.
+          // Email verification still happens through the confirmation email.
+          const pendingUrl = appendCampaignParams(new URL(signupSuccessPath(location.search), window.location.origin), location.search)
+          pendingUrl.searchParams.set('email', email)
+          pendingUrl.searchParams.set('flow', 'signup')
+          navigate(pendingUrl.pathname + pendingUrl.search, { replace: true })
         } else if (result.data.user?.email_confirmed_at) {
           navigate(signupSuccessPath(location.search), { replace: true })
         } else {
@@ -370,12 +370,12 @@ export function AuthPage({ mode }: { mode: Mode }) {
             if (signOutError) throw signOutError
           }
           setSignupEmail(email)
-          const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), location.search)
-          verifyUrl.searchParams.set('email', email)
-          verifyUrl.searchParams.set('flow', 'signup')
-          const plan = new URLSearchParams(location.search).get('plan')
-          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyUrl.searchParams.set('plan', plan)
-          navigate(verifyUrl.pathname + verifyUrl.search, { replace: true })
+          // Show the approved confirmation screen immediately after signup.
+          // Email verification still happens through the confirmation email.
+          const pendingUrl = appendCampaignParams(new URL(signupSuccessPath(location.search), window.location.origin), location.search)
+          pendingUrl.searchParams.set('email', email)
+          pendingUrl.searchParams.set('flow', 'signup')
+          navigate(pendingUrl.pathname + pendingUrl.search, { replace: true })
         }
       } else if (mode === 'login') {
         const result = await supabase.auth.signInWithPassword({
