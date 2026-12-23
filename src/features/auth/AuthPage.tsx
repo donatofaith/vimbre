@@ -664,12 +664,38 @@ export function AuthCallback() {
   const plan = callbackParams.get('plan')
   const successPath = signupSuccessPath(window.location.search)
   const recovery = flow === 'recovery'
+  const tokenHash = callbackParams.get('token_hash')
+  const tokenHashType = callbackParams.get('type') === 'signup' ? 'signup' : 'email'
+  const verifiedToken = useRef(false)
   const linkError =
     new URLSearchParams(window.location.hash.slice(1)).has('error') ||
     callbackParams.has('error')
 
   useEffect(() => {
     if (linkError) return
+
+    // A token-hash link is independent of the browser that started signup.
+    // Unlike PKCE code exchange, it can be opened on another device.
+    if (tokenHash && !verifiedToken.current) {
+      verifiedToken.current = true
+      void (async () => {
+        const { error } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: tokenHashType,
+        })
+        if (error) {
+          setCallbackError(error.message || 'This confirmation link has expired. Request a new one.')
+          return
+        }
+        const cleanUrl = new URL(window.location.href)
+        cleanUrl.searchParams.delete('token_hash')
+        cleanUrl.searchParams.delete('type')
+        window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash)
+      })()
+      return
+    }
+
+    if (tokenHash && verifiedToken.current && !account.session) return
     if (!account.session) {
       const timer = window.setTimeout(() => setExpired(true), 12000)
       return () => window.clearTimeout(timer)
@@ -789,7 +815,7 @@ export function AuthCallback() {
           : billingReturnPath(window.location.search),
       { replace: true },
     )
-  }, [account.session, account.recovery, navigate, recovery, signup, oauthSignup, isNewSocialSignup, oauthVerify, successPath, linkError, plan, retry])
+  }, [account.session, account.recovery, navigate, recovery, signup, oauthSignup, isNewSocialSignup, oauthVerify, successPath, linkError, plan, retry, tokenHash, tokenHashType])
 
   return (
     <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Vimbre account setup needs attention' : 'Setting up your Vimbre account…'}>
