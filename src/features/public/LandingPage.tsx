@@ -97,7 +97,7 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
           {!authenticated && <div className="vh-note" aria-label="Free plan and trial details"><span>Free for up to 3 users</span><span>No card required</span><span>14-day free trial on paid plans</span></div>}
         </>}>
           <p className="vh-eyebrow">AI WORK MANAGEMENT SOFTWARE</p>
-          <h1 id="hero-title"><span className="vh-hero-sr">Turn chats into tasks, decisions and handovers.</span><span aria-hidden="true">Turn </span><span className="vh-hero-cycle" aria-hidden="true"><span className="vh-hero-accent">{heroWord}</span></span><span aria-hidden="true"> into tasks, decisions and handovers.</span></h1>
+          <h1 id="hero-title"><span className="vh-hero-sr">Your team’s chats, turned into tasks, decision logs and detailed handovers.</span><span aria-hidden="true">Your team’s </span><span className="vh-hero-cycle" aria-hidden="true"><span className="vh-hero-accent">{heroWord}</span></span><span aria-hidden="true">, turned into tasks, decision logs and detailed handovers.</span></h1>
           <p className="vh-hero-copy">Keep decisions, owners and next steps clear, so work continues when someone is away or leaves.</p>
         </HeroGlassLayout>
         <div className="vh-wrap vh-hero-demo-wrap"><HeroDemoVideo /></div>
