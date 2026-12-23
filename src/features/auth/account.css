@@ -898,3 +898,85 @@
 @media(prefers-reduced-motion:reduce){
   .signup-success-otp input{transition:none}
 }
+
+
+/* Center the complete signup verification flow on mobile and desktop. */
+.signup-success-recipient{
+  justify-items:center;
+  text-align:center;
+}
+.signup-success-recipient strong{
+  text-align:center;
+  width:100%;
+}
+.signup-success-link-option{
+  justify-items:center;
+  text-align:center;
+  padding:18px 20px;
+}
+.signup-success-link-option strong,
+.signup-success-link-option span{
+  text-align:center;
+}
+.signup-success-verify-actions{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:13px;
+  text-align:center;
+}
+.signup-success-verify-actions button{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  padding:0 18px;
+  border:1px solid rgba(37,99,217,.2);
+  border-radius:10px;
+  background:rgba(239,246,255,.78);
+  color:#2563d9;
+  text-align:center;
+  box-shadow:0 4px 14px rgba(37,99,217,.06);
+}
+.signup-success-verify-actions button:hover:not(:disabled){
+  background:#eaf2ff;
+  border-color:rgba(37,99,217,.35);
+}
+.signup-success-verify-actions a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:44px;
+  min-width:190px;
+  padding:0 20px;
+  border:1px solid #dce5ef;
+  border-radius:10px;
+  background:rgba(255,255,255,.82);
+  color:#344b63;
+  font-size:13px;
+  font-weight:650;
+  text-align:center;
+  text-decoration:none;
+  box-shadow:0 4px 14px rgba(20,38,61,.045);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.signup-success-verify-actions a:hover{
+  background:#f4f8fc;
+  border-color:#b9cadd;
+  text-decoration:none;
+  transform:translateY(-1px);
+}
+.signup-success-verify-actions button:focus-visible,
+.signup-success-verify-actions a:focus-visible{
+  outline:3px solid rgba(47,128,237,.3);
+  outline-offset:3px;
+}
+@media(max-width:420px){
+  .signup-success-verify-actions{
+    align-items:center;
+    flex-direction:column;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .signup-success-verify-actions a{transition:none}
+}
