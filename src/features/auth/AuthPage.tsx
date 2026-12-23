@@ -1038,8 +1038,27 @@ export function VerifyEmail() {
 export function SignupSuccess() {
   const {session, loading} = useAuth()
   const {search} = useLocation()
+  const params = new URLSearchParams(search)
   const user = session?.user
   const confirmed = Boolean(user?.email_confirmed_at)
+  const [email, setEmail] = useState(params.get('email') || user?.email || '')
+  const [digits, setDigits] = useState(['', '', '', '', '', ''])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const [resendSeconds, setResendSeconds] = useState(0)
+  const inputRefs = useRef<Array<HTMLInputElement | null>>([])
+  const pending = useRef(false)
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return
+    const timer = window.setTimeout(() => setResendSeconds(value => Math.max(0, value - 1)), 1000)
+    return () => window.clearTimeout(timer)
+  }, [resendSeconds])
+
+  useEffect(() => {
+    if (!email && user?.email) setEmail(user.email)
+  }, [email, user?.email])
 
   useEffect(() => {
     if (!user?.email_confirmed_at) return
@@ -1059,6 +1078,76 @@ export function SignupSuccess() {
     return () => window.removeEventListener('vimbre:marketing-consent', track)
   }, [user])
 
+  async function verifyCode(value: string[]) {
+    const token = value.join('')
+    if (!/^\\d{6}$/.test(token) || pending.current) return
+    if (!email.trim()) {
+      setError('Enter the email address where we sent your code.')
+      return
+    }
+    pending.current = true
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const {error: failure} = await supabase.auth.verifyOtp({
+        email: email.trim(),
+        token,
+        type: 'signup',
+      })
+      if (failure) throw failure
+      setNotice('Email confirmed. Preparing your Vimbre workspace…')
+    } catch (reason) {
+      setDigits(['', '', '', '', '', ''])
+      inputRefs.current[0]?.focus()
+      setError(authMessage((reason as {code?: string}).code))
+    } finally {
+      pending.current = false
+      setBusy(false)
+    }
+  }
+
+  function changeCodeDigit(index: number, raw: string) {
+    const cleaned = raw.replace(/\\D/g, '')
+    const next = [...digits]
+    if (cleaned.length > 1) {
+      const pasted = cleaned.slice(0, 6).split('')
+      pasted.forEach((digit, offset) => { if (offset < 6) next[offset] = digit })
+      setDigits(next)
+      inputRefs.current[Math.min(pasted.length, 5)]?.focus()
+      if (next.every(Boolean)) void verifyCode(next)
+      return
+    }
+    next[index] = cleaned.slice(-1)
+    setDigits(next)
+    setError('')
+    if (cleaned && index < 5) inputRefs.current[index + 1]?.focus()
+    if (next.every(Boolean)) void verifyCode(next)
+  }
+
+  async function resendCode() {
+    if (busy || resendSeconds > 0 || !email.trim()) return
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const {error: failure} = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: {emailRedirectTo: billingSignupCallback(window.location.origin, search)},
+      })
+      if (failure && failure.code !== 'user_not_found') throw failure
+      setDigits(['', '', '', '', '', ''])
+      setNotice('A fresh verification code and confirmation link have been requested. Check your inbox and spam folder.')
+      setResendSeconds(60)
+      inputRefs.current[0]?.focus()
+    } catch (reason) {
+      setError(authMessage((reason as {code?: string}).code))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (loading) return <main className="standalone" role="status">Loading your account…</main>
 
   return (
@@ -1066,7 +1155,7 @@ export function SignupSuccess() {
       <section className="signup-success-shell" aria-labelledby="signup-success-title">
         <header className="signup-success-header">
           <BrandLogo />
-          <span className="signup-success-header-label">ACCOUNT SETUP</span>
+          <span className="signup-success-header-label">{confirmed ? 'ACCOUNT READY' : 'EMAIL VERIFICATION'}</span>
         </header>
 
         <div className="signup-success-content">
@@ -1075,43 +1164,103 @@ export function SignupSuccess() {
           </div>
           <p className="signup-success-eyebrow">{confirmed ? 'EMAIL VERIFIED' : 'ONE STEP LEFT'}</p>
           <h1 id="signup-success-title">
-            {confirmed ? "You're all set." : 'Confirm your email to continue.'}
+            {confirmed ? "You're all set." : 'Check your email.'}
           </h1>
           <p className="signup-success-description">
             {confirmed
               ? 'Your email is confirmed and your Vimbre workspace is ready. You can now get started.'
-              : 'Your account setup is not complete yet. Open the confirmation email we sent you, then return here to continue.'}
+              : 'We sent a six-digit code and a confirmation link to your inbox. Choose either option to verify your email and finish setting up Vimbre.'}
           </p>
 
           {confirmed ? (
-            <div className="signup-success-next">
-              <span className="signup-success-next-icon" aria-hidden="true">↗</span>
-              <div>
-                <strong>Your workspace is ready</strong>
-                <span>Continue to your workspace to pick up where you left off.</span>
+            <>
+              <div className="signup-success-next">
+                <span className="signup-success-next-icon" aria-hidden="true">↗</span>
+                <div>
+                  <strong>Your workspace is ready</strong>
+                  <span>Continue to your workspace to pick up where you left off.</span>
+                </div>
               </div>
-            </div>
+              <Link className="signup-success-action" to={billingReturnPath(search, '/app')}>
+                Open my workspace <span aria-hidden="true">→</span>
+              </Link>
+              <p className="signup-success-footnote">You can manage your workspace and team from your Vimbre account.</p>
+            </>
           ) : (
-            <div className="signup-success-next">
-              <span className="signup-success-next-icon" aria-hidden="true">✉</span>
-              <div>
-                <strong>Check your inbox</strong>
-                <span>If you don't see the email, check your spam or junk folder.</span>
-              </div>
-            </div>
-          )}
+            <>
+              {email ? (
+                <div className="signup-success-recipient">
+                  <span>CODE SENT TO</span>
+                  <strong>{email}</strong>
+                </div>
+              ) : (
+                <div className="signup-success-email-field">
+                  <Input
+                    label="Email address"
+                    name="verification-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={event => setEmail(event.target.value)}
+                    required
+                    maxLength={320}
+                  />
+                </div>
+              )}
 
-          <Link
-            className="signup-success-action"
-            to={confirmed ? billingReturnPath(search, '/app') : '/login'}
-          >
-            {confirmed ? 'Open my workspace' : 'Go to sign in'}
-            <span aria-hidden="true">→</span>
-          </Link>
-          {confirmed && (
-            <p className="signup-success-footnote">
-              You can manage your workspace and team from your Vimbre account.
-            </p>
+              <form className="signup-success-verify" onSubmit={event => {event.preventDefault(); void verifyCode(digits)}} aria-busy={busy}>
+                <label className="signup-success-code-label">Enter your 6-digit code</label>
+                <div className="v-otp-inputs signup-success-otp" role="group" aria-label="Six-digit email verification code">
+                  {digits.map((digit, index) => (
+                    <input
+                      key={index}
+                      ref={element => {inputRefs.current[index] = element}}
+                      aria-label={'Code digit ' + (index + 1)}
+                      autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      maxLength={1}
+                      value={digit}
+                      disabled={busy}
+                      onChange={event => changeCodeDigit(index, event.target.value)}
+                      onKeyDown={event => {
+                        if (event.key === 'Backspace' && !digits[index] && index > 0) inputRefs.current[index - 1]?.focus()
+                        if (event.key === 'ArrowLeft' && index > 0) inputRefs.current[index - 1]?.focus()
+                        if (event.key === 'ArrowRight' && index < 5) inputRefs.current[index + 1]?.focus()
+                      }}
+                      onPaste={event => {
+                        const pasted = event.clipboardData.getData('text').replace(/\\D/g, '').slice(0, 6)
+                        if (!pasted) return
+                        event.preventDefault()
+                        const next = [...digits]
+                        pasted.split('').forEach((value, offset) => {if (offset < 6) next[offset] = value})
+                        setDigits(next)
+                        inputRefs.current[Math.min(pasted.length, 5)]?.focus()
+                        if (next.every(Boolean)) void verifyCode(next)
+                      }}
+                    />
+                  ))}
+                </div>
+                {error && <p className="signup-success-error" role="alert">{error}</p>}
+                {notice && <p className="signup-success-notice" role="status">{notice}</p>}
+                <Button type="submit" disabled={busy || digits.some(value => !value) || !email.trim()}>
+                  {busy ? 'Verifying…' : 'Verify email'}
+                </Button>
+              </form>
+
+              <div className="signup-success-divider"><span>OR</span></div>
+              <div className="signup-success-link-option">
+                <strong>Verify with the email link</strong>
+                <span>Prefer not to enter a code? Open the confirmation email and select “Confirm email address”. We’ll verify your account automatically.</span>
+              </div>
+              <div className="signup-success-verify-actions">
+                <button type="button" onClick={() => void resendCode()} disabled={busy || resendSeconds > 0 || !email.trim()}>
+                  {resendSeconds > 0 ? 'Resend available in ' + resendSeconds + 's' : 'Resend code and link'}
+                </button>
+                <Link to="/login">Back to sign in</Link>
+              </div>
+              <p className="signup-success-footnote">Didn’t receive the email? Check your spam folder, or request a new code above.</p>
+            </>
           )}
         </div>
       </section>
