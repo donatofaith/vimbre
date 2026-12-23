@@ -1080,7 +1080,7 @@ export function SignupSuccess() {
 
   async function verifyCode(value: string[]) {
     const token = value.join('')
-    if (!/^\\d{6}$/.test(token) || pending.current) return
+    if (!/^\d{6}$/.test(token) || pending.current) return
     if (!email.trim()) {
       setError('Enter the email address where we sent your code.')
       return
@@ -1108,7 +1108,7 @@ export function SignupSuccess() {
   }
 
   function changeCodeDigit(index: number, raw: string) {
-    const cleaned = raw.replace(/\\D/g, '')
+    const cleaned = raw.replace(/\D/g, '')
     const next = [...digits]
     if (cleaned.length > 1) {
       const pasted = cleaned.slice(0, 6).split('')
@@ -1229,7 +1229,7 @@ export function SignupSuccess() {
                         if (event.key === 'ArrowRight' && index < 5) inputRefs.current[index + 1]?.focus()
                       }}
                       onPaste={event => {
-                        const pasted = event.clipboardData.getData('text').replace(/\\D/g, '').slice(0, 6)
+                        const pasted = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6)
                         if (!pasted) return
                         event.preventDefault()
                         const next = [...digits]
