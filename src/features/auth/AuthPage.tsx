@@ -334,18 +334,48 @@ export function AuthPage({ mode }: { mode: Mode }) {
         if (result.error && !isSignupDuplicate(result.error.code)) throw result.error
         if (!result.error) void trackNewSignup(result.data.user)
 
-        if (result.data.session) {
+        if ((result.data.user?.identities?.length ?? 1) === 0) {
+          // Supabase returns an empty identities array for an address that may
+          // already belong to an account. Ask Auth to resend only if it is still
+          // awaiting confirmation; never show the blank generic result card.
+          const { error: resendError } = await supabase.auth.resend({
+            type: 'signup',
+            email,
+            options: {
+              ...captchaOptions,
+              emailRedirectTo: billingSignupCallback(window.location.origin, location.search),
+            },
+          })
+
+          if (resendError) {
+            if (resendError.code === 'user_not_found') {
+              setError('This email may already have a Vimbre account. Try signing in instead.')
+              return
+            }
+            throw resendError
+          }
+
+          // Show the approved confirmation screen immediately after signup.
+          // Email verification still happens through the confirmation email.
+          const pendingUrl = appendCampaignParams(new URL(signupSuccessPath(location.search), window.location.origin), location.search)
+          pendingUrl.searchParams.set('email', email)
+          pendingUrl.searchParams.set('flow', 'signup')
+          navigate(pendingUrl.pathname + pendingUrl.search, { replace: true })
+        } else if (result.data.user?.email_confirmed_at) {
           navigate(signupSuccessPath(location.search), { replace: true })
-        } else if ((result.data.user?.identities?.length ?? 1) === 0) {
-          setMessage('If this email is new, check your inbox for a verification code and link. If you already have an account, sign in instead.')
         } else {
+          // Do not keep an unconfirmed signup session active on this device.
+          if (result.data.session) {
+            const { error: signOutError } = await supabase.auth.signOut()
+            if (signOutError) throw signOutError
+          }
           setSignupEmail(email)
-          const verifyUrl = appendCampaignParams(new URL('/verify-email', window.location.origin), location.search)
-          verifyUrl.searchParams.set('email', email)
-          verifyUrl.searchParams.set('flow', 'signup')
-          const plan = new URLSearchParams(location.search).get('plan')
-          if (plan && ['free', 'starter', 'growth', 'business'].includes(plan)) verifyUrl.searchParams.set('plan', plan)
-          navigate(verifyUrl.pathname + verifyUrl.search, { replace: true })
+          // Show the approved confirmation screen immediately after signup.
+          // Email verification still happens through the confirmation email.
+          const pendingUrl = appendCampaignParams(new URL(signupSuccessPath(location.search), window.location.origin), location.search)
+          pendingUrl.searchParams.set('email', email)
+          pendingUrl.searchParams.set('flow', 'signup')
+          navigate(pendingUrl.pathname + pendingUrl.search, { replace: true })
         }
       } else if (mode === 'login') {
         const result = await supabase.auth.signInWithPassword({
@@ -634,12 +664,38 @@ export function AuthCallback() {
   const plan = callbackParams.get('plan')
   const successPath = signupSuccessPath(window.location.search)
   const recovery = flow === 'recovery'
+  const tokenHash = callbackParams.get('token_hash')
+  const tokenHashType = callbackParams.get('type') === 'signup' ? 'signup' : 'email'
+  const verifiedToken = useRef(false)
   const linkError =
     new URLSearchParams(window.location.hash.slice(1)).has('error') ||
     callbackParams.has('error')
 
   useEffect(() => {
     if (linkError) return
+
+    // A token-hash link is independent of the browser that started signup.
+    // Unlike PKCE code exchange, it can be opened on another device.
+    if (tokenHash && !verifiedToken.current) {
+      verifiedToken.current = true
+      void (async () => {
+        const { error } = await supabase.auth.verifyOtp({
+          token_hash: tokenHash,
+          type: tokenHashType,
+        })
+        if (error) {
+          setCallbackError(error.message || 'This confirmation link has expired. Request a new one.')
+          return
+        }
+        const cleanUrl = new URL(window.location.href)
+        cleanUrl.searchParams.delete('token_hash')
+        cleanUrl.searchParams.delete('type')
+        window.history.replaceState({}, document.title, cleanUrl.pathname + cleanUrl.search + cleanUrl.hash)
+      })()
+      return
+    }
+
+    if (tokenHash && verifiedToken.current && !account.session) return
     if (!account.session) {
       const timer = window.setTimeout(() => setExpired(true), 12000)
       return () => window.clearTimeout(timer)
@@ -675,12 +731,30 @@ export function AuthCallback() {
           const profileName = String(details.fullName || user.user_metadata?.full_name || user.user_metadata?.name || user.email?.split('@')[0] || 'Vimbre user').trim()
           const workspaceType = ['individual', 'sole_founder', 'company'].includes(String(details.workspaceType)) ? String(details.workspaceType) : 'individual'
           const companyName = String(details.companyName || '').trim()
-          const { error: setupError } = await supabase.rpc('complete_social_signup', {
-            p_workspace_type: workspaceType,
-            p_full_name: profileName,
-            p_company_name: companyName,
-          })
-          if (setupError) throw setupError
+          if (user.email_confirmed_at) {
+            // Provider-verified accounts are provisioned by the auth trigger on insert.
+            const { error: setupError } = await supabase.rpc('complete_social_signup', {
+              p_workspace_type: workspaceType,
+              p_full_name: profileName,
+              p_company_name: companyName,
+            })
+            if (setupError) throw setupError
+          } else {
+            // For an unverified provider account, save the chosen workspace details
+            // before requesting email confirmation. The DB trigger provisions it
+            // only after Supabase sets email_confirmed_at.
+            const workspaceName = workspaceType === 'company'
+              ? companyName
+              : companyName || profileName + '’s workspace'
+            const { error: metadataError } = await supabase.auth.updateUser({
+              data: {
+                full_name: profileName,
+                workspace_type: workspaceType,
+                company_name: workspaceName,
+              },
+            })
+            if (metadataError) throw metadataError
+          }
 
           void trackNewSignup(user)
           const email = user.email
@@ -711,22 +785,53 @@ export function AuthCallback() {
       return
     }
 
+    if (oauthVerify && account.session.user.email_confirmed_at) {
+      if (handling.current) return
+      handling.current = true
+      void (async () => {
+        try {
+          const user = account.session!.user
+          const metadata = user.user_metadata || {}
+          const { error } = await supabase.rpc('complete_social_signup', {
+            p_workspace_type: String(metadata.workspace_type || 'individual'),
+            p_full_name: String(metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Vimbre user'),
+            p_company_name: String(metadata.company_name || ''),
+          })
+          if (error) throw error
+          navigate(successPath, { replace: true })
+        } catch (reason) {
+          setCallbackError((reason as { message?: string }).message || 'We could not finish setting up your workspace.')
+          handling.current = false
+        }
+      })()
+      return
+    }
+
     navigate(
       recovery || account.recovery
         ? '/reset-password'
-        : (signup || oauthVerify) && account.session.user.email_confirmed_at
+        : signup && account.session.user.email_confirmed_at
           ? successPath
           : billingReturnPath(window.location.search),
       { replace: true },
     )
-  }, [account.session, account.recovery, navigate, recovery, signup, oauthSignup, isNewSocialSignup, oauthVerify, successPath, linkError, plan, retry])
+  }, [account.session, account.recovery, navigate, recovery, signup, oauthSignup, isNewSocialSignup, oauthVerify, successPath, linkError, plan, retry, tokenHash, tokenHashType])
 
   return (
     <AccountLayout title={linkError || expired ? 'Link unavailable' : callbackError ? 'Vimbre account setup needs attention' : 'Setting up your Vimbre account…'}>
       {linkError || expired ? (
         <div className="v-auth-notice">
-          <p>This sign-in expired or was already used. Start again from Vimbre.</p>
-          <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
+          <p>{signup || oauthVerify
+            ? 'This confirmation link is no longer available. Return to sign in or request a new confirmation email.'
+            : 'This sign-in expired or was already used. Start again from Vimbre.'}</p>
+          {signup || oauthVerify ? (
+            <>
+              <Link to="/login">Sign in on this device</Link>
+              <Link to={oauthVerify ? "/verify-email?flow=oauth" : "/verify-email?flow=signup"}>Enter a verification code</Link>
+            </>
+          ) : (
+            <Link to={recovery ? '/forgot' : '/login'}>Try again</Link>
+          )}
         </div>
       ) : callbackError ? (
         <div className="v-auth-notice">
@@ -774,12 +879,27 @@ export function VerifyEmail() {
     setError('')
     setNotice('')
     try {
-      const { error: failure } = await supabase.auth.verifyOtp({
+      const { data, error: failure } = await supabase.auth.verifyOtp({
         email: email.trim(),
         token,
         type: flow === 'signup' ? 'signup' : 'email',
       })
       if (failure) throw failure
+
+      if (flow === 'oauth') {
+        const user = data.user
+        if (!user?.email_confirmed_at) {
+          throw new Error('Your email was verified, but your account session could not be established. Sign in and try again.')
+        }
+        const metadata = user.user_metadata || {}
+        const { error: setupError } = await supabase.rpc('complete_social_signup', {
+          p_workspace_type: String(metadata.workspace_type || 'individual'),
+          p_full_name: String(metadata.full_name || metadata.name || user.email?.split('@')[0] || 'Vimbre user'),
+          p_company_name: String(metadata.company_name || ''),
+        })
+        if (setupError) throw setupError
+      }
+
       navigate(signupSuccessPath(location.search), { replace: true })
     } catch (reason) {
       setDigits(['', '', '', '', '', ''])
@@ -940,17 +1060,62 @@ export function SignupSuccess() {
   }, [user])
 
   if (loading) return <main className="standalone" role="status">Loading your account…</main>
+
   return (
     <main className="signup-success">
-      <section className="signup-success-card" aria-labelledby="signup-success-title">
-      <BrandLogo />
-      {confirmed && <span className="signup-success-check" aria-hidden="true">✓</span>}
-      <h1 id="signup-success-title">{confirmed ? 'Thanks for joining Vimbre!' : 'Verify your Vimbre account'}</h1>
-      <p>{confirmed ? 'Your account is ready.' : 'Open your confirmation email or sign in to continue.'}</p>
-      <Link className="button button-primary signup-success-action" to={confirmed ? billingReturnPath(search, '/app') : '/login'}>
-        {confirmed ? 'Go to workspace' : 'Sign in'}
-      </Link>
+      <section className="signup-success-shell" aria-labelledby="signup-success-title">
+        <header className="signup-success-header">
+          <BrandLogo />
+          <span className="signup-success-header-label">ACCOUNT SETUP</span>
+        </header>
+
+        <div className="signup-success-content">
+          <div className={confirmed ? 'signup-success-symbol is-confirmed' : 'signup-success-symbol'} aria-hidden="true">
+            {confirmed ? '✓' : <span className="signup-success-mail">✉</span>}
+          </div>
+          <p className="signup-success-eyebrow">{confirmed ? 'EMAIL VERIFIED' : 'ONE STEP LEFT'}</p>
+          <h1 id="signup-success-title">
+            {confirmed ? "You're all set." : 'Confirm your email to continue.'}
+          </h1>
+          <p className="signup-success-description">
+            {confirmed
+              ? 'Your email is confirmed and your Vimbre workspace is ready. You can now get started.'
+              : 'Your account setup is not complete yet. Open the confirmation email we sent you, then return here to continue.'}
+          </p>
+
+          {confirmed ? (
+            <div className="signup-success-next">
+              <span className="signup-success-next-icon" aria-hidden="true">↗</span>
+              <div>
+                <strong>Your workspace is ready</strong>
+                <span>Continue to your workspace to pick up where you left off.</span>
+              </div>
+            </div>
+          ) : (
+            <div className="signup-success-next">
+              <span className="signup-success-next-icon" aria-hidden="true">✉</span>
+              <div>
+                <strong>Check your inbox</strong>
+                <span>If you don't see the email, check your spam or junk folder.</span>
+              </div>
+            </div>
+          )}
+
+          <Link
+            className="signup-success-action"
+            to={confirmed ? billingReturnPath(search, '/app') : '/login'}
+          >
+            {confirmed ? 'Open my workspace' : 'Go to sign in'}
+            <span aria-hidden="true">→</span>
+          </Link>
+          {confirmed && (
+            <p className="signup-success-footnote">
+              You can manage your workspace and team from your Vimbre account.
+            </p>
+          )}
+        </div>
       </section>
+      <p className="signup-success-footer">Vimbre · Work, brought together.</p>
     </main>
   )
 }
