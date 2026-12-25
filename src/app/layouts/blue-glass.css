@@ -1,409 +1,201 @@
-/* Vimbre Blue Glass — presentation-only workspace layer. Keep this after workspace styles. */
-:root {
-  --deep: #081c33;
-  --brand: #2563d9;
-  --brand-bright: #2f80ed;
-  --brand-light: #8dbbff;
-  --blue: #1d53bd;
-  --ink-soft: #33485f;
-  --border: #2f6fc42e;
-  --backdrop:
+/* Vimbre blue glass for the signed in workspace and account screens.
+   Deep blue sits behind, light blue glass holds the work, brand blue marks actions.
+   Tokens are scoped to the workspace so the public website keeps its own palette.
+   Panels are translucent without backdrop-filter: the backdrop is already smooth,
+   and a filter would trap fixed drawers and dialogs inside the panel. */
+.vw-shell.app-shell,
+.v-auth {
+  --glass-backdrop:
     radial-gradient(ellipse 75% 70% at 5% 0%, #2f80ed, transparent 78%),
     radial-gradient(ellipse 70% 75% at 100% 30%, #2563d9, transparent 78%),
     radial-gradient(ellipse 80% 60% at 45% 108%, #4a8ff0, transparent 78%),
     linear-gradient(150deg, #14427c, #0a2342);
-  --sheet: linear-gradient(160deg, rgb(224 238 255 / 96%), rgb(208 228 255 / 94%) 45%, rgb(226 239 255 / 96%));
-  --panel: linear-gradient(150deg, rgb(255 255 255 / 94%), rgb(240 247 255 / 88%));
-  --panel-edge: rgb(255 255 255 / 92%);
-  --panel-shadow: inset 0 1px rgb(255 255 255 / 95%), 0 10px 28px rgb(16 42 67 / 9%);
-  --sidebar: linear-gradient(165deg, rgb(16 42 67 / 98%), rgb(8 28 51 / 100%));
-  --hero: radial-gradient(circle at 88% 8%, #8dbbff80, transparent 46%), linear-gradient(135deg, #2563d9, #174a9c 62%, #102a43);
-  --radius-sheet: 28px;
-  --radius-sidebar: 24px;
-  --radius-panel: 20px;
-  --radius-control: 12px;
+  --glass-sheet: linear-gradient(160deg, rgb(224 238 255 / 88%), rgb(208 228 255 / 82%) 45%, rgb(226 239 255 / 88%));
+  --glass-panel: linear-gradient(150deg, rgb(255 255 255 / 82%), rgb(240 247 255 / 60%));
+  --glass-panel-edge: rgb(255 255 255 / 85%);
+  --glass-panel-shadow: inset 0 1px rgb(255 255 255 / 90%), 0 10px 28px rgb(16 42 67 / 9%);
+  --glass-inner: rgb(255 255 255 / 55%);
+  --glass-line: rgb(47 111 196 / 18%);
+  --glass-sidebar: linear-gradient(165deg, rgb(16 42 67 / 72%), rgb(8 28 51 / 88%));
+  --glass-selected: linear-gradient(120deg, rgb(141 187 255 / 34%), rgb(141 187 255 / 16%));
+  --glass-hero: radial-gradient(circle at 88% 8%, rgb(141 187 255 / 50%), transparent 46%), linear-gradient(135deg, #2563d9, #174a9c 62%, #102a43);
+  --glass-on-hero: #fff;
+  --glass-on-hero-text: #174a94;
+  --glass-control: rgb(255 255 255 / 72%);
+  --glass-pressed: #102a43;
+  --glass-pressed-text: #fff;
+  --glass-ink-soft: #33485f;
+  --glass-link: #1d53bd;
+  --glass-radius: 20px;
 }
+html[data-workspace-theme="dark"] .vw-shell.app-shell {
+  --glass-backdrop:
+    radial-gradient(ellipse 75% 70% at 5% 0%, #17498f, transparent 78%),
+    radial-gradient(ellipse 70% 75% at 100% 30%, #143a80, transparent 78%),
+    linear-gradient(150deg, #0b2342, #050f1d);
+  --glass-sheet: linear-gradient(160deg, rgb(13 31 53 / 88%), rgb(11 27 47 / 84%) 45%, rgb(14 34 58 / 88%));
+  --glass-panel: linear-gradient(150deg, rgb(35 66 104 / 62%), rgb(23 46 76 / 62%));
+  --glass-panel-edge: rgb(141 187 255 / 20%);
+  --glass-panel-shadow: inset 0 1px rgb(200 222 255 / 10%), 0 10px 28px rgb(0 0 0 / 22%);
+  --glass-inner: rgb(141 187 255 / 8%);
+  --glass-line: rgb(141 187 255 / 18%);
+  --glass-control: rgb(35 66 104 / 78%);
+  --glass-pressed: #bcd6fb;
+  --glass-pressed-text: #102a43;
+  --glass-ink-soft: #b5c8df;
+  --glass-link: #a1c8ff;
+}
+html:not([data-workspace-theme="dark"]) .vw-shell.app-shell { --muted: #384d64; --vw-product-muted: #384d64; --blue: #1d53bd; }
 
-/* Workspace backdrop and floating desktop composition. */
+/* Shell */
 .vw-shell.app-shell {
-  position: relative;
   isolation: isolate;
-  min-height: 100dvh;
-  padding: 12px;
-  gap: 12px;
-  grid-template-columns: 232px minmax(0, 1fr);
-  background: var(--backdrop);
-  color: var(--navy);
-}
-.vw-shell.app-shell .vw-sidebar {
-  position: sticky;
-  top: 12px;
-  height: calc(100dvh - 24px);
-  margin: 0;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: var(--radius-sidebar);
-  padding: 24px 12px 14px;
-  background: var(--sidebar);
-  box-shadow: 0 18px 44px rgb(4 18 36 / 28%), inset 0 1px rgb(255 255 255 / 12%);
-}
-.vw-shell.app-shell .vw-workspace {
-  min-width: 0;
-  min-height: calc(100dvh - 24px);
-  margin: 0;
-  overflow: clip;
-  border: 1px solid rgb(255 255 255 / 72%);
-  border-radius: var(--radius-sheet);
-  background: var(--sheet);
-  box-shadow: 0 20px 58px rgb(4 18 36 / 22%), inset 0 1px rgb(255 255 255 / 92%);
-}
-.vw-shell.app-shell .vw-topbar {
-  min-height: 68px;
-  margin: 0;
-  padding: 0 28px;
-  border: 0;
-  border-bottom: 1px solid rgb(47 111 196 / 14%);
   background: transparent;
-  color: var(--ink-soft);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
-.vw-shell.app-shell .vw-breadcrumb strong { color: var(--navy); }
-.vw-shell.app-shell .vw-content {
-  width: 100%;
-  max-width: 1500px;
-  padding: clamp(24px, 3vw, 42px);
-  color: var(--navy);
+.vw-shell.app-shell::before,
+.v-auth::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-backdrop);
 }
-.vw-shell.app-shell .vw-content :is(h1,h2,h3,h4,h5,h6) { color: var(--navy); }
-.vw-shell.app-shell .vw-content :is(.page-heading p,.muted,.field-hint,.vw-muted) { color: var(--ink-soft); }
+.vw-shell.app-shell .vw-workspace { background: var(--glass-sheet); min-width: 0; }
+.vw-shell.app-shell > .vw-sidebar { background: var(--glass-sidebar); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-workspace > .vw-topbar { margin: 0; border-bottom: 1px solid var(--glass-line); border-radius: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vw-shell.app-shell .vw-topbar :is(.vw-breadcrumb-company, .vw-collapse-sidebar, .chat-launcher, .chat-bell) { color: var(--glass-ink-soft); }
+.vw-shell.app-shell .vw-content { max-width: 1280px; }
 
-/* Deep navy navigation; selection is intentionally solid, not translucent. */
-.vw-shell.app-shell .vw-brand { color: #fff; }
-.vw-shell.app-shell .vw-sidebar .vw-company { color: #d3e5fb; }
-.vw-shell.app-shell .vw-nav-heading { color: #9db9d8; }
-.vw-shell.app-shell .vw-navigation a,
-.vw-shell.app-shell .vw-utilities a,
-.vw-shell.app-shell .vw-utilities button {
-  min-height: 44px;
-  border-radius: 12px;
-  color: #e5f0ff;
-}
-.vw-shell.app-shell .vw-navigation a.active,
-.vw-shell.app-shell .vw-utilities a.active {
-  background: #102a43;
+/* Navigation */
+.vw-shell.app-shell .vw-nav-heading { color: #a9c0d8; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) :is(a, button) { border-radius: 12px; color: #dbe7f4; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) :is(a, button) > svg { color: #b5cbe2; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) :is(a, button):hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) a.active {
+  background: var(--glass-selected);
   color: #fff;
-  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 4px 12px rgb(0 0 0 / 16%);
+  box-shadow: inset 0 0 0 1px rgb(200 222 255 / 34%), inset 0 1px rgb(255 255 255 / 30%);
 }
-.vw-shell.app-shell .vw-navigation a:hover:not(.active),
-.vw-shell.app-shell .vw-utilities a:hover,
-.vw-shell.app-shell .vw-utilities button:hover { background: rgb(255 255 255 / 10%); }
-.vw-shell.app-shell .vw-sidebar-account > summary {
-  border-color: rgb(255 255 255 / 18%);
-  border-radius: 14px;
-  background: rgb(255 255 255 / 8%);
-}
+.vw-shell.app-shell .vw-sidebar-account > summary { border-radius: 14px; }
+.vw-shell.app-shell .vw-sidebar :focus-visible { outline-color: #8dbbff; }
 
-/* One consistent light glass material for cards, lists, and dialogs. */
-.vw-shell.app-shell .vw-content :is(
-  .card,.settings-card,.vc-card,.rf-profile,.vr-module,.ho-row,.ho-empty,
-  .support-workspace,.wc-sync-panel,.md-panel,.md-card,.team-card
+/* Panels: every page container uses the same glass */
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(
+  .card, .vc-card, .vc-steps, .md-work-section, .md-week > section, .md-board > section, .md-team-day,
+  .wr-controls, .wr-table-wrap, .dl-filters, .dl-table, .wc-month, .wc-agenda, .wc-sync-panel,
+  .chat-workspace, .ho-journey, .ho-row-wrap, .ho-empty, .ho-draft-section, .rc-profile, .rc-section,
+  .cd-row, .cd-counts, .cd-availability, .cd-request, .cd-brief-section, .cd-no-match,
+  .kr-summary > div, .kr-risk, .kr-clear, .announcement-grid, .settings-navigation,
+  .team-activity-metrics > div, .team-work-list
 ) {
-  min-width: 0;
-  border: 1px solid var(--panel-edge);
-  border-radius: var(--radius-panel);
-  background: var(--panel);
-  box-shadow: var(--panel-shadow);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  border: 1px solid var(--glass-panel-edge);
+  border-radius: var(--glass-radius);
+  background: var(--glass-panel);
+  box-shadow: var(--glass-panel-shadow);
 }
-.vw-shell.app-shell .vw-content > .card,
-.vw-shell.app-shell .vw-content > section.card { padding: clamp(18px, 2vw, 26px); }
-.vw-shell.app-shell .vw-content .page-heading { margin-bottom: 28px; }
-.vw-shell.app-shell .vw-content > .page-heading h1,
-.vw-shell.app-shell .vw-content .page-heading h1,
-.vw-shell.app-shell .vw-content .md-page-heading h1 {
-  color: var(--navy);
-  font-size: clamp(26px, 3vw, 34px);
-  line-height: 1.2;
-  text-wrap: balance;
-  animation: none;
-}
-.vw-shell.app-shell .vw-content .md-page-heading h1 { color: var(--navy); }
-.vw-shell.app-shell .vw-content :is(.card h2,.settings-card h2) { color: var(--navy); }
-.vw-shell.app-shell .vw-content .notice {
-  color: var(--navy);
-  border-color: rgb(37 99 217 / 18%);
-  border-radius: 14px;
-  background: rgb(219 234 254 / 82%);
-}
-.vw-shell.app-shell .vw-content .badge {
-  color: #174a9c;
-  border: 1px solid rgb(37 99 217 / 15%);
-  border-radius: 999px;
-  background: rgb(219 234 254 / 86%);
-}
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.wr-controls, .dl-filters, .vc-steps) { border-radius: 16px; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .wr-controls[role="tablist"] { border-radius: 12px; }
 
-/* Brand blue actions, navy selected controls, readable inputs. */
-.vw-shell.app-shell .button {
-  min-height: 44px;
-  border-radius: var(--radius-control);
-  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+/* Rows and areas that sit inside a panel stay lighter than the panel */
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(
+  .md-slim-row, .ho-row-wrap .ho-row, .chat-list, .chat-welcome, .support-home, .support-workspace,
+  .support-sidebar, .support-chat, .support-chat-thread, .wc-weekdays, .ho-detail .ho-actions
+) { background: transparent; box-shadow: none; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-row-wrap .ho-row { border: 0; border-radius: 0; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .md-slim-row:hover { background: var(--glass-inner); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.rc-profile > div, .support-home-intro, .support-home-links > *, .vc-connector-panel, .support-email-options) {
+  background: var(--glass-inner);
+  border-color: var(--glass-line);
 }
-.vw-shell.app-shell .button-primary {
-  border-color: rgb(16 42 67 / 12%);
-  background: linear-gradient(135deg, var(--brand-bright), var(--brand));
-  color: #fff;
-  box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 6px 16px rgb(37 99 217 / 20%);
-}
-.vw-shell.app-shell .button-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #2563d9, #174a9c);
-}
-.vw-shell.app-shell .button-secondary {
-  border: 1px solid rgb(47 111 196 / 24%);
-  background: rgb(255 255 255 / 82%);
-  color: var(--navy);
-  box-shadow: inset 0 1px rgb(255 255 255 / 92%), 0 3px 9px rgb(16 42 67 / 5%);
-}
-.vw-shell.app-shell .record-tabs .button[aria-pressed="true"],
-.vw-shell.app-shell .settings-navigation button[aria-pressed="true"],
-.vw-shell.app-shell [role="tab"][aria-selected="true"] {
-  border-color: var(--navy);
-  background: var(--navy);
-  color: #fff;
-}
-.vw-shell.app-shell :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) {
-  min-height: 44px;
-  border: 1px solid rgb(47 111 196 / 28%);
-  border-radius: var(--radius-control);
-  background: rgb(255 255 255 / 90%);
-  color: var(--navy);
-}
-.vw-shell.app-shell :is(input,textarea)::placeholder { color: #526b86; opacity: 1; }
-.vw-shell.app-shell :is(input,select,textarea):focus-visible,
-.vw-shell.app-shell :is(button,a,summary):focus-visible {
-  outline: 3px solid var(--brand-light);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px rgb(47 128 237 / 12%);
-}
-.vw-shell.app-shell .table-scroll { border-radius: 16px; }
-.vw-shell.app-shell .table-scroll th {
-  color: #294661;
-  background: rgb(222 237 255 / 82%);
-}
-.vw-shell.app-shell .table-scroll td { color: var(--navy); border-color: rgb(47 111 196 / 16%); }
-.vw-shell.app-shell .table-scroll tbody tr:hover { background: rgb(255 255 255 / 42%); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.support-home-intro, .support-home-links > *) { border: 1px solid var(--glass-panel-edge); border-radius: 16px; }
 
-/* Auth screens keep their existing flow and copy, with one centred glass card. */
-.v-auth {
-  min-height: 100dvh;
-  padding: clamp(18px, 4vw, 40px);
-  background: var(--backdrop);
+/* Banners */
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page > .md-page-heading, .rc-heading-compact) {
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: var(--glass-radius);
+  background: var(--glass-hero);
+  color: #fff;
+  box-shadow: inset 0 1px rgb(255 255 255 / 35%), 0 16px 36px rgb(16 42 67 / 18%);
 }
-.v-auth .v-auth-panel.auth-card {
-  border: 1px solid var(--panel-edge);
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page > .md-page-heading, .rc-heading-compact) :is(h1, p, .rc-ready, .rc-ready *, h1 button) { color: #fff; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .md-page > .md-page-heading .button-primary,
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .rc-heading-compact .button-primary { background: var(--glass-on-hero); color: var(--glass-on-hero-text); border-color: transparent; box-shadow: none; }
+
+/* Small labels and links sit straight on the glass */
+.vw-shell.app-shell .vw-content :is(.md-group-title span, .md-slim-row > time, .md-toolbar-approved .md-menu-label, .md-filter-disclosure > summary, .support-email-options > summary) { color: var(--muted); }
+.vw-shell.app-shell .vw-content :is(.ho-back, .ho-detail > a, .page-heading .eyebrow, .rc-page a:not(.button)) { color: var(--glass-link); }
+
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.vw-page-heading p, .cd-muted, .cd-page p, .vc-page > header p) { color: var(--muted); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.ho-route-bar a, .rc-page a:not(.button)) { color: var(--glass-link); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .rc-heading-compact .rc-visibility-icon { background: transparent; color: #fff; }
+
+/* Controls */
+.vw-shell.app-shell .vw-content .button { border-radius: 12px; }
+.vw-shell.app-shell .vw-content .button-primary:not(:disabled) { background: linear-gradient(180deg, #2f6fe4, #2059cb); border-color: #1d53bd; color: #fff; }
+.vw-shell.app-shell .vw-content .button-primary:hover:not(:disabled) { background: #184fb3; }
+.vw-shell.app-shell .vw-content .button-secondary { background: var(--glass-control); border-color: var(--glass-line); }
+.vw-shell.app-shell .vw-content :is(.settings-navigation button[aria-pressed="true"], .record-tabs .button[aria-pressed="true"]) { background: var(--glass-pressed); color: var(--glass-pressed-text); border-color: var(--glass-pressed); }
+.vw-shell.app-shell .vw-content .settings-navigation button { border-radius: 12px; }
+.vw-shell.app-shell .vw-content :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-radius: 12px; }
+.vw-shell.app-shell .vw-content .table-scroll th { background: transparent; }
+
+.vw-shell.app-shell .vw-content :is(.wr-new-record-label, .vc-steps [aria-current] > span) { background: #2059cb; border-color: #2059cb; color: #fff; }
+
+/* Account screens */
+.v-auth { isolation: isolate; background: transparent; }
+.v-auth .v-auth-header .vimbre-logo-full { filter: brightness(0) invert(1); }
+.v-auth .v-auth-story::before { opacity: .1; }
+.v-auth .v-auth-story h2 { color: #fff; }
+.v-auth .v-auth-story h2 span { color: #bcd6fb; }
+.v-auth .v-auth-story :is(.v-auth-eyebrow, .v-auth-caption),
+.v-auth .v-auth-story > p,
+.v-auth .v-auth-footer,
+.v-auth .v-auth-footer :is(a, button) { color: #dbe8fb; }
+.v-auth .v-auth-panel { --muted: #3f546b; --blue: #1d53bd; }
+main.v-auth .v-auth-panel.auth-card {
+  border: 1px solid rgb(255 255 255 / 85%);
   border-radius: 24px;
-  background: var(--panel);
-  color: var(--navy);
-  box-shadow: 0 24px 70px rgb(4 18 36 / 24%), inset 0 1px rgb(255 255 255 / 95%);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  background: linear-gradient(150deg, rgb(248 251 255 / 96%), rgb(218 233 255 / 90%));
+  box-shadow: inset 0 1px #fff, 0 30px 80px rgb(4 16 32 / 40%);
 }
-.v-auth .v-auth-panel :is(h1,h2,p,label) { color: var(--navy); }
-.v-auth .v-auth-panel .muted { color: var(--ink-soft); }
-.v-auth .v-auth-panel :is(input,select,textarea) { background: rgb(255 255 255 / 94%); color: var(--navy); }
 
-/* Mobile: full-bleed sheet; an expanded menu is always opaque navy. */
-@media (max-width: 1024px) {
-  .vw-shell.app-shell { display: block; padding: 0; background: var(--backdrop); }
-  .vw-shell.app-shell > .vw-sidebar[data-open="false"] {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: 60px;
-    min-height: 60px;
-    margin: 0;
-    padding: 8px 16px;
-    border: 0;
-    border-radius: 0;
-    background: var(--sidebar);
-    box-shadow: none;
-  }
-  .vw-shell.app-shell > .vw-sidebar[data-open="true"] {
-    background: linear-gradient(165deg, #102a43, #081c33) !important;
-    border: 0;
-    border-radius: 0;
-    box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .vw-shell.app-shell .vw-workspace {
-    min-height: calc(100dvh - 60px);
-    margin: 0;
-    border-radius: 0;
-    border-inline: 0;
-    border-bottom: 0;
-  }
-  .vw-shell.app-shell .vw-topbar { background: transparent; }
-  .vw-shell.app-shell .vw-content { padding: 22px 16px 36px; }
-  .vw-shell.app-shell .vw-content > .card,
-  .vw-shell.app-shell .vw-content > section.card { padding: 18px 16px; }
-}
-@media (max-width: 400px) {
-  .vw-shell.app-shell .vw-content { padding-inline: 12px; }
-  .vw-shell.app-shell .vw-content > .card,
-  .vw-shell.app-shell .vw-content > section.card { padding: 16px 13px; }
-}
 @media (min-width: 1025px) {
-  .vw-shell.app-shell[data-sidebar-collapsed="true"] { grid-template-columns: 72px minmax(0,1fr); }
+  .vw-shell.app-shell { grid-template-columns: 236px minmax(0, 1fr); }
+  .vw-shell.app-shell > .vw-sidebar {
+    top: 12px;
+    height: calc(100dvh - 24px);
+    margin: 12px 0 12px 12px;
+    border: 1px solid rgb(200 222 255 / 22%);
+    border-radius: 24px;
+    box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 20px 50px rgb(4 16 32 / 30%);
+  }
+  /* Pages scroll inside the menu so the account button stays in view */
+  .vw-shell.app-shell > .vw-sidebar { display: flex; flex-direction: column; overflow: hidden; }
+  .vw-shell.app-shell > .vw-sidebar .vw-navigation { flex: 1; min-height: 0; margin-bottom: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #4f6375 transparent; }
+  .vw-shell.app-shell > .vw-sidebar .vw-sidebar-account { flex: none; margin: 10px 0 0; }
+  .vw-shell.app-shell[data-sidebar-collapsed="true"] > .vw-sidebar { display: none; }
+  .vw-shell.app-shell .vw-workspace {
+    min-height: calc(100dvh - 24px);
+    margin: 12px;
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 28px;
+    box-shadow: inset 0 1px rgb(255 255 255 / 55%), 0 24px 60px rgb(4 16 32 / 28%);
+  }
+  html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-workspace { border-color: rgb(141 187 255 / 22%); box-shadow: inset 0 1px rgb(200 222 255 / 14%), 0 24px 60px rgb(0 0 0 / 35%); }
+}
+/* The phone menu is always solid */
+@media (max-width: 1024px) {
+  .vw-shell.app-shell > .vw-sidebar[data-open="true"] { background: linear-gradient(165deg, #174a8f, #102a43 45%, #081c33); }
+}
+@media (max-width: 640px) {
+  .vw-shell.app-shell { --glass-radius: 16px; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .vw-shell.app-shell .vw-workspace,
-  .vw-shell.app-shell .vw-content :is(.card,.settings-card,.vc-card,.rf-profile,.vr-module,.ho-row,.ho-empty,.support-workspace,.wc-sync-panel,.md-panel,.md-card,.team-card),
-  .v-auth .v-auth-panel.auth-card {
-    background: #e0eeff;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vw-shell.app-shell *, .vw-shell.app-shell *::before, .vw-shell.app-shell *::after,
-  .v-auth *,.v-auth *::before,.v-auth *::after { animation: none !important; transition: none !important; }
+  html:not([data-workspace-theme="dark"]) .vw-shell.app-shell { --glass-sheet: #dfebfd; --glass-panel: #fff; --glass-inner: #f4f8fe; --glass-control: #fff; }
+  html[data-workspace-theme="dark"] .vw-shell.app-shell { --glass-sheet: #0d1f35; --glass-panel: #17304f; --glass-inner: #1c385b; --glass-control: #234268; }
+  .vw-shell.app-shell > .vw-sidebar { background: #102a43; }
 }
 @media print {
-  .vw-shell.app-shell,.vw-shell.app-shell .vw-workspace,.vw-shell.app-shell .vw-sidebar,
-  .v-auth { background: #fff !important; color: #000 !important; box-shadow: none !important; }
-  .vw-shell.app-shell .vw-content :is(.card,.settings-card,.vc-card,.rf-profile,.vr-module,.ho-row,.ho-empty,.support-workspace,.wc-sync-panel,.md-panel,.md-card,.team-card) {
-    background: #fff !important; box-shadow: none !important; border: 1px solid #ddd !important;
-  }
+  .vw-shell.app-shell { --glass-sheet: none; --glass-panel: #fff; --glass-panel-shadow: none; }
+  .vw-shell.app-shell::before, .v-auth::before { display: none; }
 }
-
-/* The workspace theme switch remains functional; dark mode keeps the same blue-glass identity. */
-html[data-workspace-theme="dark"] {
-  --sheet: linear-gradient(160deg, rgb(20 42 66 / 98%), rgb(14 34 56 / 98%) 45%, rgb(20 42 66 / 98%));
-  --panel: linear-gradient(150deg, rgb(25 48 73 / 98%), rgb(20 40 62 / 96%));
-  --panel-edge: rgb(130 170 220 / 20%);
-  --panel-shadow: inset 0 1px rgb(255 255 255 / 7%), 0 10px 28px rgb(0 0 0 / 18%);
-}
-html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content :is(h1,h2,h3,h4,h5,h6),
-html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-breadcrumb strong { color: #edf5ff; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content { color: #e0eaf7; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content :is(.page-heading p,.muted,.field-hint) { color: #b5c8df; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) {
-  color: #edf5ff; background: rgb(10 27 46 / 88%); border-color: #49698d;
-}
-html[data-workspace-theme="dark"] .vw-shell.app-shell .button-secondary {
-  color: #edf5ff; background: rgb(31 57 83 / 90%); border-color: #49698d;
-}
-html[data-workspace-theme="dark"] .vw-shell.app-shell .table-scroll th { color: #eaf3ff; background: #183956; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .table-scroll td { color: #e0eaf7; }
-
-/* Team directory: real counts from the loaded result, with a remembered presentation choice. */
-.vw-shell.app-shell .team-overview {
-  display: grid;
-  grid-template-columns: minmax(220px,1.35fr) minmax(220px,1.5fr) repeat(2,minmax(120px,.7fr));
-  gap: 14px;
-  margin-bottom: 18px;
-}
-.vw-shell.app-shell .team-overview > article {
-  min-width: 0;
-  min-height: 124px;
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  border: 1px solid var(--panel-edge);
-  border-radius: var(--radius-panel);
-  background: var(--panel);
-  box-shadow: var(--panel-shadow);
-}
-.vw-shell.app-shell .team-overview > article > span {
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 650;
-}
-.vw-shell.app-shell .team-overview-hero {
-  color: #fff;
-  background: var(--hero) !important;
-  border-color: rgb(255 255 255 / 30%) !important;
-  box-shadow: 0 12px 28px rgb(16 42 67 / 18%), inset 0 1px rgb(255 255 255 / 22%) !important;
-}
-.vw-shell.app-shell .team-overview-hero > span { color: #e7f1ff !important; }
-.vw-shell.app-shell .team-overview-hero > strong {
-  color: #fff;
-  font: 700 clamp(30px,3vw,42px)/1 var(--heading-font);
-}
-.vw-shell.app-shell .team-overview-avatars { display: flex; padding-left: 2px; }
-.vw-shell.app-shell .team-overview-avatars > span {
-  width: 29px; height: 29px; margin-left: -3px;
-  display: grid; place-items: center; border-radius: 50%;
-  border: 2px solid #2456a3; background: #dcecff; color: #173e70;
-  font-size: 9px; font-weight: 750;
-}
-.vw-shell.app-shell .team-overview-groups { gap: 12px; }
-.vw-shell.app-shell .team-bubble-list { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
-.vw-shell.app-shell .team-bubble-item { display: grid; justify-items: center; gap: 5px; min-width: 0; }
-.vw-shell.app-shell .team-bubble-item > span {
-  display: grid; place-items: center; flex: none; border-radius: 50%;
-  background: linear-gradient(145deg,#2f80ed,#174a9c); color: #fff;
-  border: 2px solid rgb(255 255 255 / 78%);
-  box-shadow: 0 4px 12px rgb(37 99 217 / 20%);
-  font-size: 11px; font-weight: 700;
-}
-.vw-shell.app-shell .team-bubble-item > small {
-  max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  color: var(--ink-soft); font-size: 10px;
-}
-.vw-shell.app-shell .team-overview-stat > strong {
-  color: var(--navy); font: 700 clamp(24px,2.5vw,34px)/1.1 var(--heading-font);
-}
-.vw-shell.app-shell .team-list-heading {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
-}
-.vw-shell.app-shell .team-list-heading h2 { margin: 0; }
-.vw-shell.app-shell .team-view-switch { display: flex; gap: 6px; }
-.vw-shell.app-shell .team-view-switch .button { min-height: 40px; padding: 8px 14px; }
-.vw-shell.app-shell .team-member-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
-.vw-shell.app-shell .team-member-initials {
-  width: 36px; height: 36px; flex: none; display: grid; place-items: center;
-  border-radius: 50%; border: 1px solid rgb(37 99 217 / 20%);
-  background: linear-gradient(145deg,#edf5ff,#cfe2ff); color: #174a9c;
-  font-size: 11px; font-weight: 750;
-}
-.vw-shell.app-shell .team-status-pill {
-  display: inline-flex; align-items: center; width: fit-content;
-  padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 650;
-}
-.vw-shell.app-shell .team-status-pill.is-active { color: #17633e; background: #e6f6ed; }
-.vw-shell.app-shell .team-status-pill.is-inactive { color: #80500b; background: #fff3d8; }
-.vw-shell.app-shell .team-member-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 12px; }
-.vw-shell.app-shell .team-member-card {
-  min-width: 0; display: grid; align-content: start; gap: 16px; padding: 16px;
-  border: 1px solid var(--panel-edge); border-radius: 16px;
-  background: var(--panel); box-shadow: var(--panel-shadow);
-}
-.vw-shell.app-shell .team-member-card-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
-.vw-shell.app-shell .team-member-card-identity > div { display: grid; gap: 4px; min-width: 0; }
-.vw-shell.app-shell .team-member-card-identity strong,
-.vw-shell.app-shell .team-member-card-identity small { overflow-wrap: anywhere; }
-.vw-shell.app-shell .team-member-card-identity small { color: var(--ink-soft); font-size: 12px; }
-.vw-shell.app-shell .team-member-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-.vw-shell.app-shell .team-member-card-meta > span:not(.team-status-pill) {
-  color: var(--ink-soft); background: rgb(219 234 254 / 76%);
-  border-radius: 999px; padding: 5px 9px; font-size: 11px;
-}
-@media (max-width: 1100px) {
-  .vw-shell.app-shell .team-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
-@media (max-width: 540px) {
-  .vw-shell.app-shell .team-overview { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-  .vw-shell.app-shell .team-overview > article { min-height: 112px; padding: 13px; border-radius: 16px; }
-  .vw-shell.app-shell .team-overview-groups { grid-column: 1/-1; min-height: 126px !important; }
-  .vw-shell.app-shell .team-overview-hero > strong { font-size: 30px; }
-  .vw-shell.app-shell .team-member-cards { grid-template-columns: minmax(0,1fr); }
-  .vw-shell.app-shell .team-list-heading { align-items: flex-start; }
-}
-html[data-workspace-theme="dark"] .vw-shell.app-shell .team-overview-stat > strong { color: #edf5ff; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .team-overview > article > span,
-html[data-workspace-theme="dark"] .vw-shell.app-shell .team-bubble-item > small { color: #b5c8df; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .team-member-card-meta > span:not(.team-status-pill) { color: #dceaff; background: #244364; }
-html[data-workspace-theme="dark"] .vw-shell.app-shell .team-member-initials { color: #eaf3ff; background: #244a73; border-color: #49698d; }
