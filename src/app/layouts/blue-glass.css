@@ -294,3 +294,116 @@ html[data-workspace-theme="dark"] .vw-shell.app-shell .button-secondary {
 }
 html[data-workspace-theme="dark"] .vw-shell.app-shell .table-scroll th { color: #eaf3ff; background: #183956; }
 html[data-workspace-theme="dark"] .vw-shell.app-shell .table-scroll td { color: #e0eaf7; }
+
+/* Team directory: real counts from the loaded result, with a remembered presentation choice. */
+.vw-shell.app-shell .team-overview {
+  display: grid;
+  grid-template-columns: minmax(220px,1.35fr) minmax(220px,1.5fr) repeat(2,minmax(120px,.7fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.vw-shell.app-shell .team-overview > article {
+  min-width: 0;
+  min-height: 124px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
+}
+.vw-shell.app-shell .team-overview > article > span {
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 650;
+}
+.vw-shell.app-shell .team-overview-hero {
+  color: #fff;
+  background: var(--hero) !important;
+  border-color: rgb(255 255 255 / 30%) !important;
+  box-shadow: 0 12px 28px rgb(16 42 67 / 18%), inset 0 1px rgb(255 255 255 / 22%) !important;
+}
+.vw-shell.app-shell .team-overview-hero > span { color: #e7f1ff !important; }
+.vw-shell.app-shell .team-overview-hero > strong {
+  color: #fff;
+  font: 700 clamp(30px,3vw,42px)/1 var(--heading-font);
+}
+.vw-shell.app-shell .team-overview-avatars { display: flex; padding-left: 2px; }
+.vw-shell.app-shell .team-overview-avatars > span {
+  width: 29px; height: 29px; margin-left: -3px;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid #2456a3; background: #dcecff; color: #173e70;
+  font-size: 9px; font-weight: 750;
+}
+.vw-shell.app-shell .team-overview-groups { gap: 12px; }
+.vw-shell.app-shell .team-bubble-list { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.vw-shell.app-shell .team-bubble-item { display: grid; justify-items: center; gap: 5px; min-width: 0; }
+.vw-shell.app-shell .team-bubble-item > span {
+  display: grid; place-items: center; flex: none; border-radius: 50%;
+  background: linear-gradient(145deg,#2f80ed,#174a9c); color: #fff;
+  border: 2px solid rgb(255 255 255 / 78%);
+  box-shadow: 0 4px 12px rgb(37 99 217 / 20%);
+  font-size: 11px; font-weight: 700;
+}
+.vw-shell.app-shell .team-bubble-item > small {
+  max-width: 92px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--ink-soft); font-size: 10px;
+}
+.vw-shell.app-shell .team-overview-stat > strong {
+  color: var(--navy); font: 700 clamp(24px,2.5vw,34px)/1.1 var(--heading-font);
+}
+.vw-shell.app-shell .team-list-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+}
+.vw-shell.app-shell .team-list-heading h2 { margin: 0; }
+.vw-shell.app-shell .team-view-switch { display: flex; gap: 6px; }
+.vw-shell.app-shell .team-view-switch .button { min-height: 40px; padding: 8px 14px; }
+.vw-shell.app-shell .team-member-cell { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.vw-shell.app-shell .team-member-initials {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgb(37 99 217 / 20%);
+  background: linear-gradient(145deg,#edf5ff,#cfe2ff); color: #174a9c;
+  font-size: 11px; font-weight: 750;
+}
+.vw-shell.app-shell .team-status-pill {
+  display: inline-flex; align-items: center; width: fit-content;
+  padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 650;
+}
+.vw-shell.app-shell .team-status-pill.is-active { color: #17633e; background: #e6f6ed; }
+.vw-shell.app-shell .team-status-pill.is-inactive { color: #80500b; background: #fff3d8; }
+.vw-shell.app-shell .team-member-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 12px; }
+.vw-shell.app-shell .team-member-card {
+  min-width: 0; display: grid; align-content: start; gap: 16px; padding: 16px;
+  border: 1px solid var(--panel-edge); border-radius: 16px;
+  background: var(--panel); box-shadow: var(--panel-shadow);
+}
+.vw-shell.app-shell .team-member-card-identity { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.vw-shell.app-shell .team-member-card-identity > div { display: grid; gap: 4px; min-width: 0; }
+.vw-shell.app-shell .team-member-card-identity strong,
+.vw-shell.app-shell .team-member-card-identity small { overflow-wrap: anywhere; }
+.vw-shell.app-shell .team-member-card-identity small { color: var(--ink-soft); font-size: 12px; }
+.vw-shell.app-shell .team-member-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.vw-shell.app-shell .team-member-card-meta > span:not(.team-status-pill) {
+  color: var(--ink-soft); background: rgb(219 234 254 / 76%);
+  border-radius: 999px; padding: 5px 9px; font-size: 11px;
+}
+@media (max-width: 1100px) {
+  .vw-shell.app-shell .team-overview { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 540px) {
+  .vw-shell.app-shell .team-overview { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+  .vw-shell.app-shell .team-overview > article { min-height: 112px; padding: 13px; border-radius: 16px; }
+  .vw-shell.app-shell .team-overview-groups { grid-column: 1/-1; min-height: 126px !important; }
+  .vw-shell.app-shell .team-overview-hero > strong { font-size: 30px; }
+  .vw-shell.app-shell .team-member-cards { grid-template-columns: minmax(0,1fr); }
+  .vw-shell.app-shell .team-list-heading { align-items: flex-start; }
+}
+html[data-workspace-theme="dark"] .vw-shell.app-shell .team-overview-stat > strong { color: #edf5ff; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .team-overview > article > span,
+html[data-workspace-theme="dark"] .vw-shell.app-shell .team-bubble-item > small { color: #b5c8df; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .team-member-card-meta > span:not(.team-status-pill) { color: #dceaff; background: #244364; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .team-member-initials { color: #eaf3ff; background: #244a73; border-color: #49698d; }
