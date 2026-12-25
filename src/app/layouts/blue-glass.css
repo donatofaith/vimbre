@@ -1,0 +1,296 @@
+/* Vimbre Blue Glass — presentation-only workspace layer. Keep this after workspace styles. */
+:root {
+  --deep: #081c33;
+  --brand: #2563d9;
+  --brand-bright: #2f80ed;
+  --brand-light: #8dbbff;
+  --blue: #1d53bd;
+  --ink-soft: #33485f;
+  --border: #2f6fc42e;
+  --backdrop:
+    radial-gradient(ellipse 75% 70% at 5% 0%, #2f80ed, transparent 78%),
+    radial-gradient(ellipse 70% 75% at 100% 30%, #2563d9, transparent 78%),
+    radial-gradient(ellipse 80% 60% at 45% 108%, #4a8ff0, transparent 78%),
+    linear-gradient(150deg, #14427c, #0a2342);
+  --sheet: linear-gradient(160deg, rgb(224 238 255 / 96%), rgb(208 228 255 / 94%) 45%, rgb(226 239 255 / 96%));
+  --panel: linear-gradient(150deg, rgb(255 255 255 / 94%), rgb(240 247 255 / 88%));
+  --panel-edge: rgb(255 255 255 / 92%);
+  --panel-shadow: inset 0 1px rgb(255 255 255 / 95%), 0 10px 28px rgb(16 42 67 / 9%);
+  --sidebar: linear-gradient(165deg, rgb(16 42 67 / 98%), rgb(8 28 51 / 100%));
+  --hero: radial-gradient(circle at 88% 8%, #8dbbff80, transparent 46%), linear-gradient(135deg, #2563d9, #174a9c 62%, #102a43);
+  --radius-sheet: 28px;
+  --radius-sidebar: 24px;
+  --radius-panel: 20px;
+  --radius-control: 12px;
+}
+
+/* Workspace backdrop and floating desktop composition. */
+.vw-shell.app-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  padding: 12px;
+  gap: 12px;
+  grid-template-columns: 232px minmax(0, 1fr);
+  background: var(--backdrop);
+  color: var(--navy);
+}
+.vw-shell.app-shell .vw-sidebar {
+  position: sticky;
+  top: 12px;
+  height: calc(100dvh - 24px);
+  margin: 0;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: var(--radius-sidebar);
+  padding: 24px 12px 14px;
+  background: var(--sidebar);
+  box-shadow: 0 18px 44px rgb(4 18 36 / 28%), inset 0 1px rgb(255 255 255 / 12%);
+}
+.vw-shell.app-shell .vw-workspace {
+  min-width: 0;
+  min-height: calc(100dvh - 24px);
+  margin: 0;
+  overflow: clip;
+  border: 1px solid rgb(255 255 255 / 72%);
+  border-radius: var(--radius-sheet);
+  background: var(--sheet);
+  box-shadow: 0 20px 58px rgb(4 18 36 / 22%), inset 0 1px rgb(255 255 255 / 92%);
+}
+.vw-shell.app-shell .vw-topbar {
+  min-height: 68px;
+  margin: 0;
+  padding: 0 28px;
+  border: 0;
+  border-bottom: 1px solid rgb(47 111 196 / 14%);
+  background: transparent;
+  color: var(--ink-soft);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vw-shell.app-shell .vw-breadcrumb strong { color: var(--navy); }
+.vw-shell.app-shell .vw-content {
+  width: 100%;
+  max-width: 1500px;
+  padding: clamp(24px, 3vw, 42px);
+  color: var(--navy);
+}
+.vw-shell.app-shell .vw-content :is(h1,h2,h3,h4,h5,h6) { color: var(--navy); }
+.vw-shell.app-shell .vw-content :is(.page-heading p,.muted,.field-hint,.vw-muted) { color: var(--ink-soft); }
+
+/* Deep navy navigation; selection is intentionally solid, not translucent. */
+.vw-shell.app-shell .vw-brand { color: #fff; }
+.vw-shell.app-shell .vw-sidebar .vw-company { color: #d3e5fb; }
+.vw-shell.app-shell .vw-nav-heading { color: #9db9d8; }
+.vw-shell.app-shell .vw-navigation a,
+.vw-shell.app-shell .vw-utilities a,
+.vw-shell.app-shell .vw-utilities button {
+  min-height: 44px;
+  border-radius: 12px;
+  color: #e5f0ff;
+}
+.vw-shell.app-shell .vw-navigation a.active,
+.vw-shell.app-shell .vw-utilities a.active {
+  background: #102a43;
+  color: #fff;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 4px 12px rgb(0 0 0 / 16%);
+}
+.vw-shell.app-shell .vw-navigation a:hover:not(.active),
+.vw-shell.app-shell .vw-utilities a:hover,
+.vw-shell.app-shell .vw-utilities button:hover { background: rgb(255 255 255 / 10%); }
+.vw-shell.app-shell .vw-sidebar-account > summary {
+  border-color: rgb(255 255 255 / 18%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 8%);
+}
+
+/* One consistent light glass material for cards, lists, and dialogs. */
+.vw-shell.app-shell .vw-content :is(
+  .card,.settings-card,.vc-card,.rf-profile,.vr-module,.ho-row,.ho-empty,
+  .support-workspace,.wc-sync-panel,.md-panel,.md-card,.team-card
+) {
+  min-width: 0;
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vw-shell.app-shell .vw-content > .card,
+.vw-shell.app-shell .vw-content > section.card { padding: clamp(18px, 2vw, 26px); }
+.vw-shell.app-shell .vw-content .page-heading { margin-bottom: 28px; }
+.vw-shell.app-shell .vw-content > .page-heading h1,
+.vw-shell.app-shell .vw-content .page-heading h1,
+.vw-shell.app-shell .vw-content .md-page-heading h1 {
+  color: var(--navy);
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.2;
+  text-wrap: balance;
+  animation: none;
+}
+.vw-shell.app-shell .vw-content .md-page-heading h1 { color: var(--navy); }
+.vw-shell.app-shell .vw-content :is(.card h2,.settings-card h2) { color: var(--navy); }
+.vw-shell.app-shell .vw-content .notice {
+  color: var(--navy);
+  border-color: rgb(37 99 217 / 18%);
+  border-radius: 14px;
+  background: rgb(219 234 254 / 82%);
+}
+.vw-shell.app-shell .vw-content .badge {
+  color: #174a9c;
+  border: 1px solid rgb(37 99 217 / 15%);
+  border-radius: 999px;
+  background: rgb(219 234 254 / 86%);
+}
+
+/* Brand blue actions, navy selected controls, readable inputs. */
+.vw-shell.app-shell .button {
+  min-height: 44px;
+  border-radius: var(--radius-control);
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.vw-shell.app-shell .button-primary {
+  border-color: rgb(16 42 67 / 12%);
+  background: linear-gradient(135deg, var(--brand-bright), var(--brand));
+  color: #fff;
+  box-shadow: inset 0 1px rgb(255 255 255 / 22%), 0 6px 16px rgb(37 99 217 / 20%);
+}
+.vw-shell.app-shell .button-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #2563d9, #174a9c);
+}
+.vw-shell.app-shell .button-secondary {
+  border: 1px solid rgb(47 111 196 / 24%);
+  background: rgb(255 255 255 / 82%);
+  color: var(--navy);
+  box-shadow: inset 0 1px rgb(255 255 255 / 92%), 0 3px 9px rgb(16 42 67 / 5%);
+}
+.vw-shell.app-shell .record-tabs .button[aria-pressed="true"],
+.vw-shell.app-shell .settings-navigation button[aria-pressed="true"],
+.vw-shell.app-shell [role="tab"][aria-selected="true"] {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+}
+.vw-shell.app-shell :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) {
+  min-height: 44px;
+  border: 1px solid rgb(47 111 196 / 28%);
+  border-radius: var(--radius-control);
+  background: rgb(255 255 255 / 90%);
+  color: var(--navy);
+}
+.vw-shell.app-shell :is(input,textarea)::placeholder { color: #526b86; opacity: 1; }
+.vw-shell.app-shell :is(input,select,textarea):focus-visible,
+.vw-shell.app-shell :is(button,a,summary):focus-visible {
+  outline: 3px solid var(--brand-light);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgb(47 128 237 / 12%);
+}
+.vw-shell.app-shell .table-scroll { border-radius: 16px; }
+.vw-shell.app-shell .table-scroll th {
+  color: #294661;
+  background: rgb(222 237 255 / 82%);
+}
+.vw-shell.app-shell .table-scroll td { color: var(--navy); border-color: rgb(47 111 196 / 16%); }
+.vw-shell.app-shell .table-scroll tbody tr:hover { background: rgb(255 255 255 / 42%); }
+
+/* Auth screens keep their existing flow and copy, with one centred glass card. */
+.v-auth {
+  min-height: 100dvh;
+  padding: clamp(18px, 4vw, 40px);
+  background: var(--backdrop);
+}
+.v-auth .v-auth-panel.auth-card {
+  border: 1px solid var(--panel-edge);
+  border-radius: 24px;
+  background: var(--panel);
+  color: var(--navy);
+  box-shadow: 0 24px 70px rgb(4 18 36 / 24%), inset 0 1px rgb(255 255 255 / 95%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.v-auth .v-auth-panel :is(h1,h2,p,label) { color: var(--navy); }
+.v-auth .v-auth-panel .muted { color: var(--ink-soft); }
+.v-auth .v-auth-panel :is(input,select,textarea) { background: rgb(255 255 255 / 94%); color: var(--navy); }
+
+/* Mobile: full-bleed sheet; an expanded menu is always opaque navy. */
+@media (max-width: 1024px) {
+  .vw-shell.app-shell { display: block; padding: 0; background: var(--backdrop); }
+  .vw-shell.app-shell > .vw-sidebar[data-open="false"] {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 60px;
+    min-height: 60px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 0;
+    background: var(--sidebar);
+    box-shadow: none;
+  }
+  .vw-shell.app-shell > .vw-sidebar[data-open="true"] {
+    background: linear-gradient(165deg, #102a43, #081c33) !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 30%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .vw-shell.app-shell .vw-workspace {
+    min-height: calc(100dvh - 60px);
+    margin: 0;
+    border-radius: 0;
+    border-inline: 0;
+    border-bottom: 0;
+  }
+  .vw-shell.app-shell .vw-topbar { background: transparent; }
+  .vw-shell.app-shell .vw-content { padding: 22px 16px 36px; }
+  .vw-shell.app-shell .vw-content > .card,
+  .vw-shell.app-shell .vw-content > section.card { padding: 18px 16px; }
+}
+@media (max-width: 400px) {
+  .vw-shell.app-shell .vw-content { padding-inline: 12px; }
+  .vw-shell.app-shell .vw-content > .card,
+  .vw-shell.app-shell .vw-content > section.card { padding: 16px 13px; }
+}
+@media (min-width: 1025px) {
+  .vw-shell.app-shell[data-sidebar-collapsed="true"] { grid-template-columns: 72px minmax(0,1fr); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vw-shell.app-shell .vw-workspace,
+  .vw-shell.app-shell .vw-content :is(.card,.settings-card,.vc-card,.rf-profile,.vr-module,.ho-row,.ho-empty,.support-workspace,.wc-sync-panel,.md-panel,.md-card,.team-card),
+  .v-auth .v-auth-panel.auth-card {
+    background: #e0eeff;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vw-shell.app-shell *, .vw-shell.app-shell *::before, .vw-shell.app-shell *::after,
+  .v-auth *,.v-auth *::before,.v-auth *::after { animation: none !important; transition: none !important; }
+}
+@media print {
+  .vw-shell.app-shell,.vw-shell.app-shell .vw-workspace,.vw-shell.app-shell .vw-sidebar,
+  .v-auth { background: #fff !important; color: #000 !important; box-shadow: none !important; }
+  .vw-shell.app-shell .vw-content :is(.card,.settings-card,.vc-card,.rf-profile,.vr-module,.ho-row,.ho-empty,.support-workspace,.wc-sync-panel,.md-panel,.md-card,.team-card) {
+    background: #fff !important; box-shadow: none !important; border: 1px solid #ddd !important;
+  }
+}
+
+/* The workspace theme switch remains functional; dark mode keeps the same blue-glass identity. */
+html[data-workspace-theme="dark"] {
+  --sheet: linear-gradient(160deg, rgb(20 42 66 / 98%), rgb(14 34 56 / 98%) 45%, rgb(20 42 66 / 98%));
+  --panel: linear-gradient(150deg, rgb(25 48 73 / 98%), rgb(20 40 62 / 96%));
+  --panel-edge: rgb(130 170 220 / 20%);
+  --panel-shadow: inset 0 1px rgb(255 255 255 / 7%), 0 10px 28px rgb(0 0 0 / 18%);
+}
+html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content :is(h1,h2,h3,h4,h5,h6),
+html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-breadcrumb strong { color: #edf5ff; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content { color: #e0eaf7; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content :is(.page-heading p,.muted,.field-hint) { color: #b5c8df; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .vw-content :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]) {
+  color: #edf5ff; background: rgb(10 27 46 / 88%); border-color: #49698d;
+}
+html[data-workspace-theme="dark"] .vw-shell.app-shell .button-secondary {
+  color: #edf5ff; background: rgb(31 57 83 / 90%); border-color: #49698d;
+}
+html[data-workspace-theme="dark"] .vw-shell.app-shell .table-scroll th { color: #eaf3ff; background: #183956; }
+html[data-workspace-theme="dark"] .vw-shell.app-shell .table-scroll td { color: #e0eaf7; }
