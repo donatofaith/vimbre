@@ -26,6 +26,7 @@ import { supabase } from '../../lib/supabase'
 import './workspace.css'
 import './workspace-refinement.css'
 import './workspace-product.css'
+import './blue-glass.css'
 import { ChatProvider, ChatLauncher } from '../../features/chat/ChatProvider'
 import { useCompanyMemberCount } from '../../features/workspace/useTeamOverview'
 
