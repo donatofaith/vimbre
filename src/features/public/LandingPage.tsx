@@ -115,14 +115,14 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         </div>
       </section>
 
-      <LoopTurn />
-      <SampleConversation signup={start} authenticated={authenticated} />
-      <LoopFeatures />
       <section id="integrations" className="vh-tools" aria-label="Works with the tools you already use"><div className="vh-wrap"><p className="vh-eyebrow">Works with the tools you already use</p><div className="vh-integration-row" role="group" aria-label="Available built-in integrations">
         <div className="vh-integration-marquee"><div className="vh-integration-track"><div className="vh-integration-set">{marketingIntegrations.map(({id,name})=><Link className="vh-integration-mark" to={authenticated?'/app/settings#connections':signup} key={id} title={name} aria-label={name+" integration"}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></Link>)}</div><div className="vh-integration-set vh-integration-set-copy" aria-hidden="true">{marketingIntegrations.map(({id,name})=><span className="vh-integration-mark" key={id}><CaptureSourceLogo provider={id}/><span className="vh-integration-name">{name}</span></span>)}</div></div></div>
         <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector </Link>
       </div></div></section>
 
+      <LoopTurn />
+      <SampleConversation signup={start} authenticated={authenticated} />
+      <LoopFeatures />
       <HowItWorks />
 
       <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap"><div className="vh-founder-editorial"><figure className="vh-founder-portrait" data-reveal={0}><img src="/product/favour-founder.jpg" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" /><figcaption>Favour Dimola-Joshua<span>Founder</span></figcaption></figure><div className="vh-founder-message" data-reveal={1}><p className="vh-eyebrow">Why Vimbre exists</p><h2 id="founder-story-title">The reasoning behind work shouldn’t disappear.</h2><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote></div></div><div className="vh-trust-links" aria-label="Get started or try the demo"><div><h3>Keep the work moving.</h3><p>See how Vimbre turns the conversations your team already has into a clear next step.</p></div><div className="vh-trust-actions"><Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{authenticated ? 'Open workspace' : 'Start free'} </Link><a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try the demo </a></div></div></div></section>

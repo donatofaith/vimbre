@@ -17,7 +17,7 @@ function followScroll(element: HTMLElement, target: () => number, paint: (progre
   let current = target(), frame = 0, near = true
   const step = () => {
     const goal = target()
-    current += (goal - current) * .16
+    current += (goal - current) * .26
     if (Math.abs(goal - current) < .0008) current = goal
     paint(current)
     frame = current === goal ? 0 : requestAnimationFrame(step)
@@ -65,7 +65,7 @@ const columns: { title: string; cards: Card[] }[] = [
 ]
 // Where each loose card floats before it is sorted: across, down, tilt. Order follows the columns above.
 const looseWide = [[.47, .135, -5], [.72, .2, 6], [.92, .32, -6], [.76, .6, 5], [.93, .78, -5], [.13, .8, 6]]
-const looseNarrow = [[.25, .37, -5], [.75, .39, 4], [.22, .52, 4], [.78, .545, -5], [.23, .92, -4], [.77, .9, 5]]
+const looseNarrow = [[.25, .37, -5], [.75, .39, 4], [.22, .535, 4], [.78, .555, -5], [.23, .92, -4], [.77, .9, 5]]
 const POINTS = 300
 
 /** Scenes one and two: loose messages are sorted into tasks, decisions and handovers. */
@@ -114,10 +114,10 @@ export function LoopTurn() {
       const paint = (p: number) => {
         if (!('live' in section.dataset)) { cards.forEach(card => card.removeAttribute('style')); person.removeAttribute('style'); return }
         if (Math.abs((header?.getBoundingClientRect().bottom ?? 0) - top) > 1) measure()
-        const turn = ease((p - .2) / .5)
+        const turn = ease((p - .12) / .5)
         section.style.setProperty('--turn', turn.toFixed(3))
         cards.forEach((card, i) => {
-          const loose = 1 - ease((p - .16 - i * .045) / .34)
+          const loose = 1 - ease((p - .08 - i * .035) / .36)
           const [x, y, tilt] = shift[i]
           card.style.transform = `translate(${(x * loose).toFixed(1)}px,${(y * loose).toFixed(1)}px) rotate(${(tilt * loose).toFixed(2)}deg)`
           card.style.setProperty('--loose', loose.toFixed(3))
