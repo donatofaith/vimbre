@@ -123,6 +123,7 @@ html:not([data-workspace-theme="dark"]) .vw-shell.app-shell { --muted: #4a5f77; 
 .vw-shell.app-shell .vw-content :is(.wr-new-record-label, .vc-steps [aria-current] > span) { background: var(--look-brand); border-color: var(--look-brand); color: #fff; }
 
 .vw-shell.app-shell .vw-content .cd-page button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--look-selected); border-color: var(--look-highlight-edge); color: var(--look-ink); }
+.vw-shell.app-shell .vw-content .cd-page .cd-filter button[aria-pressed="true"] span { background: var(--look-raised); color: var(--look-ink); }
 
 /* Account screens */
 .v-auth { isolation: isolate; background: transparent; }
@@ -165,6 +166,7 @@ main.v-auth .v-auth-panel.auth-card { border: 0; border-radius: 16px; background
 @media (max-width: 640px) {
   .vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page-heading, .rc-heading-compact, .wr-hero, .vw-page-heading, .page-heading, .ho-heading, .team-title) h1 { font-size: 23px; line-height: 30px; text-align: left; }
   .vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-heading { justify-content: flex-start; text-align: left; }
+  .vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-page .ho-heading--workspace.ho-compact-heading { align-items: flex-start !important; }
 }
 @media print {
   .vw-shell.app-shell { --look-page: #fff; }
