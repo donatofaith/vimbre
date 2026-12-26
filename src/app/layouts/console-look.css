@@ -1,0 +1,172 @@
+/* The signed in workspace and account screens share the Vimbre Console look.
+   Deep blue frames the app and holds the menu. The work area is calm and solid.
+   Bright blue is kept for actions, links and the current selection.
+   Tokens are scoped so the public website keeps its own palette. */
+.vw-shell.app-shell,
+.v-auth {
+  --look-backdrop: linear-gradient(155deg, #1b5fc0 0%, #113a72 32%, #0b2647 100%);
+  --look-page: #f3f7fc;
+  --look-bar: #fff;
+  --look-panel: #fff;
+  --look-inner: #f3f7fc;
+  --look-edge: #dce6f2;
+  --look-rule: #e6edf6;
+  --look-control: #fff;
+  --look-control-edge: #b9c9dc;
+  --look-track: #e0e9f4;
+  --look-raised: #fff;
+  --look-selected: #e8f0fd;
+  --look-ink: #102a43;
+  --look-ink-soft: #4a5f77;
+  --look-link: #1d53bd;
+  --look-brand: #2563d9;
+  --look-highlight: #dbe8fb;
+  --look-highlight-edge: #c5d9f7;
+  --look-bad: #a62b12;
+}
+html[data-workspace-theme="dark"] .vw-shell.app-shell {
+  --look-backdrop: linear-gradient(155deg, #164a96 0%, #0d2c57 32%, #071a32 100%);
+  --look-page: #0d1c2f;
+  --look-bar: #12263e;
+  --look-panel: #15293f;
+  --look-inner: #1b334d;
+  --look-edge: #2b435e;
+  --look-rule: #243b55;
+  --look-control: #1b334d;
+  --look-control-edge: #48627f;
+  --look-track: #0f2135;
+  --look-raised: #2a4766;
+  --look-selected: #1c3d68;
+  --look-ink: #edf4fc;
+  --look-ink-soft: #b5c8df;
+  --look-link: #a1c8ff;
+  --look-highlight: #1b3a63;
+  --look-highlight-edge: #2d5487;
+  --look-bad: #ffb4a4;
+}
+html:not([data-workspace-theme="dark"]) .vw-shell.app-shell { --muted: #4a5f77; --vw-product-muted: #4a5f77; --blue: #1d53bd; --border: #dce6f2; --vw-product-border: #dce6f2; }
+
+/* Frame */
+.vw-shell.app-shell { isolation: isolate; background: transparent; }
+.vw-shell.app-shell::before,
+.v-auth::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--look-backdrop); }
+.vw-shell.app-shell .vw-workspace { display: flex; flex-direction: column; min-width: 0; background: var(--look-page); }
+.vw-shell.app-shell .vw-workspace > .vw-content { flex: 1 0 auto; box-sizing: border-box; max-width: 1280px; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-workspace > .vw-topbar { flex: none; margin: 0; border: 0; border-bottom: 1px solid var(--look-edge); border-radius: 0; background: var(--look-bar); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vw-shell.app-shell .vw-topbar :is(.vw-breadcrumb-company, .vw-collapse-sidebar, .chat-launcher, .chat-bell) { color: var(--look-ink-soft); }
+.vw-shell.app-shell .vw-topbar .vw-breadcrumb-company { font-size: 14px; font-weight: 500; }
+.vw-shell.app-shell .vw-topbar :is(.chat-launcher, .chat-bell):hover { background: var(--look-inner); color: var(--look-ink); }
+.vw-shell.app-shell .vw-topbar .chat-launcher.active { background: var(--look-selected); color: var(--look-link); }
+
+/* Menu */
+.vw-shell.app-shell > .vw-sidebar { background: transparent; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.vw-shell.app-shell .vw-nav-heading { color: #d3e0f0; font-size: 12px; letter-spacing: 0; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) :is(a, button) { border-radius: 8px; color: #d3e0f0; font-size: 14px; font-weight: 500; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) :is(a, button) > svg { color: inherit; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) :is(a, button):hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) a.active { background: rgb(255 255 255 / 16%); color: #fff; font-weight: 500; box-shadow: none; }
+.vw-shell.app-shell :is(.vw-navigation, .vw-utilities) a.active > svg { color: #fff; }
+.vw-shell.app-shell .vw-sidebar-account > summary { border: 0; border-radius: 8px; background: transparent; }
+.vw-shell.app-shell .vw-sidebar-account > summary:hover { background: rgb(255 255 255 / 8%); }
+.vw-shell.app-shell .vw-sidebar :focus-visible { outline-color: #8dbbff; }
+.vw-shell.app-shell .vw-navigation .vw-task-count { background: rgb(8 28 51 / 45%); color: #fff; }
+.vw-phone-bar { display: none; }
+
+/* Page headings: plain text on the page, never a banner */
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page > .md-page-heading, .rc-heading-compact, .wr-hero) { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--look-ink); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page-heading, .rc-heading-compact, .wr-hero, .vw-page-heading, .page-heading, .ho-heading, .team-title) h1 { margin: 0; color: var(--look-ink); text-shadow: none; font-size: 26px; line-height: 34px; letter-spacing: -.01em; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page > .md-page-heading, .rc-heading-compact) :is(p, .md-live-line, .rc-ready, .rc-ready *) { color: var(--look-ink-soft); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .md-page > .md-page-heading .md-live-line { margin-top: 2px; font-size: 14px; line-height: 22px; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .rc-heading-compact :is(.rc-visibility-icon, h1 button) { background: transparent; color: var(--look-ink-soft); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page > .md-page-heading, .rc-heading-compact)::before,
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page > .md-page-heading, .rc-heading-compact)::after { display: none; }
+
+/* Panels: one flat white surface everywhere */
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(
+  .card, .vc-card, .vc-steps, .md-work-section, .md-week > section, .md-board > section, .md-team-day,
+  .wr-controls, .wr-table-wrap, .dl-filters, .dl-table, .wc-month, .wc-agenda, .wc-sync-panel,
+  .chat-workspace, .ho-journey, .ho-row-wrap, .ho-empty, .ho-draft-section, .rc-profile, .rc-section,
+  .cd-row, .cd-counts, .cd-availability, .cd-request, .cd-brief-section, .cd-no-match,
+  .kr-summary > div, .kr-risk, .kr-clear, .announcement-grid, .settings-navigation,
+  .team-activity-metrics > div, .team-work-list
+) { border: 1px solid var(--look-edge); border-radius: 12px; background: var(--look-panel); box-shadow: none; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(
+  .md-slim-row, .ho-row-wrap .ho-row, .chat-list, .chat-welcome, .support-home, .support-workspace,
+  .support-sidebar, .support-chat, .support-chat-thread, .wc-weekdays, .ho-detail .ho-actions
+) { background: transparent; box-shadow: none; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-row-wrap .ho-row { border: 0; border-radius: 0; }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .md-slim-row { border-bottom-color: var(--look-rule); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content .md-slim-row:hover { background: var(--look-inner); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.rc-profile > div, .vc-connector-panel, .support-email-options) { background: var(--look-inner); border-color: var(--look-edge); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.support-home-intro, .support-home-links > *) { border: 1px solid var(--look-edge); border-radius: 12px; background: var(--look-panel); box-shadow: none; }
+
+/* Small labels and links */
+.vw-shell.app-shell .vw-content :is(.md-group-title span, .md-slim-row > time, .md-toolbar-approved .md-menu-label, .md-filter-disclosure > summary, .support-email-options > summary),
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.vw-page-heading p, .cd-muted, .cd-page p, .vc-page > header p) { color: var(--look-ink-soft); }
+.vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.ho-back, .ho-detail > a, .page-heading .eyebrow, .ho-route-bar a, .rc-page a:not(.button)) { color: var(--look-link); }
+
+/* Controls */
+.vw-shell.app-shell .vw-content .button { border-radius: 9px; box-shadow: none; }
+.vw-shell.app-shell .vw-content .button-primary:not(:disabled) { background: var(--look-brand); border-color: var(--look-brand); color: #fff; }
+.vw-shell.app-shell .vw-content .button-primary:hover:not(:disabled) { background: #1d53bd; border-color: #1d53bd; }
+.vw-shell.app-shell .vw-content .button-secondary { background: var(--look-control); border: 1px solid var(--look-control-edge); color: var(--look-ink); font-weight: 500; }
+.vw-shell.app-shell .vw-content .button-secondary:hover:not(:disabled) { background: var(--look-inner); }
+.vw-shell.app-shell .vw-content .ho-row-actions button.button.button-danger { background: transparent; border-color: var(--look-control-edge); color: var(--look-bad); font-weight: 500; }
+.vw-shell.app-shell .vw-content .ho-row-actions button.button.button-danger:hover:not(:disabled) { background: var(--look-inner); border-color: var(--look-bad); color: var(--look-bad); }
+.vw-shell.app-shell .vw-content :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-color: var(--look-control-edge); border-radius: 9px; }
+.vw-shell.app-shell .vw-content .settings-navigation button { border-radius: 8px; }
+.vw-shell.app-shell .vw-content :is(.settings-navigation button[aria-pressed="true"], .record-tabs .button[aria-pressed="true"]) { background: var(--look-selected); color: var(--look-ink); border-color: transparent; font-weight: 600; }
+.vw-shell.app-shell .vw-content :is(.segmented-control, .md-toolbar-approved > .segmented-control) { width: fit-content; gap: 2px; padding: 3px; border: 0; border-radius: 10px; background: var(--look-track); }
+.vw-shell.app-shell .vw-content :is(.segmented-control, .md-toolbar-approved > .segmented-control) button { border-radius: 8px; background: transparent; color: var(--look-ink-soft); }
+.vw-shell.app-shell .vw-content :is(.segmented-control, .md-toolbar-approved > .segmented-control) button[aria-pressed="true"] { background: var(--look-raised); color: var(--look-ink); font-weight: 600; box-shadow: 0 1px 3px rgb(16 42 67 / 18%); }
+.vw-shell.app-shell .vw-content .table-scroll th { background: var(--look-inner); color: var(--look-ink-soft); font-size: 13px; font-weight: 500; }
+.vw-shell.app-shell .vw-content :is(.wr-new-record-label, .vc-steps [aria-current] > span) { background: var(--look-brand); border-color: var(--look-brand); color: #fff; }
+
+.vw-shell.app-shell .vw-content .cd-page button:is([aria-pressed="true"], [aria-selected="true"]) { background: var(--look-selected); border-color: var(--look-highlight-edge); color: var(--look-ink); }
+
+/* Account screens */
+.v-auth { isolation: isolate; background: transparent; }
+.v-auth .v-auth-header .vimbre-logo-full { filter: brightness(0) invert(1); }
+.v-auth .v-auth-story::before { opacity: .08; }
+.v-auth .v-auth-story h2 { color: #fff; }
+.v-auth .v-auth-story h2 span { color: #bcd6fb; }
+.v-auth .v-auth-story :is(.v-auth-eyebrow, .v-auth-caption),
+.v-auth .v-auth-story > p,
+.v-auth .v-auth-footer,
+.v-auth .v-auth-footer :is(a, button) { color: #dbe8fb; }
+.v-auth .v-auth-panel { --muted: #4a5f77; --blue: #1d53bd; }
+main.v-auth .v-auth-panel.auth-card { border: 0; border-radius: 16px; background: #fff; box-shadow: 0 30px 80px rgb(4 16 32 / 35%); }
+
+@media (min-width: 1025px) {
+  .vw-shell.app-shell { grid-template-columns: 232px minmax(0, 1fr); }
+  /* Pages scroll inside the menu so the account button stays in view */
+  .vw-shell.app-shell > .vw-sidebar { top: 0; display: flex; flex-direction: column; height: 100dvh; margin: 0; padding: 18px 12px 12px; box-sizing: border-box; overflow: hidden; border-radius: 0; }
+  .vw-shell.app-shell > .vw-sidebar .vw-navigation { flex: 1; min-height: 0; margin-bottom: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #ffffff40 transparent; }
+  .vw-shell.app-shell > .vw-sidebar .vw-sidebar-account { flex: none; margin: 8px 0 0; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / 14%); }
+  .vw-shell.app-shell[data-sidebar-collapsed="true"] > .vw-sidebar { display: none; }
+  .vw-shell.app-shell .vw-workspace { min-height: calc(100dvh - 20px); margin: 10px 10px 10px 0; border: 0; border-radius: 14px; overflow: clip; box-shadow: none; }
+  .vw-shell.app-shell[data-sidebar-collapsed="true"] .vw-workspace { margin-left: 10px; }
+}
+@media (max-width: 1024px) {
+  /* The phone menu is always solid */
+  .vw-shell.app-shell > .vw-sidebar[data-open="true"] { background: linear-gradient(165deg, #1b5fc0, #113a72 40%, #0b2647); }
+  .vw-shell.app-shell .vw-workspace { min-height: 100dvh; }
+  .vw-shell.app-shell[data-sidebar-collapsed] .vw-workspace > .vw-topbar { border: 0; background: linear-gradient(120deg, #1b5fc0, #0b2647); }
+  .vw-shell.app-shell .vw-topbar :is(.vw-mobile-menu, .vw-breadcrumb-company, .chat-launcher, .chat-bell),
+  .vw-shell.app-shell .vw-topbar :is(.vw-mobile-menu, .chat-launcher, .chat-bell):hover { background: transparent; color: #fff; }
+  .vw-shell.app-shell .vw-topbar .chat-launcher.active { background: rgb(255 255 255 / 18%); color: #fff; }
+  .vw-shell.app-shell .vw-topbar .vw-mobile-brand { border-radius: 8px; background: #fff; }
+  .vw-shell.app-shell .vw-phone-bar { position: sticky; bottom: 0; z-index: 15; flex: none; display: flex; padding: 4px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--look-edge); background: var(--look-bar); }
+  .vw-shell.app-shell .vw-phone-bar > * { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 52px; padding: 4px; border: 0; border-radius: 8px; background: transparent; color: var(--look-ink-soft); font: 500 12px/16px var(--body-font); text-decoration: none; cursor: pointer; }
+  .vw-shell.app-shell .vw-phone-bar > .active { color: var(--look-link); font-weight: 600; }
+  .vw-phone-bar svg { width: 20px; height: 20px; }
+  .vw-phone-bar :focus-visible { outline-offset: -3px; }
+}
+@media (max-width: 640px) {
+  .vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page-heading, .rc-heading-compact, .wr-hero, .vw-page-heading, .page-heading, .ho-heading, .team-title) h1 { font-size: 23px; line-height: 30px; text-align: left; }
+  .vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-heading { justify-content: flex-start; text-align: left; }
+}
+@media print {
+  .vw-shell.app-shell { --look-page: #fff; }
+  .vw-shell.app-shell::before, .v-auth::before, .vw-phone-bar { display: none; }
+}

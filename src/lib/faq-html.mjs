@@ -1,0 +1,2 @@
+/** Server copy of the FAQ component in PublicSections.tsx, so questions start closed before the page loads fully. */
+export const faqHtml=(items,escape)=>'<div class="rs-faq-list public-faq">'+items.map(item=>'<details><summary>'+escape(item.question)+'<svg class="public-faq-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary><p>'+escape(item.answer)+'</p></details>').join('')+'</div>'

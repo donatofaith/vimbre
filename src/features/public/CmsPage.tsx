@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {useLocation} from 'react-router-dom'
 import {useAuth} from '../auth/AuthProvider'
 import {PublicFrame} from './PublicFrame'
+import {FAQ} from './PublicSections'
 import {cmsFaq} from '../../lib/cms-faq.mjs'
 import {faqData,serializeStructuredData} from '../../lib/public-structured-data.mjs'
 import {blogImage} from '../../lib/blog-image.mjs'
@@ -61,7 +62,7 @@ export function CmsPage(){
  const image=(p?:Image)=>{const i=blogImage(p);return i?<img className="cms-page-image" src={i.url} alt={i.alt} loading="lazy"/>:null}
  return <PublicFrame authenticated={Boolean(session)} loading={loading}>
   {fetching&&!page?<section className="rs-section"><div className="rs-container" role="status">Loading page…</div></section>:
-   page?<section className="rs-section cms-page"><div className="rs-container cms-page-inner"><header className="cms-page-heading"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.title}</h1><p className="cms-page-description">{page.description}</p></header>{image(page.featuredImage)}{page.sections.map((section,i)=><section className="cms-page-section" key={i}><h2>{section.heading}</h2>{section.paragraphs.map((v,j)=><Rich key={j} value={v}/>)}{image(section.image)}</section>)}{faq.length>0&&<section className="cms-page-section" aria-labelledby="cms-faq-heading"><h2 id="cms-faq-heading">Frequently asked questions</h2>{faq.map(item=><div key={item.question}><h3>{item.question}</h3><p>{item.answer}</p></div>)}</section>}</div></section>:
+   page?<section className="rs-section cms-page"><div className="rs-container cms-page-inner"><header className="cms-page-heading"><p className="rs-eyebrow">Vimbre</p><h1 tabIndex={-1}>{page.title}</h1><p className="cms-page-description">{page.description}</p></header>{image(page.featuredImage)}{page.sections.map((section,i)=><section className="cms-page-section" key={i}><h2>{section.heading}</h2>{section.paragraphs.map((v,j)=><Rich key={j} value={v}/>)}{image(section.image)}</section>)}{faq.length>0&&<section className="cms-page-section" aria-labelledby="cms-faq-heading"><h2 id="cms-faq-heading">Frequently asked questions</h2><FAQ entries={faq.map(item=>[item.question,item.answer])}/></section>}</div></section>:
    <section className="rs-section"><div className="rs-container"><h1>Page not found</h1><p>This page is not published.</p></div></section>}
  </PublicFrame>
 }

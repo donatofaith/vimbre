@@ -84,7 +84,7 @@ html[data-workspace-theme=dark] button.button.button-warning:hover:not(:disabled
     color: var(--error)
 }
 html[data-workspace-theme=dark] .vw-shell.app-shell .vw-nav-heading {
-    color: var(--blue)
+    color: var(--muted)
 }
 html[data-workspace-theme=dark] .v-auth .v-auth-story h2 span {
     color: var(--blue)
@@ -93,12 +93,11 @@ html[data-workspace-theme=dark] .v-auth .v-auth-story :is(.v-auth-eyebrow, .v-au
     color: var(--muted)
 }
 html[data-workspace-theme=dark] main.v-auth .v-auth-panel.auth-card {
-    border: 1px solid var(--border);
-    background: linear-gradient(150deg, var(--surface), var(--surface-raised))
+    background: var(--surface)
 }
-@media (min-width: 1025px) {
-    html[data-workspace-theme=dark] .vw-shell.app-shell .vw-workspace {
-        border: 1px solid var(--border)
+@media (max-width: 1024px) {
+    html[data-workspace-theme=dark] .vw-shell.app-shell .vw-topbar .vw-mobile-brand {
+        background: var(--surface)
     }
 }
 html[data-workspace-theme=dark] .vw-shell.app-shell {
@@ -2500,9 +2499,6 @@ html[data-workspace-theme=dark] .company-logo-row img,html[data-workspace-theme=
 }
 html[data-workspace-theme=dark] .marketing-email-status {
     color: var(--text)
-}
-html[data-workspace-theme=dark] .team-cluster span {
-    border: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .team-departments li:nth-child(2) {
     background: var(--blue-soft);

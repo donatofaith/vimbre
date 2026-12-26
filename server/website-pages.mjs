@@ -1,4 +1,5 @@
 import {blogRichHtml,blogRichEscape as escape} from '../src/lib/blog-rich.mjs'
+import {faqHtml} from '../src/lib/faq-html.mjs'
 import {cmsFaq} from '../src/lib/cms-faq.mjs'
 import {faqData,serializeStructuredData} from '../src/lib/public-structured-data.mjs'
 import {blogImage} from '../src/lib/blog-image.mjs'
@@ -32,7 +33,7 @@ export function cmsContent(page){
  imageHtml(page.featuredImage)+
  sections.map(section=>'<section class="cms-page-section"><h2>'+escape(section.heading)+'</h2>'+
  (Array.isArray(section.paragraphs)?section.paragraphs.slice(0,30).map(paragraph=>{const rich=blogRichHtml(paragraph);return rich===null?'<p>'+escape(paragraph)+'</p>':'<div class="blog-rich-content">'+rich+'</div>'}).join(''):'')+
- imageHtml(section.image)+'</section>').join('')+(faq.length?'<section class="cms-page-section" aria-labelledby="cms-faq-heading"><h2 id="cms-faq-heading">Frequently asked questions</h2>'+faq.map(item=>'<div><h3>'+escape(item.question)+'</h3><p>'+escape(item.answer)+'</p></div>').join('')+'</section>':'')+'</div></section>'
+ imageHtml(section.image)+'</section>').join('')+(faq.length?'<section class="cms-page-section" aria-labelledby="cms-faq-heading"><h2 id="cms-faq-heading">Frequently asked questions</h2>'+faqHtml(faq,escape)+'</section>':'')+'</div></section>'
 }
 function putMeta(html,selectorRegex,value){
  return html.replace(selectorRegex,(_,before)=>before+escape(value))

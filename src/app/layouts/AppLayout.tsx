@@ -26,7 +26,7 @@ import { supabase } from '../../lib/supabase'
 import './workspace.css'
 import './workspace-refinement.css'
 import './workspace-product.css'
-import './blue-glass.css'
+import './console-look.css'
 import { ChatProvider, ChatLauncher } from '../../features/chat/ChatProvider'
 import { useCompanyMemberCount } from '../../features/workspace/useTeamOverview'
 
@@ -254,6 +254,11 @@ function WorkspaceLayout() {
           <AIAllowanceNotice />
           <Outlet />
         </main>
+        {/* Writing screens keep their own controls at the bottom of a phone. */}
+        {!['/app/chat','/app/help'].includes(pathname)&&<nav className="vw-phone-bar" aria-label="Quick pages">
+          {([['/app','My day'],['/app/capture','Capture'],['/app/records','Records'],['/app/handovers','Handovers']] as const).map(([path,label])=><NavLink key={path} to={path} end={path==='/app'}><WorkspaceIcon name={sidebarIcons[path]}/><span>{label}</span></NavLink>)}
+          <button type="button" aria-expanded={menuOpen} aria-controls="workspace-sidebar" onClick={()=>setMenuOpen(true)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
+        </nav>}
       </div>
       <dialog ref={profileDialog} className="vw-dialog member-profile-dialog" aria-labelledby="workspace-profile-heading" onClose={()=>setProfileOpen(false)}><div className="member-profile-heading"><h2 id="workspace-profile-heading">Your profile</h2><button className="button button-secondary" aria-label="Close profile" onClick={()=>profileDialog.current?.close()}>×</button></div>{profileOpen&&<ProfileEditor close={()=>profileDialog.current?.close()}/>}</dialog>
     </div>
