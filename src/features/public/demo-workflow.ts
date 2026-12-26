@@ -20,7 +20,7 @@ export function exampleResults(): DemoResults {
 const short = (value: unknown, max = 500): string => typeof value === 'string' ? value.trim().slice(0, max) : ''
 const date = (value: unknown): string => {
   const text = short(value, 10)
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(text)) return ''
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return ''
   const parsed = new Date(text + 'T00:00:00Z')
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === text ? text : ''
 }

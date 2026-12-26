@@ -9,6 +9,11 @@ html[data-workspace-theme=dark] .navigation a {
 html[data-workspace-theme=dark] .ambient {
     background: var(--action-blue)
 }
+html[data-workspace-theme=dark] a.button.return-button {
+    border: 1px solid var(--border, var(--border));
+    background: var(--surface, var(--surface));
+    color: var(--navy, var(--text))
+}
 html[data-workspace-theme=dark] .vw-shell.app-shell .md-filters,html[data-workspace-theme=dark] .vw-shell.app-shell .md-view-toggle {
     background: var(--surface)
 }
@@ -77,6 +82,23 @@ html[data-workspace-theme=dark] button.button.button-warning,html[data-workspace
 }
 html[data-workspace-theme=dark] button.button.button-warning:hover:not(:disabled),html[data-workspace-theme=dark] .vw-shell.app-shell button.button.button-warning:hover:not(:disabled),html[data-workspace-theme=dark] button.warning:hover:not(:disabled) {
     color: var(--error)
+}
+html[data-workspace-theme=dark] .vw-shell.app-shell .vw-nav-heading {
+    color: var(--muted)
+}
+html[data-workspace-theme=dark] .v-auth .v-auth-story h2 span {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .v-auth .v-auth-story :is(.v-auth-eyebrow, .v-auth-caption),html[data-workspace-theme=dark] .v-auth .v-auth-story > p,html[data-workspace-theme=dark] .v-auth .v-auth-footer,html[data-workspace-theme=dark] .v-auth .v-auth-footer :is(a, button) {
+    color: var(--muted)
+}
+html[data-workspace-theme=dark] main.v-auth .v-auth-panel.auth-card {
+    background: var(--surface)
+}
+@media (max-width: 1024px) {
+    html[data-workspace-theme=dark] .vw-shell.app-shell .vw-topbar .vw-mobile-brand {
+        background: var(--surface)
+    }
 }
 html[data-workspace-theme=dark] .vw-shell.app-shell {
     background: var(--surface)
@@ -481,15 +503,31 @@ html[data-workspace-theme=dark] .vai-allowance {
 html[data-workspace-theme=dark] .billing-plans>article[data-active=true] {
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .vc-steps li {
+html[data-workspace-theme=dark] .billing-offer-badge {
+    border: 1px solid var(--theme-warning-surface);
+    background: var(--theme-success-surface);
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .billing-offer-price .billing-price {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .billing-offer-price .billing-price span {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .billing-offer-price>p:last-child {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .billing-period-switch {
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .billing-period-note {
     color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-steps li:not(:last-child)::after {
     background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .vc-steps span {
-    background: var(--surface-raised);
-    color: var(--text)
+    background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .vc-steps li[data-active="true"] {
     color: var(--text)
@@ -503,22 +541,12 @@ html[data-workspace-theme=dark] .vc-page .field input,html[data-workspace-theme=
     color: var(--text);
     border: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .vc-page textarea::placeholder {
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .vc-note {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-card-footer {
-    border-top: 1px solid var(--border);
-    color: var(--text)
+    border-top: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vc-guide {
     background: linear-gradient(135deg, var(--surface-raised), var(--surface-raised));
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-guide-row p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-guide .vr-icon {
     color: var(--blue);
@@ -534,18 +562,6 @@ html[data-workspace-theme=dark] .vc-source {
 html[data-workspace-theme=dark] .vc-source summary {
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .vc-source p {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vc-empty p {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vc-history-empty > svg {
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .vc-archive-filter {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-source-list li + li {
     border-top: 1px solid var(--border)
 }
@@ -555,17 +571,8 @@ html[data-workspace-theme=dark] .vc-source-list button {
 html[data-workspace-theme=dark] .vc-source-list button:hover,html[data-workspace-theme=dark] .vc-source-list button[aria-current="true"] {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .vc-source-list span {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-drafts > li {
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-drafts p {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vc-draft-meta {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-draft-meta span {
     background: var(--surface-raised)
@@ -580,36 +587,21 @@ html[data-workspace-theme=dark] .vc-error {
 html[data-workspace-theme=dark] .vc-page button:focus-visible,html[data-workspace-theme=dark] .vc-page summary:focus-visible {
     outline: 2px solid var(--blue-soft)
 }
-html[data-workspace-theme=dark] .vc-capabilities {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-saved {
     border-top: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vc-channels {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .vc-channels button {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-channels button[aria-selected=true] {
     background: var(--surface);
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vc-channels button:disabled {
     color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-channels small {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .vc-counter {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-details {
     border-top: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-details>summary {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-review-banner {
     background: var(--surface-raised);
@@ -635,9 +627,6 @@ html[data-workspace-theme=dark] .vc-warning {
 html[data-workspace-theme=dark] .vc-confirm {
     border-top: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .vc-confirm p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-text-button {
     color: var(--blue)
 }
@@ -650,9 +639,6 @@ html[data-workspace-theme=dark] .vc-drop {
     border: 1px dashed var(--blue-soft);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .vc-drop small {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-page .field select {
     background-color: var(--surface)
 }
@@ -660,14 +646,8 @@ html[data-workspace-theme=dark] .vc-connect {
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .vc-connect-heading p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-tool-grid article {
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-tool-grid p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-tool-mark {
     background: var(--surface-raised);
@@ -676,9 +656,6 @@ html[data-workspace-theme=dark] .vc-tool-mark {
 html[data-workspace-theme=dark] .vc-connected-sources li button {
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vc-connected-sources li span {
     color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-page .vc-compose {
@@ -697,9 +674,6 @@ html[data-workspace-theme=dark] .vc-source-chips button[aria-pressed=true] {
 html[data-workspace-theme=dark] .vc-page .vc-steps {
     background: var(--surface);
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-history-filters button {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-history-filters button[aria-pressed=true] {
     border-color: var(--border);
@@ -722,26 +696,14 @@ html[data-workspace-theme=dark] .vc-picker-row[data-selected=true] {
 html[data-workspace-theme=dark] .vc-picker-preview {
     color: var(--text)
 }
-html[data-workspace-theme=dark] .vc-picker-sender {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vc-picker-date {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-picker-preview-pane {
     border-left: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-picker-preview-pane>p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-picker-bar {
     background: var(--surface)
 }
 html[data-workspace-theme=dark] .vc-settings-tools li {
     border-bottom: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vc-settings-tools small {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vc-page :is(button,a,input,select,textarea):focus-visible {
     outline: 3px solid var(--blue-soft)
@@ -759,25 +721,18 @@ html[data-workspace-theme=dark] .vc-source-quote mark {
     background: var(--theme-success-surface);
     color: var(--text)
 }
-html[data-workspace-theme=dark] .vc-source-quote footer {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-watch-form {
     border: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vc-watch li {
     border-bottom: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .vc-watch li span {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vc-page .vc-check {
     border-top: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vc-batch-nav button {
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .vc-batch-nav button[aria-current=step] {
     background: var(--surface-raised);
@@ -800,6 +755,63 @@ html[data-workspace-theme=dark] .vc-page .vc-confirm {
 }
 html[data-workspace-theme=dark] .vc-draft-dialog .vc-draft-actions {
     background: var(--surface)
+}
+html[data-workspace-theme=dark] .vc-record-dialog {
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .vc-page :is(.vc-connector-panel,.vc-mcp-panel) {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .vc-page :is(.vc-connector-panel,.vc-mcp-panel)>summary {
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .vc-page :is(.vc-connector-panel,.vc-mcp-panel)>.vc-fields {
+    border-top: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .vc-page .vc-connector-grid>:is(a,button) {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .vc-chat-origin li em {
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .vc-chat-origin .vc-chat-warning {
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .vc-check-validation {
+    border: 1px solid var(--theme-warning-surface);
+    background: var(--surface);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .vc-check-validation button,html[data-workspace-theme=dark] .vc-draft-inline-error button {
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .vc-draft-inline-error {
+    background: var(--surface);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .vc-record-picker {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .vc-draft-progress li span {
+    background: var(--surface-raised)
+}
+html[data-workspace-theme=dark] .vc-draft-progress li[data-state="active"] {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .vc-draft-progress li[data-state="done"] {
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .vc-draft-progress li[data-state="done"] span {
+    background: var(--surface-raised);
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .vc-record-suggestion {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--blue)
 }
 html[data-workspace-theme=dark] .chat-list {
     background: var(--surface)
@@ -829,9 +841,6 @@ html[data-workspace-theme=dark] .chat-bubble {
 html[data-workspace-theme=dark] .chat-message[data-own='true'] .chat-bubble {
     background: var(--surface-raised);
     border-color: var(--border)
-}
-html[data-workspace-theme=dark] .chat-reply-button {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .chat-mentions span,html[data-workspace-theme=dark] .chat-selected button {
     background: var(--surface-raised);
@@ -878,11 +887,40 @@ html[data-workspace-theme=dark] .chat-mention-inline {
 html[data-workspace-theme=dark] .chat-receipt {
     color: var(--text-muted,var(--text))
 }
+html[data-workspace-theme=dark] .chat-arrival-icon {
+    background: color-mix(in srgb, var(--action-blue) 12%, var(--surface))
+}
+html[data-workspace-theme=dark] .chat-message-viewport .chat-message[data-own=false] .chat-bubble {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .chat-inline-editor textarea {
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .chat-inline-editor .field-error {
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .chat-forward-error {
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .chat-floating-message-menu {
+    border: 1px solid var(--chat-popup-border,var(--border));
+    background: var(--chat-popup-surface,var(--surface));
+    color: var(--chat-popup-text,var(--text))
+}
+html[data-workspace-theme=dark] .chat-floating-message-menu button:hover,html[data-workspace-theme=dark] .chat-floating-message-menu button:focus-visible {
+    background: var(--chat-popup-accent-soft,var(--surface-raised));
+    color: var(--chat-popup-accent,var(--blue))
+}
 html[data-workspace-theme=dark] .cd-eyebrow {
     color: var(--muted)
 }
 html[data-workspace-theme=dark] .cd-page .cd-heading p {
     color: var(--muted)
+}
+html[data-workspace-theme=dark] .cd-controls {
+    border-bottom: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .cd-scope button,html[data-workspace-theme=dark] .cd-filter button {
     border: 1px solid var(--border);
@@ -925,8 +963,7 @@ html[data-workspace-theme=dark] .cd-status-upcoming {
     color: var(--blue)
 }
 html[data-workspace-theme=dark] .cd-status-ended {
-    background: var(--surface-raised);
-    color: var(--text)
+    background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .cd-status-cancelled {
     background: var(--surface-raised);
@@ -940,21 +977,12 @@ html[data-workspace-theme=dark] .cd-next {
     border-left: 3px solid var(--blue-soft);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .cd-next>span {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .cd-row-open {
     color: var(--blue)
 }
 html[data-workspace-theme=dark] .cd-empty {
     border: 1px solid var(--border);
     background: linear-gradient(180deg,var(--surface),var(--surface))
-}
-html[data-workspace-theme=dark] .cd-empty .cd-eyebrow {
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .cd-empty p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .cd-steps li {
     border: 1px solid var(--border);
@@ -967,9 +995,6 @@ html[data-workspace-theme=dark] .cd-steps li>span {
 html[data-workspace-theme=dark] .cd-example-link {
     border: 1px solid var(--border);
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .cd-example-link small {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .cd-example-link strong {
     color: var(--text)
@@ -1075,8 +1100,7 @@ html[data-workspace-theme=dark] .cd-task {
     background: var(--surface)
 }
 html[data-workspace-theme=dark] .cd-task-status {
-    background: var(--surface-raised);
-    color: var(--text)
+    background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .cd-task-status-done {
     background: var(--surface-raised);
@@ -1087,8 +1111,7 @@ html[data-workspace-theme=dark] .cd-task-details {
 }
 html[data-workspace-theme=dark] .cd-source-chip {
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .cd-task-steps {
     border-top: 1px solid var(--border)
@@ -1102,9 +1125,6 @@ html[data-workspace-theme=dark] .cd-activity li {
 html[data-workspace-theme=dark] .cd-example-top,html[data-workspace-theme=dark] .cd-example-cards>section {
     border: 1px solid var(--border);
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .cd-example-top p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .cd-example .cd-first {
     border-color: var(--border);
@@ -1123,9 +1143,6 @@ html[data-workspace-theme=dark] .cd-no-match {
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .cd-no-match>p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .ho-example>.ho-detail {
     background: var(--surface)
 }
@@ -1135,9 +1152,6 @@ html[data-workspace-theme=dark] .ho-heading p {
 html[data-workspace-theme=dark] .ho-row {
     background: var(--surface);
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .ho-row p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .ho-chip {
     background: var(--surface-raised);
@@ -1159,8 +1173,7 @@ html[data-workspace-theme=dark] .ho-editor input:focus-visible,html[data-workspa
     outline: 3px solid var(--blue-soft)
 }
 html[data-workspace-theme=dark] .ho-stepper li {
-    border-bottom: 3px solid var(--border);
-    color: var(--text)
+    border-bottom: 3px solid var(--border)
 }
 html[data-workspace-theme=dark] .ho-stepper li[data-current=true] {
     color: var(--text)
@@ -1178,12 +1191,6 @@ html[data-workspace-theme=dark] .ho-detail section {
 html[data-workspace-theme=dark] .ho-banner {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .ho-meta dt {
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .ho-subtle {
-    color: var(--blue)
-}
 html[data-workspace-theme=dark] .ho-history li {
     background: var(--surface)
 }
@@ -1193,8 +1200,7 @@ html[data-workspace-theme=dark] .settings-layout input:not([type=checkbox]),html
     color: var(--text)
 }
 html[data-workspace-theme=dark] .settings-layout input[readonly] {
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .ho-shared {
     background: var(--surface)
@@ -1219,9 +1225,6 @@ html[data-workspace-theme=dark] .ho-progress {
 }
 html[data-workspace-theme=dark] .ho-progress span {
     background: var(--action-blue)
-}
-html[data-workspace-theme=dark] .ho-step-links button {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .ho-wizard .ho-helper,html[data-workspace-theme=dark] .ho-helper {
     color: var(--text)
@@ -1288,9 +1291,6 @@ html[data-workspace-theme=dark] .ho-cover-suggestions>div>button {
 html[data-workspace-theme=dark] .ho-cover-suggestions>div>button[aria-pressed=true] {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .ho-cover-suggestions small {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .ho-cover-score {
     color: var(--blue)
 }
@@ -1304,9 +1304,6 @@ html[data-workspace-theme=dark] .ho-external-question,html[data-workspace-theme=
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .ho-external-question small,html[data-workspace-theme=dark] .ho-shared-question small {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .ho-external-response,html[data-workspace-theme=dark] .ho-shared-answer {
     border-left: 3px solid var(--blue-soft);
     background: var(--surface)
@@ -1319,14 +1316,91 @@ html[data-workspace-theme=dark] .ho-external-reply input,html[data-workspace-the
 html[data-workspace-theme=dark] .ho-shared-questions {
     border-top: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .ho-shared-questions>p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .ho-wizard-footer .ho-helper {
     background: var(--surface,var(--surface))
 }
 html[data-workspace-theme=dark] .ho-wizard-footer .field-error button {
     background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .ho-delete-notice>span>svg {
+    color: var(--success,var(--success))
+}
+html[data-workspace-theme=dark] .ho-activity {
+    border-top: 1px solid var(--vw-border,var(--border))
+}
+html[data-workspace-theme=dark] .ho-history li {
+    border-left: 3px solid var(--blue-soft);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .ho-journey {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .ho-journey p {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .ho-journey :is(button,.ho-journey-link) {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .ho-overview button {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .ho-overview button[aria-pressed=true] {
+    background: var(--blue-soft,var(--surface-raised))
+}
+html[data-workspace-theme=dark] .vw-shell.app-shell .ho-page .ho-heading--workspace.ho-compact-heading {
+    color: var(--text,var(--text)) !important
+}
+html[data-workspace-theme=dark] .vw-shell.app-shell .ho-page .ho-heading--workspace.ho-compact-heading h1 {
+    color: var(--text,var(--text)) !important
+}
+html[data-workspace-theme=dark] .wc-sync-panel {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wc-sync-intro p,html[data-workspace-theme=dark] .wc-sync-consent {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wc-sync-intro button {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .wc-sync-option {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .wc-sync-option small,html[data-workspace-theme=dark] .wc-sync-unavailable {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wc-sync-option button {
+    color: var(--blue,var(--blue))
+}
+html[data-workspace-theme=dark] .wc-sync-result {
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wc-sync-error {
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .wc-sync-refresh {
+    color: var(--blue,var(--blue))
+}
+html[data-workspace-theme=dark] .wc-weekdays {
+    background: color-mix(in srgb,var(--action-blue) 4%,var(--surface))
+}
+html[data-workspace-theme=dark] .wc-day[data-selected=true] {
+    background: color-mix(in srgb,var(--action-blue) 11%,var(--surface))
+}
+html[data-workspace-theme=dark] .wc-day[data-today=true] .wc-day-number {
+    background: var(--action-blue)
+}
+html[data-workspace-theme=dark] .wc-entry-event {
+    background: color-mix(in srgb,var(--action-blue) 15%,var(--surface))
+}
+html[data-workspace-theme=dark] .wc-view-toggle {
+    background: color-mix(in srgb,var(--action-blue) 7%,var(--surface))
 }
 html[data-workspace-theme=dark] .md-priority-chip {
     background: var(--theme-success-surface);
@@ -1337,27 +1411,14 @@ html[data-workspace-theme=dark] .md-priority-chip[data-priority=normal] {
     color: var(--blue)
 }
 html[data-workspace-theme=dark] .md-priority-chip[data-priority=low] {
-    background: var(--surface-raised);
-    color: var(--text)
+    background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .stars-week-filter input[type=date] {
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .md-date-label {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-live-line {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-visibility {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-filters {
     border: 1px solid var(--border);
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .md-filters button,html[data-workspace-theme=dark] .md-view-toggle button {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-filters button[aria-pressed="true"] {
     background: var(--surface-raised);
@@ -1367,9 +1428,6 @@ html[data-workspace-theme=dark] .md-view-toggle {
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .md-filter-row label {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-filter-row input {
     background: var(--surface)
 }
@@ -1378,8 +1436,7 @@ html[data-workspace-theme=dark] .md-board-column {
     background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .md-board-column > h3 > span {
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .md-column-in_progress {
     background: var(--surface-raised)
@@ -1390,9 +1447,6 @@ html[data-workspace-theme=dark] .md-column-done {
 html[data-workspace-theme=dark] .md-task-card {
     background: var(--surface);
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .md-source {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-source-ai {
     color: var(--blue)
@@ -1411,17 +1465,8 @@ html[data-workspace-theme=dark] .md-for-chip {
     color: var(--text);
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .md-card-date {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-card-details {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-card-controls select {
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .md-remind-button {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-card-bottom {
     border-top: 1px solid var(--border)
@@ -1429,19 +1474,12 @@ html[data-workspace-theme=dark] .md-card-bottom {
 html[data-workspace-theme=dark] .md-text-button {
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .md-muted {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-context-added {
     color: var(--success)
 }
-html[data-workspace-theme=dark] .md-column-empty {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-empty {
     border: 1px dashed var(--border);
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .md-empty > svg {
     color: var(--blue)
@@ -1458,12 +1496,6 @@ html[data-workspace-theme=dark] .md-context-pending button {
 html[data-workspace-theme=dark] .md-footer-links {
     border-top: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .md-footer-links a,html[data-workspace-theme=dark] .md-footer-links button,html[data-workspace-theme=dark] .md-footer-links summary {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-task-panel > p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-draft-note {
     background: var(--surface-raised) !important;
     color: var(--blue) !important;
@@ -1471,8 +1503,7 @@ html[data-workspace-theme=dark] .md-draft-note {
 }
 html[data-workspace-theme=dark] .md-date-chips button {
     background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text)
+    border: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .md-date-chips button[aria-pressed="true"] {
     background: var(--surface-raised);
@@ -1496,9 +1527,6 @@ html[data-workspace-theme=dark] .md-for-options button {
 html[data-workspace-theme=dark] .md-for-options button:hover,html[data-workspace-theme=dark] .md-for-options button:focus {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .md-for-options li:not(:has(button)) {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-reminder-task {
     color: var(--text) !important
 }
@@ -1509,14 +1537,8 @@ html[data-workspace-theme=dark] .md-private-notes {
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .md-private-notes p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-outcome-note {
     border-top: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .md-outcome-note time {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-for-options [aria-selected="true"] {
     background: var(--surface-raised)
@@ -1602,31 +1624,18 @@ html[data-workspace-theme=dark] .md-filter-disclosure {
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .md-filter-disclosure > summary {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-task-title > span {
-    color: var(--blue)
-}
 html[data-workspace-theme=dark] .md-rank {
     background: var(--surface-raised);
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .md-task-meta {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-task-expanded {
     border-top: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .md-task-expanded p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-task-expanded a {
     color: var(--blue)
 }
 html[data-workspace-theme=dark] .md-priority {
-    background: var(--surface-raised);
-    color: var(--text)
+    background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .md-priority-high {
     color: var(--error);
@@ -1635,17 +1644,11 @@ html[data-workspace-theme=dark] .md-priority-high {
 html[data-workspace-theme=dark] .md-pin-badge {
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .md-board-column > summary::before {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-group-title,html[data-workspace-theme=dark] .md-day-group h3 {
     color: var(--text)
 }
 html[data-workspace-theme=dark] .md-day-group {
     border-top: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .md-day-group p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-day-group > summary {
     color: var(--text)
@@ -1657,35 +1660,14 @@ html[data-workspace-theme=dark] .md-setup {
     background: var(--surface);
     border: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .md-setup > summary > span {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-history time {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-role-options li {
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .md-role-options span {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-handover-card {
     border: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .md-handover-card > summary > span {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-handover-card p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-cover-tasks li {
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .md-cover-tasks span,html[data-workspace-theme=dark] .md-cover-tasks time {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .md-quick-context label {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-filters label {
     color: var(--text)
@@ -1702,18 +1684,12 @@ html[data-workspace-theme=dark] .md-add-menu>div {
 html[data-workspace-theme=dark] .md-add-menu button,html[data-workspace-theme=dark] .md-add-menu a {
     color: var(--text)
 }
-html[data-workspace-theme=dark] .md-slim-row>time {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .md-star-mark {
     color: var(--error)
 }
 html[data-workspace-theme=dark] .md-progress-chip {
     color: var(--text);
     background: var(--surface-raised)
-}
-html[data-workspace-theme=dark] .md-day-group h3 span,html[data-workspace-theme=dark] .md-group-title span {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-source-detail {
     background: var(--surface)
@@ -1744,9 +1720,6 @@ html[data-workspace-theme=dark] .md-away-banner {
 }
 html[data-workspace-theme=dark] .md-waiting-list>li {
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .md-waiting-list span {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .md-import-preview :is(td,th) {
     border-bottom: 1px solid var(--border)
@@ -1806,9 +1779,6 @@ html[data-workspace-theme=dark] .vw-shell.app-shell .md-page .md-page-heading .m
 html[data-workspace-theme=dark] .md-accepted-plan>li {
     border: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .md-plan-done {
-    color: var(--blue)
-}
 html[data-workspace-theme=dark] .md-plan-order {
     color: var(--blue)
 }
@@ -1842,8 +1812,7 @@ html[data-workspace-theme=dark] .md-cover-brief-link {
 }
 html[data-workspace-theme=dark] .md-cover-source-chip {
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .md-cover-task-form {
     border: 1px solid var(--border);
@@ -1883,16 +1852,8 @@ html[data-workspace-theme=dark] .stars-rank {
     background: var(--surface-raised);
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .stars-score small {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .stars-team-table tbody tr {
     border-top: 1px solid var(--border)
-}
-@media (max-width:600px) {
-    html[data-workspace-theme=dark] .stars-team-table td:before {
-        color: var(--text)
-    }
 }
 html[data-workspace-theme=dark] .stars-position {
     border: 1px solid var(--border);
@@ -1921,8 +1882,177 @@ html[data-workspace-theme=dark] .vr-drawer.md-task-drawer .md-panel-actions {
     border-top: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .rc-heading p {
+html[data-workspace-theme=dark] .md-task-time-fields input[type="text"] {
+    border: 1px solid var(--border, var(--border));
+    background: var(--surface, var(--surface))
+}
+html[data-workspace-theme=dark] .md-workspace-record-tag {
+    background: var(--background,var(--surface-raised))
+}
+html[data-workspace-theme=dark] .md-return-briefing {
+    border: 1px solid var(--blue-soft);
+    background: linear-gradient(115deg,var(--surface-raised),var(--surface))
+}
+html[data-workspace-theme=dark] .md-return-briefing span {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .md-return-briefing h2 {
     color: var(--text)
+}
+html[data-workspace-theme=dark] .md-empty h3 {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .announcement-header h1 {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .announcement-eyebrow {
+    color: var(--blue) !important
+}
+html[data-workspace-theme=dark] .announcement-grid {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .announcement-list {
+    border-right: 1px solid var(--border)
+}
+html[data-workspace-theme=dark] .announcement-list-row {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .announcement-list-row:hover,html[data-workspace-theme=dark] .announcement-list-row.selected {
+    background: var(--surface-raised);
+    border-color: var(--border)
+}
+html[data-workspace-theme=dark] .announcement-detail h2 {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .announcement-body {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .announcement-error {
+    background: var(--surface-raised);
+    color: var(--error)
+}
+@media (max-width:750px) {
+    html[data-workspace-theme=dark] .announcement-list {
+        border-bottom: 1px solid var(--border)
+    }
+}
+html[data-workspace-theme=dark] .dl-filters {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .dl-filters :is(input,select),html[data-workspace-theme=dark] .dl-table :is(input,select) {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-table {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .dl-table th {
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-table :is(th,td) {
+    border-bottom: 1px solid var(--border)
+}
+html[data-workspace-theme=dark] .dl-table td {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-table td:first-child {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-table a {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .dl-export-actions button {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .dl-date-filter {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .dl-clickable:hover,html[data-workspace-theme=dark] .dl-clickable:focus-visible {
+    background: color-mix(in srgb,var(--blue,#2061c8) 5%,var(--surface,var(--surface)))
+}
+html[data-workspace-theme=dark] .dl-status-menu>div {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .dl-status-menu>div button {
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .dl-status-menu>div button:hover {
+    background: var(--blue-soft,var(--surface-raised))
+}
+html[data-workspace-theme=dark] .dl-status-badge {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=reversed] {
+    background: var(--surface-raised);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=replaced],html[data-workspace-theme=dark] .dl-status-badge[data-status=revisit] {
+    background: var(--theme-warning-surface);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .dl-reason-flag {
+    background: var(--theme-warning-surface);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .dl-set-date {
+    border: 1px dashed var(--border,var(--border));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .dl-bulk button {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .dl-notice {
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .dl-detail {
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .dl-detail textarea {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .dl-detail-actions button {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=proposed] {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=agreed] {
+    background: var(--surface-raised);
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=revisit] {
+    background: var(--theme-warning-surface);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=reversed] {
+    background: var(--surface-raised);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .dl-status-badge[data-status=replaced] {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .dl-notice,html[data-workspace-theme=dark] .wr-toast {
+    border: 1px solid var(--blue-soft) !important;
+    background: var(--surface-raised) !important;
+    color: var(--success) !important
 }
 html[data-workspace-theme=dark] .rc-text {
     color: var(--rc-blue,var(--blue))
@@ -1936,9 +2066,6 @@ html[data-workspace-theme=dark] .rc-ready circle+circle {
 html[data-workspace-theme=dark] .rc-profile {
     background: var(--surface);
     border: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .rc-profile span {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .rc-attention {
     color: var(--warning)
@@ -1961,26 +2088,13 @@ html[data-workspace-theme=dark] .rc-section {
     border: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .rc-section>summary:after {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .rc-count {
-    background: var(--surface-raised);
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .rc-section-body>p {
-    color: var(--text)
+    background: var(--surface-raised)
 }
 html[data-workspace-theme=dark] .rc-row {
     border-top: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .rc-row-open {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .rc-row-open small {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .rc-row-actions small {
     color: var(--text)
 }
 html[data-workspace-theme=dark] .rc-row-actions .rc-more>summary {
@@ -1998,12 +2112,6 @@ html[data-workspace-theme=dark] .rc-page input,html[data-workspace-theme=dark] .
 html[data-workspace-theme=dark] .rc-note,html[data-workspace-theme=dark] .rc-outcome {
     border-top: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .rc-note small {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .rc-item-panel dt {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .rc-review {
     background: var(--surface)
 }
@@ -2012,9 +2120,6 @@ html[data-workspace-theme=dark] .rc-guide {
 }
 html[data-workspace-theme=dark] .rc-guide article {
     border-top: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .rc-guide dt {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .rc-shared {
     background: var(--surface)
@@ -2044,6 +2149,57 @@ html[data-workspace-theme=dark] .vw-shell.app-shell .rc-page .rc-heading .rc-hea
 html[data-workspace-theme=dark] .rc-profile>div {
     background: var(--surface);
     border: 1px solid var(--border)
+}
+html[data-workspace-theme=dark] .rc-visibility-icon {
+    border: 1px solid var(--border,var(--border));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .rc-ready-button {
+    background: var(--surface,var(--surface));
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .rc-ready-button span {
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .rc-profile .rc-field-edit {
+    border: 1px solid var(--border,var(--border));
+    background: color-mix(in srgb,var(--blue,#2061c8) 3%,var(--surface,var(--surface)));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .rc-readiness-link {
+    border: 1px solid var(--theme-warning-surface);
+    background: color-mix(in srgb,#ebbb6b 11%,var(--surface,var(--surface)))
+}
+html[data-workspace-theme=dark] .rc-role-overview p {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .rc-role-overview a,html[data-workspace-theme=dark] .rc-role-context a {
+    color: var(--blue,var(--blue))
+}
+html[data-workspace-theme=dark] .rc-role-context details {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .rc-import-rows label {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .rc-import-rows small {
+    color: var(--muted,var(--muted))
+}
+html[data-workspace-theme=dark] .rc-log-decisions {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .rc-log-decisions>p {
+    color: var(--muted,var(--muted))
+}
+html[data-workspace-theme=dark] .rc-log-decisions article {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .rc-log-decisions article small {
+    color: var(--muted,var(--muted))
+}
+html[data-workspace-theme=dark] .rc-log-decisions a {
+    color: var(--blue,var(--blue))
 }
 html[data-workspace-theme=dark] .vr-drawer {
     border: 1px solid var(--border);
@@ -2078,18 +2234,12 @@ html[data-workspace-theme=dark] .vr-icon {
     border: 1px solid var(--border);
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .vr-intro p,html[data-workspace-theme=dark] .vr-decision-callout p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vr-module {
     background: var(--surface);
     border: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vr-tabs {
     border-bottom: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vr-tabs button {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-tabs button[aria-pressed="true"] {
     color: var(--blue);
@@ -2102,40 +2252,24 @@ html[data-workspace-theme=dark] .vr-tabs button:hover {
 html[data-workspace-theme=dark] .vr-page button:focus-visible {
     outline: 2px solid var(--blue-soft)
 }
-html[data-workspace-theme=dark] .vr-filters label {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vr-state h2 {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vr-state p {
     color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-guide {
     border-left: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .vr-guide p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vr-guide > div {
     border-top: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .vr-guide li {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-guide .vr-guide-tip {
     border-top: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vr-storage-note {
-    color: var(--text);
     border-top: 1px solid var(--border)
 }
 html[data-workspace-theme=dark] .vr-page .vr-list > li {
     border: 1px solid var(--border);
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .vr-list p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-decision-callout {
     background: var(--surface);
@@ -2143,9 +2277,6 @@ html[data-workspace-theme=dark] .vr-decision-callout {
 }
 html[data-workspace-theme=dark] .vr-decision-callout button {
     color: var(--blue)
-}
-html[data-workspace-theme=dark] .vr-footer {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-page .vr-editor-area {
     border-bottom: 1px solid var(--border)
@@ -2162,12 +2293,6 @@ html[data-workspace-theme=dark] .vr-error {
         border-top: 1px solid var(--border)
     }
 }
-html[data-workspace-theme=dark] .vr-section-heading p {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .vr-ai-unavailable span {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vr-review article {
     border-top: 1px solid var(--border)
 }
@@ -2179,9 +2304,6 @@ html[data-workspace-theme=dark] .vr-page-heading p {
 }
 html[data-workspace-theme=dark] .vr-page-heading .vw-eyebrow {
     color: var(--muted)
-}
-html[data-workspace-theme=dark] .vr-purpose {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-purpose svg {
     color: var(--blue)
@@ -2198,8 +2320,7 @@ html[data-workspace-theme=dark] .vr-page .vr-tabs button[aria-pressed="true"] {
 }
 html[data-workspace-theme=dark] .vr-kind-filter button {
     border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text)
+    background: var(--surface)
 }
 html[data-workspace-theme=dark] .vr-kind-filter button[aria-pressed="true"] {
     background: var(--surface-raised);
@@ -2217,9 +2338,6 @@ html[data-workspace-theme=dark] .vr-page .vr-state {
     border: 1px dashed var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .vr-role-since,html[data-workspace-theme=dark] .vr-role-description {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vr-owner-popover {
     background: var(--surface);
     color: var(--text);
@@ -2232,15 +2350,9 @@ html[data-workspace-theme=dark] .vr-owner-popover [role="option"] {
 html[data-workspace-theme=dark] .vr-owner-popover [role="option"]:is(:hover,[aria-selected="true"]) {
     background: var(--surface-raised)
 }
-html[data-workspace-theme=dark] .vr-page-heading .vr-owner-popover p {
-    color: var(--text)
-}
 html[data-workspace-theme=dark] .vr-signature {
     border: 1px solid var(--border);
     background: var(--surface)
-}
-html[data-workspace-theme=dark] .vr-signature p {
-    color: var(--text)
 }
 html[data-workspace-theme=dark] .vr-role-context {
     border-left: 2px solid var(--border)
@@ -2258,9 +2370,6 @@ html[data-workspace-theme=dark] .support-sidebar {
     background: var(--surface);
     border-right: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .support-list-empty {
-    color: var(--muted)
-}
 html[data-workspace-theme=dark] .support-page .ticket-row {
     border-bottom: 1px solid var(--border);
     background: var(--surface);
@@ -2271,12 +2380,6 @@ html[data-workspace-theme=dark] .support-page .ticket-row:hover {
 }
 html[data-workspace-theme=dark] .support-page .ticket-row-active {
     background: var(--surface-raised)
-}
-html[data-workspace-theme=dark] .ticket-row-top {
-    color: var(--muted)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row time {
-    color: var(--muted)
 }
 html[data-workspace-theme=dark] .support-page .ticket-status {
     background: var(--surface-raised);
@@ -2312,9 +2415,6 @@ html[data-workspace-theme=dark] .support-page .thread-message.customer {
     background: var(--surface-raised);
     border-color: var(--border)
 }
-html[data-workspace-theme=dark] .thread-message-meta {
-    color: var(--muted)
-}
 html[data-workspace-theme=dark] .thread-message-meta strong {
     color: var(--text)
 }
@@ -2331,21 +2431,12 @@ html[data-workspace-theme=dark] .support-request-form .support-form-actions {
     border-top: 1px solid var(--border);
     background: var(--surface)
 }
-html[data-workspace-theme=dark] .support-empty-thread p {
-    color: var(--muted)
-}
 html[data-workspace-theme=dark] .support-empty-icon {
     background: var(--surface-raised);
     color: var(--blue)
 }
-html[data-workspace-theme=dark] .support-loading {
-    color: var(--muted)
-}
 html[data-workspace-theme=dark] .support-page .field-error {
     color: var(--error)
-}
-html[data-workspace-theme=dark] .support-email-options summary {
-    color: var(--muted)
 }
 html[data-workspace-theme=dark] .support-contact-options a {
     background: var(--surface);
@@ -2368,134 +2459,22 @@ html[data-workspace-theme=dark] .support-page>.support-email-options {
     background: var(--surface);
     border-top: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .support-page-heading h1 {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-workspace {
-    background: var(--surface,var(--surface));
-    border: 1px solid var(--border);
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-sidebar {
+html[data-workspace-theme=dark] .support-home {
     background: var(--surface);
-    border-right: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .support-list-empty {
-    color: var(--muted)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row:hover {
-    background: var(--surface-raised)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row-active {
-    background: var(--surface-raised);
-    border-color: var(--blue-soft)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row:focus-visible {
-    outline: 3px solid var(--blue-soft)
-}
-html[data-workspace-theme=dark] .ticket-row-top {
-    color: var(--muted)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row time {
-    color: var(--muted)
-}
-html[data-workspace-theme=dark] .support-page .ticket-status {
-    background: var(--surface-raised);
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-page .status-open,html[data-workspace-theme=dark] .support-page .status-in_progress {
-    background: var(--surface-raised);
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .support-page .status-resolved,html[data-workspace-theme=dark] .support-page .status-closed {
-    background: var(--surface-raised);
-    color: var(--success)
-}
-html[data-workspace-theme=dark] .support-chat {
-    background: var(--surface)
-}
-html[data-workspace-theme=dark] .support-chat-header {
-    border-bottom: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .support-chat-thread {
-    background: var(--surface)
-}
-html[data-workspace-theme=dark] .support-page .thread-message {
-    border: 1px solid var(--border);
-    background: var(--surface)
-}
-html[data-workspace-theme=dark] .support-page .thread-message.customer {
-    background: var(--surface-raised);
-    border-color: var(--border)
-}
-html[data-workspace-theme=dark] .thread-message-meta {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .thread-message-meta strong {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-reply-form {
     border-top: 1px solid var(--border)
 }
-html[data-workspace-theme=dark] .support-page input,html[data-workspace-theme=dark] .support-page select,html[data-workspace-theme=dark] .support-page textarea {
+html[data-workspace-theme=dark] .support-home-intro {
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .support-home-links :is(a,button) {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text)
 }
-html[data-workspace-theme=dark] .support-page input:focus-visible,html[data-workspace-theme=dark] .support-page select:focus-visible,html[data-workspace-theme=dark] .support-page textarea:focus-visible {
-    outline: 2px solid var(--blue-soft)
-}
-html[data-workspace-theme=dark] .support-empty-thread p {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-empty-icon {
-    background: var(--surface-raised);
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .support-loading {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-page .field-error {
-    color: var(--error)
-}
-html[data-workspace-theme=dark] .support-brand-icon {
-    background: var(--surface-raised);
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .support-contact-options a {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-contact-options span {
-    color: var(--blue)
-}
-html[data-workspace-theme=dark] .support-contact-options a:hover {
-    border-color: var(--blue-soft)
-}
-html[data-workspace-theme=dark] .support-sidebar {
-    background: var(--surface)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row {
+html[data-workspace-theme=dark] .support-subject-details {
     border-bottom: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .support-page .ticket-row-active {
-    background: var(--surface-raised)
-}
-html[data-workspace-theme=dark] .support-email-options summary {
-    color: var(--text)
-}
-html[data-workspace-theme=dark] .support-approval {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border)
-}
-html[data-workspace-theme=dark] .support-approval button {
-    border: 1px solid var(--blue-soft);
-    background: var(--surface);
-    color: var(--blue)
 }
 html[data-workspace-theme=dark] .settings-navigation {
     border: 1px solid var(--border,var(--border));
@@ -2518,9 +2497,267 @@ html[data-workspace-theme=dark] .company-logo-row img,html[data-workspace-theme=
     border: 1px solid var(--border);
     background: var(--surface)
 }
+html[data-workspace-theme=dark] .marketing-email-status {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .team-departments li:nth-child(2) {
+    background: var(--blue-soft);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .team-pill {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .team-pill.is-active {
+    background: var(--surface-raised);
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .team-pill.is-inactive {
+    background: var(--theme-warning-surface);
+    color: var(--error)
+}
 html[data-workspace-theme=dark] .team-presence[data-presence=active] {
     color: var(--success,var(--success))
 }
 html[data-workspace-theme=dark] .team-presence[data-presence=away] {
     color: var(--warning,var(--error))
+}
+html[data-workspace-theme=dark] .wr-eyebrow {
+    color: var(--blue) !important
+}
+html[data-workspace-theme=dark] .wr-hero h1+p {
+    color: var(--muted) !important
+}
+html[data-workspace-theme=dark] .wr-hero .wr-hero-link,html[data-workspace-theme=dark] .wr-hero>button,html[data-workspace-theme=dark] .wr-hero-actions>button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-controls {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .wr-controls :is(input,select) {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-controls button {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-folders .card {
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg,var(--surface),var(--surface))
+}
+html[data-workspace-theme=dark] .wr-folders .card:hover {
+    border-color: var(--blue-soft)
+}
+html[data-workspace-theme=dark] .wr-folders strong {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-unfiled {
+    border-color: var(--border) !important;
+    background: linear-gradient(135deg,var(--surface),var(--surface)) !important
+}
+html[data-workspace-theme=dark] .wr-unfiled-link>span {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .wr-actions button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-table-wrap {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .wr-table-wrap th {
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-table-wrap :is(th,td) {
+    border-bottom: 1px solid var(--border)
+}
+html[data-workspace-theme=dark] .wr-table-wrap td {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-table-wrap a {
+    color: var(--blue)
+}
+html[data-workspace-theme=dark] .wr-form {
+    border: 1px solid var(--border)
+}
+html[data-workspace-theme=dark] .wr-form h2 {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-form label {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-form :is(input,select,textarea) {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text)
+}
+@media (max-width:640px) {
+    html[data-workspace-theme=dark] .wr-controls label {
+        background: var(--surface)
+    }
+}
+html[data-workspace-theme=dark] .wr-dashboard-heading h1,html[data-workspace-theme=dark] .wr-record-heading h1 {
+    color: var(--vw-text,var(--text)) !important
+}
+html[data-workspace-theme=dark] .wr-icon-button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-icon-button:hover {
+    border-color: var(--blue-soft);
+    background: var(--surface-raised)
+}
+html[data-workspace-theme=dark] .wr-context-compose {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .wr-context-compose summary {
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-context-compose textarea {
+    border: 1px solid var(--border);
+    background: var(--surface)
+}
+html[data-workspace-theme=dark] .wr-icon-button:focus-visible,html[data-workspace-theme=dark] .wr-context-compose summary:focus-visible {
+    outline: 3px solid var(--blue-soft)
+}
+html[data-workspace-theme=dark] .wr-notes-heading small {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-note-filters :is(input,select),html[data-workspace-theme=dark] .wr-note-form :is(input,textarea) {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wr-note-form {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-note-actions button {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wr-note-item {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-note-item small,html[data-workspace-theme=dark] .wr-note-notice {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-client-summary {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-client-summary dl>div {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .wr-client-summary dt {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-summary-caption {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-breadcrumb {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-breadcrumb a {
+    color: var(--blue,var(--blue))
+}
+html[data-workspace-theme=dark] .wr-toast {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wr-page .wr-controls[role=tablist] button {
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wr-page .wr-controls[role=tablist] button[aria-selected=true] {
+    background: var(--blue-soft,var(--surface-raised))
+}
+html[data-workspace-theme=dark] .wr-date-filter {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-unfiled {
+    background: color-mix(in srgb,var(--blue,#2061c8) 4%,var(--surface,var(--surface))) !important
+}
+html[data-workspace-theme=dark] .wr-empty-create {
+    border: 1px dashed var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .wr-empty-create button {
+    color: var(--blue,var(--blue));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-view-toggle {
+    background: color-mix(in srgb,var(--blue,#2061c8) 7%,var(--surface,var(--surface)))
+}
+html[data-workspace-theme=dark] .wr-view-toggle button {
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wr-view-toggle button[aria-pressed=true] {
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-status-badge {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-status-badge[data-status=open],html[data-workspace-theme=dark] .wr-status-badge[data-status=live] {
+    background: var(--surface-raised);
+    color: var(--success)
+}
+html[data-workspace-theme=dark] .wr-status-badge[data-status=done] {
+    background: var(--surface-raised);
+    color: var(--text)
+}
+html[data-workspace-theme=dark] .wr-status-badge[data-status=reversed],html[data-workspace-theme=dark] .wr-status-badge[data-status=replaced] {
+    background: var(--surface-raised);
+    color: var(--error)
+}
+html[data-workspace-theme=dark] .wr-ai-file {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-ai-file-heading p {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-ai-file :is(button) {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--text,var(--text))
+}
+html[data-workspace-theme=dark] .wr-ai-file-group {
+    border: 1px solid var(--border,var(--border))
+}
+html[data-workspace-theme=dark] .wr-ai-file-group input {
+    border: 1px solid var(--border,var(--border));
+    color: var(--text,var(--text));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-ai-file-group p {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-ai-refine span {
+    color: var(--muted,var(--text))
+}
+html[data-workspace-theme=dark] .wr-ai-refine input {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-item-filters {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface))
+}
+html[data-workspace-theme=dark] .wr-empty-filter {
+    border: 1px solid var(--border,var(--border));
+    background: var(--surface,var(--surface));
+    color: var(--muted,var(--text))
 }

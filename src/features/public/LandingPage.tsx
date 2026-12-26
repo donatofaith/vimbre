@@ -10,6 +10,7 @@ import { CaptureSourceLogo } from '../capture/CaptureSourceLogo'
 import { homepageFaq } from './homepage-content'
 import { HeroGlassLayout } from './HeroGlassStage'
 import { HowItWorks } from './HowItWorks'
+import { LoopClose, LoopFeatures, LoopTurn } from './LoopStory'
 import './homepage.css'
 import './hero-conversion.css'
 
@@ -57,10 +58,10 @@ function useHomepageEffects() {
     if (hero) heroObserver.observe(hero)
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
     const targets = root.querySelectorAll<HTMLElement>([
-      '#integrations .vh-eyebrow', '#product .vh-card', '#product .vh-beat', '#how-it-works > .vh-wrap h2', '.hiw-step-copy',
+      '#integrations .vh-eyebrow', '#how-it-works > .vh-wrap h2', '.hiw-step-copy',
       '#product-demo .sample-head > *', '#product-demo .sample-panel', '.vh-founder-section [data-reveal]', '.vh-trust-links',
       '#pricing > .vh-wrap > h2', '#pricing .vh-pricing > article', '#pricing .vh-enterprise', '#questions h2', '#questions .rs-faq-list > details',
-      '.vh-closing h2', '.vh-closing-actions', '#contact .contact-intro', '#contact .contact-card',
+      '.ls-close h2', '#contact .contact-intro', '#contact .contact-card',
     ].join(','))
     const reveal = new IntersectionObserver(entries => entries.forEach(entry => {
       if (!entry.isIntersecting) return
@@ -119,16 +120,21 @@ export function LandingPage({ authenticated = false, loading = false }: { authen
         <Link className="vh-integration-mcp" to={authenticated?'/app/capture?connect=mcp':signup}>MCP connector </Link>
       </div></div></section>
 
-      <section id="product" className="vh-section vh-panel" aria-labelledby="problem-title"><div className="vh-wrap"><div className="vh-three">{['Monday, 9am. “Why did we agree this price?” Nobody remembers.', 'Sarah goes on leave. Her handover is one rushed doc.', 'Dan resigns. Everything he knew leaves with him.'].map((story, i) => <div className="vh-card" key={story} data-reveal={i}><p>{story}</p></div>)}</div><h2 id="problem-title" className="vh-beat">Every tool you use stores the task. None of them stores the reason.</h2><div className="vh-comparison"><div className="vh-card vh-comparison-card" data-state="without" data-reveal={0}><h3>Without Vimbre</h3><ul><li>The decision is buried across chat, email and meeting notes.</li><li>The task has a deadline, but no record of why it changed.</li><li>When someone is away, the next person has to reconstruct the work.</li></ul><p>Time is lost rebuilding context.</p></div><div className="vh-card vh-comparison-card" data-state="with" data-reveal={1}><h3>With Vimbre</h3><ul><li>The confirmed decision stays with its reason.</li><li>The owner, deadline and next step remain connected.</li><li>A reviewed handover shows what comes first and what needs approval.</li></ul><p>Work continues from a trusted record.</p></div></div></div></section>
+      <LoopTurn />
+      <SampleConversation signup={start} authenticated={authenticated} />
+      <LoopFeatures />
       <HowItWorks />
-      <SampleConversation signup={start} />
 
       <section className="vh-section vh-founder-section" aria-labelledby="founder-story-title"><div className="vh-wrap"><div className="vh-founder-editorial"><figure className="vh-founder-portrait" data-reveal={0}><img src="/product/favour-founder.jpg" alt="Favour Dimola-Joshua, founder of Vimbre" width={640} height={850} loading="lazy" decoding="async" /><figcaption>Favour Dimola-Joshua<span>Founder</span></figcaption></figure><div className="vh-founder-message" data-reveal={1}><p className="vh-eyebrow">Why Vimbre exists</p><h2 id="founder-story-title">The reasoning behind work shouldn’t disappear.</h2><blockquote>“A client once asked me when a decision was made and who agreed. I spent the evening digging through emails and chats. Vimbre exists so nobody has to do that again.”</blockquote></div></div><div className="vh-trust-links" aria-label="Get started or try the demo"><div><h3>Keep the work moving.</h3><p>See how Vimbre turns the conversations your team already has into a clear next step.</p></div><div className="vh-trust-actions"><Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{authenticated ? 'Open workspace' : 'Start free'} </Link><a className="vh-button vh-ghost" href="#product-demo" onClick={() => trackMarketing('tour_start', {})}>Try the demo </a></div></div></div></section>
 
       <section id="pricing" className="vh-section vp-section" aria-labelledby="pricing-title"><div className="vh-wrap"><div className="vp-intro"><h2 id="pricing-title">One price per workspace.</h2><p>Transcription minutes and connected tool limits are shared across each workspace.</p></div><PricingShowcase authenticated={authenticated} /></div></section>
       <section id="questions" className="vh-section" aria-labelledby="faq-title"><div className="vh-wrap vh-faq"><h2 id="faq-title">Frequently asked questions</h2><FAQ entries={homepageFaq} /></div></section>
-      <section className="vh-section vh-closing" aria-labelledby="closing-title"><div className="vh-wrap"><h2 id="closing-title">You’ll forget. Vimbre won’t.</h2><div className="vh-closing-actions" data-reveal={1}><Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>{!authenticated && <p className="vh-free-forever">Free plan, forever.</p>}</div></div></section>
       <ContactSection />
+      <LoopClose>
+        <p className="ls-end-title">You’ll forget. Vimbre won’t.</p>
+        <Link className="vh-button" to={start} onClick={() => trackMarketing('cta_click', { location: 'final' })}>{startLabel}</Link>
+        {!authenticated && <p className="vh-free-forever">Free plan, forever.</p>}
+      </LoopClose>
       {showSticky && !authenticated && <div className="vh-sticky"><Link className="vh-button" to={signup} onClick={() => trackMarketing('cta_click', { location: 'sticky' })}>Start free</Link></div>}
       {supportReady && <Suspense fallback={null}><WebsiteSupport /></Suspense>}
     </div>
