@@ -153,8 +153,8 @@ main.v-auth .v-auth-panel.auth-card { border: 0; border-radius: 16px; background
   .vw-shell.app-shell > .vw-sidebar[data-open="true"] { background: linear-gradient(165deg, #1b5fc0, #113a72 40%, #0b2647); }
   .vw-shell.app-shell .vw-workspace { min-height: 100dvh; }
   .vw-shell.app-shell[data-sidebar-collapsed] .vw-workspace > .vw-topbar { border: 0; background: linear-gradient(120deg, #1b5fc0, #0b2647); }
-  .vw-shell.app-shell .vw-topbar :is(.vw-mobile-menu, .vw-breadcrumb-company, .chat-launcher, .chat-bell),
-  .vw-shell.app-shell .vw-topbar :is(.vw-mobile-menu, .chat-launcher, .chat-bell):hover { background: transparent; color: #fff; }
+  .vw-shell.app-shell .vw-topbar :is(.vw-breadcrumb-company, .chat-launcher, .chat-bell),
+  .vw-shell.app-shell .vw-topbar :is(.chat-launcher, .chat-bell):hover { background: transparent; color: #fff; }
   .vw-shell.app-shell .vw-topbar .chat-launcher.active { background: rgb(255 255 255 / 18%); color: #fff; }
   .vw-shell.app-shell .vw-topbar .vw-mobile-brand { border-radius: 8px; background: #fff; }
   .vw-shell.app-shell .vw-phone-bar { position: sticky; bottom: 0; z-index: 15; flex: none; display: flex; padding: 4px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--look-edge); background: var(--look-bar); }
@@ -167,6 +167,52 @@ main.v-auth .v-auth-panel.auth-card { border: 0; border-radius: 16px; background
   .vw-shell.app-shell[data-sidebar-collapsed] .vw-content :is(.md-page-heading, .rc-heading-compact, .wr-hero, .vw-page-heading, .page-heading, .ho-heading, .team-title) h1 { font-size: 23px; line-height: 30px; text-align: left; }
   .vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-heading { justify-content: flex-start; text-align: left; }
   .vw-shell.app-shell[data-sidebar-collapsed] .vw-content .ho-page .ho-heading--workspace.ho-compact-heading { align-items: flex-start !important; }
+}
+/* Phones: nothing squeezed, cut short or left on a line of its own */
+@media (max-width: 760px) {
+  .vw-shell.app-shell .vw-content .rc-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .vw-shell.app-shell .vw-content .rc-toolbar > * { width: 100%; min-width: 0; margin: 0; }
+  .vw-shell.app-shell .vw-content .rc-toolbar > details > summary { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; box-sizing: border-box; font-size: 14px; white-space: nowrap; }
+  .vw-shell.app-shell .vw-content .rc-toolbar > .button { min-height: 44px; padding: 8px 6px; font-size: 14px; white-space: nowrap; }
+  .vw-shell.app-shell .vw-content .rc-toolbar > details > div { right: 0; left: auto; max-width: calc(100vw - 32px); }
+  .vw-shell.app-shell .vw-content .rc-toolbar > details:nth-last-child(even) > div { right: auto; left: 0; }
+
+  .vw-shell.app-shell .vw-content .ho-journey { padding: 14px; }
+  .vw-shell.app-shell .vw-content .ho-journey :is(.button, .ho-journey-link) { justify-content: center; width: 100%; min-height: 42px; box-sizing: border-box; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
+  .vw-shell.app-shell .vw-content .ho-journey p { font-size: 12.5px; }
+
+  .vw-shell.app-shell .vw-content .dl-compact-heading h1 { flex: 1; white-space: nowrap; }
+  .vw-shell.app-shell .vw-content .dl-export-actions { flex: none; width: auto; }
+  .vw-shell.app-shell .vw-content .dl-export-actions button { width: 44px; min-width: 44px; min-height: 44px; }
+
+  .vw-shell.app-shell .vw-content .wc-month-controls { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; }
+  .vw-shell.app-shell .vw-content .wc-month-controls .wc-date-selects { display: flex; flex: 1; gap: 6px; min-width: 0; }
+  .vw-shell.app-shell .vw-content .wc-month-controls select { flex: 1 1 0; width: auto; min-width: 0; padding-inline: 7px 0; }
+  .vw-shell.app-shell .vw-content .wc-month-controls select + label + select { flex-grow: .62; }
+  .vw-shell.app-shell .vw-content .wc-month-controls button { display: flex; flex: none; align-items: center; justify-content: center; }
+
+  .vw-shell.app-shell .vw-content .md-page .md-slim-row .md-task-title small { display: inline-block; margin: 2px 4px 0; white-space: nowrap; }
+  /* Task names use a second line before they are shortened */
+  .vw-shell.app-shell .vw-content .md-page .md-slim-row .md-task-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; height: auto; min-height: 0; margin-block: 0; padding-block: 2px; line-height: 1.35; white-space: normal; }
+
+  .vw-shell.app-shell .vw-content .team-page .table-scroll tbody td:first-child { display: block; padding-block: 12px; }
+  .vw-shell.app-shell .vw-content .team-page .table-scroll tbody td:first-child::before { display: none; }
+
+  /* The offer keeps its close button in the corner and takes less of the screen */
+  .vw-shell.app-shell .vw-content .christmas-workspace { position: relative; gap: 10px; padding: 12px 14px; }
+  .vw-shell.app-shell .vw-content .christmas-workspace > div:first-child strong { padding-right: 40px; }
+  .vw-shell.app-shell .vw-content .christmas-workspace > div:first-child span { font-size: 13px; line-height: 1.4; }
+  .vw-shell.app-shell .vw-content .christmas-actions button { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 0; background: transparent; }
+  .vw-shell.app-shell[data-chat="true"] .vw-content .christmas-workspace { display: none; }
+  .vw-shell.app-shell .vw-content .christmas-workspace:has(+ .support-page) { flex: none; margin: 12px 12px 0; }
+  .vw-shell.app-shell .vw-content .ask-vimbre { position: relative; inset: auto; z-index: auto; width: 100%; height: 100%; }
+}
+@media (max-width: 1024px) {
+  .vw-shell.app-shell .vw-content .team-pill { white-space: nowrap; }
+  .vw-shell.app-shell[data-sidebar-collapsed] .vw-workspace > .vw-topbar { padding-left: 16px; }
+  .vw-shell.app-shell .vw-topbar .vw-breadcrumb-company { max-width: none; }
+  /* Chat fills the space between the top bar and the menu */
+  .vw-shell.app-shell[data-chat="true"] .vw-content .chat-workspace { height: calc(100svh - 128px - env(safe-area-inset-bottom)); min-height: 300px; }
 }
 @media print {
   .vw-shell.app-shell { --look-page: #fff; }
